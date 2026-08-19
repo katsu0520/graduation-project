@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POSSE Hub - ホーム</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    background: #f7f9fa;
+    color: #2b2b2b;
+    display: flex;
+    min-height: 100vh;
+  }
+  a { text-decoration: none; }
+
+  /* ===== Sidebar ===== */
+  .sidebar {
+    width: 260px;
+    background: #fff;
+    border-right: 1px solid #e5e8ea;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px 16px;
+    flex-shrink: 0;
+  }
+  .sidebar-top { display: flex; flex-direction: column; gap: 32px; }
+  .logo-section { display: flex; align-items: center; gap: 8px; padding-left: 8px; }
+  .logo-icon {
+    width: 28px; height: 28px;
+    background: #0071bc;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 20px;
+  }
+  .logo-text { font-weight: 700; font-size: 24px; color: #2b2b2b; }
+
+  .nav-menu { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .menu-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    width: 100%;
+    color: #2b2b2b;
+    font-weight: 500;
+    font-size: 17px;
+    cursor: pointer;
+  }
+  .menu-item.active { background: #e5f2fa; color: #0071bc; font-weight: 600; }
+  .menu-item .icon { width: 18px; height: 18px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .menu-item .label { flex: 1; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff5c5c; flex-shrink: 0; }
+
+  .menu-group { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+  .sub-menu-list { display: flex; flex-direction: column; gap: 4px; padding-left: 24px; width: 100%; }
+  .sub-menu-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 16px;
+    color: #2b2b2b;
+    cursor: pointer;
+  }
+  .sub-menu-item span.name { flex: 1; }
+
+  .sidebar-bottom { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .sidebar-bottom .menu-item.logout { color: #8a8a8a; }
+
+  /* icon placeholders (simple inline svg-ish shapes since Figma asset URLs expire) */
+  .icon svg { width: 100%; height: 100%; }
+
+  /* ===== Main ===== */
+  .main-container { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+  .header {
+    height: 64px;
+    background: #fff;
+    border-bottom: 1px solid #e5e8ea;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    flex-shrink: 0;
+  }
+  .header-left { font-weight: 600; font-size: 20px; color: #8a8a8a; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .header-right .user-name { font-weight: 500; font-size: 17px; color: #2b2b2b; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 18px; overflow: hidden;
+    background: #d9d9d9;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .scroll-area {
+    display: flex; flex-direction: column; gap: 16px;
+    padding: 24px;
+    width: 100%;
+  }
+
+  /* Urgent banner */
+  .urgent-banner {
+    display: flex;
+    align-items: stretch;
+    background: #fff;
+    border: 1px solid #e5e8ea;
+    border-radius: 8px;
+    box-shadow: 0 3px 2.5px rgba(0,0,0,0.1);
+    overflow: hidden;
+  }
+  .urgent-banner .accent-bar { width: 6px; background: #0071bc; flex-shrink: 0; }
+  .urgent-banner .banner-content {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px;
+    flex: 1;
+  }
+  .urgent-banner .banner-content .icon { width: 18px; height: 18px; flex-shrink: 0; color: #0071bc; }
+  .urgent-banner p { font-weight: 600; font-size: 17px; color: #00558d; line-height: 1.4; }
+
+  /* Search bar */
+  .search-bar {
+    display: flex; align-items: center; gap: 10px;
+    background: #fff;
+    border: 1px solid #e5e8ea;
+    border-radius: 22px;
+    height: 44px;
+    padding: 0 16px;
+  }
+  .search-bar .icon { width: 16px; height: 16px; color: #8a8a8a; flex-shrink: 0; }
+  .search-bar span { color: #8a8a8a; font-size: 17px; flex: 1; }
+
+  /* Tasks section */
+  .tasks-section {
+    background: #fff;
+    border: 1px solid #e5e8ea;
+    border-radius: 12px;
+    box-shadow: 0 3px 2.5px rgba(0,0,0,0.1);
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .section-title-row { display: flex; align-items: center; justify-content: space-between; }
+  .section-title-row h2 { font-weight: 700; font-size: 20px; color: #2b2b2b; }
+  .section-title-row a { font-weight: 600; font-size: 16px; color: #0071bc; }
+
+  .tasks-table {
+    background: #fff;
+    border: 1px solid #e5e8ea;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .table-header {
+    display: flex; align-items: center;
+    height: 32px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e5e8ea;
+    font-weight: 600; font-size: 16px; color: #8a8a8a;
+  }
+  .table-header .col-marker { width: 40px; flex-shrink: 0; }
+  .table-header .col-name { flex: 1; }
+  .table-header .col-status { width: 120px; flex-shrink: 0; }
+  .table-header .col-due { width: 160px; flex-shrink: 0; }
+
+  .task-row {
+    display: flex; align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #e5e8ea;
+  }
+  .task-row:last-child { border-bottom: none; }
+  .task-row .col-marker { width: 40px; flex-shrink: 0; display: flex; align-items: center; }
+  .task-row .col-marker .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff5c5c; }
+  .task-row .col-name { flex: 1; font-size: 17px; color: #2b2b2b; }
+  .task-row .col-name.bold { font-weight: 600; }
+  .task-row .col-name.regular { font-weight: 400; }
+  .task-row .col-status { width: 120px; flex-shrink: 0; }
+  .task-row .col-due { width: 160px; flex-shrink: 0; font-weight: 600; font-size: 16px; }
+
+  .status-badge {
+    display: inline-flex;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .status-badge.not-started { background: #fff0f0; color: #ff5c5c; }
+  .status-badge.in-progress { background: #fff9e6; color: #d99b00; }
+
+  .due-red { color: #ff5c5c; }
+  .due-gray { color: #8a8a8a; }
+
+  /* Notices */
+  .notices-section { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+  .notices-section > h2 { font-weight: 700; font-size: 20px; color: #2b2b2a; }
+
+  .category-card {
+    background: #fff;
+    border: 1px solid #e5e8ea;
+    border-radius: 8px;
+    box-shadow: 0 3px 2.5px rgba(0,0,0,0.1);
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .category-title {
+    font-weight: 700; font-size: 16px; color: #00558d; text-transform: uppercase;
+  }
+  .feed-items { display: flex; flex-direction: column; }
+  .feed-row {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e5e8ea;
+  }
+  .feed-items .feed-row:last-child { border-bottom: none; }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .card-tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .hashtag {
+    display: inline-flex;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .card-top .feed-title { font-weight: 600; font-size: 17px; color: #2b2b2b; }
+  .feed-time { font-weight: 400; font-size: 14px; color: #8a8a8a; white-space: nowrap; }
+  .feed-desc {
+    font-weight: 400; font-size: 16px; color: #8a8a8a; line-height: 1.4;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .see-all-row { display: flex; justify-content: flex-end; padding: 2px 0 4px; }
+  .see-all-row a { font-weight: 600; font-size: 16px; color: #0071bc; }
+
+  /* Tag color variants */
+  .tag-mu { background: #e6f4fb; color: #0b6b8a; }
+  .tag-nechu { background: #eaf7ee; color: #2e7d32; }
+  .tag-all { background: #f3f4f6; color: #4b5563; }
+  .tag-deadline { background: #fee2e2; color: #b91c1c; }
+  .tag-class { background: #ede9fe; color: #6d28d9; }
+</style>
+</head>
+<body>
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="logo-section">
+        <div class="logo-icon">P</div>
+        <div class="logo-text">POSSE Hub</div>
+      </div>
+
+      <nav class="nav-menu">
+        <a class="menu-item active">
+          <span class="icon">🏠</span>
+          <span class="label">ホーム</span>
+        </a>
+        <a class="menu-item">
+          <span class="icon">✅</span>
+          <span class="label">タスク</span>
+          <span class="dot"></span>
+        </a>
+        <div class="menu-group">
+          <a class="menu-item">
+            <span class="icon">👥</span>
+            <span class="label">グループ</span>
+          </a>
+          <div class="sub-menu-list">
+            <a class="sub-menu-item">
+              <span class="name">熱中_③MU</span>
+              <span class="dot"></span>
+            </a>
+            <a class="sub-menu-item">
+              <span class="name">卒業制作</span>
+            </a>
+            <a class="sub-menu-item">
+              <span class="name">サバリ</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+    </div>
+
+    <div class="sidebar-bottom">
+      <a class="menu-item">
+        <span class="icon">⚙️</span>
+        <span class="label">設定</span>
+      </a>
+      <a class="menu-item logout">
+        <span class="icon">↩️</span>
+        <span class="label">ログアウト</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <div class="main-container">
+    <header class="header">
+      <div class="header-left">POSSE 3期生 ポータル</div>
+      <div class="header-right">
+        <span class="user-name">佐藤 大介</span>
+        <div class="avatar">
+          <img src="https://placehold.co/72x72" alt="avatar">
+        </div>
+      </div>
+    </header>
+
+    <div class="scroll-area">
+
+      <!-- Urgent banner -->
+      <div class="urgent-banner">
+        <div class="accent-bar"></div>
+        <div class="banner-content">
+          <span class="icon">⚠️</span>
+          <p>【重要なお知らせ】今日の熱中_③MUはお休みです。振替日程はディスカッションをご確認ください。</p>
+        </div>
+      </div>
+
+      <!-- Search bar -->
+      <div class="search-bar">
+        <span class="icon">🔍</span>
+        <span>検索</span>
+      </div>
+
+      <!-- Tasks section -->
+      <section class="tasks-section">
+        <div class="section-title-row">
+          <h2>未提出タスク一覧</h2>
+          <a href="https://example.com/tasks" target="_blank">すべてのタスクを見る</a>
+        </div>
+
+        <div class="tasks-table">
+          <div class="table-header">
+            <div class="col-marker"></div>
+            <div class="col-name">タスク名</div>
+            <div class="col-status">ステータス</div>
+            <div class="col-due">提出期限</div>
+          </div>
+
+          <div class="task-row">
+            <div class="col-marker"><span class="dot"></span></div>
+            <div class="col-name bold">熱中ターム: 第1週日報提出</div>
+            <div class="col-status"><span class="status-badge not-started">未着手</span></div>
+            <div class="col-due due-red">今日 23:59まで</div>
+          </div>
+
+          <div class="task-row">
+            <div class="col-marker"></div>
+            <div class="col-name regular">MU: 今週の事前課題振り返り</div>
+            <div class="col-status"><span class="status-badge in-progress">進行中</span></div>
+            <div class="col-due due-gray">明日まで</div>
+          </div>
+
+          <div class="task-row">
+            <div class="col-marker"><span class="dot"></span></div>
+            <div class="col-name bold">サバリ: 開発環境構築チェック</div>
+            <div class="col-status"><span class="status-badge not-started">未着手</span></div>
+            <div class="col-due due-gray">10月28日(金)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Notices -->
+      <section class="notices-section">
+        <h2>お知らせ</h2>
+
+        <div class="category-card">
+          <div class="category-title">自分宛のメンション</div>
+          <div class="feed-items">
+            <div class="feed-row">
+              <div class="card-top">
+                <div class="card-tags">
+                  <span class="hashtag tag-mu">#MU</span>
+                  <span class="feed-title">【大至急】本日のMU事前ミーティングの時間変更について</span>
+                </div>
+                <span class="feed-time">10:24</span>
+              </div>
+              <p class="feed-desc">@佐藤さん 本日19:00より短時間の最終調整を行います。Zoomに集合してください。</p>
+            </div>
+            <div class="feed-row">
+              <div class="card-top">
+                <div class="card-tags">
+                  <span class="hashtag tag-nechu">#熱中ターム</span>
+                  <span class="feed-title">熱中ターム個人メンター割り当てのお知らせ</span>
+                </div>
+                <span class="feed-time">昨日</span>
+              </div>
+              <p class="feed-desc">Lukasさんがメンターに決定しました。初回面談の日程調整シートをご記入ください。</p>
+            </div>
+          </div>
+          <div class="see-all-row">
+            <a href="https://example.com/notices" target="_blank">すべて見る →</a>
+          </div>
+        </div>
+
+        <div class="category-card">
+          <div class="category-title">POSSE生全体向け</div>
+          <div class="feed-items">
+            <div class="feed-row">
+              <div class="card-top">
+                <div class="card-tags">
+                  <span class="hashtag tag-all">#全体</span>
+                  <span class="feed-title">【お知らせ】11月度POSSE全体懇親会の開催決定と参加登録について</span>
+                </div>
+                <span class="feed-time">本日</span>
+              </div>
+              <p class="feed-desc">来月11月12日(土)に全体懇親会を行います。出欠シートの提出期限は今週末までです。</p>
+            </div>
+            <div class="feed-row">
+              <div class="card-top">
+                <div class="card-tags">
+                  <span class="hashtag tag-deadline">#締切</span>
+                  <span class="feed-title">【重要】プログラミングスキルアセスメント受検のお願い</span>
+                </div>
+                <span class="feed-time">10月24日</span>
+              </div>
+              <p class="feed-desc">期日までに全員必ず受検を完了してください。未受検の方へは個別にご連絡します。</p>
+            </div>
+          </div>
+          <div class="see-all-row">
+            <a href="https://example.com/notices" target="_blank">すべて見る →</a>
+          </div>
+        </div>
+
+        <div class="category-card">
+          <div class="category-title">所属ターム（熱中ターム）</div>
+          <div class="feed-items">
+            <div class="feed-row">
+              <div class="card-top">
+                <div class="card-tags">
+                  <span class="hashtag tag-nechu">#熱中ターム</span>
+                  <span class="feed-title">第2回熱中講義「Webアプリケーション構造基礎」スライド共有</span>
+                </div>
+                <span class="feed-time">10月23日</span>
+              </div>
+              <p class="feed-desc">講義で使用した投影資料およびアーカイブ動画を公開しました。復習に活用してください。</p>
+            </div>
+          </div>
+          <div class="see-all-row">
+            <a href="https://example.com/notices" target="_blank">すべて見る →</a>
+          </div>
+        </div>
+
+        <div class="category-card">
+          <div class="category-title">所属クラス（POSSE③）</div>
+          <div class="feed-items">
+            <div class="feed-row">
+              <div class="card-top">
+                <div class="card-tags">
+                  <span class="hashtag tag-class">#POSSE③</span>
+                  <span class="feed-title">【POSSE③】来週のLT大会の順番とテーマについて</span>
+                </div>
+                <span class="feed-time">10月22日</span>
+              </div>
+              <p class="feed-desc">来週月曜日のLT発表担当は高橋さんと鈴木さんです。テーマは「Figmaでの設計」です。</p>
+            </div>
+          </div>
+          <div class="see-all-row">
+            <a href="https://example.com/notices" target="_blank">すべて見る →</a>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+  </div>
+
+</body>
+</html>
