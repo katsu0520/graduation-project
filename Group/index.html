@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POSSE Hub - グループ</title>
+<style>
+  :root{
+    --primary:#0071BC;
+    --primary-light:#E5F2FA;
+    --primary-dark:#00558D;
+    --bg:#F7F9FA;
+    --card-bg:#FFFFFF;
+    --text:#2B2B2B;
+    --text-sub:#8A8A8A;
+    --border:#E5E8EA;
+    --neutral-folder:#B9C2CA;
+    --neutral-folder-light:#EEF1F3;
+    --color-hbs:#6B7280;
+    --color-mu:#0891B2;
+    --color-yokomoku:#8B5CF6;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Hiragino Sans","Noto Sans JP",-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    font-size:16px;
+    line-height:1.7;
+  }
+  .app{ display:flex; min-height:100vh; }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    width:220px; background:#fff; border-right:1px solid var(--border);
+    display:flex; flex-direction:column; padding:24px 0; flex-shrink:0;
+  }
+  .logo{ display:flex; align-items:center; gap:8px; padding:0 24px 24px; font-weight:700; font-size:18px; }
+  .logo-mark{
+    width:28px;height:28px;border-radius:8px; background:var(--primary); color:#fff;
+    display:flex;align-items:center;justify-content:center; font-size:15px;font-weight:700;
+  }
+  .nav{ display:flex; flex-direction:column; gap:2px; padding:0 12px; }
+  .nav a{
+    display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:8px;
+    text-decoration:none; color:var(--text); font-size:15px; font-weight:500;
+  }
+  .nav a.active{ background:var(--primary-light); color:var(--primary); }
+  .nav a:hover:not(.active){ background:#F5F6F7; }
+  .nav .icon{ width:18px; text-align:center; }
+  .nav-bottom{ margin-top:auto; padding:0 12px; }
+  .sub-nav{ padding-left:14px; display:flex; flex-direction:column; gap:2px; margin:2px 0 10px; }
+  .sub-nav a{ font-size:13.5px; color:var(--text-sub); padding:6px 12px; border-radius:6px; text-decoration:none; }
+  .sub-nav a.active{ color:var(--primary); font-weight:600; background:var(--primary-light);}
+
+  /* ---------- Main ---------- */
+  .main{ flex:1; display:flex; flex-direction:column; min-width:0; }
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 32px; border-bottom:1px solid var(--border); background:#fff;
+  }
+  .topbar-title{ color:var(--text-sub); font-size:14px; }
+  .user{ display:flex; align-items:center; gap:10px; font-size:14px; font-weight:600; }
+  .avatar{
+    width:32px;height:32px;border-radius:50%; background:var(--primary-light); color:var(--primary);
+    display:flex;align-items:center;justify-content:center; font-weight:700;font-size:13px;
+  }
+
+  .content{ padding:32px; max-width:1080px; width:100%; }
+  .page-header{ margin-bottom:20px; }
+  .page-header h1{ font-size:24px; margin:0 0 4px; }
+  .page-header p{ margin:0; color:var(--text-sub); font-size:14px; }
+
+  /* ---------- Tabs ---------- */
+  .tabs{ display:flex; gap:4px; border-bottom:1px solid var(--border); margin-bottom:28px; }
+  .tab-btn{
+    appearance:none; background:none; border:none; padding:12px 18px; font-size:15px; font-weight:600;
+    color:var(--text-sub); cursor:pointer; border-bottom:2px solid transparent; display:flex; align-items:center; gap:6px;
+  }
+  .tab-btn.active{ color:var(--primary); border-bottom-color:var(--primary); }
+  .tab-btn .count{ font-size:12px; background:var(--neutral-folder-light); color:var(--text-sub); padding:1px 7px; border-radius:999px; }
+  .tab-btn.active .count{ background:var(--primary-light); color:var(--primary); }
+  .tab-panel{ display:none; }
+  .tab-panel.active{ display:block; }
+
+  /* ---------- Section ---------- */
+  .section-block{ margin-bottom:36px; }
+  .section-label{ display:flex; align-items:baseline; gap:8px; margin-bottom:14px; }
+  .section-label h2{ font-size:15px; font-weight:700; margin:0; }
+  .section-label span{ font-size:12.5px; color:var(--text-sub); }
+
+  /* ---------- Folder-detail "page" view (Google Drive style navigation) ---------- */
+  .view{ display:none; }
+  .view.active{ display:block; }
+
+  .breadcrumb{
+    margin:0; font-size:14px; color:var(--text-sub);
+  }
+  .breadcrumb a{
+    color:var(--primary); font-weight:600; text-decoration:none; cursor:pointer;
+  }
+  .breadcrumb a:hover{ text-decoration:underline; }
+  .breadcrumb .sep{ margin:0 6px; color:var(--text-sub); }
+
+  .folder-page-header h1{
+    font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:10px;
+  }
+  .folder-page-header h1 .icon-mark{ font-size:20px; }
+
+  /* ---------- Group / folder grid (shared everywhere) ---------- */
+  .grid{ display:grid; gap:18px; }
+  .grid.regular{ grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); }
+  .grid.small{ grid-template-columns:repeat(auto-fill, minmax(132px, 1fr)); }
+
+  .folder-card{
+    background:var(--card-bg); border:1px solid var(--border); border-radius:14px; padding:18px 16px;
+    display:flex; flex-direction:column; gap:10px; text-decoration:none; color:var(--text);
+    position:relative; cursor:pointer; transition:box-shadow .15s ease, transform .15s ease;
+  }
+  .folder-card:hover{ box-shadow:0 4px 14px rgba(0,0,0,0.06); transform:translateY(-1px); }
+  .grid.small .folder-card{ padding:14px 12px; gap:8px; }
+
+  .folder-icon{ width:44px;height:34px; border-radius:6px 8px 8px 8px; position:relative; }
+  .folder-icon::before{ content:""; position:absolute; top:-7px; left:0; width:20px; height:8px; border-radius:4px 4px 0 0; background:inherit; }
+  .grid.small .folder-icon{ width:34px;height:26px; }
+  .grid.small .folder-icon::before{ width:15px; height:6px; }
+
+  .folder-icon.neutral{ background:var(--neutral-folder); }
+  .folder-icon.hbs{ background:var(--color-hbs); }
+  .folder-icon.mu{ background:var(--color-mu); }
+  .folder-icon.yokomoku{ background:var(--color-yokomoku); }
+
+  .folder-name{ font-size:15px; font-weight:700; line-height:1.4; }
+  .grid.small .folder-name{ font-size:13.5px; }
+  .folder-meta{ font-size:12px; color:var(--text-sub); }
+  .folder-count{ font-size:11.5px; color:var(--primary); font-weight:600; }
+
+  .unread-dot{ position:absolute; top:14px; right:14px; width:8px;height:8px; border-radius:50%; background:#E4573D; }
+  .view-only-badge{
+    font-size:11px; color:var(--text-sub); background:var(--neutral-folder-light);
+    padding:2px 8px; border-radius:999px; align-self:flex-start;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo"><span class="logo-mark">P</span> POSSE Hub</div>
+    <nav class="nav">
+      <a href="#"><span class="icon">🏠</span> ホーム</a>
+      <a href="#"><span class="icon">✅</span> タスク</a>
+      <a href="#" class="active"><span class="icon">📁</span> グループ</a>
+      <div class="sub-nav">
+        <a href="#" class="active">POSSE③ 熱中ターム生</a>
+      </div>
+    </nav>
+    <div class="nav-bottom">
+      <a href="#"><span class="icon">⚙️</span> 設定</a>
+      <a href="#"><span class="icon">↩︎</span> ログアウト</a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title">POSSE 3期生 ポータル</div>
+      <div class="user"><span class="avatar">佐</span> 佐藤 大介</div>
+    </div>
+
+    <div class="content">
+
+      <!-- Tabs (always visible, like Drive's left nav staying put) -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="groups">グループ <span class="count">7</span></button>
+        <button class="tab-btn" data-tab="archive">アーカイブ <span class="count">3</span></button>
+      </div>
+
+      <!-- ============ Groups tab ============ -->
+      <div class="tab-panel active" id="tab-groups">
+
+        <!-- View 1: top-level group list -->
+        <div class="view active" id="groups-root">
+          <div class="page-header">
+            <h1>グループ</h1>
+            <p>POSSE③ 熱中ターム生に関連するグループの一覧です</p>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label">
+              <h2>定例グループ</h2>
+              <span>毎週・継続的に活動するグループ</span>
+            </div>
+            <div class="grid regular">
+              <a class="folder-card" href="#">
+                <span class="unread-dot"></span>
+                <div class="folder-icon mu"></div>
+                <div class="folder-name">MU</div>
+                <div class="folder-meta">本日更新</div>
+              </a>
+              <a class="folder-card" href="#">
+                <div class="folder-icon yokomoku"></div>
+                <div class="folder-name">横もく</div>
+                <div class="folder-meta">2日前</div>
+              </a>
+              <a class="folder-card" href="#">
+                <div class="folder-icon neutral"></div>
+                <div class="folder-name">縦もく</div>
+                <div class="folder-meta">3日前</div>
+              </a>
+              <a class="folder-card" href="#">
+                <div class="folder-icon hbs"></div>
+                <div class="folder-name">HBS関連</div>
+                <div class="folder-meta">5日前</div>
+              </a>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label">
+              <h2>臨時イベント</h2>
+              <span>期間限定で開催され、終了後はアーカイブされます</span>
+            </div>
+            <div class="grid small">
+              <div class="folder-card" onclick="openTempFolder('summer_hackathon')">
+                <div class="folder-icon neutral"></div>
+                <div class="folder-name">夏ハッカソン</div>
+                <div class="folder-meta"><span class="folder-count">中を見る →</span></div>
+              </div>
+              <a class="folder-card" href="#">
+                <div class="folder-icon neutral"></div>
+                <div class="folder-name">夏のDX</div>
+                <div class="folder-meta">1週間前</div>
+              </a>
+              <a class="folder-card" href="#">
+                <div class="folder-icon neutral"></div>
+                <div class="folder-name">POSSE道場</div>
+                <div class="folder-meta">4日前</div>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- View 2: inside a temporary-event folder (fully replaces the page) -->
+        <div class="view" id="groups-folder-view">
+          <div class="page-header folder-page-header">
+            <h1><span class="icon-mark">📁</span><span id="temp-folder-title"></span></h1>
+            <p class="breadcrumb">
+              <a onclick="backToGroupsRoot()">グループ</a>
+              <span class="sep">＞</span>
+              <a onclick="backToGroupsRoot()">臨時イベント</a>
+              <span class="sep">＞</span>
+              <span id="temp-folder-crumb-current"></span>
+            </p>
+          </div>
+          <div class="grid small" id="temp-folder-grid"></div>
+        </div>
+
+      </div>
+
+      <!-- ============ Archive tab ============ -->
+      <div class="tab-panel" id="tab-archive">
+
+        <!-- View 1: top-level archive categories -->
+        <div class="view active" id="archive-root">
+          <div class="page-header">
+            <h1>アーカイブ</h1>
+            <p>期間が終了したグループがここに格納されます</p>
+          </div>
+          <div class="grid small">
+            <div class="folder-card" onclick="openArchiveFolder('summer')">
+              <div class="folder-icon neutral"></div>
+              <div class="folder-name">2026年 夏のイベント</div>
+              <div class="folder-meta"><span class="folder-count">中を見る →</span></div>
+            </div>
+            <div class="folder-card" onclick="openArchiveFolder('spring')">
+              <div class="folder-icon neutral"></div>
+              <div class="folder-name">2026年 春のイベント</div>
+              <div class="folder-meta"><span class="folder-count">中を見る →</span></div>
+            </div>
+            <div class="folder-card" onclick="openArchiveFolder('team2025')">
+              <div class="folder-icon neutral"></div>
+              <div class="folder-name">2025年度 チーム開発</div>
+              <div class="folder-meta"><span class="folder-count">中を見る →</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- View 2: inside an archive category (fully replaces the page) -->
+        <div class="view" id="archive-folder-view">
+          <div class="page-header folder-page-header">
+            <h1><span class="icon-mark">📁</span><span id="archive-folder-title"></span></h1>
+            <p class="breadcrumb">
+              <a onclick="backToArchiveRoot()">アーカイブ</a>
+              <span class="sep">＞</span>
+              <span id="archive-folder-crumb-current"></span>
+            </p>
+          </div>
+          <div class="grid small" id="archive-folder-grid"></div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ---------------- Tab switching ---------------- */
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  /* ---------------- Shared folder-card renderer ---------------- */
+  function renderFolderGrid(container, items){
+    container.innerHTML = items.map(item => `
+      <a class="folder-card" href="#">
+        <div class="folder-icon neutral"></div>
+        <div class="folder-name">${item.name}</div>
+        ${item.viewOnly
+          ? '<span class="view-only-badge">閲覧のみ</span>'
+          : `<div class="folder-meta">${item.meta}</div>`}
+      </a>
+    `).join('');
+  }
+
+  /* ---------------- 臨時イベント: 夏ハッカソン フォルダ内 ---------------- */
+  const tempChildren = {
+    summer_hackathon: {
+      title: '夏ハッカソン',
+      items: [
+        { name:'夏ハッカソン全体', meta:'本日更新' },
+        { name:'夏ハ運営', meta:'2日前' },
+        { name:'夏ハッカソンチームC', meta:'3日前' }
+      ]
+    }
+  };
+
+  function openTempFolder(key){
+    const data = tempChildren[key];
+    document.getElementById('temp-folder-title').textContent = data.title;
+    document.getElementById('temp-folder-crumb-current').textContent = data.title;
+    renderFolderGrid(document.getElementById('temp-folder-grid'), data.items);
+
+    document.getElementById('groups-root').classList.remove('active');
+    document.getElementById('groups-folder-view').classList.add('active');
+    window.scrollTo(0,0);
+  }
+
+  function backToGroupsRoot(){
+    document.getElementById('groups-folder-view').classList.remove('active');
+    document.getElementById('groups-root').classList.add('active');
+    window.scrollTo(0,0);
+  }
+
+  /* ---------------- アーカイブ: カテゴリフォルダ内 ---------------- */
+  const archiveChildren = {
+    summer: {
+      title: '2026年 夏のイベント',
+      items: [
+        { name:'夏合宿2026', viewOnly:true },
+        { name:'新人歓迎ハッカソン', viewOnly:true },
+        { name:'サマーインターン説明会', viewOnly:true }
+      ]
+    },
+    spring: {
+      title: '2026年 春のイベント',
+      items: [
+        { name:'新歓イベント運営', viewOnly:true },
+        { name:'春のワークショップ', viewOnly:true }
+      ]
+    },
+    team2025: {
+      title: '2025年度 チーム開発',
+      items: [
+        { name:'チーム開発2025本戦', viewOnly:true }
+      ]
+    }
+  };
+
+  function openArchiveFolder(key){
+    const data = archiveChildren[key];
+    document.getElementById('archive-folder-title').textContent = data.title;
+    document.getElementById('archive-folder-crumb-current').textContent = data.title;
+    renderFolderGrid(document.getElementById('archive-folder-grid'), data.items);
+
+    document.getElementById('archive-root').classList.remove('active');
+    document.getElementById('archive-folder-view').classList.add('active');
+    window.scrollTo(0,0);
+  }
+
+  function backToArchiveRoot(){
+    document.getElementById('archive-folder-view').classList.remove('active');
+    document.getElementById('archive-root').classList.add('active');
+    window.scrollTo(0,0);
+  }
+</script>
+</body>
+</html>
