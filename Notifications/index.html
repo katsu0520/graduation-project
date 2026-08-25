@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POSSE Hub - お知らせ一覧</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    background: #f7f9fa;
+    color: #2b2b2b;
+    display: flex;
+    min-height: 100vh;
+  }
+  a { text-decoration: none; color: inherit; }
+
+  /* ===== Sidebar ===== */
+  .sidebar {
+    width: 260px;
+    background: #fff;
+    border-right: 1px solid #e5e8ea;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px 16px;
+    flex-shrink: 0;
+  }
+  .sidebar-top { display: flex; flex-direction: column; gap: 32px; }
+  .logo-section { display: flex; align-items: center; gap: 8px; padding-left: 8px; }
+  .logo-icon {
+    width: 28px; height: 28px;
+    background: #0071bc;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 20px;
+  }
+  .logo-text { font-weight: 700; font-size: 24px; color: #2b2b2b; }
+
+  .nav-menu { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .menu-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    width: 100%;
+    color: #2b2b2b;
+    font-weight: 500;
+    font-size: 17px;
+    cursor: pointer;
+  }
+  .menu-item.active { background: #e5f2fa; color: #0071bc; font-weight: 600; }
+  .menu-item .icon { width: 18px; height: 18px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .menu-item .label { flex: 1; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff5c5c; flex-shrink: 0; }
+
+  .menu-group { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+  .sub-menu-list { display: flex; flex-direction: column; gap: 4px; padding-left: 24px; width: 100%; }
+  .sub-menu-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 16px;
+    color: #2b2b2b;
+    cursor: pointer;
+  }
+  .sub-menu-item span.name { flex: 1; }
+
+  .sidebar-bottom { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .sidebar-bottom .menu-item.logout { color: #8a8a8a; }
+
+  /* ===== Main ===== */
+  .main-container { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+  .header {
+    height: 64px;
+    background: #fff;
+    border-bottom: 1px solid #e5e8ea;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    flex-shrink: 0;
+  }
+  .header-left { font-weight: 600; font-size: 20px; color: #8a8a8a; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .header-right .user-name { font-weight: 500; font-size: 17px; color: #2b2b2b; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 18px; overflow: hidden;
+    background: #d9d9d9;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .scroll-area {
+    display: flex; flex-direction: column; gap: 24px;
+    padding: 32px;
+    width: 100%;
+  }
+
+  /* ===== Archive title ===== */
+  .archive-title { display: flex; flex-direction: column; gap: 4px; }
+  .archive-title .main-title { font-weight: 700; font-size: 24px; color: #2b2b2b; }
+  .archive-title .sub-title { font-weight: 400; font-size: 16px; color: #8a8a8a; }
+
+  /* ===== Filter panel ===== */
+  .filter-panel {
+    background: #fff;
+    border: 1px solid #e5e8ea;
+    border-radius: 12px;
+    padding: 24px;
+    display: flex; flex-direction: column; gap: 20px;
+    width: 100%;
+  }
+  .filter-panel-header { display: flex; gap: 8px; align-items: center; }
+  .filter-panel-header .icon { font-size: 16px; color: #0071bc; }
+  .filter-panel-header .title { font-weight: 700; font-size: 17px; color: #2b2b2b; }
+
+  .filter-fields { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+  .filter-row { display: flex; gap: 32px; align-items: center; width: 100%; }
+  .filter-label { width: 120px; flex-shrink: 0; font-weight: 600; font-size: 16px; color: #2b2b2b; }
+  .filter-options { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .filter-option { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .filter-option input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0071bc; cursor: pointer; }
+  .filter-option span { font-weight: 400; font-size: 16px; color: #2b2b2b; }
+
+  .filter-inputs-row { display: flex; gap: 20px; align-items: flex-start; width: 100%; }
+  .filter-input-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+  .filter-input-group label { font-weight: 600; font-size: 14px; color: #8a8a8a; }
+  .text-input {
+    background: #f7f9fa;
+    border: 1px solid #e5e8ea;
+    border-radius: 6px;
+    height: 36px;
+    padding: 0 12px;
+    font-size: 16px;
+    color: #2b2b2b;
+    font-family: inherit;
+    width: 100%;
+  }
+  .text-input::placeholder { color: #8a8a8a; }
+  .date-range { display: flex; gap: 8px; align-items: center; width: 100%; }
+  .date-range .text-input { flex: 1; }
+  .date-range .sep { color: #8a8a8a; font-size: 16px; flex-shrink: 0; }
+
+  .filter-actions {
+    display: flex; gap: 12px; justify-content: flex-end;
+    padding-top: 16px;
+    border-top: 1px solid #e5e8ea;
+    width: 100%;
+  }
+  .btn-clear {
+    background: #fff;
+    border: 1px solid #e5e8ea;
+    border-radius: 6px;
+    padding: 10px 20px;
+    font-weight: 600; font-size: 16px; color: #2b2b2b;
+    cursor: pointer;
+  }
+  .btn-search {
+    background: #0071bc;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 28px;
+    font-weight: 600; font-size: 16px; color: #fff;
+    cursor: pointer;
+  }
+
+  /* ===== Results panel ===== */
+  .results-panel {
+    background: #fff;
+    border: 1px solid #e5e8ea;
+    border-radius: 12px;
+    padding: 24px;
+    display: flex; flex-direction: column; gap: 16px;
+    width: 100%;
+  }
+  .results-header { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+  .results-header-left { display: flex; gap: 8px; align-items: baseline; }
+  .results-header-left .title { font-weight: 700; font-size: 18px; color: #2b2b2b; }
+  .results-header-left .count { font-weight: 400; font-size: 16px; color: #8a8a8a; }
+
+  .results-table {
+    background: #fff;
+    border: 1px solid #e5e8ea;
+    border-radius: 10px;
+    overflow: hidden;
+    width: 100%;
+  }
+  .table-head {
+    background: #fafbfd;
+    border-bottom: 1px solid #e5e8ea;
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+  }
+  .table-head .col-check,
+  .table-row .col-check { width: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .table-head .col-star,
+  .table-row .col-star { width: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .table-head .col-date,
+  .table-row .col-date { width: 100px; flex-shrink: 0; }
+  .table-head .col-title,
+  .table-row .col-title { flex: 1; min-width: 0; }
+  .table-head .col-source,
+  .table-row .col-source { width: 150px; flex-shrink: 0; }
+
+  .table-head p { font-weight: 600; font-size: 16px; color: #8a8a8a; }
+
+  .table-row {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    border-bottom: 1px solid #e5e8ea;
+  }
+  .table-row:last-child { border-bottom: none; }
+  .table-row .col-date { font-size: 16px; color: #8a8a8a; }
+  .table-row .col-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .table-row .col-title .feed-title {
+    font-weight: 700; font-size: 17px; color: #2b2b2b;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0;
+  }
+  .table-row .col-title .feed-title.regular { font-weight: 400; }
+  .table-row .col-source { font-size: 16px; color: #8a8a8a; }
+
+  input[type="checkbox"].row-check { width: 16px; height: 16px; accent-color: #0071bc; cursor: pointer; }
+  .star-btn { width: 16px; height: 16px; font-size: 16px; line-height: 1; cursor: pointer; color: #e5e8ea; background: none; border: none; padding: 0; }
+  .star-btn.active { color: #f5b301; }
+
+  .hashtag {
+    display: inline-flex;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+    font-size: 13px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tag-mu { background: #e6f4fb; color: #0b6b8a; }
+  .tag-nechu { background: #eaf7ee; color: #2e7d32; }
+  .tag-all { background: #f3f4f6; color: #4b5563; }
+  .tag-class { background: #ede9fe; color: #6d28d9; }
+  .tag-grad { background: #ffedd5; color: #c2410c; }
+
+  .mini-badge {
+    width: 18px; height: 18px; border-radius: 9px;
+    background: #e5f2fa;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 11px; color: #0071bc;
+  }
+
+  .pagination-row { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; width: 100%; }
+  .pagination-count { font-weight: 400; font-size: 16px; color: #8a8a8a; }
+  .pagination-controls { display: flex; gap: 8px; }
+  .page-btn {
+    width: 32px; height: 32px; border-radius: 4px;
+    background: #fff; border: 1px solid #e5e8ea;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 16px; color: #2b2b2b;
+    cursor: pointer;
+  }
+  .page-btn.active { background: #0071bc; border: none; color: #fff; }
+</style>
+</head>
+<body>
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="logo-section">
+        <div class="logo-icon">P</div>
+        <div class="logo-text">POSSE Hub</div>
+      </div>
+
+      <nav class="nav-menu">
+        <a class="menu-item">
+          <span class="icon">🏠</span>
+          <span class="label">ホーム</span>
+        </a>
+        <a class="menu-item">
+          <span class="icon">✅</span>
+          <span class="label">タスク</span>
+          <span class="dot"></span>
+        </a>
+        <div class="menu-group">
+          <a class="menu-item">
+            <span class="icon">👥</span>
+            <span class="label">グループ</span>
+          </a>
+          <div class="sub-menu-list">
+            <a class="sub-menu-item">
+              <span class="name">熱中_③MU</span>
+              <span class="dot"></span>
+            </a>
+            <a class="sub-menu-item">
+              <span class="name">卒業制作</span>
+            </a>
+            <a class="sub-menu-item">
+              <span class="name">サバリ</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+    </div>
+
+    <div class="sidebar-bottom">
+      <a class="menu-item">
+        <span class="icon">⚙️</span>
+        <span class="label">設定</span>
+      </a>
+      <a class="menu-item logout">
+        <span class="icon">↩️</span>
+        <span class="label">ログアウト</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <div class="main-container">
+    <header class="header">
+      <div class="header-left">POSSE 3期生 ポータル</div>
+      <div class="header-right">
+        <span class="user-name">佐藤 大介</span>
+        <div class="avatar">
+          <img src="https://placehold.co/72x72" alt="avatar">
+        </div>
+      </div>
+    </header>
+
+    <div class="scroll-area">
+
+      <!-- Archive title -->
+      <div class="archive-title">
+        <div class="main-title">お知らせ一覧</div>
+        <div class="sub-title">全カテゴリのお知らせから検索・フィルタリングできます。</div>
+      </div>
+
+      <!-- Filter panel -->
+      <div class="filter-panel">
+        <div class="filter-panel-header">
+          <span class="icon">🔧</span>
+          <span class="title">検索条件の指定</span>
+        </div>
+
+        <div class="filter-fields">
+          <div class="filter-row">
+            <div class="filter-label">種類</div>
+            <div class="filter-options">
+              <label class="filter-option"><input type="checkbox" checked><span>全体</span></label>
+              <label class="filter-option"><input type="checkbox"><span>熱中全体</span></label>
+              <label class="filter-option"><input type="checkbox"><span>POSSE③</span></label>
+              <label class="filter-option"><input type="checkbox"><span>MU</span></label>
+              <label class="filter-option"><input type="checkbox"><span>卒制</span></label>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <div class="filter-label">発信者</div>
+            <div class="filter-options">
+              <label class="filter-option"><input type="checkbox" checked><span>運営</span></label>
+              <label class="filter-option"><input type="checkbox"><span>サバリ</span></label>
+              <label class="filter-option"><input type="checkbox"><span>メンター</span></label>
+            </div>
+          </div>
+
+          <div class="filter-inputs-row">
+            <div class="filter-input-group">
+              <label>フリーワード</label>
+              <input type="text" class="text-input" placeholder="キーワードを入力">
+            </div>
+            <div class="filter-input-group">
+              <label>掲示期間</label>
+              <div class="date-range">
+                <input type="text" class="text-input" value="2026/10/01">
+                <span class="sep">〜</span>
+                <input type="text" class="text-input" value="2026/10/31">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-actions">
+          <button class="btn-clear">条件をクリア</button>
+          <button class="btn-search">検索する</button>
+        </div>
+      </div>
+
+      <!-- Results panel -->
+      <div class="results-panel">
+        <div class="results-header">
+          <div class="results-header-left">
+            <span class="title">お知らせ検索結果</span>
+            <span class="count">6 件が該当しました</span>
+          </div>
+        </div>
+
+        <div class="results-table">
+          <div class="table-head">
+            <div class="col-check"><input type="checkbox" class="row-check"></div>
+            <div class="col-star">☆</div>
+            <p class="col-date">掲示日</p>
+            <p class="col-title">タイトル / タグ</p>
+            <p class="col-source">発信元</p>
+          </div>
+
+          <div class="table-row">
+            <div class="col-check"><input type="checkbox" class="row-check" checked></div>
+            <div class="col-star"><button class="star-btn active">★</button></div>
+            <div class="col-date">2026/10/27</div>
+            <div class="col-title">
+              <span class="hashtag tag-mu">#MU</span>
+              <span class="feed-title">【MU】エンジニア座談会の質問募集について</span>
+            </div>
+            <div class="col-source">メンター 佐藤</div>
+          </div>
+
+          <div class="table-row">
+            <div class="col-check"><input type="checkbox" class="row-check"></div>
+            <div class="col-star"><button class="star-btn">☆</button></div>
+            <div class="col-date">2026/10/26</div>
+            <div class="col-title">
+              <span class="hashtag tag-class">#POSSE③</span>
+              <span class="feed-title">【POSSE③】来週の講義スケジュールと教室変更</span>
+              <span class="mini-badge">✓</span>
+            </div>
+            <div class="col-source">運営 事務局</div>
+          </div>
+
+          <div class="table-row">
+            <div class="col-check"><input type="checkbox" class="row-check"></div>
+            <div class="col-star"><button class="star-btn">☆</button></div>
+            <div class="col-date">2026/10/25</div>
+            <div class="col-title">
+              <span class="hashtag tag-all">#全体</span>
+              <span class="feed-title">【重要】プログラミングスキルアセスメント締切について</span>
+              <span class="mini-badge">@</span>
+            </div>
+            <div class="col-source">運営 鈴木</div>
+          </div>
+
+          <div class="table-row">
+            <div class="col-check"><input type="checkbox" class="row-check"></div>
+            <div class="col-star"><button class="star-btn">☆</button></div>
+            <div class="col-date">2026/10/24</div>
+            <div class="col-title">
+              <span class="hashtag tag-nechu">#熱中ターム</span>
+              <span class="feed-title regular">メンターメンティ初面談の日程登録をお願いします</span>
+            </div>
+            <div class="col-source">メンター Lukas</div>
+          </div>
+
+          <div class="table-row">
+            <div class="col-check"><input type="checkbox" class="row-check"></div>
+            <div class="col-star"><button class="star-btn">☆</button></div>
+            <div class="col-date">2026/10/23</div>
+            <div class="col-title">
+              <span class="hashtag tag-grad">#卒制</span>
+              <span class="feed-title regular">卒制の参考作品ギャラリーURLの共有</span>
+            </div>
+            <div class="col-source">運営 事務局</div>
+          </div>
+
+          <div class="table-row">
+            <div class="col-check"><input type="checkbox" class="row-check"></div>
+            <div class="col-star"><button class="star-btn">☆</button></div>
+            <div class="col-date">2026/10/22</div>
+            <div class="col-title">
+              <span class="hashtag tag-class">#サバリ</span>
+              <span class="feed-title regular">サバリ環境構築のエラー解決スレッド集</span>
+            </div>
+            <div class="col-source">サポーター 高橋</div>
+          </div>
+        </div>
+
+        <div class="pagination-row">
+          <span class="pagination-count">1 - 6 件目を表示中 (全 6 件)</span>
+          <div class="pagination-controls">
+            <div class="page-btn">‹</div>
+            <div class="page-btn active">1</div>
+            <div class="page-btn">›</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>
