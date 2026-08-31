@@ -15,3 +15,8 @@ pnpm install
 pnpm dev
 ```
 http://localhost:3000 が開けば完了。
+
+## ルール
+
+- `npm install` / `yarn install` は禁止。必ず `pnpm` を使う
+- pnpm コマンドは必ず `posse-portal/` の中で実行する
