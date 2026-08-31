@@ -6,7 +6,7 @@ npm install -g pnpm
 
 # クローン
 git clone <リポジトリURL>
-cd posse-portal
+cd graduation-project/posse-portal
 
 # 依存関係をインストール
 pnpm install
