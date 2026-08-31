@@ -93,8 +93,11 @@
   .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
   .scroll-area {
-    display: flex; flex-direction: column; gap: 16px;
-    padding: 24px;
+    display: flex; flex-direction: column; gap: 23px;
+    padding-top: 23px;
+    padding-left: 40px;
+    padding-right: 40px;
+    padding-bottom: 40px;
     width: 100%;
   }
 
@@ -116,18 +119,6 @@
   }
   .urgent-banner .banner-content .icon { width: 18px; height: 18px; flex-shrink: 0; color: #0071bc; }
   .urgent-banner p { font-weight: 600; font-size: 17px; color: #00558d; line-height: 1.4; }
-
-  /* Search bar */
-  .search-bar {
-    display: flex; align-items: center; gap: 10px;
-    background: #fff;
-    border: 1px solid #e5e8ea;
-    border-radius: 22px;
-    height: 44px;
-    padding: 0 16px;
-  }
-  .search-bar .icon { width: 16px; height: 16px; color: #8a8a8a; flex-shrink: 0; }
-  .search-bar span { color: #8a8a8a; font-size: 17px; flex: 1; }
 
   /* ===== Shared card + section-title-row (used by both タスク & お知らせ) ===== */
   .card-section {
@@ -296,12 +287,6 @@
           <span class="icon">⚠️</span>
           <p>【重要なお知らせ】今日のMUはテスト期間のためお休みです。</p>
         </div>
-      </div>
-
-      <!-- Search bar -->
-      <div class="search-bar">
-        <span class="icon">🔍</span>
-        <span>検索</span>
       </div>
 
       <!-- Tasks section -->
