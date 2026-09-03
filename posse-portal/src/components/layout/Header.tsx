@@ -5,7 +5,7 @@ type HeaderProps = {
 
 function Header() {
   return (
-    <header className="text-md sticky top-0 z-50 flex h-15 items-center justify-end gap-3 bg-[#0071bc] pr-4 text-white">
+    <header className="text-md sticky top-0 z-50 flex h-15 items-center justify-end gap-3 bg-[#0071bc] pr-4 py-1 text-white">
       <div>佐藤 大介</div>
       <button
         type="button"
