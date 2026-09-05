@@ -22,7 +22,6 @@
     border-right: 1px solid #e5e8ea;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     padding: 24px 16px;
     flex-shrink: 0;
   }
@@ -36,7 +35,7 @@
     color: #fff; font-weight: 800; font-size: 20px;
   }
   .logo-text { font-weight: 700; font-size: 24px; color: #2b2b2b; }
-
+ 
   .nav-menu { display: flex; flex-direction: column; gap: 8px; width: 100%; }
   .menu-item {
     display: flex; align-items: center; gap: 12px;
@@ -47,172 +46,256 @@
     font-weight: 500;
     font-size: 17px;
     cursor: pointer;
+    transition: background 0.15s ease;
   }
+  .menu-item:hover { background: #f0f3f5; }
   .menu-item.active { background: #e5f2fa; color: #0071bc; font-weight: 600; }
-  .menu-item .icon { width: 18px; height: 18px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .menu-item.active:hover { background: #d9edf9; }
+  .menu-item .icon { width: 22px; height: 22px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .menu-icon { width: 22px; height: 22px; object-fit: contain; display: block; flex-shrink: 0;opacity: 0.7; }
   .menu-item .label { flex: 1; }
   .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff5c5c; flex-shrink: 0; }
-
+ 
+  .toggle-arrow {
+    font-size: 17px; line-height: 1; color: #8a8a8a; flex-shrink: 0; width: 18px; text-align: center;
+    user-select: none;
+  }
+  .menu-item.active .toggle-arrow { color: #0071bc; }
+ 
   .menu-group { display: flex; flex-direction: column; gap: 4px; width: 100%; }
-  .sub-menu-list { display: flex; flex-direction: column; gap: 4px; padding-left: 24px; width: 100%; }
-  .sub-menu-item {
-    display: flex; align-items: center; gap: 8px;
-    padding: 8px 12px;
-    border-radius: 6px;
-    font-size: 16px;
-    color: #2b2b2b;
-    cursor: pointer;
-  }
-  .sub-menu-item span.name { flex: 1; }
 
-  .sidebar-bottom { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-  .sidebar-bottom .menu-item.logout { color: #8a8a8a; }
+/* ===== Main ===== */
+.main-container { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+ 
+ .header {
+   height: 64px;
+   background: #0071bc;
+   border-bottom: 1px solid #e5e8ea;
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   padding: 0 32px;
+   flex-shrink: 0;
+ }
+ .header-left { font-weight: 600; font-size: 20px; color: #fff; }
+ .header-right { display: flex; align-items: center; gap: 12px; }
+ .header-right .user-name { font-weight: 500; font-size: 17px; color: #fff; }
+ .avatar {
+   width: 36px; height: 36px; border-radius: 18px; overflow: hidden;
+   background: #d9d9d9;
+ }
+ .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-  .icon svg { width: 100%; height: 100%; }
+ .scroll-area {
+   display: flex; flex-direction: column; gap: 23px;
+   padding-top: 23px;
+   padding-left: 40px;
+   padding-right: 40px;
+   padding-bottom: 40px;
+   width: 100%;
+ }
 
-  /* ===== Main ===== */
-  .main-container { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+ /* Urgent banner */
+ .urgent-banner {
+   display: flex;
+   align-items: stretch;
+   background: #fff;
+   border: 1px solid #e5e8ea;
+   border-radius: 8px;
+   box-shadow: 0 3px 2.5px rgba(0,0,0,0.1);
+   overflow: hidden;
+ }
+ .urgent-banner .accent-bar { width: 6px; background: #0071bc; flex-shrink: 0; }
+ .urgent-banner .banner-content {
+   display: flex; align-items: center; gap: 15px;
+   padding: 22px 16px;
+   flex: 1;
+ }
+ .urgent-banner .banner-content .icon { width: 18px; height: 18px; flex-shrink: 0; color: #0071bc; }
+ .urgent-banner p { font-weight: 600; font-size: 17px; color: #00558d; line-height: 1.4; }
 
-  .header {
-    height: 64px;
-    background: #0071bc;
-    border-bottom: 1px solid #e5e8ea;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 32px;
-    flex-shrink: 0;
-  }
-  .header-left { font-weight: 600; font-size: 20px; color: #fff; }
-  .header-right { display: flex; align-items: center; gap: 12px; }
-  .header-right .user-name { font-weight: 500; font-size: 17px; color: #fff; }
-  .avatar {
-    width: 36px; height: 36px; border-radius: 18px; overflow: hidden;
-    background: #d9d9d9;
-  }
-  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+ /* ===== Shared card + section-title-row (used by both タスク & お知らせ) ===== */
+ .card-section {
+   background: #fff;
+   border: 1px solid #e5e8ea;
+   border-radius: 12px;
+   box-shadow: 0 3px 2.5px rgba(0,0,0,0.1);
+   padding: 25px;
+   display: flex; flex-direction: column; gap: 22px;
+ }
+ .section-title-row { display: flex; align-items: center; justify-content: space-between; }
+ .section-title-row h2 { font-weight: 700; font-size: 20px; color: #2b2b2b; }
+ .section-title-row a { font-weight: 600; font-size: 16px; color: #0071bc; flex-shrink: 0; }
 
-  .scroll-area {
-    display: flex; flex-direction: column; gap: 23px;
-    padding-top: 23px;
-    padding-left: 40px;
-    padding-right: 40px;
-    padding-bottom: 40px;
-    width: 100%;
-  }
+ /* Tasks list (line-separated, not a table) */
+ .tasks-list { display: flex; flex-direction: column; }
+ .task-row {
+   display: flex; align-items: center; gap: 12px;
+   padding: 12px 0;
+   border-bottom: 1px solid #e5e8ea;
+   cursor: pointer;
+   transition: background 0.15s ease;
+ }
+ .task-row:hover { background: #fafbfd; }
+ .tasks-list .task-row:last-child { border-bottom: none; padding-bottom: 0; }
+ .task-row .col-marker { width: 16px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+ .task-row .col-marker .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff5c5c; }
+ .task-row .col-name { flex: 1; font-size: 17px; color: #2b2b2b; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ .task-row .col-name.bold { font-weight: 600; }
+ .task-row .col-name.regular { font-weight: 400; }
+ .task-row .col-status { width: 120px; flex-shrink: 0; }
+ .task-row .col-due { width: 160px; flex-shrink: 0; font-weight: 600; font-size: 16px; text-align: center; }
 
-  /* Urgent banner */
-  .urgent-banner {
-    display: flex;
-    align-items: stretch;
-    background: #fff;
-    border: 1px solid #e5e8ea;
-    border-radius: 8px;
-    box-shadow: 0 3px 2.5px rgba(0,0,0,0.1);
-    overflow: hidden;
-  }
-  .urgent-banner .accent-bar { width: 6px; background: #0071bc; flex-shrink: 0; }
-  .urgent-banner .banner-content {
-    display: flex; align-items: center; gap: 15px;
-    padding: 22px 16px;
-    flex: 1;
-  }
-  .urgent-banner .banner-content .icon { width: 18px; height: 18px; flex-shrink: 0; color: #0071bc; }
-  .urgent-banner p { font-weight: 600; font-size: 17px; color: #00558d; line-height: 1.4; }
+ .status-badge {
+   display: inline-flex;
+   padding: 4px 10px;
+   border-radius: 12px;
+   font-weight: 600;
+   font-size: 14px;
+   white-space: nowrap;
+ }
+ .status-badge.not-started { background: #fff0f0; color: #ff5c5c; }
+ .status-badge.submitted { background: #eaf7ee; color: #2e7d32; }
 
-  /* ===== Shared card + section-title-row (used by both タスク & お知らせ) ===== */
-  .card-section {
-    background: #fff;
-    border: 1px solid #e5e8ea;
-    border-radius: 12px;
-    box-shadow: 0 3px 2.5px rgba(0,0,0,0.1);
-    padding: 16px;
-    display: flex; flex-direction: column; gap: 12px;
-  }
-  .section-title-row { display: flex; align-items: center; justify-content: space-between; }
-  .section-title-row h2 { font-weight: 700; font-size: 20px; color: #2b2b2b; }
-  .section-title-row a { font-weight: 600; font-size: 16px; color: #0071bc; flex-shrink: 0; }
+ .btn-submit-task {
+   background: #0071bc; border: none; border-radius: 6px; padding: 10px 24px;
+   font-weight: 700; font-size: 15px; color: #fff; cursor: pointer;
+ }
+ .btn-submit-task:hover { background: #005c99; }
+ .task-due-row { display: flex; align-items: center; gap: 10px; font-size: 15px; color: #2b2b2b; }
 
-  /* Tasks list (line-separated, not a table) */
-  .tasks-list { display: flex; flex-direction: column; }
-  .task-row {
-    display: flex; align-items: center; gap: 12px;
-    padding: 12px 0;
-    border-bottom: 1px solid #e5e8ea;
-  }
-  .tasks-list .task-row:last-child { border-bottom: none; padding-bottom: 0; }
-  .task-row .col-marker { width: 16px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-  .task-row .col-marker .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff5c5c; }
-  .task-row .col-name { flex: 1; font-size: 17px; color: #2b2b2b; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .task-row .col-name.bold { font-weight: 600; }
-  .task-row .col-name.regular { font-weight: 400; }
-  .task-row .col-status { width: 120px; flex-shrink: 0; }
-  .task-row .col-due { width: 160px; flex-shrink: 0; font-weight: 600; font-size: 16px; text-align: center; }
+ .due-red { color: #ff5c5c; }
+ .due-gray { color: #8a8a8a; }
 
-  .status-badge {
-    display: inline-flex;
-    padding: 4px 10px;
-    border-radius: 12px;
-    font-weight: 600;
-    font-size: 14px;
-    white-space: nowrap;
-  }
-  .status-badge.not-started { background: #fff0f0; color: #ff5c5c; }
-  .status-badge.in-progress { background: #fff9e6; color: #d99b00; }
+ /* ===== Notices (unified card, highlighted category blocks) ===== */
+ .category-block {
+   display: flex; flex-direction: column; gap: 20px;
+   padding: 20px 0;
+   border-bottom: 1px solid #e5e8ea;
+ }
+ .notices-list .category-block:first-child { padding-top: 0; }
+ .notices-list .category-block:last-child { border-bottom: none; padding-bottom: 0; }
 
-  .due-red { color: #ff5c5c; }
-  .due-gray { color: #8a8a8a; }
+ .category-header-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+ .category-title {
+   font-weight: 700; font-size: 16px; color: #2b2b2b;
+   padding-left: 10px;
+   border-left: 4px solid transparent;
+ }
+ .category-header-row a { font-weight: 600; font-size: 14px; color: #0071bc; flex-shrink: 0; }
 
-  /* ===== Notices (unified card, highlighted category blocks) ===== */
-  .category-block {
-    display: flex; flex-direction: column; gap: 12px;
-    padding: 20px 0;
-    border-bottom: 1px solid #e5e8ea;
-  }
-  .notices-list .category-block:first-child { padding-top: 0; }
-  .notices-list .category-block:last-child { border-bottom: none; padding-bottom: 0; }
+ .feed-items { display: flex; flex-direction: column; gap: 10px; }
+ .feed-row { display: flex; flex-direction: column; gap: 4px; }
+ .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+ .card-tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+ .hashtag {
+   display: inline-flex;
+   padding: 2px 8px;
+   border-radius: 4px;
+   font-weight: 500;
+   font-size: 13px;
+   white-space: nowrap;
+ }
+ .card-top .feed-title { font-weight: 600; font-size: 17px; color: #2b2b2b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+ .card-top .feed-title:hover { text-decoration: underline; color: #0071bc; }
+ .feed-time { font-weight: 400; font-size: 14px; color: #8a8a8a; white-space: nowrap; }
+ .feed-desc {
+   font-weight: 400; font-size: 16px; color: #8a8a8a; line-height: 1.4;
+   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+ }
 
-  .category-header-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .category-title {
-    font-weight: 700; font-size: 16px; color: #2b2b2b;
-    padding-left: 10px;
-    border-left: 4px solid transparent;
-  }
-  .category-header-row a { font-weight: 600; font-size: 14px; color: #0071bc; flex-shrink: 0; }
+ /* Category highlight colors: left bar + faint title tint, aligned with hashtag colors */
+ .category-block.cat-mention .category-title { color: #0071bc; border-left-color: #0071bc; }
+ .category-block.cat-all     .category-title { color: #0071bc; border-left-color: #0071bc; }
+ .category-block.cat-term    .category-title { color: #0071bc; border-left-color: #0071bc; }
+ .category-block.cat-class   .category-title { color: #0071bc; border-left-color: #0071bc; }
 
-  .feed-items { display: flex; flex-direction: column; gap: 10px; }
-  .feed-row { display: flex; flex-direction: column; gap: 4px; }
-  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .card-tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
-  .hashtag {
-    display: inline-flex;
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-weight: 500;
-    font-size: 13px;
-    white-space: nowrap;
-  }
-  .card-top .feed-title { font-weight: 600; font-size: 17px; color: #2b2b2b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .feed-time { font-weight: 400; font-size: 14px; color: #8a8a8a; white-space: nowrap; }
-  .feed-desc {
-    font-weight: 400; font-size: 16px; color: #8a8a8a; line-height: 1.4;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
+ /* Tag color variants */
+ .tag-mu { background: #e6f4fb; color: #0b6b8a; }
+ .tag-nechu { background: #eaf7ee; color: #2e7d32; }
+ .tag-all { background: #f3f4f6; color: #4b5563; }
+ .tag-deadline { background: #fee2e2; color: #b91c1c; }
+ .tag-class { background: #ede9fe; color: #6d28d9; }
 
-  /* Category highlight colors: left bar + faint title tint, aligned with hashtag colors */
-  .category-block.cat-mention .category-title { color: #0071bc; border-left-color: #0071bc; }
-  .category-block.cat-all     .category-title { color: #4b5563; border-left-color: #4b5563; }
-  .category-block.cat-term    .category-title { color: #2e7d32; border-left-color: #2e7d32; }
-  .category-block.cat-class   .category-title { color: #6d28d9; border-left-color: #6d28d9; }
+ .role-badge { display: inline-flex; padding: 2px 8px; border-radius: 10px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+ .role-master { background: #fef3c7; color: #92400e; }
+ .role-sabari { background: #e0f2fe; color: #075985; }
 
-  /* Tag color variants */
-  .tag-mu { background: #e6f4fb; color: #0b6b8a; }
-  .tag-nechu { background: #eaf7ee; color: #2e7d32; }
-  .tag-all { background: #f3f4f6; color: #4b5563; }
-  .tag-deadline { background: #fee2e2; color: #b91c1c; }
-  .tag-class { background: #ede9fe; color: #6d28d9; }
-</style>
+ /* ===== Notice detail modal (large, spacious) ===== */
+ .modal-overlay {
+   position: fixed; inset: 0; background: rgba(20,20,25,0.55);
+   display: none; align-items: center; justify-content: center; z-index: 200; padding: 40px;
+ }
+ .modal-box {
+   background: #fff; border-radius: 16px;
+   width: calc(100vw - 520px); /* 左右あわせてサイドバー幅(260px)相当の余白を確保 */
+   max-width: 980px; min-width: 480px;
+   max-height: 85vh; display: flex; flex-direction: column;
+   box-shadow: 0 24px 70px rgba(0,0,0,0.32); overflow: hidden;
+ }
+ .modal-header {
+   display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+   padding: 26px 32px; border-bottom: 1px solid #e5e8ea; flex-shrink: 0;
+ }
+ .modal-header-title { font-weight: 700; font-size: 21px; color: #2b2b2b; line-height: 1.4; }
+ .modal-close-btn { background: none; border: none; font-size: 22px; color: #8a8a8a; cursor: pointer; line-height: 1; padding: 4px; flex-shrink: 0; }
+ .modal-close-btn:hover { color: #2b2b2b; }
+
+ .modal-scroll { overflow-y: auto; padding: 24px 32px 32px; display: flex; flex-direction: column; gap: 20px; }
+
+ .modal-meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+ .scope-label { font-size: 13px; color: #6b7280; }
+ .modal-sender-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; color: #2b2b2b; }
+ .modal-sender-row .sender-name { font-weight: 700; }
+ .modal-time { font-size: 13px; color: #8a8a8a; }
+
+ .modal-body-text { font-size: 15px; color: #2b2b2b; line-height: 1.9; white-space: pre-line; word-break: break-word; }
+ .modal-body-text a { color: #0071bc; text-decoration: underline; }
+
+ .attachment-card {
+   background: #f7f9fa; border: 1px solid #e5e8ea; border-radius: 10px; padding: 12px 16px;
+   display: flex; flex-direction: column; gap: 8px;
+ }
+ .attachment-card .attach-label { font-weight: 700; font-size: 13px; color: #8a8a8a; }
+ .attachment-row { display: flex; align-items: center; gap: 8px; }
+ .attachment-row .file-icon { font-size: 16px; flex-shrink: 0; }
+ .attachment-row a { color: #0071bc; font-weight: 600; font-size: 15px; text-decoration: underline; }
+
+ .task-card {
+   background: #f7f9fa; border: 1px solid #e5e8ea; border-radius: 10px; padding: 16px 18px;
+   display: flex; flex-direction: column; gap: 10px;
+ }
+ .task-card-header { display: flex; align-items: center; gap: 8px; }
+ .task-card-header .task-icon { font-size: 16px; }
+ .task-card-header .task-label { font-weight: 700; font-size: 13px; color: #8a8a8a; }
+ .task-card-name { font-weight: 700; font-size: 17px; color: #2b2b2b; }
+ .task-card-row { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #6b7280; flex-wrap: wrap; }
+ .required-chip { display: inline-flex; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; }
+ .required-chip.required { background: #fff0f0; color: #ff5c5c; }
+ .required-chip.optional { background: #f3f4f6; color: #4b5563; }
+ .task-form-link { color: #0071bc; font-weight: 600; font-size: 14px; text-decoration: underline; cursor: pointer; width: fit-content; }
+ .task-card-footer { display: flex; justify-content: flex-end; }
+ .btn-goto-task {
+   background: #0071bc; border: none; border-radius: 6px; padding: 8px 18px;
+   font-weight: 700; font-size: 14px; color: #fff; cursor: pointer;
+ }
+ .btn-goto-task:hover { background: #005c99; }
+
+ .modal-footer { padding: 18px 32px; border-top: 1px solid #e5e8ea; display: flex; justify-content: flex-end; flex-shrink: 0; }
+ .btn-modal-close {
+   background: #fff; border: 1px solid #e5e8ea; border-radius: 6px; padding: 10px 26px;
+   font-weight: 600; font-size: 15px; color: #2b2b2b; cursor: pointer;
+ }
+ .btn-modal-close:hover { background: #f0f3f5; }
+
+ .toast {
+   position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+   background: #2b2b2b; color: #fff; padding: 12px 24px; border-radius: 8px;
+   font-size: 15px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+   display: none; z-index: 300;
+ }</style>
 </head>
+
 <body>
 
   <!-- ===== Sidebar ===== -->
@@ -222,47 +305,29 @@
         <div class="logo-icon">P</div>
         <div class="logo-text">POSSE Hub</div>
       </div>
-
       <nav class="nav-menu">
         <a class="menu-item active" href="../home/index.html">
-          <span class="icon">🏠</span>
+          <span class="icon"><img class="menu-icon" src="../icon/home.icon.png" alt=""></span>
           <span class="label">ホーム</span>
         </a>
-        <a class="menu-item">
-          <span class="icon">✅</span>
-          <span class="label">タスク</span>
+        <a class="menu-item" href="../Task/index.html">
+          <span class="icon"><img class="menu-icon" src="../icon/task.icon.png" alt=""></span>
+          <span class="label">タスク一覧</span>
           <span class="dot"></span>
         </a>
-        <div class="menu-group">
-          <a class="menu-item" href="../Group/index.html">
-            <span class="icon">👥</span>
-            <span class="label">グループ</span>
-          </a>
-          <div class="sub-menu-list">
-            <a class="sub-menu-item" href="../GroupDetail/index.html">
-              <span class="name">熱中_③MU</span>
-              <span class="dot"></span>
-            </a>
-            <a class="sub-menu-item">
-              <span class="name">卒業制作</span>
-            </a>
-            <a class="sub-menu-item">
-              <span class="name">サバリ</span>
-            </a>
-          </div>
-        </div>
+        <a class="menu-item" href="../Notifications/index.html">
+          <span class="icon"><img class="menu-icon" src="../icon/notification.icon.png" alt=""></span>
+          <span class="label">お知らせ一覧</span>
+        </a>
+        <a class="menu-item" href="../Group/index.html">
+          <span class="icon"><img class="menu-icon" src="../icon/group.icon.png" alt=""></span>
+          <span class="label">グループ</span>
+        </a>
+        <a class="menu-item" href="../Outbox/index.html">
+          <span class="icon"><img class="menu-icon" src="../icon/outbox.icon.png" alt=""></span>
+          <span class="label">情報発信</span>
+        </a>
       </nav>
-    </div>
-
-    <div class="sidebar-bottom">
-      <a class="menu-item">
-        <span class="icon">⚙️</span>
-        <span class="label">設定</span>
-      </a>
-      <a class="menu-item logout">
-        <span class="icon">↩️</span>
-        <span class="label">ログアウト</span>
-      </a>
     </div>
   </aside>
 
@@ -289,150 +354,455 @@
         </div>
       </div>
 
-      <!-- Tasks section -->
-      <section class="card-section">
-        <div class="section-title-row">
-          <h2>未提出タスク一覧</h2>
-          <a href="https://example.com/tasks" target="_blank">すべてのタスクを見る</a>
+     <!-- Tasks section -->
+     <section class="card-section">
+      <div class="section-title-row">
+        <h2>未提出タスク一覧</h2>
+        <a href="https://example.com/tasks" target="_blank">すべてのタスクを見る</a>
+      </div>
+
+      <div class="tasks-list" id="tasks-list"></div>
+    </section>
+
+    <!-- Notices -->
+    <section class="card-section">
+      <div class="section-title-row">
+        <h2>お知らせ</h2>
+      </div>
+
+      <div class="notices-list">
+
+        <div class="category-block cat-mention">
+          <div class="category-header-row">
+            <span class="category-title">自分宛のメンション</span>
+            <a href="../Notifications/index.html">すべて見る →</a>
+          </div>
+          <div class="feed-items">
+            <div class="feed-row">
+              <div class="card-top">
+                <div class="card-tags">
+                  <span class="hashtag tag-all">#全体</span>
+                  <span class="feed-title" onclick="openNoticeModal('n1')">【大至急】夏ハッカソンの参加費の振り込みをお願いします</span>
+                </div>
+                <span class="feed-time">10:24</span>
+              </div>
+            </div>
+            <div class="feed-row">
+              <div class="card-top">
+                <div class="card-tags">
+                  <span class="hashtag tag-mu">#MU</span>
+                  <span class="feed-title" onclick="openNoticeModal('n2')">MUの欠席回数について
+                  </span>
+                </div>
+                <span class="feed-time">昨日</span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div class="tasks-list">
-          <div class="task-row">
-            <div class="col-marker"></div>
-            <div class="col-name bold">JOB交流会</div>
-            <div class="col-status"><span class="status-badge not-started">未着手</span></div>
-            <div class="col-due due-red">8月25日（火） 12:00</div>
+        <div class="category-block cat-all">
+          <div class="category-header-row">
+            <span class="category-title">POSSE生全体向け</span>
+            <a href="../Notifications/index.html">すべて見る →</a>
           </div>
-
-          <div class="task-row">
-            <div class="col-marker"></div>
-            <div class="col-name bold">夏ハッカソン　参加費振り込み</div>
-            <div class="col-status"><span class="status-badge not-started">未着手</span></div>
-            <div class="col-due due-red">8月23日（日） 23:59</div>
-          </div>
-
-          <div class="task-row">
-            <div class="col-marker"><span class="dot"></span></div>
-            <div class="col-name regular">9/7MUライトニングトーク　スライド作成</div>
-            <div class="col-status"><span class="status-badge in-progress">進行中</span></div>
-            <div class="col-due due-gray">9月7日(月)</div>
+          <div class="feed-items">
+            <div class="feed-row">
+              <div class="card-top">
+                <div class="card-tags">
+                  <span class="hashtag tag-all">#全体</span>
+                  <span class="feed-title" onclick="openNoticeModal('n3')">夏ハ参加費振込依頼</span>
+                </div>
+                <span class="feed-time">8月10日</span>
+              </div>
+            </div>
+            <div class="feed-row">
+              <div class="card-top">
+                <div class="card-tags">
+                  <span class="hashtag tag-deadline">#締切</span>
+                  <span class="feed-title" onclick="openNoticeModal('n4')">POSSEフェス 出欠フォームの回答をお願いします！🚨締切：7月19日（日）23:59🚨</span>
+                </div>
+                <span class="feed-time">7月7日</span>
+              </div>
+            </div>
           </div>
         </div>
-      </section>
 
-      <!-- Notices -->
-      <section class="card-section">
-        <div class="section-title-row">
-          <h2>お知らせ</h2>
+        <div class="category-block cat-term">
+          <div class="category-header-row">
+            <span class="category-title">所属ターム（熱中ターム）</span>
+            <a href="../Notifications/index.html">すべて見る →</a>
+          </div>
+          <div class="feed-items">
+            <div class="feed-row">
+              <div class="card-top">
+                <div class="card-tags">
+                  <span class="hashtag tag-nechu">#熱中ターム</span>
+                  <span class="feed-title" onclick="openNoticeModal('n5')">POSSE道場からのお知らせ🥋</span>
+                </div>
+                <span class="feed-time">8月10日</span>
+              </div>
+            </div>
+            <div class="feed-row">
+              <div class="card-top">
+                <div class="card-tags">
+                  <span class="hashtag tag-nechu">#熱中ターム</span>
+                  <span class="feed-title" onclick="openNoticeModal('n6')">JOB交流会のお知らせ</span>
+                </div>
+                <span class="feed-time">8月18日</span>
+              </div>
+            </div>
+            <div class="feed-row">
+              <div class="card-top">
+                <div class="card-tags">
+                  <span class="hashtag tag-nechu">#熱中ターム</span>
+                  <span class="feed-title" onclick="openNoticeModal('n8')">【夏デラ集金のお知らせ】</span>
+                </div>
+                <span class="feed-time">8月28日</span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div class="notices-list">
-
-          <div class="category-block cat-mention">
-            <div class="category-header-row">
-              <span class="category-title">自分宛のメンション</span>
-              <a href="../Notifications/index.html">すべて見る →</a>
-            </div>
-            <div class="feed-items">
-              <div class="feed-row">
-                <div class="card-top">
-                  <div class="card-tags">
-                    <span class="hashtag tag-all">#全体</span>
-                    <span class="feed-title">【大至急】夏ハッカソンの参加費の振り込みをお願いします</span>
-                  </div>
-                  <span class="feed-time">10:24</span>
+        <div class="category-block cat-class">
+          <div class="category-header-row">
+            <span class="category-title">所属クラス（POSSE③）</span>
+            <a href="../Notifications/index.html">すべて見る →</a>
+          </div>
+          <div class="feed-items">
+            <div class="feed-row">
+              <div class="card-top">
+                <div class="card-tags">
+                  <span class="hashtag tag-class">#POSSE③</span>
+                  <span class="feed-title" onclick="openNoticeModal('n7')">【8/31】夏のDX　直前リマインド🌻</span>
                 </div>
-              </div>
-              <div class="feed-row">
-                <div class="card-top">
-                  <div class="card-tags">
-                    <span class="hashtag tag-mu">#MU</span>
-                    <span class="feed-title">MUの欠席回数について
-                    </span>
-                  </div>
-                  <span class="feed-time">昨日</span>
-                </div>
+                <span class="feed-time">10月22日</span>
               </div>
             </div>
           </div>
-
-          <div class="category-block cat-all">
-            <div class="category-header-row">
-              <span class="category-title">POSSE生全体向け</span>
-              <a href="../Notifications/index.html">すべて見る →</a>
-            </div>
-            <div class="feed-items">
-              <div class="feed-row">
-                <div class="card-top">
-                  <div class="card-tags">
-                    <span class="hashtag tag-all">#全体</span>
-                    <span class="feed-title">夏ハ参加費振込依頼</span>
-                  </div>
-                  <span class="feed-time">8月10日</span>
-                </div>
-              </div>
-              <div class="feed-row">
-                <div class="card-top">
-                  <div class="card-tags">
-                    <span class="hashtag tag-deadline">#締切</span>
-                    <span class="feed-title">POSSEフェス 出欠フォームの回答をお願いします！🚨締切：7月19日（日）23:59🚨</span>
-                  </div>
-                  <span class="feed-time">7月7日</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="category-block cat-term">
-            <div class="category-header-row">
-              <span class="category-title">所属ターム（熱中ターム）</span>
-              <a href="../Notifications/index.html">すべて見る →</a>
-            </div>
-            <div class="feed-items">
-              <div class="feed-row">
-                <div class="card-top">
-                  <div class="card-tags">
-                    <span class="hashtag tag-nechu">#熱中ターム</span>
-                    <span class="feed-title">POSSE道場からのお知らせ🥋</span>
-                  </div>
-                  <span class="feed-time">8月10日</span>
-                </div>
-              </div>
-              <div class="feed-row">
-                <div class="card-top">
-                  <div class="card-tags">
-                    <span class="hashtag tag-nechu">#熱中ターム</span>
-                    <span class="feed-title">JOB交流会のお知らせ</span>
-                  </div>
-                  <span class="feed-time">8月18日</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="category-block cat-class">
-            <div class="category-header-row">
-              <span class="category-title">所属クラス（POSSE③）</span>
-              <a href="../Notifications/index.html">すべて見る →</a>
-            </div>
-            <div class="feed-items">
-              <div class="feed-row">
-                <div class="card-top">
-                  <div class="card-tags">
-                    <span class="hashtag tag-class">#POSSE③</span>
-                    <span class="feed-title">【8/31】夏のDX　直前リマインド🌻</span>
-                  </div>
-                  <span class="feed-time">10月22日</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
         </div>
-      </section>
 
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- ===== Task Detail Modal ===== -->
+<div class="modal-overlay" id="task-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-header-title" id="task-modal-title"></div>
+      <button class="modal-close-btn" onclick="closeTaskModal()">✕</button>
+    </div>
+    <div class="modal-scroll">
+      <div class="modal-meta-row">
+        <span class="hashtag" id="task-modal-tag"></span>
+        <span class="scope-label" id="task-modal-scope"></span>
+      </div>
+      <div class="modal-sender-row">
+        <span class="role-badge" id="task-modal-role-badge"></span>
+        <span class="sender-name" id="task-modal-sender"></span>
+      </div>
+      <div class="modal-body-text" id="task-modal-body"></div>
+      <div id="task-modal-attachment-wrap"></div>
+      <div class="task-card">
+        <div class="task-due-row">
+          <span id="task-modal-due"></span>
+          <span class="required-chip required" id="task-modal-required">必須</span>
+        </div>
+        <div id="task-modal-form-link-wrap"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal-close" onclick="closeTaskModal()">閉じる</button>
+      <button class="btn-submit-task" id="task-modal-submit-btn" style="margin-left:12px;">提出済みにする</button>
     </div>
   </div>
+</div>
+
+<!-- ===== Notice Detail Modal ===== -->
+<div class="modal-overlay" id="notice-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-header-title" id="modal-title"></div>
+      <button class="modal-close-btn" onclick="closeNoticeModal()">✕</button>
+    </div>
+    <div class="modal-scroll">
+      <div class="modal-meta-row">
+        <span class="hashtag" id="modal-tag"></span>
+        <span class="scope-label" id="modal-scope"></span>
+      </div>
+      <div class="modal-sender-row">
+        <span class="role-badge" id="modal-role-badge"></span>
+        <span class="sender-name" id="modal-sender"></span>
+        <span class="modal-time" id="modal-time"></span>
+      </div>
+      <div class="modal-body-text" id="modal-body"></div>
+      <div id="modal-attachment-wrap"></div>
+      <div id="modal-task-wrap"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal-close" onclick="closeNoticeModal()">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>      </section>
+
+<script>
+  /* ===== Notice data ===== */
+  const noticesData = [
+    {
+      id: 'n1', tag: '#全体', tagClass: 'tag-all', scope: '所属先：POSSE生全体',
+      title: '【大至急】夏ハッカソンの参加費の振り込みをお願いします',
+      body: '夏ハッカソンの参加費（3,000円）の振り込み期限が明日までとなっています。\n\nまだお振り込みがお済みでない方は、指定口座へのお振込みをお願いします。振込確認が取れ次第、参加証をお送りします。',
+      time: '今日 10:24', senderName: '運営 事務局', senderRole: 'マスター', senderRoleClass: 'role-master',
+      attachments: [],
+      task: { name: '夏ハッカソン　参加費振り込み', due: '8月23日（日） 23:59', required: true, formLink: '' }
+    },
+    {
+      id: 'n2', tag: '#MU', tagClass: 'tag-mu', scope: '所属先：熱中_③MU（グループ）',
+      title: 'MUの欠席回数について',
+      body: '今期のMU欠席回数が規定の回数に近づいています。今後の出席状況について気になる点があれば、メンターまでご相談ください。',
+      time: '昨日', senderName: '高橋 陽子', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
+      attachments: [], task: null
+    },
+    {
+      id: 'n3', tag: '#全体', tagClass: 'tag-all', scope: '所属先：POSSE生全体',
+      title: '夏ハ参加費振込依頼',
+      body: '夏ハッカソンの参加費振込のご案内です。詳細は本文冒頭のお知らせと同一内容です。',
+      time: '8月10日', senderName: '運営 事務局', senderRole: 'マスター', senderRoleClass: 'role-master',
+      attachments: [],
+      task: { name: '夏ハッカソン　参加費振り込み', due: '8月23日（日） 23:59', required: true, formLink: '' }
+    },
+    {
+      id: 'n4', tag: '#締切', tagClass: 'tag-deadline', scope: '所属先：POSSE生全体',
+      title: 'POSSEフェス 出欠フォームの回答をお願いします！🚨締切：7月19日（日）23:59🚨',
+      body: '来月開催予定のPOSSEフェスについて、出欠フォームへのご回答をお願いします。\n\n未回答の方には個別にリマインドが届きます。フォームは下記URLからご回答ください。\nhttps://forms.gle/possefes-example',
+      time: '7月7日', senderName: '運営 事務局', senderRole: 'マスター', senderRoleClass: 'role-master',
+      attachments: [],
+      task: { name: 'POSSEフェス 出欠フォーム回答', due: '7月19日（日） 23:59', required: true, formLink: 'https://forms.gle/possefes-example' }
+    },
+    {
+      id: 'n5', tag: '#熱中ターム', tagClass: 'tag-nechu', scope: '所属先：熱中ターム',
+      title: 'POSSE道場からのお知らせ🥋',
+      body: '今週のPOSSE道場の開催内容が決定しました。参加希望の方は当日直接会場にお越しください。',
+      time: '8月10日', senderName: '佐藤 大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
+      attachments: [], task: null
+    },
+    {
+      id: 'n6', tag: '#熱中ターム', tagClass: 'tag-nechu', scope: '所属先：熱中ターム',
+      title: 'JOB交流会のお知らせ',
+      body: '企業の方をお招きしたJOB交流会を開催します。参加を希望する方は、期限までに参加登録をお願いします。',
+      time: '8月18日', senderName: '佐藤 大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
+      attachments: [],
+      task: { name: 'JOB交流会　参加登録', due: '8月25日（火） 12:00', required: true, formLink: 'https://forms.gle/job-example' }
+    },
+    {
+      id: 'n7', tag: '#POSSE③', tagClass: 'tag-class', scope: '所属先：POSSE③（クラス）',
+      title: '【8/31】夏のDX　直前リマインド🌻',
+      body: '8/31の夏のDXの開催が近づいてきました。持ち物・集合時間の詳細は前回のお知らせをご確認ください。',
+      time: '10月22日', senderName: '高橋 陽子', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
+      attachments: [], task: null
+    },
+    {
+      id: 'n8', tag: '#熱中ターム', tagClass: 'tag-nechu', scope: '所属先：熱中ターム（カルチャー局）',
+      title: '【夏デラ集金のお知らせ】',
+      body: '@All\n\n夜分遅くに失礼します(お願いします)\n\nカルチャー局からです‼️\n先日は夏デラにご参加来ていただきありがとうございました(顔文字)\n集金に関して連絡があります！\n\n\n◾️支払い対象者：夏デラ参加者\n※参加予定で当日欠席した方は支払いしなくて大丈夫です\n\n◾️支払い方法：PayPay\n@Kokono へ送金お願いします\n※現金がいいなど相談がある方はお気軽にカルチャー局までご連絡ください\n\n◾️支払い額：702円\n既に支払い済みの人も全員見てください‼️\n\n支払い金額に訂正があります！\nこちら側で加算していない費用があったためMUで告知した時と異なります。混乱させて申し訳ないです(お願いします)\n\nMUで告知→426円\n⚠️訂正後→702円\n\n※既に支払いしてくれた方は差額の276円追加でお支払いしていただきたいです！二度手間になって申し訳ない💦',
+      time: '8月28日', senderName: '山田 花子（カルチャー局）', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
+      attachments: [
+        { name: '夏デラ参加費　支払いガイド.pdf', url: '#' }
+      ],
+      task: { name: '夏デラ集金の支払い', due: '追って通知', required: true, formLink: '' }
+    }
+  ];
+ 
+  function linkify(text) {
+    return text.replace(/(https?:\/\/[^\s\n]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  }
+ 
+  function openNoticeModal(id) {
+    const n = noticesData.find(x => x.id === id);
+    if (!n) return;
+ 
+    document.getElementById('modal-title').textContent = n.title;
+    document.getElementById('modal-tag').textContent = n.tag;
+    document.getElementById('modal-tag').className = 'hashtag ' + n.tagClass;
+    document.getElementById('modal-scope').textContent = n.scope;
+    document.getElementById('modal-role-badge').textContent = n.senderRole;
+    document.getElementById('modal-role-badge').className = 'role-badge ' + n.senderRoleClass;
+    document.getElementById('modal-sender').textContent = n.senderName;
+    document.getElementById('modal-time').textContent = n.time + ' に受信';
+    document.getElementById('modal-body').innerHTML = linkify(n.body);
+ 
+    const attachWrap = document.getElementById('modal-attachment-wrap');
+    if (n.attachments && n.attachments.length > 0) {
+      attachWrap.innerHTML = `
+        <div class="attachment-card">
+          <span class="attach-label">添付ファイル</span>
+          ${n.attachments.map(a => `
+            <div class="attachment-row">
+              <span class="file-icon">📎</span>
+              <a href="${a.url}" target="_blank" rel="noopener">${a.name}</a>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } else {
+      attachWrap.innerHTML = '';
+    }
+ 
+    const taskWrap = document.getElementById('modal-task-wrap');
+    if (n.task) {
+      taskWrap.innerHTML = `
+        <div class="task-card">
+          <div class="task-card-header">
+            <span class="task-icon">📋</span>
+            <span class="task-label">添付タスク</span>
+          </div>
+          <div class="task-card-name">${n.task.name}</div>
+          <div class="task-card-row">
+            <span>提出期限: ${n.task.due}</span>
+            <span class="required-chip ${n.task.required ? 'required' : 'optional'}">${n.task.required ? '必須' : '任意'}</span>
+          </div>
+          ${n.task.formLink ? `<a class="task-form-link" href="${n.task.formLink}" target="_blank" rel="noopener">提出フォームを開く →</a>` : ''}
+          <div class="task-card-footer">
+            <button class="btn-goto-task" onclick="location.href='../Task/index.html'">タスク一覧で見る</button>
+          </div>
+        </div>
+      `;
+    } else {
+      taskWrap.innerHTML = '';
+    }
+ 
+    document.getElementById('notice-modal').style.display = 'flex';
+  }
+ 
+  function closeNoticeModal() {
+    document.getElementById('notice-modal').style.display = 'none';
+  }
+ 
+  document.getElementById('notice-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'notice-modal') closeNoticeModal();
+  });
+ 
+  /* ===== Task list (home widget) : only 未提出/提出済みの2ステータス ===== */
+  const tasksData = [
+    {
+      id: 't1', name: 'JOB交流会', tag: '#熱中ターム', tagClass: 'tag-nechu', scope: '所属先：熱中ターム',
+      senderName: '佐藤 大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
+      body: 'JOB交流会への参加希望を、期限までにフォームからご登録ください。当日は名刺代わりの自己紹介シートを1枚ご準備いただきます。',
+      due: '8月25日（火） 12:00', dueClass: 'due-red', required: true, formLink: 'https://forms.gle/job-example',
+      attachments: [], submitted: false
+    },
+    {
+      id: 't2', name: '夏ハッカソン　参加費振り込み', tag: '#全体', tagClass: 'tag-all', scope: '所属先：POSSE生全体',
+      senderName: '運営 事務局', senderRole: 'マスター', senderRoleClass: 'role-master',
+      body: '夏ハッカソンの参加費（3,000円）を指定口座へお振込みください。振込確認が取れ次第、参加証をお送りします。',
+      due: '8月23日（日） 23:59', dueClass: 'due-red', required: true, formLink: '',
+      attachments: [], submitted: false
+    },
+    {
+      id: 't3', name: '9/7MUライトニングトーク　スライド作成', tag: '#MU', tagClass: 'tag-mu', scope: '所属先：熱中_③MU（グループ）',
+      senderName: '佐藤 大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
+      body: 'ライトニングトーク発表用のスライドを期限までに作成し、指定フォルダへご提出ください。発表時間は1人5分の予定です。',
+      due: '9月7日(月)', dueClass: 'due-gray', required: true, formLink: '',
+      attachments: [], submitted: false
+    },
+    {
+      id: 't4', name: '夏デラ集金の支払い', tag: '#熱中ターム', tagClass: 'tag-nechu', scope: '所属先：熱中ターム（カルチャー局）',
+      senderName: '山田 花子（カルチャー局）', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
+      body: 'PayPayにて指定の送金先（@Kokono）へ702円をお支払いください。既にお支払い済みの方も、差額分のお支払いをお願いします。',
+      due: '追って通知', dueClass: 'due-gray', required: true, formLink: '',
+      attachments: [ { name: '夏デラ参加費　支払いガイド.pdf', url: '#' } ], submitted: false
+    }
+  ];
+ 
+  function renderTasks() {
+    const list = document.getElementById('tasks-list');
+    const visible = tasksData.filter(t => !t.submitted);
+    list.innerHTML = visible.map(t => `
+      <div class="task-row" onclick="openTaskModal('${t.id}')">
+        <div class="col-marker"><span class="dot"></span></div>
+        <div class="col-name bold">${t.name}</div>
+        <div class="col-status"><span class="status-badge not-started">未提出</span></div>
+        <div class="col-due ${t.dueClass}">${t.due}</div>
+      </div>
+    `).join('');
+  }
+ 
+  function openTaskModal(id) {
+    const t = tasksData.find(x => x.id === id);
+    if (!t) return;
+ 
+    document.getElementById('task-modal-title').textContent = t.name;
+    document.getElementById('task-modal-tag').textContent = t.tag;
+    document.getElementById('task-modal-tag').className = 'hashtag ' + t.tagClass;
+    document.getElementById('task-modal-scope').textContent = t.scope;
+    document.getElementById('task-modal-role-badge').textContent = t.senderRole;
+    document.getElementById('task-modal-role-badge').className = 'role-badge ' + t.senderRoleClass;
+    document.getElementById('task-modal-sender').textContent = t.senderName;
+    document.getElementById('task-modal-body').innerHTML = linkify(t.body);
+    document.getElementById('task-modal-due').textContent = '提出期限: ' + t.due;
+ 
+    const requiredChip = document.getElementById('task-modal-required');
+    requiredChip.textContent = t.required ? '必須' : '任意';
+    requiredChip.className = 'required-chip ' + (t.required ? 'required' : 'optional');
+ 
+    const attachWrap = document.getElementById('task-modal-attachment-wrap');
+    if (t.attachments && t.attachments.length > 0) {
+      attachWrap.innerHTML = `
+        <div class="attachment-card">
+          <span class="attach-label">添付ファイル</span>
+          ${t.attachments.map(a => `
+            <div class="attachment-row">
+              <span class="file-icon">📎</span>
+              <a href="${a.url}" target="_blank" rel="noopener">${a.name}</a>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } else {
+      attachWrap.innerHTML = '';
+    }
+ 
+    const formLinkWrap = document.getElementById('task-modal-form-link-wrap');
+    formLinkWrap.innerHTML = t.formLink
+      ? `<a class="task-form-link" href="${t.formLink}" target="_blank" rel="noopener">提出フォームを開く →</a>`
+      : `<span class="scope-label">このタスクにはフォームリンクがありません（提出方法は本文をご確認ください）</span>`;
+ 
+    const submitBtn = document.getElementById('task-modal-submit-btn');
+    submitBtn.onclick = () => markTaskSubmitted(t.id);
+ 
+    document.getElementById('task-modal').style.display = 'flex';
+  }
+ 
+  function closeTaskModal() {
+    document.getElementById('task-modal').style.display = 'none';
+  }
+ 
+  document.getElementById('task-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'task-modal') closeTaskModal();
+  });
+ 
+  function markTaskSubmitted(id) {
+    const t = tasksData.find(x => x.id === id);
+    if (t) t.submitted = true;
+    renderTasks();
+    closeTaskModal();
+    showToast('提出済みにしました');
+  }
+ 
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 2400);
+  }
+ 
+  renderTasks();
+</script>
 
 </body>
 </html>

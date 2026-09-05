@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POSSE Hub - お知らせ作成</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    background: #f7f9fa;
+    color: #2b2b2b;
+    display: flex;
+    min-height: 100vh;
+  }
+  a { text-decoration: none; color: inherit; }
+
+  /* ===== Sidebar ===== */
+  .sidebar {
+    width: 260px; background: #fff; border-right: 1px solid #e5e8ea;
+    display: flex; flex-direction: column; padding: 24px 16px; flex-shrink: 0;
+  }
+  .sidebar-top { display: flex; flex-direction: column; gap: 32px; }
+  .logo-section { display: flex; align-items: center; gap: 8px; padding-left: 8px; }
+  .logo-icon {
+    width: 28px; height: 28px; background: #0071bc; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 20px;
+  }
+  .logo-text { font-weight: 700; font-size: 24px; color: #2b2b2b; }
+  .nav-menu { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .menu-item {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px;
+    width: 100%; color: #2b2b2b; font-weight: 500; font-size: 17px; cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .menu-item:hover { background: #f0f3f5; }
+  .menu-item .icon { width: 22px; height: 22px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .menu-icon { width: 22px; height: 22px; object-fit: contain; display: block; flex-shrink: 0; }
+  .menu-item .label { flex: 1; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff5c5c; flex-shrink: 0; }
+  .toggle-arrow { font-size: 17px; line-height: 1; color: #8a8a8a; flex-shrink: 0; width: 18px; text-align: center; }
+  .menu-group { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+  .sub-menu-list {
+    display: flex; flex-direction: column; gap: 4px;
+    margin-left: 21px; padding-left: 15px; border-left: 2px solid #e5e8ea; width: calc(100% - 21px);
+  }
+  .sub-menu-item {
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 6px;
+    font-size: 16px; color: #2b2b2b; cursor: pointer; transition: background 0.15s ease;
+  }
+  .sub-menu-item:hover { background: #f0f3f5; }
+  .sub-menu-item span.name { flex: 1; }
+
+  /* ===== Main ===== */
+  .main-container { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .header {
+    height: 64px; background: #fff; border-bottom: 1px solid #e5e8ea;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 32px; flex-shrink: 0;
+  }
+  .header-left { font-weight: 600; font-size: 20px; color: #8a8a8a; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .header-right .user-name { font-weight: 500; font-size: 17px; color: #2b2b2b; }
+  .role-chip {
+    display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 10px;
+    font-size: 13px; font-weight: 700; background: #e0f2fe; color: #075985;
+  }
+  .avatar { width: 36px; height: 36px; border-radius: 18px; overflow: hidden; background: #d9d9d9; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .scroll-area { display: flex; flex-direction: column; gap: 20px; padding: 32px 40px; width: 100%;}
+
+  .archive-title { display: flex; flex-direction: column; gap: 4px; }
+  .archive-title .main-title { font-weight: 700; font-size: 24px; color: #2b2b2b; }
+  .archive-title .sub-title { font-weight: 400; font-size: 16px; color: #8a8a8a; }
+
+  /* ===== Tabs ===== */
+  .tab-bar { display: flex; gap: 4px; border-bottom: 1px solid #e5e8ea; width: 100%; }
+  .tab-btn {
+    background: none; border: none; font-family: inherit; font-weight: 600; font-size: 16px;
+    color: #8a8a8a; padding: 12px 20px; cursor: pointer; border-bottom: 2px solid transparent;
+  }
+  .tab-btn.active { color: #0071bc; border-bottom-color: #0071bc; }
+  .tab-panel { display: flex; flex-direction: column; gap: 20px; }
+
+  .card-section {
+    background: #fff; border: 1px solid #e5e8ea; border-radius: 12px;
+    box-shadow: 0 3px 2.5px rgba(0,0,0,0.1); padding: 24px;
+    display: flex; flex-direction: column; gap: 20px;
+  }
+  .section-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .section-title-row h2 { font-weight: 700; font-size: 20px; color: #2b2b2b; }
+  .muted-note { font-size: 13px; color: #8a8a8a; }
+
+  /* Composer fields */
+  .composer-field { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .composer-field > label { font-weight: 600; font-size: 15px; color: #2b2b2b; }
+  .field-hint { font-size: 13px; color: #8a8a8a; margin-top: -4px; line-height: 1.5; }
+
+  .segment-control { display: inline-flex; background: #f3f4f6; border-radius: 8px; padding: 4px; gap: 4px; width: fit-content; }
+  .segment-btn {
+    border: none; background: transparent; font-family: inherit; cursor: pointer;
+    padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 15px; color: #6b7280;
+  }
+  .segment-btn.active { background: #fff; color: #0071bc; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+  .checkbox-grid { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+  .checkbox-grid label { display: flex; gap: 6px; align-items: center; font-size: 16px; color: #2b2b2b; cursor: pointer; }
+  .checkbox-grid input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0071bc; cursor: pointer; }
+
+  .text-input {
+    background: #f7f9fa; border: 1px solid #e5e8ea; border-radius: 6px;
+    height: 40px; padding: 0 12px; font-size: 16px; color: #2b2b2b; font-family: inherit; width: 100%;
+  }
+  .textarea { height: auto; min-height: 110px; padding: 10px 12px; resize: vertical; line-height: 1.5; }
+  .text-input::placeholder { color: #8a8a8a; }
+
+  .checkbox-label { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; color: #2b2b2b; cursor: pointer; width: fit-content; }
+  .checkbox-label input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0071bc; cursor: pointer; }
+
+  /* Task blocks (repeatable) */
+  .task-blocks-list { display: flex; flex-direction: column; gap: 14px; }
+  .task-block {
+    display: flex; flex-direction: column; gap: 14px; background: #fafbfd; border: 1px solid #e5e8ea;
+    border-radius: 8px; padding: 16px; position: relative;
+  }
+  .task-block-header { display: flex; align-items: center; justify-content: space-between; }
+  .task-block-header .task-block-label { font-weight: 700; font-size: 13px; color: #8a8a8a; }
+  .task-remove-btn {
+    background: none; border: none; color: #8a8a8a; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .task-remove-btn:hover { color: #ff5c5c; }
+  .task-fields-row { display: flex; gap: 16px; width: 100%; }
+  .task-fields-row .field-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+  .task-fields-row .field-group label { font-weight: 600; font-size: 13px; color: #8a8a8a; }
+  .field-group.full { flex: 1; }
+
+  .radio-option { display: flex; flex-direction: column; gap: 10px; }
+  .radio-choice { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+  .radio-choice input[type="radio"] { accent-color: #0071bc; cursor: pointer; margin-top: 3px; flex-shrink: 0; }
+  .radio-choice .choice-text { display: flex; flex-direction: column; gap: 2px; }
+  .radio-choice .choice-title { font-weight: 600; font-size: 15px; color: #2b2b2b; }
+  .radio-choice .choice-desc { font-size: 13px; color: #8a8a8a; }
+
+  .btn-add-task {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    background: #fff; border: 1.5px dashed #0071bc; border-radius: 8px; padding: 10px;
+    font-weight: 600; font-size: 15px; color: #0071bc; cursor: pointer; width: 100%;
+  }
+  .btn-add-task:hover { background: #e5f2fa; }
+
+  .file-drop {
+    border: 1.5px dashed #c9ced3; border-radius: 8px; padding: 20px; text-align: center;
+    color: #8a8a8a; font-size: 15px; cursor: pointer; background: #fafbfd;
+  }
+  .file-drop:hover { background: #f0f3f5; border-color: #0071bc; color: #0071bc; }
+
+  .composer-actions { display: flex; justify-content: flex-end; padding-top: 8px; border-top: 1px solid #e5e8ea; gap: 12px; }
+  .btn-send {
+    background: #0071bc; border: none; border-radius: 6px; padding: 10px 28px;
+    font-weight: 700; font-size: 16px; color: #fff; cursor: pointer;
+  }
+  .btn-send:hover { background: #005c99; }
+  .btn-clear {
+    background: #fff; border: 1px solid #e5e8ea; border-radius: 6px; padding: 10px 20px;
+    font-weight: 600; font-size: 16px; color: #2b2b2b; cursor: pointer;
+  }
+  .btn-danger {
+    background: #fff; border: 1px solid #ff5c5c; border-radius: 6px; padding: 8px 16px;
+    font-weight: 600; font-size: 14px; color: #ff5c5c; cursor: pointer; white-space: nowrap;
+  }
+  .btn-danger:hover { background: #fff0f0; }
+  .btn-remind {
+    background: #fff9e6; border: 1px solid #f5c518; border-radius: 6px; padding: 8px 16px;
+    font-weight: 600; font-size: 14px; color: #a8760a; cursor: pointer; white-space: nowrap;
+  }
+  .btn-remind:hover { background: #fff2c2; }
+
+  /* Tags */
+  .hashtag { display: inline-flex; padding: 2px 8px; border-radius: 4px; font-weight: 500; font-size: 13px; white-space: nowrap; }
+  .tag-all { background: #f3f4f6; color: #4b5563; }
+  .tag-nechu { background: #eaf7ee; color: #2e7d32; }
+  .tag-class { background: #ede9fe; color: #6d28d9; }
+  .tag-mu { background: #e6f4fb; color: #0b6b8a; }
+  .tag-grad { background: #ffedd5; color: #c2410c; }
+  .tag-sabari { background: #ecfeff; color: #0e7490; }
+
+  .role-badge { display: inline-flex; padding: 2px 8px; border-radius: 10px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+  .role-master { background: #fef3c7; color: #92400e; }
+  .role-sabari { background: #e0f2fe; color: #075985; }
+
+  /* ===== Compact collapsible filter bar ===== */
+  .filter-bar {
+    background: #fff; border: 1px solid #e5e8ea; border-radius: 10px;
+    padding: 10px 14px; display: flex; flex-direction: column; gap: 0;
+  }
+  .filter-bar-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .filter-search-input {
+    flex: 1; min-width: 160px; background: #f7f9fa; border: 1px solid #e5e8ea; border-radius: 6px;
+    height: 34px; padding: 0 10px; font-size: 14px; color: #2b2b2b; font-family: inherit;
+  }
+  .filter-toggle-btn {
+    background: #fff; border: 1px solid #e5e8ea; border-radius: 6px; padding: 7px 12px;
+    font-weight: 600; font-size: 13px; color: #2b2b2b; cursor: pointer; white-space: nowrap;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .filter-toggle-btn:hover { background: #f0f3f5; }
+  .filter-mini-scope { display: inline-flex; background: #f3f4f6; border-radius: 6px; padding: 3px; gap: 2px; }
+  .filter-mini-scope button {
+    border: none; background: transparent; font-family: inherit; cursor: pointer;
+    padding: 5px 10px; border-radius: 5px; font-weight: 600; font-size: 13px; color: #6b7280;
+  }
+  .filter-mini-scope button.active { background: #fff; color: #0071bc; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+  .filter-advanced {
+    display: none; flex-direction: column; gap: 12px;
+    padding-top: 12px; margin-top: 10px; border-top: 1px solid #e5e8ea;
+  }
+  .filter-advanced-row { display: flex; gap: 24px; flex-wrap: wrap; }
+  .filter-advanced-group { display: flex; flex-direction: column; gap: 6px; }
+  .filter-advanced-group > span.flabel { font-weight: 600; font-size: 12px; color: #8a8a8a; }
+  .filter-chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filter-chip { display: flex; align-items: center; gap: 4px; font-size: 13px; color: #2b2b2b; cursor: pointer; }
+  .filter-chip input { width: 14px; height: 14px; accent-color: #0071bc; cursor: pointer; }
+  .filter-date-mini { display: flex; gap: 6px; align-items: center; }
+  .filter-date-mini input {
+    width: 110px; height: 30px; font-size: 13px; padding: 0 8px;
+    background: #f7f9fa; border: 1px solid #e5e8ea; border-radius: 6px; color: #2b2b2b; font-family: inherit;
+  }
+  .filter-date-mini .sep { color: #8a8a8a; font-size: 13px; }
+  .filter-advanced-actions { display: flex; justify-content: flex-end; gap: 10px; }
+  .btn-mini-clear {
+    background: #fff; border: 1px solid #e5e8ea; border-radius: 6px; padding: 6px 14px;
+    font-weight: 600; font-size: 13px; color: #2b2b2b; cursor: pointer;
+  }
+  .btn-mini-search {
+    background: #0071bc; border: none; border-radius: 6px; padding: 6px 16px;
+    font-weight: 700; font-size: 13px; color: #fff; cursor: pointer;
+  }
+
+  /* History (card style, compact) */
+  .history-list { display: flex; flex-direction: column; gap: 12px; }
+  .history-card {
+    border: 1px solid #e5e8ea; border-radius: 10px; padding: 14px 18px;
+    display: flex; flex-direction: column; gap: 6px;
+    background: #fff; transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  .history-card:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.06); border-color: #d7dbe0; }
+  .history-card.is-withdrawn { opacity: 0.55; }
+
+  .history-top-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .history-sender { font-weight: 700; font-size: 14px; color: #2b2b2b; }
+  .history-time { font-size: 12px; color: #8a8a8a; }
+  .mine-label { display: inline-flex; padding: 1px 7px; border-radius: 4px; background: #e5f2fa; color: #0071bc; font-weight: 700; font-size: 11px; }
+  .withdrawn-label { margin-left: auto; display: inline-flex; padding: 1px 7px; border-radius: 4px; background: #f3f4f6; color: #8a8a8a; font-weight: 700; font-size: 11px; }
+
+  .history-title { font-weight: 700; font-size: 16px; color: #0071bc; cursor: pointer; line-height: 1.4; }
+  .history-title:hover { text-decoration: underline; }
+
+  .history-tags-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .history-excerpt {
+    font-size: 13px; color: #8a8a8a; line-height: 1.4;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .history-quick-meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 2px; }
+  .quick-meta-btn {
+    display: inline-flex; align-items: center; gap: 5px; background: none; border: none;
+    font-family: inherit; font-size: 13px; font-weight: 600; color: #0071bc; cursor: pointer; padding: 0;
+  }
+  .quick-meta-btn:hover { text-decoration: underline; }
+  .quick-meta-static { font-size: 13px; color: #6b7280; font-weight: 500; }
+
+  .history-quicklink { font-size: 13px; color: #0071bc; font-weight: 600; cursor: pointer; width: fit-content; margin-top: 2px; }
+  .history-quicklink:hover { text-decoration: underline; }
+
+  .empty-state { text-align: center; padding: 32px 0; color: #8a8a8a; font-size: 15px; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(43,43,43,0.45);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+  }
+  .modal-box {
+    background: #fff; border-radius: 12px; padding: 28px; width: 480px; max-width: 100%;
+    display: flex; flex-direction: column; gap: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    max-height: 85vh; overflow-y: auto;
+  }
+  .modal-close-row { display: flex; justify-content: flex-end; margin: -8px -8px -8px 0; }
+  .modal-close-btn { background: none; border: none; font-size: 20px; color: #8a8a8a; cursor: pointer; line-height: 1; padding: 4px; }
+  .modal-title { font-weight: 700; font-size: 19px; color: #2b2b2b; }
+  .modal-body { font-size: 15px; color: #6b7280; line-height: 1.5; }
+  .modal-preview {
+    background: #f7f9fa; border: 1px solid #e5e8ea; border-radius: 8px; padding: 12px;
+    display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: #2b2b2b;
+  }
+  .modal-preview .preview-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .modal-preview .preview-text { color: #6b7280; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 12px; }
+
+  .detail-meta-row { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 15px; color: #2b2b2b; flex-wrap: wrap; }
+  .detail-title { font-weight: 700; font-size: 20px; color: #2b2b2b; line-height: 1.4; }
+  .detail-tags-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .detail-body { font-size: 16px; color: #2b2b2b; line-height: 1.7; white-space: pre-line; }
+  .detail-divider { border-top: 1px solid #e5e8ea; }
+  .detail-meta-block { display: flex; flex-direction: column; gap: 10px; }
+  .detail-meta-block .meta-item { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #6b7280; }
+  .detail-task-item { display:flex; flex-direction:column; gap:6px; padding: 10px 0; border-bottom: 1px solid #e5e8ea; }
+  .detail-task-item:last-child { border-bottom: none; }
+  .detail-task-name { font-weight:700; font-size:14px; color:#2b2b2b; }
+  .read-progress { display: inline-flex; align-items: center; gap: 6px; }
+  .progress-bar { width: 90px; height: 6px; border-radius: 3px; background: #e5e8ea; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: #0071bc; }
+  .progress-bar-fill.task { background: #2e7d32; }
+  .link-btn { color: #0071bc; font-weight: 600; font-size: 14px; cursor: pointer; background: none; border: none; font-family: inherit; padding: 0; }
+  .link-btn:hover { text-decoration: underline; }
+  .detail-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  .withdrawn-note { background: #f7f9fa; border: 1px solid #e5e8ea; border-radius: 8px; padding: 10px 14px; font-size: 14px; color: #8a8a8a; font-weight: 600; }
+
+  .name-columns { display: flex; gap: 20px; }
+  .name-column { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .name-column .col-title { font-weight: 700; font-size: 14px; }
+  .name-column.read .col-title, .name-column.submitted .col-title { color: #2e7d32; }
+  .name-column.unread .col-title, .name-column.not-submitted .col-title { color: #ff5c5c; }
+  .name-chip-list { display: flex; flex-direction: column; gap: 4px; }
+  .name-chip { font-size: 14px; color: #2b2b2b; padding: 4px 8px; background: #f7f9fa; border-radius: 6px; }
+
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+    background: #2b2b2b; color: #fff; padding: 12px 24px; border-radius: 8px;
+    font-size: 15px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    display: none; z-index: 200;
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="logo-section">
+        <div class="logo-icon">P</div>
+        <div class="logo-text">POSSE Hub</div>
+      </div>
+      <nav class="nav-menu">
+        <a class="menu-item" href="../home/index.html">
+          <span class="icon"><img class="menu-icon" src="" alt=""></span>
+          <span class="label">ホーム</span>
+        </a>
+        <a class="menu-item">
+          <span class="icon"><img class="menu-icon" src="" alt=""></span>
+          <span class="label">タスク</span>
+          <span class="dot"></span>
+        </a>
+        <div class="menu-group">
+          <div class="menu-item" id="group-toggle-nav" onclick="toggleGroupNav()">
+            <span class="icon"><img class="menu-icon" src="" alt=""></span>
+            <span class="label">グループ</span>
+            <span class="toggle-arrow" id="group-arrow">▾</span>
+          </div>
+          <div class="sub-menu-list" id="group-submenu">
+            <a class="sub-menu-item" href="../GroupDetail/index.html">
+              <span class="name">熱中_③MU</span>
+              <span class="dot"></span>
+            </a>
+            <a class="sub-menu-item"><span class="name">卒業制作</span></a>
+            <a class="sub-menu-item"><span class="name">サバリ</span></a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <div class="main-container">
+    <header class="header">
+      <div class="header-left">情報発信</div>
+      <div class="header-right">
+        <span class="role-chip">サバリ</span>
+        <span class="user-name">佐藤 大介</span>
+        <div class="avatar"><img src="https://placehold.co/72x72" alt="avatar"></div>
+      </div>
+    </header>
+
+    <div class="scroll-area">
+
+      <div class="archive-title">
+        <div class="main-title">情報発信</div>
+        <div class="sub-title">お知らせやタスクを発信します。</div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tab-bar">
+        <button class="tab-btn active" id="tab-btn-compose" onclick="switchTab('compose')">お知らせ作成</button>
+        <button class="tab-btn" id="tab-btn-history" onclick="switchTab('history')">発信済みお知らせ一覧</button>
+      </div>
+
+      <!-- ===== Compose Panel ===== -->
+      <div class="tab-panel" id="panel-compose">
+        <div class="card-section">
+
+          <!-- 送信先（排他選択：グループに属さない or グループ） -->
+          <div class="composer-field">
+            <label>送信先</label>
+            <div class="segment-control">
+              <button class="segment-btn active" id="seg-nogroup" onclick="selectDestination('nogroup')">グループに属さないお知らせ</button>
+              <button class="segment-btn" id="seg-group" onclick="selectDestination('group')">グループへのお知らせ</button>
+            </div>
+            <div class="field-hint">どちらか一方を選択してください。「グループに属さないお知らせ」は全体・熱中・POSSE③向け、「グループへのお知らせ」は特定のグループ内のみに発信されます。</div>
+          </div>
+
+          <div class="composer-field" id="tag-section-nogroup">
+            <label>#タグ（発信範囲を選択）</label>
+            <div class="checkbox-grid">
+              <label><input type="checkbox"><span>#全POSSE</span></label>
+              <label><input type="checkbox" checked><span>#熱中</span></label>
+              <label><input type="checkbox"><span>#POSSE③</span></label>
+            </div>
+          </div>
+
+          <div class="composer-field" id="tag-section-group" style="display:none;">
+            <label>#タグ（発信先グループを選択）</label>
+            <div class="checkbox-grid">
+              <label><input type="checkbox"><span>#熱中_③MU</span></label>
+              <label><input type="checkbox"><span>#卒業制作</span></label>
+              <label><input type="checkbox"><span>#サバリ</span></label>
+            </div>
+          </div>
+
+          <!-- タイトル -->
+          <div class="composer-field">
+            <label>タイトル</label>
+            <input type="text" class="text-input" id="title-text" placeholder="お知らせのタイトルを入力してください" value="MUライトニングトーク発表順のお知らせ">
+          </div>
+
+          <!-- 本文 -->
+          <div class="composer-field">
+            <label>本文</label>
+            <textarea class="text-input textarea" id="body-text" placeholder="お知らせ内容を入力してください">来週のMUライトニングトーク発表順が決まりました。担当の方は資料を今週中にご準備ください。</textarea>
+          </div>
+
+          <!-- ファイル添付（タスクより上に移動） -->
+          <div class="composer-field">
+            <label>ファイル添付</label>
+            <div class="file-drop">📎 ファイルをドラッグ&ドロップ、またはクリックして選択（任意）</div>
+          </div>
+
+          <!-- タスク追加（複数可・フォームリンク対応） -->
+          <div class="composer-field">
+            <label class="checkbox-label"><input type="checkbox" id="task-toggle" onchange="toggleTaskSection()" checked><span>タスクを追加する（タスク一覧にも反映されます）</span></label>
+            <div id="task-section">
+              <div class="task-blocks-list" id="task-list"></div>
+              <button type="button" class="btn-add-task" onclick="addTaskBlock()" style="margin-top:12px;">＋ タスクを追加する</button>
+            </div>
+          </div>
+
+          <div class="composer-actions">
+            <button class="btn-send" onclick="openConfirm()">送信する</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== History Panel ===== -->
+      <div class="tab-panel" id="panel-history" style="display:none;">
+
+        <!-- Compact filter bar -->
+        <div class="filter-bar">
+          <div class="filter-bar-row">
+            <input type="text" class="filter-search-input" id="filter-keyword" placeholder="🔍 タイトルで検索">
+            <div class="filter-mini-scope">
+              <button class="active" id="scope-all" onclick="setScope('all')">すべて</button>
+              <button id="scope-mine" onclick="setScope('mine')">自分の発信</button>
+            </div>
+            <button class="filter-toggle-btn" onclick="toggleAdvancedFilter()"><span id="advanced-toggle-arrow">▸</span> 詳細条件</button>
+            <button class="btn-mini-search" onclick="applyFilters()">検索</button>
+          </div>
+
+          <div class="filter-advanced" id="filter-advanced">
+            <div class="filter-advanced-row">
+              <div class="filter-advanced-group">
+                <span class="flabel">グループ・タグ</span>
+                <div class="filter-chip-row" id="filter-tags">
+                  <label class="filter-chip"><input type="checkbox" value="all">#全POSSE</label>
+                  <label class="filter-chip"><input type="checkbox" value="nechu">#熱中</label>
+                  <label class="filter-chip"><input type="checkbox" value="class">#POSSE③</label>
+                  <label class="filter-chip"><input type="checkbox" value="mu">#熱中_③MU</label>
+                  <label class="filter-chip"><input type="checkbox" value="grad">#卒業制作</label>
+                  <label class="filter-chip"><input type="checkbox" value="sabari">#サバリ</label>
+                </div>
+              </div>
+              <div class="filter-advanced-group">
+                <span class="flabel">発信者</span>
+                <div class="filter-chip-row" id="filter-roles">
+                  <label class="filter-chip"><input type="checkbox" value="マスター">運営</label>
+                  <label class="filter-chip"><input type="checkbox" value="サバリ">サバリ</label>
+                </div>
+              </div>
+              <div class="filter-advanced-group">
+                <span class="flabel">期間</span>
+                <div class="filter-date-mini">
+                  <input type="text" placeholder="2026/09/01" id="filter-date-from">
+                  <span class="sep">〜</span>
+                  <input type="text" placeholder="2026/09/30" id="filter-date-to">
+                </div>
+              </div>
+            </div>
+            <div class="filter-advanced-actions">
+              <button class="btn-mini-clear" onclick="clearFilters()">条件をクリア</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="card-section">
+          <div class="section-title-row">
+            <h2>発信済みお知らせ一覧</h2>
+            <span class="muted-note" id="result-count"></span>
+          </div>
+          <div class="history-list" id="history-list"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== Confirmation Modal ===== -->
+  <div class="modal-overlay" id="confirm-modal">
+    <div class="modal-box">
+      <div class="modal-title">本当に発信しますか？</div>
+      <div class="modal-body">送信すると対象者に通知され、タスクが設定されている場合はタスク一覧にも反映されます。内容をご確認ください。</div>
+      <div class="modal-preview">
+        <div class="preview-tags" id="preview-tags"></div>
+        <div class="preview-text" id="preview-text-title" style="font-weight:700;color:#2b2b2b;"></div>
+        <div class="preview-text" id="preview-text"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-clear" onclick="closeConfirm()">キャンセル</button>
+        <button class="btn-send" onclick="confirmSend()">発信する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Detail Modal ===== -->
+  <div class="modal-overlay" id="detail-modal">
+    <div class="modal-box" id="detail-modal-box">
+      <div class="modal-close-row"><button class="modal-close-btn" onclick="closeDetail()">✕</button></div>
+      <div class="detail-meta-row">
+        <span class="role-badge" id="detail-role-badge"></span>
+        <span id="detail-sender"></span>
+        <span class="history-time" id="detail-time"></span>
+        <span class="withdrawn-label" id="detail-withdrawn-label" style="display:none;">取り消し済み</span>
+      </div>
+      <div class="detail-title" id="detail-title"></div>
+      <div class="detail-tags-row" id="detail-tags"></div>
+      <div class="detail-body" id="detail-body"></div>
+      <div class="detail-divider"></div>
+      <div class="detail-meta-block" id="detail-meta-block"></div>
+      <div id="detail-actions-wrap"></div>
+    </div>
+  </div>
+
+  <!-- ===== Name list modal (既読者 / 提出状況) ===== -->
+  <div class="modal-overlay" id="list-modal">
+    <div class="modal-box">
+      <div class="modal-close-row"><button class="modal-close-btn" onclick="closeListModal()">✕</button></div>
+      <div class="modal-title" id="list-modal-title"></div>
+      <div id="list-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  function toggleGroupNav() {
+    const submenu = document.getElementById('group-submenu');
+    const arrow = document.getElementById('group-arrow');
+    const isOpen = submenu.style.display !== 'none';
+    submenu.style.display = isOpen ? 'none' : 'flex';
+    arrow.textContent = isOpen ? '▸' : '▾';
+  }
+
+  function switchTab(tab) {
+    document.getElementById('tab-btn-compose').classList.toggle('active', tab === 'compose');
+    document.getElementById('tab-btn-history').classList.toggle('active', tab === 'history');
+    document.getElementById('panel-compose').style.display = tab === 'compose' ? 'flex' : 'none';
+    document.getElementById('panel-history').style.display = tab === 'history' ? 'flex' : 'none';
+  }
+
+  /* Exclusive destination selection */
+  function selectDestination(target) {
+    document.getElementById('seg-nogroup').classList.toggle('active', target === 'nogroup');
+    document.getElementById('seg-group').classList.toggle('active', target === 'group');
+    document.getElementById('tag-section-nogroup').style.display = target === 'nogroup' ? 'flex' : 'none';
+    document.getElementById('tag-section-group').style.display = target === 'group' ? 'flex' : 'none';
+    // clear the hidden section's checkboxes so only one side is ever selected
+    const hiddenSection = target === 'nogroup' ? 'tag-section-group' : 'tag-section-nogroup';
+    document.querySelectorAll('#' + hiddenSection + ' input[type=checkbox]').forEach(cb => cb.checked = false);
+  }
+
+  /* ===== Multiple task blocks (with form link) ===== */
+  let taskCounter = 0;
+  function addTaskBlock(name, due, required, formLink) {
+    taskCounter += 1;
+    const id = 'task-block-' + taskCounter;
+    const wrap = document.createElement('div');
+    wrap.className = 'task-block';
+    wrap.id = id;
+    wrap.innerHTML = `
+      <div class="task-block-header">
+        <span class="task-block-label">タスク ${taskCounter}</span>
+        <button type="button" class="task-remove-btn" onclick="removeTaskBlock('${id}')">削除</button>
+      </div>
+      <div class="task-fields-row">
+        <div class="field-group">
+          <label>タスク名</label>
+          <input type="text" class="text-input" value="${name || ''}">
+        </div>
+        <div class="field-group">
+          <label>提出期限</label>
+          <input type="text" class="text-input" value="${due || ''}">
+        </div>
+      </div>
+      <div class="field-group full">
+        <label>フォームリンク（任意・Googleフォーム等の提出先URL）</label>
+        <input type="text" class="text-input" placeholder="https://forms.gle/..." value="${formLink || ''}">
+      </div>
+      <div class="field-group">
+        <label>必須設定</label>
+        <div class="radio-option">
+          <label class="radio-choice">
+            <input type="radio" name="task-required-${id}" ${required !== false ? 'checked' : ''}>
+            <span class="choice-text">
+              <span class="choice-title">必須</span>
+              <span class="choice-desc">提出期限が過ぎても未提出タスク一覧に残り続けます（重要タスクとして扱われます）</span>
+            </span>
+          </label>
+          <label class="radio-choice">
+            <input type="radio" name="task-required-${id}" ${required === false ? 'checked' : ''}>
+            <span class="choice-text">
+              <span class="choice-title">任意</span>
+              <span class="choice-desc">提出期限が過ぎると、未提出タスク一覧からは自動的に消えます</span>
+            </span>
+          </label>
+        </div>
+      </div>
+    `;
+    document.getElementById('task-list').appendChild(wrap);
+    updateTaskRemoveButtons();
+  }
+
+  function removeTaskBlock(id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+    updateTaskRemoveButtons();
+  }
+
+  function updateTaskRemoveButtons() {
+    const blocks = document.querySelectorAll('.task-block');
+    blocks.forEach(b => {
+      const btn = b.querySelector('.task-remove-btn');
+      btn.style.visibility = blocks.length > 1 ? 'visible' : 'hidden';
+    });
+  }
+
+  function toggleTaskSection() {
+    const checked = document.getElementById('task-toggle').checked;
+    document.getElementById('task-section').style.display = checked ? 'block' : 'none';
+  }
+
+  addTaskBlock('ライトニングトーク資料の提出', '2026/09/07 23:59', true, '');
+
+  function openConfirm() {
+    const activeSection = document.getElementById('tag-section-nogroup').style.display !== 'none'
+      ? '#tag-section-nogroup .checkbox-grid' : '#tag-section-group .checkbox-grid';
+    const tagLabels = Array.from(document.querySelectorAll(activeSection + ' input[type=checkbox]:checked'))
+      .map(cb => cb.parentElement.querySelector('span').textContent);
+
+    document.getElementById('preview-tags').innerHTML =
+      tagLabels.map(t => `<span class="hashtag tag-all">${t}</span>`).join('');
+    document.getElementById('preview-text-title').textContent = document.getElementById('title-text').value;
+    document.getElementById('preview-text').textContent = document.getElementById('body-text').value;
+    document.getElementById('confirm-modal').style.display = 'flex';
+  }
+
+  function closeConfirm() { document.getElementById('confirm-modal').style.display = 'none'; }
+
+  function confirmSend() {
+    closeConfirm();
+    showToast('発信しました');
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 2400);
+  }
+
+  function toggleAdvancedFilter() {
+    const panel = document.getElementById('filter-advanced');
+    const arrow = document.getElementById('advanced-toggle-arrow');
+    const isOpen = panel.style.display === 'flex';
+    panel.style.display = isOpen ? 'none' : 'flex';
+    arrow.textContent = isOpen ? '▸' : '▾';
+  }
+
+  /* ===== History data (with readers / task submission names) ===== */
+  const CURRENT_USER = '佐藤 大介';
+
+  const historyData = [
+    {
+      id: 'h1',
+      role: 'サバリ', roleClass: 'role-sabari',
+      sender: '佐藤 大介',
+      time: '今日 10:24',
+      date: '2026-09-03',
+      tags: [{ text: '#熱中', cls: 'tag-nechu', key: 'nechu' }],
+      title: 'MUライトニングトーク発表順のお知らせ',
+      body: '来週のMUライトニングトーク発表順が決まりました。担当の方は資料を今週中にご準備ください。\n\n発表時間は1人5分を予定しています。質疑応答の時間も含めますので、時間厳守でお願いします。',
+      readList: ['高橋 陽子','鈴木 一郎','田中 美咲','伊藤 健太','渡辺 さくら'],
+      unreadList: ['山本 拓也','中村 optional','小林 綾'],
+      tasks: [
+        {
+          name: 'ライトニングトーク資料の提出', due: '9月7日(月) 23:59',
+          submittedList: ['高橋 陽子','鈴木 一郎','田中 美咲','伊藤 健太','渡辺 さくら','山本 拓也','中村 優','小林 綾'],
+          notSubmittedList: ['佐々木 蓮','石川 舞','井上 大和','斎藤 陽菜','松本 悠斗','清水 美月','山田 蒼','森 優花','岡田 陸','福田 咲良','橋本 蒼太','原田 心愛']
+        }
+      ],
+      withdrawn: false
+    },
+    {
+      id: 'h2',
+      role: 'マスター', roleClass: 'role-master',
+      sender: '運営 事務局',
+      time: '昨日 18:02',
+      date: '2026-09-02',
+      tags: [{ text: '#全POSSE', cls: 'tag-all', key: 'all' }],
+      title: '11月度POSSE全体懇親会のお知らせ',
+      body: '11月度POSSE全体懇親会の開催が決定しました。出欠フォームは今週末までにご回答ください。\n\n会場や持ち物の詳細は追ってご連絡します。',
+      readList: Array.from({length:106}, (_, i) => 'メンバー' + (i+1)),
+      unreadList: Array.from({length:14}, (_, i) => '未読メンバー' + (i+1)),
+      tasks: [
+        {
+          name: '出欠フォームの回答', due: '9月6日(日) 23:59',
+          submittedList: Array.from({length:88}, (_, i) => '回答済み' + (i+1)),
+          notSubmittedList: Array.from({length:32}, (_, i) => '未回答' + (i+1))
+        }
+      ],
+      withdrawn: false
+    },
+    {
+      id: 'h3',
+      role: 'サバリ', roleClass: 'role-sabari',
+      sender: '高橋 陽子',
+      time: '8月20日',
+      date: '2026-08-20',
+      tags: [{ text: '#熱中_③MU', cls: 'tag-mu', key: 'mu' }],
+      title: '本日のMU休講のお知らせ',
+      body: '本日のMUはお休みです。振替日程は追ってご連絡します。',
+      readList: Array.from({length:12}, (_, i) => 'メンバー' + (i+1)),
+      unreadList: Array.from({length:3}, (_, i) => '未読' + (i+1)),
+      tasks: [],
+      withdrawn: true
+    }
+  ];
+
+  let currentResults = historyData.slice();
+
+  function taskSummary(item) {
+    if (!item.tasks || item.tasks.length === 0) return null;
+    if (item.tasks.length === 1) {
+      const t = item.tasks[0];
+      const total = t.submittedList.length + t.notSubmittedList.length;
+      return `タスク1件・提出 ${t.submittedList.length}/${total}`;
+    }
+    const totalSub = item.tasks.reduce((s, t) => s + t.submittedList.length, 0);
+    const totalAll = item.tasks.reduce((s, t) => s + t.submittedList.length + t.notSubmittedList.length, 0);
+    return `タスク${item.tasks.length}件・合計提出 ${totalSub}/${totalAll}`;
+  }
+
+  function renderHistoryList(list) {
+    const container = document.getElementById('history-list');
+    document.getElementById('result-count').textContent = list.length + ' 件';
+
+    if (list.length === 0) {
+      container.innerHTML = '<div class="empty-state">条件に一致するお知らせが見つかりませんでした。</div>';
+      return;
+    }
+
+    container.innerHTML = list.map(item => {
+      const readTotal = item.readList.length + item.unreadList.length;
+      const summary = taskSummary(item);
+      const canDirectTaskLink = item.tasks && item.tasks.length === 1;
+
+      return `
+      <div class="history-card ${item.withdrawn ? 'is-withdrawn' : ''}">
+        <div class="history-top-row">
+          <span class="role-badge ${item.roleClass}">${item.role}</span>
+          <span class="history-sender">${item.sender}</span>
+          ${item.sender === CURRENT_USER ? '<span class="mine-label">自分</span>' : ''}
+          <span class="history-time">${item.time}</span>
+          ${item.withdrawn ? '<span class="withdrawn-label">取り消し済み</span>' : ''}
+        </div>
+        <div class="history-title" onclick="openDetail('${item.id}')">${item.title}</div>
+        <div class="history-tags-row">
+          ${item.tags.map(t => `<span class="hashtag ${t.cls}">${t.text}</span>`).join('')}
+        </div>
+        <div class="history-excerpt">${item.body.split('\\n')[0]}</div>
+        <div class="history-quick-meta">
+          <button class="quick-meta-btn" onclick="openReadList('${item.id}')">既読 ${item.readList.length}/${readTotal} ▸</button>
+          ${summary ? (canDirectTaskLink
+            ? `<button class="quick-meta-btn" onclick="openTaskStatus('${item.id}', 0)">${summary} ▸</button>`
+            : `<span class="quick-meta-static">${summary}</span>`) : '<span class="quick-meta-static">タスクなし</span>'}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function setScope(s) {
+    document.getElementById('scope-mine').classList.toggle('active', s === 'mine');
+    document.getElementById('scope-all').classList.toggle('active', s === 'all');
+  }
+
+  function applyFilters() {
+    const scope = document.getElementById('scope-mine').classList.contains('active') ? 'mine' : 'all';
+    const checkedTags = Array.from(document.querySelectorAll('#filter-tags input[type=checkbox]:checked')).map(cb => cb.value);
+    const checkedRoles = Array.from(document.querySelectorAll('#filter-roles input[type=checkbox]:checked')).map(cb => cb.value);
+    const dateFrom = document.getElementById('filter-date-from').value.trim().replace(/\//g, '-');
+    const dateTo = document.getElementById('filter-date-to').value.trim().replace(/\//g, '-');
+    const keyword = document.getElementById('filter-keyword').value.trim();
+
+    const filtered = historyData.filter(item => {
+      if (scope === 'mine' && item.sender !== CURRENT_USER) return false;
+      if (checkedTags.length > 0 && !item.tags.some(t => checkedTags.includes(t.key))) return false;
+      if (checkedRoles.length > 0 && !checkedRoles.includes(item.role)) return false;
+      if (dateFrom && item.date < dateFrom) return false;
+      if (dateTo && item.date > dateTo) return false;
+      if (keyword && !item.title.includes(keyword)) return false;
+      return true;
+    });
+
+    currentResults = filtered;
+    renderHistoryList(filtered);
+  }
+
+  function clearFilters() {
+    setScope('all');
+    document.querySelectorAll('#filter-tags input[type=checkbox]').forEach(cb => cb.checked = false);
+    document.querySelectorAll('#filter-roles input[type=checkbox]').forEach(cb => cb.checked = false);
+    document.getElementById('filter-date-from').value = '';
+    document.getElementById('filter-date-to').value = '';
+    document.getElementById('filter-keyword').value = '';
+    currentResults = historyData.slice();
+    renderHistoryList(currentResults);
+  }
+
+  function openDetail(id) {
+    const item = historyData.find(h => h.id === id);
+    if (!item) return;
+
+    document.getElementById('detail-role-badge').textContent = item.role;
+    document.getElementById('detail-role-badge').className = 'role-badge ' + item.roleClass;
+    document.getElementById('detail-sender').textContent = item.sender;
+    document.getElementById('detail-time').textContent = item.time;
+    document.getElementById('detail-title').textContent = item.title;
+    document.getElementById('detail-tags').innerHTML = item.tags.map(t => `<span class="hashtag ${t.cls}">${t.text}</span>`).join('');
+    document.getElementById('detail-body').textContent = item.body.replace(/\\n/g, '\n');
+    document.getElementById('detail-withdrawn-label').style.display = item.withdrawn ? 'inline-flex' : 'none';
+
+    const readTotal = item.readList.length + item.unreadList.length;
+    let metaHtml = `
+      <div class="meta-item">既読
+        <span class="read-progress">
+          <span class="progress-bar"><span class="progress-bar-fill" style="width:${Math.round(item.readList.length / readTotal * 100)}%"></span></span>
+          ${item.readList.length}/${readTotal}
+        </span>
+        <button class="link-btn" onclick="openReadList('${item.id}')">既読者を見る →</button>
+      </div>`;
+
+    if (item.tasks && item.tasks.length > 0) {
+      metaHtml += `<div style="font-weight:700;font-size:14px;color:#2b2b2b;margin-top:6px;">タスク進捗（${item.tasks.length}件）</div>`;
+      item.tasks.forEach((t, idx) => {
+        const total = t.submittedList.length + t.notSubmittedList.length;
+        metaHtml += `
+        <div class="detail-task-item">
+          <span class="detail-task-name">${t.name}（期限: ${t.due}）</span>
+          <span class="read-progress">
+            <span class="progress-bar"><span class="progress-bar-fill task" style="width:${Math.round(t.submittedList.length / total * 100)}%"></span></span>
+            ${t.submittedList.length}/${total} 提出済み
+          </span>
+          <button class="link-btn" style="width:fit-content;" onclick="openTaskStatus('${item.id}', ${idx})">提出状況を見る →</button>
+        </div>`;
+      });
+    }
+    document.getElementById('detail-meta-block').innerHTML = metaHtml;
+
+    const actionsWrap = document.getElementById('detail-actions-wrap');
+    if (item.withdrawn) {
+      actionsWrap.innerHTML = `<div class="withdrawn-note">この発信は取り消し済みです。既読・提出状況は取り消し時点のものです。</div>`;
+    } else {
+      let actionsHtml = '<div class="detail-actions">';
+      if (item.tasks && item.tasks.length > 0) {
+        actionsHtml += `<button class="btn-remind" onclick="sendRemind()">未着手者へリマインド</button>`;
+      }
+      actionsHtml += `<button class="btn-danger" onclick="withdraw('${item.id}')">送信取り消し</button>`;
+      actionsHtml += '</div>';
+      actionsWrap.innerHTML = actionsHtml;
+    }
+
+    document.getElementById('detail-modal').style.display = 'flex';
+  }
+
+  function closeDetail() { document.getElementById('detail-modal').style.display = 'none'; }
+
+  function openReadList(id) {
+    const item = historyData.find(h => h.id === id);
+    if (!item) return;
+    document.getElementById('list-modal-title').textContent = item.title + '｜既読状況';
+    document.getElementById('list-modal-body').innerHTML = `
+      <div class="name-columns">
+        <div class="name-column read">
+          <span class="col-title">既読（${item.readList.length}）</span>
+          <div class="name-chip-list">${item.readList.map(n => `<span class="name-chip">${n}</span>`).join('')}</div>
+        </div>
+        <div class="name-column unread">
+          <span class="col-title">未読（${item.unreadList.length}）</span>
+          <div class="name-chip-list">${item.unreadList.map(n => `<span class="name-chip">${n}</span>`).join('')}</div>
+        </div>
+      </div>`;
+    document.getElementById('list-modal').style.display = 'flex';
+  }
+
+  function openTaskStatus(id, taskIdx) {
+    const item = historyData.find(h => h.id === id);
+    if (!item) return;
+    const t = item.tasks[taskIdx];
+    document.getElementById('list-modal-title').textContent = t.name + '｜提出状況';
+    document.getElementById('list-modal-body').innerHTML = `
+      <div class="name-columns">
+        <div class="name-column submitted">
+          <span class="col-title">提出済み（${t.submittedList.length}）</span>
+          <div class="name-chip-list">${t.submittedList.map(n => `<span class="name-chip">${n}</span>`).join('')}</div>
+        </div>
+        <div class="name-column not-submitted">
+          <span class="col-title">未提出（${t.notSubmittedList.length}）</span>
+          <div class="name-chip-list">${t.notSubmittedList.map(n => `<span class="name-chip">${n}</span>`).join('')}</div>
+        </div>
+      </div>`;
+    document.getElementById('list-modal').style.display = 'flex';
+  }
+
+  function closeListModal() { document.getElementById('list-modal').style.display = 'none'; }
+
+  function withdraw(id) {
+    if (confirm('この発信を取り消しますか？既読者には取り消し済みと表示されます。')) {
+      const item = historyData.find(h => h.id === id);
+      if (item) item.withdrawn = true;
+      renderHistoryList(currentResults);
+      closeDetail();
+      showToast('発信を取り消しました');
+    }
+  }
+
+  function sendRemind() {
+    showToast('未着手のメンバーにリマインドを送信しました');
+  }
+
+  renderHistoryList(currentResults);
+</script>
+
+</body>
+</html>
