@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>POSSE Hub - グループ</title>
+<title>POSSE Hub - グループ一覧</title>
 <style>
   :root{
     --primary:#0071BC;
@@ -30,7 +30,7 @@
     line-height:1.7;
   }
   .app{ display:flex; min-height:100vh; }
-
+ 
   /* ---------- Sidebar ---------- */
   .sidebar{
     width:220px; background:#fff; border-right:1px solid var(--border);
@@ -53,7 +53,7 @@
   .sub-nav{ padding-left:14px; display:flex; flex-direction:column; gap:2px; margin:2px 0 10px; }
   .sub-nav a{ font-size:13.5px; color:var(--text-sub); padding:6px 12px; border-radius:6px; text-decoration:none; }
   .sub-nav a.active{ color:var(--primary); font-weight:600; background:var(--primary-light);}
-
+ 
   /* ---------- Main ---------- */
   .main{ flex:1; display:flex; flex-direction:column; min-width:0; }
   .topbar{
@@ -66,12 +66,18 @@
     width:32px;height:32px;border-radius:50%; background:var(--primary-light); color:var(--primary);
     display:flex;align-items:center;justify-content:center; font-weight:700;font-size:13px;
   }
-
+ 
   .content{ padding:32px; max-width:1080px; width:100%; }
+ 
+  /* ---------- Persistent page header (top of the whole page) ---------- */
+  .main-page-header{ margin-bottom:20px; }
+  .main-page-header h1{ font-size:26px; margin:0 0 6px; }
+  .main-page-header p{ margin:0; color:var(--text-sub); font-size:14px; }
+ 
   .page-header{ margin-bottom:20px; }
-  .page-header h1{ font-size:24px; margin:0 0 4px; }
+  .page-header h1{ font-size:22px; margin:0 0 4px; }
   .page-header p{ margin:0; color:var(--text-sub); font-size:14px; }
-
+ 
   /* ---------- Tabs ---------- */
   .tabs{ display:flex; gap:4px; border-bottom:1px solid var(--border); margin-bottom:28px; }
   .tab-btn{
@@ -83,17 +89,17 @@
   .tab-btn.active .count{ background:var(--primary-light); color:var(--primary); }
   .tab-panel{ display:none; }
   .tab-panel.active{ display:block; }
-
+ 
   /* ---------- Section ---------- */
   .section-block{ margin-bottom:36px; }
   .section-label{ display:flex; align-items:baseline; gap:8px; margin-bottom:14px; }
   .section-label h2{ font-size:15px; font-weight:700; margin:0; }
   .section-label span{ font-size:12.5px; color:var(--text-sub); }
-
+ 
   /* ---------- Folder-detail "page" view (Google Drive style navigation) ---------- */
   .view{ display:none; }
   .view.active{ display:block; }
-
+ 
   .breadcrumb{
     margin:0; font-size:14px; color:var(--text-sub);
   }
@@ -102,17 +108,17 @@
   }
   .breadcrumb a:hover{ text-decoration:underline; }
   .breadcrumb .sep{ margin:0 6px; color:var(--text-sub); }
-
+ 
   .folder-page-header h1{
-    font-size:24px; margin:0 0 4px; display:flex; align-items:center; gap:10px;
+    font-size:22px; margin:0 0 4px; display:flex; align-items:center; gap:10px;
   }
   .folder-page-header h1 .icon-mark{ font-size:20px; }
-
+ 
   /* ---------- Group / folder grid (shared everywhere) ---------- */
   .grid{ display:grid; gap:18px; }
   .grid.regular{ grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); }
   .grid.small{ grid-template-columns:repeat(auto-fill, minmax(132px, 1fr)); }
-
+ 
   .folder-card{
     background:var(--card-bg); border:1px solid var(--border); border-radius:14px; padding:18px 16px;
     display:flex; flex-direction:column; gap:10px; text-decoration:none; color:var(--text);
@@ -120,22 +126,22 @@
   }
   .folder-card:hover{ box-shadow:0 4px 14px rgba(0,0,0,0.06); transform:translateY(-1px); }
   .grid.small .folder-card{ padding:14px 12px; gap:8px; }
-
+ 
   .folder-icon{ width:44px;height:34px; border-radius:6px 8px 8px 8px; position:relative; }
   .folder-icon::before{ content:""; position:absolute; top:-7px; left:0; width:20px; height:8px; border-radius:4px 4px 0 0; background:inherit; }
   .grid.small .folder-icon{ width:34px;height:26px; }
   .grid.small .folder-icon::before{ width:15px; height:6px; }
-
+ 
   .folder-icon.neutral{ background:var(--neutral-folder); }
   .folder-icon.hbs{ background:var(--color-hbs); }
   .folder-icon.mu{ background:var(--color-mu); }
   .folder-icon.yokomoku{ background:var(--color-yokomoku); }
-
+ 
   .folder-name{ font-size:15px; font-weight:700; line-height:1.4; }
   .grid.small .folder-name{ font-size:13.5px; }
   .folder-meta{ font-size:12px; color:var(--text-sub); }
   .folder-count{ font-size:11.5px; color:var(--primary); font-weight:600; }
-
+ 
   .unread-dot{ position:absolute; top:14px; right:14px; width:8px;height:8px; border-radius:50%; background:#E4573D; }
   .view-only-badge{
     font-size:11px; color:var(--text-sub); background:var(--neutral-folder-light);
@@ -145,7 +151,7 @@
 </head>
 <body>
 <div class="app">
-
+ 
   <!-- Sidebar -->
   <aside class="sidebar">
     <div class="logo"><span class="logo-mark">P</span> POSSE Hub</div>
@@ -162,32 +168,34 @@
       <a href="#"><span class="icon">↩︎</span> ログアウト</a>
     </div>
   </aside>
-
+ 
   <!-- Main -->
   <div class="main">
     <div class="topbar">
       <div class="topbar-title">POSSE 3期生 ポータル</div>
       <div class="user"><span class="avatar">佐</span> 佐藤 大介</div>
     </div>
-
+ 
     <div class="content">
-
+ 
+      <!-- Persistent page title (always at the very top) -->
+      <div class="main-page-header">
+        <h1>グループ一覧</h1>
+        <p id="main-page-desc">自分に閲覧権限があるグループが表示されています。</p>
+      </div>
+ 
       <!-- Tabs (always visible, like Drive's left nav staying put) -->
       <div class="tabs">
-        <button class="tab-btn active" data-tab="groups">グループ <span class="count">7</span></button>
-        <button class="tab-btn" data-tab="archive">アーカイブ <span class="count">3</span></button>
+        <button class="tab-btn active" data-tab="groups" onclick="setMainDesc('groups')">グループ <span class="count">7</span></button>
+        <button class="tab-btn" data-tab="archive" onclick="setMainDesc('archive')">アーカイブ <span class="count">3</span></button>
       </div>
-
+ 
       <!-- ============ Groups tab ============ -->
       <div class="tab-panel active" id="tab-groups">
-
+ 
         <!-- View 1: top-level group list -->
         <div class="view active" id="groups-root">
-          <div class="page-header">
-            <h1>グループ</h1>
-            <p>POSSE③ 熱中ターム生に関連するグループの一覧です</p>
-          </div>
-
+ 
           <div class="section-block">
             <div class="section-label">
               <h2>定例グループ</h2>
@@ -217,7 +225,7 @@
               </a>
             </div>
           </div>
-
+ 
           <div class="section-block">
             <div class="section-label">
               <h2>臨時イベント</h2>
@@ -242,7 +250,7 @@
             </div>
           </div>
         </div>
-
+ 
         <!-- View 2: inside a temporary-event folder (fully replaces the page) -->
         <div class="view" id="groups-folder-view">
           <div class="page-header folder-page-header">
@@ -257,18 +265,14 @@
           </div>
           <div class="grid small" id="temp-folder-grid"></div>
         </div>
-
+ 
       </div>
-
+ 
       <!-- ============ Archive tab ============ -->
       <div class="tab-panel" id="tab-archive">
-
+ 
         <!-- View 1: top-level archive categories -->
         <div class="view active" id="archive-root">
-          <div class="page-header">
-            <h1>アーカイブ</h1>
-            <p>期間が終了したグループがここに格納されます</p>
-          </div>
           <div class="grid small">
             <div class="folder-card" onclick="openArchiveFolder('summer')">
               <div class="folder-icon neutral"></div>
@@ -287,7 +291,7 @@
             </div>
           </div>
         </div>
-
+ 
         <!-- View 2: inside an archive category (fully replaces the page) -->
         <div class="view" id="archive-folder-view">
           <div class="page-header folder-page-header">
@@ -300,14 +304,23 @@
           </div>
           <div class="grid small" id="archive-folder-grid"></div>
         </div>
-
+ 
       </div>
-
+ 
     </div>
   </div>
 </div>
-
+ 
 <script>
+  /* ---------------- Persistent header description per tab ---------------- */
+  const mainDescByTab = {
+    groups: '自分に閲覧権限があるグループが表示されています。',
+    archive: '過去の、自分に閲覧権限があったグループが表示されます。'
+  };
+  function setMainDesc(tab){
+    document.getElementById('main-page-desc').textContent = mainDescByTab[tab];
+  }
+ 
   /* ---------------- Tab switching ---------------- */
   document.querySelectorAll('.tab-btn').forEach(btn=>{
     btn.addEventListener('click', ()=>{
@@ -317,7 +330,7 @@
       document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
     });
   });
-
+ 
   /* ---------------- Shared folder-card renderer ---------------- */
   function renderFolderGrid(container, items){
     container.innerHTML = items.map(item => `
@@ -330,7 +343,7 @@
       </a>
     `).join('');
   }
-
+ 
   /* ---------------- 臨時イベント: 夏ハッカソン フォルダ内 ---------------- */
   const tempChildren = {
     summer_hackathon: {
@@ -342,24 +355,24 @@
       ]
     }
   };
-
+ 
   function openTempFolder(key){
     const data = tempChildren[key];
     document.getElementById('temp-folder-title').textContent = data.title;
     document.getElementById('temp-folder-crumb-current').textContent = data.title;
     renderFolderGrid(document.getElementById('temp-folder-grid'), data.items);
-
+ 
     document.getElementById('groups-root').classList.remove('active');
     document.getElementById('groups-folder-view').classList.add('active');
     window.scrollTo(0,0);
   }
-
+ 
   function backToGroupsRoot(){
     document.getElementById('groups-folder-view').classList.remove('active');
     document.getElementById('groups-root').classList.add('active');
     window.scrollTo(0,0);
   }
-
+ 
   /* ---------------- アーカイブ: カテゴリフォルダ内 ---------------- */
   const archiveChildren = {
     summer: {
@@ -384,18 +397,18 @@
       ]
     }
   };
-
+ 
   function openArchiveFolder(key){
     const data = archiveChildren[key];
     document.getElementById('archive-folder-title').textContent = data.title;
     document.getElementById('archive-folder-crumb-current').textContent = data.title;
     renderFolderGrid(document.getElementById('archive-folder-grid'), data.items);
-
+ 
     document.getElementById('archive-root').classList.remove('active');
     document.getElementById('archive-folder-view').classList.add('active');
     window.scrollTo(0,0);
   }
-
+ 
   function backToArchiveRoot(){
     document.getElementById('archive-folder-view').classList.remove('active');
     document.getElementById('archive-root').classList.add('active');
@@ -404,3 +417,12 @@
 </script>
 </body>
 </html>
+ 
+
+
+
+
+
+
+
+
