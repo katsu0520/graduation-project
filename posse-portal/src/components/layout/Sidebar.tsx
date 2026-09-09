@@ -33,7 +33,7 @@ type MenuItem = {
     return (
         <aside className="hidden w-[260px] shrink-0 flex-col gap-8 border-r px-4 py-6 md:flex">
         <div className="flex items-center gap-2">
-            <div className="flex size-7 items-center justify-center rounded-md bg-blue-600 font-bold text-white">
+            <div className="flex size-7 items-center justify-center rounded-md bg-[#0071bc] font-bold text-white">
             P
             </div>
 
