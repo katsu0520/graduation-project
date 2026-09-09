@@ -22,7 +22,6 @@
     border-right: 1px solid #e5e8ea;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     padding: 24px 16px;
     flex-shrink: 0;
   }
@@ -36,7 +35,7 @@
     color: #fff; font-weight: 800; font-size: 20px;
   }
   .logo-text { font-weight: 700; font-size: 24px; color: #2b2b2b; }
-
+ 
   .nav-menu { display: flex; flex-direction: column; gap: 8px; width: 100%; }
   .menu-item {
     display: flex; align-items: center; gap: 12px;
@@ -47,26 +46,23 @@
     font-weight: 500;
     font-size: 17px;
     cursor: pointer;
+    transition: background 0.15s ease;
   }
+  .menu-item:hover { background: #f0f3f5; }
   .menu-item.active { background: #e5f2fa; color: #0071bc; font-weight: 600; }
-  .menu-item .icon { width: 18px; height: 18px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .menu-item.active:hover { background: #d9edf9; }
+  .menu-item .icon { width: 22px; height: 22px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .menu-icon { width: 22px; height: 22px; object-fit: contain; display: block; flex-shrink: 0;opacity: 0.7; }
   .menu-item .label { flex: 1; }
   .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff5c5c; flex-shrink: 0; }
-
-  .menu-group { display: flex; flex-direction: column; gap: 4px; width: 100%; }
-  .sub-menu-list { display: flex; flex-direction: column; gap: 4px; padding-left: 24px; width: 100%; }
-  .sub-menu-item {
-    display: flex; align-items: center; gap: 8px;
-    padding: 8px 12px;
-    border-radius: 6px;
-    font-size: 16px;
-    color: #2b2b2b;
-    cursor: pointer;
+ 
+  .toggle-arrow {
+    font-size: 17px; line-height: 1; color: #8a8a8a; flex-shrink: 0; width: 18px; text-align: center;
+    user-select: none;
   }
-  .sub-menu-item span.name { flex: 1; }
-
-  .sidebar-bottom { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-  .sidebar-bottom .menu-item.logout { color: #8a8a8a; }
+  .menu-item.active .toggle-arrow { color: #0071bc; }
+ 
+  .menu-group { display: flex; flex-direction: column; gap: 4px; width: 100%; }
 
   /* ===== Main ===== */
   .main-container { flex: 1; display: flex; flex-direction: column; min-width: 0; }
@@ -270,47 +266,29 @@
         <div class="logo-icon">P</div>
         <div class="logo-text">POSSE Hub</div>
       </div>
-
       <nav class="nav-menu">
-        <a class="menu-item" href="../home/index.html">
-          <span class="icon">🏠</span>
+        <a class="menu-item active" href="../home/index.html">
+          <span class="icon"><img class="menu-icon" src="../icon/home.icon.png" alt=""></span>
           <span class="label">ホーム</span>
         </a>
-        <a class="menu-item">
-          <span class="icon">✅</span>
-          <span class="label">タスク</span>
+        <a class="menu-item" href="../Task/index.html">
+          <span class="icon"><img class="menu-icon" src="../icon/task.icon.png" alt=""></span>
+          <span class="label">タスク一覧</span>
           <span class="dot"></span>
         </a>
-        <div class="menu-group">
-          <a class="menu-item" href="../Group/index.html">
-            <span class="icon">👥</span>
-            <span class="label">グループ</span>
-          </a>
-          <div class="sub-menu-list">
-            <a class="sub-menu-item" href="../GroupDetail/index.html">
-              <span class="name">熱中_③MU</span>
-              <span class="dot"></span>
-            </a>
-            <a class="sub-menu-item">
-              <span class="name">卒業制作</span>
-            </a>
-            <a class="sub-menu-item">
-              <span class="name">サバリ</span>
-            </a>
-          </div>
-        </div>
+        <a class="menu-item" href="../Notifications/index.html">
+          <span class="icon"><img class="menu-icon" src="../icon/notification.icon.png" alt=""></span>
+          <span class="label">お知らせ一覧</span>
+        </a>
+        <a class="menu-item" href="../Group/honbu.html">
+          <span class="icon"><img class="menu-icon" src="../icon/group.icon.png" alt=""></span>
+          <span class="label">グループ</span>
+        </a>
+        <a class="menu-item" href="../Outbox/index.html">
+          <span class="icon"><img class="menu-icon" src="../icon/outbox.icon.png" alt=""></span>
+          <span class="label">情報発信</span>
+        </a>
       </nav>
-    </div>
-
-    <div class="sidebar-bottom">
-      <a class="menu-item">
-        <span class="icon">⚙️</span>
-        <span class="label">設定</span>
-      </a>
-      <a class="menu-item logout">
-        <span class="icon">↩️</span>
-        <span class="label">ログアウト</span>
-      </a>
     </div>
   </aside>
 
