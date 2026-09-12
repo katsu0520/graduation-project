@@ -3,7 +3,7 @@
 "use client";
 
 import { useState } from "react";
-import CardSection from "@/components/home/CardSection";
+import CardSection from "@/components/common/CardSection";
 import TaskDetailModal from "@/components/home/TaskDetailModal";
 import TaskRow from "@/components/home/TaskRow";
 import { useToast } from "@/components/common/ToastProvider";

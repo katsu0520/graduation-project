@@ -1,4 +1,4 @@
-// 白いカード枠と見出し行を持つ共通セクション。タスク/お知らせ等の入れ物。
+// 白いカード枠と見出し行を持つ共通セクション。任意のコンテンツの入れ物。
 import Link from "next/link";
 import type { ReactNode } from "react";
 

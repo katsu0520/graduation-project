@@ -3,7 +3,7 @@
 "use client";
 
 import { useState } from "react";
-import CardSection from "@/components/home/CardSection";
+import CardSection from "@/components/common/CardSection";
 import NoticeDetailModal from "@/components/home/NoticeDetailModal";
 import NoticeRow from "@/components/home/NoticeRow";
 import type { Notice } from "@/components/home/types";

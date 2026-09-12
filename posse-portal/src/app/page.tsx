@@ -1,8 +1,8 @@
-import HomeContent from "@/components/home/HomeContent";
+import PageContainer from "@/components/common/PageContainer";
 import NoticeList from "@/components/home/NoticeList";
 import TaskList from "@/components/home/TaskList";
 import { ToastProvider } from "@/components/common/ToastProvider";
-import UrgentBanner from "@/components/home/UrgentBanner";
+import NoticeBanner from "@/components/common/NoticeBanner";
 import type { Notice, Task } from "@/components/home/types";
 
 // 仮データ（フロント確認用）。件数は固定しない。将来はデータ取得に差し替える。
@@ -218,11 +218,11 @@ const notices: Notice[] = [
 export default function Home() {
     return (
         <ToastProvider>
-            <HomeContent>
-                <UrgentBanner message="【重要なお知らせ】今日のMUはテスト期間のためお休みです。" />
+            <PageContainer>
+                <NoticeBanner message="【重要なお知らせ】今日のMUはテスト期間のためお休みです。" />
                 <TaskList tasks={tasks} viewAllHref="https://example.com/tasks" />
                 <NoticeList notices={notices} viewAllHref="../Notifications/index.html" />
-            </HomeContent>
+            </PageContainer>
         </ToastProvider>
     );
 }

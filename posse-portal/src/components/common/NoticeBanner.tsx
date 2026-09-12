@@ -1,9 +1,9 @@
-// ホーム画面上部の重要なお知らせバナー。message が無ければ非表示。
-type UrgentBannerProps = {
+// 画面上部に表示する重要なお知らせバナー。message が無ければ非表示。
+type NoticeBannerProps = {
   message?: string;
 };
 
-function UrgentBanner({ message }: UrgentBannerProps) {
+function NoticeBanner({ message }: NoticeBannerProps) {
     if (!message) return null;
 
     return (
@@ -23,4 +23,4 @@ function UrgentBanner({ message }: UrgentBannerProps) {
     );
 }
 
-export default UrgentBanner;
+export default NoticeBanner;
