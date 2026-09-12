@@ -1,4 +1,4 @@
-import HomeContent from "@/components/home/HomeContent";
+import PageContainer from "@/components/common/PageContainer";
 import TaskArchive from "@/components/task/TaskArchive";
 import type { TaskItem } from "@/components/task/types";
 
@@ -75,7 +75,7 @@ const tasks: TaskItem[] = [
 
 export default function TaskPage() {
     return (
-        <HomeContent>
+        <PageContainer>
             {/* ページ見出し */}
             <div className="flex flex-col gap-1">
                 <h1 className="text-2xl font-bold text-[#2b2b2b]">タスク一覧</h1>
@@ -86,6 +86,6 @@ export default function TaskPage() {
 
             {/* タブ / 表 / ページネーション */}
             <TaskArchive tasks={tasks} pageSize={5} />
-        </HomeContent>
+        </PageContainer>
     );
 }
