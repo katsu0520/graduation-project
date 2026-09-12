@@ -1,5 +1,5 @@
 // お知らせ一覧セクション。お知らせ配列を新着順に並べて一覧表示する。
-import CardSection from "@/components/home/CardSection";
+import CardSection from "@/components/common/CardSection";
 import NoticeRow from "@/components/home/NoticeRow";
 
 export type Notice = {

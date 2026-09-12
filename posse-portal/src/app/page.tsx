@@ -1,7 +1,7 @@
-import HomeContent from "@/components/home/HomeContent";
+import PageContainer from "@/components/common/PageContainer";
+import NoticeBanner from "@/components/common/NoticeBanner";
 import NoticeList, { type Notice } from "@/components/home/NoticeList";
 import TaskList, { type Task } from "@/components/home/TaskList";
-import UrgentBanner from "@/components/home/UrgentBanner";
 
 // 仮データ（フロント確認用）。件数は固定しない。将来はデータ取得に差し替える。
 const tasks: Task[] = [
@@ -106,10 +106,10 @@ const notices: Notice[] = [
 
     export default function Home() {
     return (
-        <HomeContent>
-        <UrgentBanner message="【重要なお知らせ】今日のMUはテスト期間のためお休みです。" />
+        <PageContainer>
+        <NoticeBanner message="【重要なお知らせ】今日のMUはテスト期間のためお休みです。" />
         <TaskList tasks={tasks} />
         <NoticeList notices={notices} />
-        </HomeContent>
+        </PageContainer>
     );
 }

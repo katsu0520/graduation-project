@@ -1,5 +1,5 @@
 // 未提出タスク一覧セクション。タスク配列を受け取り未提出のみを一覧表示する。
-import CardSection from "@/components/home/CardSection";
+import CardSection from "@/components/common/CardSection";
 import TaskRow from "@/components/home/TaskRow";
 
 export type Task = {
