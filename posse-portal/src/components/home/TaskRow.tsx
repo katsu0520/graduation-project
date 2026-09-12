@@ -1,4 +1,5 @@
 // タスク一覧の1行。マーカー・タスク名・ステータスバッジ・期限を表示する。
+import Dot from "@/components/common/Dot";
 import type { Task } from "@/components/home/TaskList";
 
 type TaskRowProps = {
@@ -13,9 +14,7 @@ function TaskRow({ task }: TaskRowProps) {
     return (
         <div className="flex items-center gap-3 border-b border-gray-200 py-3 last:border-b-0 last:pb-0">
         {/* 赤い丸マーカー */}
-        <div className="flex w-4 shrink-0 items-center justify-center">
-            <span className="size-1.5 rounded-full bg-[#ff5c5c]" />
-        </div>
+        <Dot wrapperClassName="w-4" />
 
         {/* タスク名 */}
         <div className="text-md min-w-0 flex-1 truncate font-semibold">

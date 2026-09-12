@@ -1,16 +1,10 @@
 // お知らせ一覧の1行。未読ドット・タグ・タイトル・受信時刻を表示する。
+import { tagColorClass } from "@/components/common/badge";
+import Dot from "@/components/common/Dot";
 import type { Notice } from "@/components/home/NoticeList";
 
 type NoticeRowProps = {
     notice: Notice;
-};
-
-const tagColorClass: Record<Notice["tagVariant"], string> = {
-    mu: "bg-[#e6f4fb] text-[#0b6b8a]",
-    nechu: "bg-[#eaf7ee] text-[#2e7d32]",
-    all: "bg-[#f3f4f6] text-[#4b5563]",
-    deadline: "bg-[#fee2e2] text-[#b91c1c]",
-    class: "bg-[#ede9fe] text-[#6d28d9]",
 };
 
 function NoticeRow({ notice }: NoticeRowProps) {
@@ -19,11 +13,7 @@ function NoticeRow({ notice }: NoticeRowProps) {
         <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2">
             {/* 未読ドット（未読のみ表示） */}
-            <span className="flex w-2 shrink-0 items-center justify-center">
-                {!notice.read && (
-                <span className="size-1.5 rounded-full bg-[#ff5c5c]" />
-                )}
-            </span>
+            <Dot show={!notice.read} wrapperClassName="w-2" />
 
             {/* タグ */}
             <span
