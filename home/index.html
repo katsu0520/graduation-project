@@ -200,6 +200,9 @@
    font-weight: 400; font-size: 16px; color: #8a8a8a; line-height: 1.4;
    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
  }
+
+ /* Small comment-count hint on the collapsed row */
+ .feed-comment-hint { font-size: 13px; color: #8a8a8a; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
  
  /* Tag color variants */
  .tag-mu { background: #e6f4fb; color: #0b6b8a; }
@@ -211,6 +214,9 @@
  .role-badge { display: inline-flex; padding: 2px 8px; border-radius: 10px; font-weight: 700; font-size: 12px; white-space: nowrap; }
  .role-master { background: #fef3c7; color: #92400e; }
  .role-sabari { background: #e0f2fe; color: #075985; }
+ .role-text { font-weight: 700; font-size: 13px; white-space: nowrap; }
+ .role-text.role-master { color: #92400e; }
+ .role-text.role-sabari { color: #075985; }
  
  /* ===== Notice detail modal (large, spacious) ===== */
  .modal-overlay {
@@ -278,6 +284,46 @@
    font-weight: 600; font-size: 15px; color: #2b2b2b; cursor: pointer;
  }
  .btn-modal-close:hover { background: #f0f3f5; }
+
+ /* ===== Comment thread (nested replies + likes) ===== */
+ .comment-section-wrap { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; border-top: 1px solid #e5e8ea; }
+ .comment-section-label { font-weight: 700; font-size: 15px; color: #2b2b2b; padding-left: 10px; border-left: 4px solid #0071bc; }
+ .comment-thread { display: flex; flex-direction: column; gap: 10px; }
+ .comment-node { display: flex; flex-direction: column; gap: 8px; }
+ .comment-box {
+   background: #f7f9fa; border: 1px solid #e5e8ea; border-radius: 10px; padding: 12px 14px;
+   display: flex; flex-direction: column; gap: 6px;
+ }
+ .comment-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+ .comment-name { font-weight: 700; font-size: 14px; color: #2b2b2b; }
+ .comment-time { font-size: 12px; color: #8a8a8a; }
+ .comment-text { font-size: 14.5px; color: #2b2b2b; line-height: 1.6; white-space: pre-line; word-break: break-word; }
+ .comment-actions { display: flex; align-items: center; gap: 14px; }
+ .btn-like {
+   display: inline-flex; align-items: center; gap: 5px; background: #fff; border: 1px solid #e5e8ea;
+   border-radius: 999px; padding: 3px 12px; font-size: 13px; font-weight: 600; color: #6b7280; cursor: pointer;
+ }
+ .btn-like:hover { background: #fff7e6; border-color: #f5c518; color: #a8760a; }
+ .btn-like.liked { background: #fff7e6; border-color: #f5c518; color: #a8760a; }
+ .btn-reply-toggle {
+   background: none; border: none; font-size: 13px; font-weight: 600; color: #0071bc; cursor: pointer; padding: 0;
+ }
+ .btn-reply-toggle:hover { text-decoration: underline; }
+
+ .comment-replies { display: flex; flex-direction: column; gap: 8px; margin-left: 28px; padding-left: 14px; border-left: 2px solid #e5e8ea; }
+
+ .reply-input-row { display: none; gap: 8px; margin-left: 28px; }
+ .reply-input-row.open { display: flex; }
+ .comment-input, .reply-input {
+   flex: 1; height: 38px; padding: 0 12px; border: 1px solid #e5e8ea; border-radius: 6px;
+   font-size: 14px; font-family: inherit; background: #fff; color: #2b2b2b;
+ }
+ .btn-comment-post {
+   background: #0071bc; color: #fff; border: none; border-radius: 6px; padding: 0 18px;
+   font-weight: 700; font-size: 14px; cursor: pointer; flex-shrink: 0;
+ }
+ .btn-comment-post:hover { background: #005c99; }
+ .new-comment-row { display: flex; gap: 8px; }
  
  .toast {
    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
@@ -378,10 +424,9 @@
     <div class="modal-scroll">
       <div class="modal-meta-row">
         <span class="hashtag" id="task-modal-tag"></span>
-        <span class="scope-label" id="task-modal-scope"></span>
       </div>
       <div class="modal-sender-row">
-        <span class="role-badge" id="task-modal-role-badge"></span>
+        <span class="role-text" id="task-modal-role-badge"></span>
         <span class="sender-name" id="task-modal-sender"></span>
       </div>
       <div class="modal-body-text" id="task-modal-body"></div>
@@ -411,16 +456,25 @@
     <div class="modal-scroll">
       <div class="modal-meta-row">
         <span class="hashtag" id="modal-tag"></span>
-        <span class="scope-label" id="modal-scope"></span>
       </div>
       <div class="modal-sender-row">
-        <span class="role-badge" id="modal-role-badge"></span>
+        <span class="role-text" id="modal-role-badge"></span>
         <span class="sender-name" id="modal-sender"></span>
         <span class="modal-time" id="modal-time"></span>
       </div>
       <div class="modal-body-text" id="modal-body"></div>
       <div id="modal-attachment-wrap"></div>
       <div id="modal-task-wrap"></div>
+
+      <!-- Comment thread -->
+      <div class="comment-section-wrap">
+        <span class="comment-section-label" id="comment-count-label">コメント</span>
+        <div class="comment-thread" id="comment-thread"></div>
+        <div class="new-comment-row">
+          <input type="text" class="comment-input" id="new-comment-input" placeholder="コメントを入力...">
+          <button class="btn-comment-post" onclick="postTopComment()">送信</button>
+        </div>
+      </div>
     </div>
     <div class="modal-footer">
       <button class="btn-modal-close" onclick="closeNoticeModal()">閉じる</button>
@@ -441,63 +495,106 @@
     if (m) return parseInt(m[1], 10) * 100 + parseInt(m[2], 10);
     return 0;
   }
+
+  let commentIdCounter = 1000;
+  function nextCommentId() { commentIdCounter += 1; return 'c' + commentIdCounter; }
  
   const noticesData = [
     {
-      id: 'n1', tag: '#全体', tagClass: 'tag-all', scope: '所属先：POSSE生全体',
+      id: 'n1', tag: '#全体', tagClass: 'tag-all',
       title: '【大至急】夏ハッカソンの参加費の振り込みをお願いします',
       body: '夏ハッカソンの参加費（3,000円）の振り込み期限が明日までとなっています。\n\nまだお振り込みがお済みでない方は、指定口座へのお振込みをお願いします。振込確認が取れ次第、参加証をお送りします。',
       time: '今日 10:24', senderName: '運営 事務局', senderRole: 'マスター', senderRoleClass: 'role-master',
       attachments: [], read: false,
-      task: { name: '夏ハッカソン　参加費振り込み', due: '8月23日（日） 23:59', required: true, formLink: '' }
+      task: { name: '夏ハッカソン　参加費振り込み', due: '8月23日（日） 23:59', required: true, formLink: '' },
+      comments: []
     },
     {
-      id: 'n2', tag: '#MU', tagClass: 'tag-mu', scope: '所属先：熱中_③MU（グループ）',
+      id: 'n2', tag: '#MU', tagClass: 'tag-mu',
       title: 'MUの欠席回数について',
       body: '今期のMU欠席回数が規定の回数に近づいています。今後の出席状況について気になる点があれば、メンターまでご相談ください。',
       time: '昨日', senderName: '高橋 陽子', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
-      attachments: [], read: false, task: null
+      attachments: [], read: false, task: null,
+      comments: [
+        {
+          id: 'c1', name: '③4.0期生 田中悠斗', role: '', roleClass: '', time: '4月23日 23:17',
+          text: '欠席回数についてもう少し詳しく教えていただけますか？現在何回カウントされているか知りたいです。',
+          likes: 3, liked: false,
+          replies: [
+            {
+              id: 'c1-r1', name: '③4.0期生 高橋陽子', role: 'サバリ', roleClass: 'role-sabari', time: '4月23日 23:40',
+              text: '規定は5回以上の欠席で退会となります。田中さんは現在3回の欠席がカウントされています。',
+              likes: 5, liked: false,
+              replies: [
+                {
+                  id: 'c1-r1-r1', name: '③4.0期生 田中悠斗', role: '', roleClass: '', time: '4月24日 08:10',
+                  text: '承知しました、ありがとうございます！次回から気をつけます。',
+                  likes: 1, liked: false, replies: []
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
-      id: 'n3', tag: '#全体', tagClass: 'tag-all', scope: '所属先：POSSE生全体',
+      id: 'n3', tag: '#全体', tagClass: 'tag-all',
       title: '夏ハ参加費振込依頼',
       body: '夏ハッカソンの参加費振込のご案内です。詳細は本文冒頭のお知らせと同一内容です。',
       time: '8月10日', senderName: '運営 事務局', senderRole: 'マスター', senderRoleClass: 'role-master',
       attachments: [], read: true,
-      task: { name: '夏ハッカソン　参加費振り込み', due: '8月23日（日） 23:59', required: true, formLink: '' }
+      task: { name: '夏ハッカソン　参加費振り込み', due: '8月23日（日） 23:59', required: true, formLink: '' },
+      comments: []
     },
     {
-      id: 'n4', tag: '#締切', tagClass: 'tag-deadline', scope: '所属先：POSSE生全体',
+      id: 'n4', tag: '#締切', tagClass: 'tag-deadline',
       title: 'POSSEフェス 出欠フォームの回答をお願いします！🚨締切：7月19日（日）23:59🚨',
       body: '来月開催予定のPOSSEフェスについて、出欠フォームへのご回答をお願いします。\n\n未回答の方には個別にリマインドが届きます。フォームは下記URLからご回答ください。\nhttps://forms.gle/possefes-example',
       time: '7月7日', senderName: '運営 事務局', senderRole: 'マスター', senderRoleClass: 'role-master',
       attachments: [], read: true,
-      task: { name: 'POSSEフェス 出欠フォーム回答', due: '7月19日（日） 23:59', required: true, formLink: 'https://forms.gle/possefes-example' }
+      task: { name: 'POSSEフェス 出欠フォーム回答', due: '7月19日（日） 23:59', required: true, formLink: 'https://forms.gle/possefes-example' },
+      comments: [
+        {
+          id: 'c2', name: '③4.0期生 鈴木一郎', role: '', roleClass: '', time: '7月8日 09:02',
+          text: '当日、途中参加でも出欠フォームには回答必須ですか？',
+          likes: 0, liked: false,
+          replies: [
+            {
+              id: 'c2-r1', name: '運営 事務局', role: 'マスター', roleClass: 'role-master', time: '7月8日 10:15',
+              text: 'はい、途中参加予定の方も一旦「参加」でご回答ください。',
+              likes: 2, liked: false, replies: []
+            }
+          ]
+        }
+      ]
     },
     {
-      id: 'n5', tag: '#熱中ターム', tagClass: 'tag-nechu', scope: '所属先：熱中ターム',
+      id: 'n5', tag: '#熱中ターム', tagClass: 'tag-nechu',
       title: 'POSSE道場からのお知らせ🥋',
       body: '今週のPOSSE道場の開催内容が決定しました。参加希望の方は当日直接会場にお越しください。',
       time: '8月10日', senderName: '佐藤 大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
-      attachments: [], read: true, task: null
+      attachments: [], read: true, task: null,
+      comments: []
     },
     {
-      id: 'n6', tag: '#熱中ターム', tagClass: 'tag-nechu', scope: '所属先：熱中ターム',
+      id: 'n6', tag: '#熱中ターム', tagClass: 'tag-nechu',
       title: 'JOB交流会のお知らせ',
       body: '企業の方をお招きしたJOB交流会を開催します。参加を希望する方は、期限までに参加登録をお願いします。',
       time: '8月18日', senderName: '佐藤 大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
       attachments: [], read: false,
-      task: { name: 'JOB交流会　参加登録', due: '8月25日（火） 12:00', required: true, formLink: 'https://forms.gle/job-example' }
+      task: { name: 'JOB交流会　参加登録', due: '8月25日（火） 12:00', required: true, formLink: 'https://forms.gle/job-example' },
+      comments: []
     },
     {
-      id: 'n7', tag: '#POSSE③', tagClass: 'tag-class', scope: '所属先：POSSE③（クラス）',
+      id: 'n7', tag: '#POSSE③', tagClass: 'tag-class',
       title: '【8/31】夏のDX　直前リマインド🌻',
       body: '8/31の夏のDXの開催が近づいてきました。持ち物・集合時間の詳細は前回のお知らせをご確認ください。',
       time: '10月22日', senderName: '高橋 陽子', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
-      attachments: [], read: true, task: null
+      attachments: [], read: true, task: null,
+      comments: []
     },
     {
-      id: 'n8', tag: '#熱中ターム', tagClass: 'tag-nechu', scope: '所属先：熱中ターム（カルチャー局）',
+      id: 'n8', tag: '#熱中ターム', tagClass: 'tag-nechu',
       title: '【夏デラ集金のお知らせ】',
       body: '@All\n\n夜分遅くに失礼します(お願いします)\n\nカルチャー局からです‼️\n先日は夏デラにご参加来ていただきありがとうございました(顔文字)\n集金に関して連絡があります！\n\n\n◾️支払い対象者：夏デラ参加者\n※参加予定で当日欠席した方は支払いしなくて大丈夫です\n\n◾️支払い方法：PayPay\n@Kokono へ送金お願いします\n※現金がいいなど相談がある方はお気軽にカルチャー局までご連絡ください\n\n◾️支払い額：702円\n既に支払い済みの人も全員見てください‼️\n\n支払い金額に訂正があります！\nこちら側で加算していない費用があったためMUで告知した時と異なります。混乱させて申し訳ないです(お願いします)\n\nMUで告知→426円\n⚠️訂正後→702円\n\n※既に支払いしてくれた方は差額の276円追加でお支払いしていただきたいです！二度手間になって申し訳ない💦',
       time: '8月28日', senderName: '山田 花子（カルチャー局）', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
@@ -505,7 +602,8 @@
         { name: '夏デラ参加費　支払いガイド.pdf', url: '#' }
       ],
       read: false,
-      task: { name: '夏デラ集金の支払い', due: '追って通知', required: true, formLink: '' }
+      task: { name: '夏デラ集金の支払い', due: '追って通知', required: true, formLink: '' },
+      comments: []
     }
   ];
  
@@ -525,10 +623,116 @@
             <span class="hashtag ${n.tagClass}">${n.tag}</span>
             <span class="feed-title ${!n.read ? 'unread' : ''}">${n.title}</span>
           </div>
-          <span class="feed-time">${n.time}</span>
+          <div style="display:flex; align-items:center; gap:14px;">
+            ${countAllComments(n.comments) > 0 ? `<span class="feed-comment-hint">💬 ${countAllComments(n.comments)}</span>` : ''}
+            <span class="feed-time">${n.time}</span>
+          </div>
         </div>
       </div>
     `).join('');
+  }
+
+  function countAllComments(list) {
+    if (!list) return 0;
+    let total = 0;
+    for (const c of list) {
+      total += 1 + countAllComments(c.replies);
+    }
+    return total;
+  }
+
+  function findCommentById(list, id) {
+    for (const c of list) {
+      if (c.id === id) return c;
+      const found = findCommentById(c.replies || [], id);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  let currentNoticeId = null;
+
+  function commentNodeHTML(c, depth) {
+    return `
+      <div class="comment-node">
+        <div class="comment-box">
+          <div class="comment-head">
+            ${c.role ? `<span class="role-text ${c.roleClass}">${c.role}</span>` : ''}
+            <span class="comment-name">${c.name}</span>
+            <span class="comment-time">${c.time}</span>
+          </div>
+          <div class="comment-text">${c.text}</div>
+          <div class="comment-actions">
+            <button class="btn-like ${c.liked ? 'liked' : ''}" onclick="toggleLike('${c.id}')">👍 ${c.likes}</button>
+            <button class="btn-reply-toggle" onclick="toggleReplyBox('${c.id}')">返信</button>
+          </div>
+        </div>
+        <div class="reply-input-row" id="reply-row-${c.id}">
+          <input type="text" class="reply-input" id="reply-input-${c.id}" placeholder="返信を入力...">
+          <button class="btn-comment-post" onclick="postReply('${c.id}')">送信</button>
+        </div>
+        ${(c.replies && c.replies.length > 0) ? `
+          <div class="comment-replies">
+            ${c.replies.map(r => commentNodeHTML(r, depth + 1)).join('')}
+          </div>` : ''}
+      </div>
+    `;
+  }
+
+  function renderComments() {
+    const n = noticesData.find(x => x.id === currentNoticeId);
+    if (!n) return;
+    const total = countAllComments(n.comments);
+    document.getElementById('comment-count-label').textContent = `コメント（${total}）`;
+    document.getElementById('comment-thread').innerHTML = n.comments.map(c => commentNodeHTML(c, 0)).join('');
+  }
+
+  function toggleLike(commentId) {
+    const n = noticesData.find(x => x.id === currentNoticeId);
+    if (!n) return;
+    const c = findCommentById(n.comments, commentId);
+    if (!c) return;
+    if (c.liked) { c.liked = false; c.likes -= 1; } else { c.liked = true; c.likes += 1; }
+    renderComments();
+  }
+
+  function toggleReplyBox(commentId) {
+    const row = document.getElementById('reply-row-' + commentId);
+    row.classList.toggle('open');
+    if (row.classList.contains('open')) {
+      document.getElementById('reply-input-' + commentId).focus();
+    }
+  }
+
+  function postReply(commentId) {
+    const input = document.getElementById('reply-input-' + commentId);
+    const text = input.value.trim();
+    if (!text) return;
+    const n = noticesData.find(x => x.id === currentNoticeId);
+    const parent = findCommentById(n.comments, commentId);
+    if (!parent) return;
+    if (!parent.replies) parent.replies = [];
+    parent.replies.push({
+      id: nextCommentId(), name: '③4.0期生 佐藤大介', role: 'サバリ', roleClass: 'role-sabari',
+      time: 'たった今', text: text, likes: 0, liked: false, replies: []
+    });
+    input.value = '';
+    renderComments();
+  }
+
+  function postTopComment() {
+    const input = document.getElementById('new-comment-input');
+    const text = input.value.trim();
+    if (!text) return;
+    const n = noticesData.find(x => x.id === currentNoticeId);
+    if (!n) return;
+    n.comments.push({
+      id: nextCommentId(), name: '③4.0期生 佐藤大介', role: 'サバリ', roleClass: 'role-sabari',
+      time: 'たった今', text: text, likes: 0, liked: false, replies: []
+    });
+    input.value = '';
+    renderComments();
+    renderNotices();
   }
  
   function openNoticeModal(id) {
@@ -539,13 +743,14 @@
       n.read = true;
       renderNotices();
     }
+
+    currentNoticeId = id;
  
     document.getElementById('modal-title').textContent = n.title;
     document.getElementById('modal-tag').textContent = n.tag;
     document.getElementById('modal-tag').className = 'hashtag ' + n.tagClass;
-    document.getElementById('modal-scope').textContent = n.scope;
     document.getElementById('modal-role-badge').textContent = n.senderRole;
-    document.getElementById('modal-role-badge').className = 'role-badge ' + n.senderRoleClass;
+    document.getElementById('modal-role-badge').className = 'role-text ' + n.senderRoleClass;
     document.getElementById('modal-sender').textContent = n.senderName;
     document.getElementById('modal-time').textContent = n.time + ' に受信';
     document.getElementById('modal-body').innerHTML = linkify(n.body);
@@ -589,12 +794,16 @@
     } else {
       taskWrap.innerHTML = '';
     }
+
+    if (!n.comments) n.comments = [];
+    renderComments();
  
     document.getElementById('notice-modal').style.display = 'flex';
   }
  
   function closeNoticeModal() {
     document.getElementById('notice-modal').style.display = 'none';
+    currentNoticeId = null;
   }
  
   document.getElementById('notice-modal').addEventListener('click', (e) => {
@@ -604,28 +813,28 @@
   /* ===== Task list (home widget) : only 未提出/提出済みの2ステータス ===== */
   const tasksData = [
     {
-      id: 't1', name: 'JOB交流会', tag: '#熱中ターム', tagClass: 'tag-nechu', scope: '所属先：熱中ターム',
+      id: 't1', name: 'JOB交流会', tag: '#熱中ターム', tagClass: 'tag-nechu',
       senderName: '佐藤 大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
       body: 'JOB交流会への参加希望を、期限までにフォームからご登録ください。当日は名刺代わりの自己紹介シートを1枚ご準備いただきます。',
       due: '8月25日（火） 12:00', dueClass: 'due-red', required: true, formLink: 'https://forms.gle/job-example',
       attachments: [], submitted: false
     },
     {
-      id: 't2', name: '夏ハッカソン　参加費振り込み', tag: '#全体', tagClass: 'tag-all', scope: '所属先：POSSE生全体',
+      id: 't2', name: '夏ハッカソン　参加費振り込み', tag: '#全体', tagClass: 'tag-all',
       senderName: '運営 事務局', senderRole: 'マスター', senderRoleClass: 'role-master',
       body: '夏ハッカソンの参加費（3,000円）を指定口座へお振込みください。振込確認が取れ次第、参加証をお送りします。',
       due: '8月23日（日） 23:59', dueClass: 'due-red', required: true, formLink: '',
       attachments: [], submitted: false
     },
     {
-      id: 't3', name: '9/7MUライトニングトーク　スライド作成', tag: '#MU', tagClass: 'tag-mu', scope: '所属先：熱中_③MU（グループ）',
+      id: 't3', name: '9/7MUライトニングトーク　スライド作成', tag: '#MU', tagClass: 'tag-mu',
       senderName: '佐藤 大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
       body: 'ライトニングトーク発表用のスライドを期限までに作成し、指定フォルダへご提出ください。発表時間は1人5分の予定です。',
       due: '9月7日(月)', dueClass: 'due-gray', required: true, formLink: '',
       attachments: [], submitted: false
     },
     {
-      id: 't4', name: '夏デラ集金の支払い', tag: '#熱中ターム', tagClass: 'tag-nechu', scope: '所属先：熱中ターム（カルチャー局）',
+      id: 't4', name: '夏デラ集金の支払い', tag: '#熱中ターム', tagClass: 'tag-nechu',
       senderName: '山田 花子（カルチャー局）', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
       body: 'PayPayにて指定の送金先（@Kokono）へ702円をお支払いください。既にお支払い済みの方も、差額分のお支払いをお願いします。',
       due: '追って通知', dueClass: 'due-gray', required: true, formLink: '',
@@ -653,9 +862,8 @@
     document.getElementById('task-modal-title').textContent = t.name;
     document.getElementById('task-modal-tag').textContent = t.tag;
     document.getElementById('task-modal-tag').className = 'hashtag ' + t.tagClass;
-    document.getElementById('task-modal-scope').textContent = t.scope;
     document.getElementById('task-modal-role-badge').textContent = t.senderRole;
-    document.getElementById('task-modal-role-badge').className = 'role-badge ' + t.senderRoleClass;
+    document.getElementById('task-modal-role-badge').className = 'role-text ' + t.senderRoleClass;
     document.getElementById('task-modal-sender').textContent = t.senderName;
     document.getElementById('task-modal-body').innerHTML = linkify(t.body);
     document.getElementById('task-modal-due').textContent = '提出期限: ' + t.due;
@@ -722,4 +930,3 @@
  
 </body>
 </html>
- 
