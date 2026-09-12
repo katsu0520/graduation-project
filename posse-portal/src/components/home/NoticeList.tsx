@@ -1,15 +1,12 @@
 // お知らせ一覧セクション。お知らせ配列を新着順に並べて一覧表示する。
-import CardSection from "@/components/home/CardSection";
-import NoticeRow from "@/components/home/NoticeRow";
+// クリックで詳細モーダルを開き、開いた時点で既読にする。
+"use client";
 
-export type Notice = {
-    id: string;
-    tag: string;
-    tagVariant: "mu" | "nechu" | "all" | "deadline" | "class";
-    title: string;
-    time: string;
-    read: boolean;
-};
+import { useState } from "react";
+import CardSection from "@/components/home/CardSection";
+import NoticeDetailModal from "@/components/home/NoticeDetailModal";
+import NoticeRow from "@/components/home/NoticeRow";
+import type { Notice } from "@/components/home/types";
 
 type NoticeListProps = {
     notices: Notice[];
@@ -25,9 +22,22 @@ function dateSortValue(label: string): number {
 }
 
 function NoticeList({ notices, viewAllHref }: NoticeListProps) {
-    const sortedNotices = [...notices].sort(
+    const [items, setItems] = useState<Notice[]>(notices);
+    const [openId, setOpenId] = useState<string | null>(null);
+
+    const sortedNotices = [...items].sort(
         (a, b) => dateSortValue(b.time) - dateSortValue(a.time),
     );
+
+    const openNotice = (id: string) => {
+        // 開いた時点で既読にする（HTML版の openNoticeModal 相当）
+        setItems((prev) =>
+            prev.map((n) => (n.id === id ? { ...n, read: true } : n)),
+        );
+        setOpenId(id);
+    };
+
+    const openNoticeItem = items.find((n) => n.id === openId) ?? null;
 
     return (
         <CardSection
@@ -38,12 +48,24 @@ function NoticeList({ notices, viewAllHref }: NoticeListProps) {
             {/* お知らせ一覧（件数は可変・新着順） */}
             {sortedNotices.length > 0 ? (
                 <div className="flex flex-col">
-                {sortedNotices.map((notice) => (
-                    <NoticeRow key={notice.id} notice={notice} />
-                ))}
+                    {sortedNotices.map((notice) => (
+                        <NoticeRow
+                            key={notice.id}
+                            notice={notice}
+                            onClick={openNotice}
+                        />
+                    ))}
                 </div>
             ) : (
                 <p className="text-md text-gray-400">お知らせはありません。</p>
+            )}
+
+            {/* 詳細モーダル */}
+            {openNoticeItem && (
+                <NoticeDetailModal
+                    notice={openNoticeItem}
+                    onClose={() => setOpenId(null)}
+                />
             )}
         </CardSection>
     );

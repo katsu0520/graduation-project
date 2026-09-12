@@ -1,36 +1,74 @@
 import HomeContent from "@/components/home/HomeContent";
-import NoticeList, { type Notice } from "@/components/home/NoticeList";
-import TaskList, { type Task } from "@/components/home/TaskList";
+import NoticeList from "@/components/home/NoticeList";
+import TaskList from "@/components/home/TaskList";
+import { ToastProvider } from "@/components/common/ToastProvider";
 import UrgentBanner from "@/components/home/UrgentBanner";
+import type { Notice, Task } from "@/components/home/types";
 
 // 仮データ（フロント確認用）。件数は固定しない。将来はデータ取得に差し替える。
 const tasks: Task[] = [
     {
         id: "t1",
         name: "JOB交流会",
+        tag: "#熱中ターム",
+        tagVariant: "nechu",
+        scope: "所属先：熱中ターム",
+        senderName: "佐藤 大介",
+        senderRole: "sabari",
+        body: "JOB交流会への参加希望を、期限までにフォームからご登録ください。当日は名刺代わりの自己紹介シートを1枚ご準備いただきます。",
         due: "8月25日（火） 12:00",
         dueVariant: "red",
+        required: true,
+        formLink: "https://forms.gle/job-example",
+        attachments: [],
         submitted: false,
     },
     {
         id: "t2",
         name: "夏ハッカソン　参加費振り込み",
+        tag: "#全体",
+        tagVariant: "all",
+        scope: "所属先：POSSE生全体",
+        senderName: "運営 事務局",
+        senderRole: "master",
+        body: "夏ハッカソンの参加費（3,000円）を指定口座へお振込みください。振込確認が取れ次第、参加証をお送りします。",
         due: "8月23日（日） 23:59",
         dueVariant: "red",
+        required: true,
+        formLink: "",
+        attachments: [],
         submitted: false,
     },
     {
         id: "t3",
         name: "9/7MUライトニングトーク　スライド作成",
+        tag: "#MU",
+        tagVariant: "mu",
+        scope: "所属先：熱中_③MU（グループ）",
+        senderName: "佐藤 大介",
+        senderRole: "sabari",
+        body: "ライトニングトーク発表用のスライドを期限までに作成し、指定フォルダへご提出ください。発表時間は1人5分の予定です。",
         due: "9月7日(月)",
         dueVariant: "gray",
+        required: true,
+        formLink: "",
+        attachments: [],
         submitted: false,
     },
     {
         id: "t4",
         name: "夏デラ集金の支払い",
+        tag: "#熱中ターム",
+        tagVariant: "nechu",
+        scope: "所属先：熱中ターム（カルチャー局）",
+        senderName: "山田 花子（カルチャー局）",
+        senderRole: "sabari",
+        body: "PayPayにて指定の送金先（@Kokono）へ702円をお支払いください。既にお支払い済みの方も、差額分のお支払いをお願いします。",
         due: "追って通知",
         dueVariant: "gray",
+        required: true,
+        formLink: "",
+        attachments: [{ name: "夏デラ参加費　支払いガイド.pdf", url: "#" }],
         submitted: false,
     },
 ];
@@ -41,75 +79,150 @@ const notices: Notice[] = [
         id: "n1",
         tag: "#全体",
         tagVariant: "all",
+        scope: "所属先：POSSE生全体",
         title: "【大至急】夏ハッカソンの参加費の振り込みをお願いします",
+        body: "夏ハッカソンの参加費（3,000円）の振り込み期限が明日までとなっています。\n\nまだお振り込みがお済みでない方は、指定口座へのお振込みをお願いします。振込確認が取れ次第、参加証をお送りします。",
         time: "今日 10:24",
+        senderName: "運営 事務局",
+        senderRole: "master",
+        attachments: [],
         read: false,
+        task: {
+            name: "夏ハッカソン　参加費振り込み",
+            due: "8月23日（日） 23:59",
+            required: true,
+            formLink: "",
+        },
     },
     {
         id: "n2",
         tag: "#MU",
         tagVariant: "mu",
+        scope: "所属先：熱中_③MU（グループ）",
         title: "MUの欠席回数について",
+        body: "今期のMU欠席回数が規定の回数に近づいています。今後の出席状況について気になる点があれば、メンターまでご相談ください。",
         time: "昨日",
+        senderName: "高橋 陽子",
+        senderRole: "sabari",
+        attachments: [],
         read: false,
+        task: null,
     },
     {
         id: "n3",
         tag: "#全体",
         tagVariant: "all",
+        scope: "所属先：POSSE生全体",
         title: "夏ハ参加費振込依頼",
+        body: "夏ハッカソンの参加費振込のご案内です。詳細は本文冒頭のお知らせと同一内容です。",
         time: "8月10日",
+        senderName: "運営 事務局",
+        senderRole: "master",
+        attachments: [],
         read: true,
+        task: {
+            name: "夏ハッカソン　参加費振り込み",
+            due: "8月23日（日） 23:59",
+            required: true,
+            formLink: "",
+        },
     },
     {
         id: "n4",
         tag: "#締切",
         tagVariant: "deadline",
+        scope: "所属先：POSSE生全体",
         title:
-        "POSSEフェス 出欠フォームの回答をお願いします！🚨締切：7月19日（日）23:59🚨",
+            "POSSEフェス 出欠フォームの回答をお願いします！🚨締切：7月19日（日）23:59🚨",
+        body: "来月開催予定のPOSSEフェスについて、出欠フォームへのご回答をお願いします。\n\n未回答の方には個別にリマインドが届きます。フォームは下記URLからご回答ください。\nhttps://forms.gle/possefes-example",
         time: "7月7日",
+        senderName: "運営 事務局",
+        senderRole: "master",
+        attachments: [],
         read: true,
+        task: {
+            name: "POSSEフェス 出欠フォーム回答",
+            due: "7月19日（日） 23:59",
+            required: true,
+            formLink: "https://forms.gle/possefes-example",
+        },
     },
     {
         id: "n5",
         tag: "#熱中ターム",
         tagVariant: "nechu",
+        scope: "所属先：熱中ターム",
         title: "POSSE道場からのお知らせ🥋",
+        body: "今週のPOSSE道場の開催内容が決定しました。参加希望の方は当日直接会場にお越しください。",
         time: "8月10日",
+        senderName: "佐藤 大介",
+        senderRole: "sabari",
+        attachments: [],
         read: true,
+        task: null,
     },
     {
         id: "n6",
         tag: "#熱中ターム",
         tagVariant: "nechu",
+        scope: "所属先：熱中ターム",
         title: "JOB交流会のお知らせ",
+        body: "企業の方をお招きしたJOB交流会を開催します。参加を希望する方は、期限までに参加登録をお願いします。",
         time: "8月18日",
+        senderName: "佐藤 大介",
+        senderRole: "sabari",
+        attachments: [],
         read: false,
+        task: {
+            name: "JOB交流会　参加登録",
+            due: "8月25日（火） 12:00",
+            required: true,
+            formLink: "https://forms.gle/job-example",
+        },
     },
     {
         id: "n7",
         tag: "#POSSE③",
         tagVariant: "class",
+        scope: "所属先：POSSE③（クラス）",
         title: "【8/31】夏のDX　直前リマインド🌻",
+        body: "8/31の夏のDXの開催が近づいてきました。持ち物・集合時間の詳細は前回のお知らせをご確認ください。",
         time: "10月22日",
+        senderName: "高橋 陽子",
+        senderRole: "sabari",
+        attachments: [],
         read: true,
+        task: null,
     },
     {
         id: "n8",
         tag: "#熱中ターム",
         tagVariant: "nechu",
+        scope: "所属先：熱中ターム（カルチャー局）",
         title: "【夏デラ集金のお知らせ】",
+        body: "@All\n\n夜分遅くに失礼します(お願いします)\n\nカルチャー局からです‼️\n先日は夏デラにご参加来ていただきありがとうございました(顔文字)\n集金に関して連絡があります！\n\n\n◾️支払い対象者：夏デラ参加者\n※参加予定で当日欠席した方は支払いしなくて大丈夫です\n\n◾️支払い方法：PayPay\n@Kokono へ送金お願いします\n※現金がいいなど相談がある方はお気軽にカルチャー局までご連絡ください\n\n◾️支払い額：702円\n既に支払い済みの人も全員見てください‼️\n\n支払い金額に訂正があります！\nこちら側で加算していない費用があったためMUで告知した時と異なります。混乱させて申し訳ないです(お願いします)\n\nMUで告知→426円\n⚠️訂正後→702円\n\n※既に支払いしてくれた方は差額の276円追加でお支払いしていただきたいです！二度手間になって申し訳ない💦",
         time: "8月28日",
+        senderName: "山田 花子（カルチャー局）",
+        senderRole: "sabari",
+        attachments: [{ name: "夏デラ参加費　支払いガイド.pdf", url: "#" }],
         read: false,
+        task: {
+            name: "夏デラ集金の支払い",
+            due: "追って通知",
+            required: true,
+            formLink: "",
+        },
     },
-    ];
+];
 
-    export default function Home() {
+export default function Home() {
     return (
-        <HomeContent>
-        <UrgentBanner message="【重要なお知らせ】今日のMUはテスト期間のためお休みです。" />
-        <TaskList tasks={tasks} />
-        <NoticeList notices={notices} />
-        </HomeContent>
+        <ToastProvider>
+            <HomeContent>
+                <UrgentBanner message="【重要なお知らせ】今日のMUはテスト期間のためお休みです。" />
+                <TaskList tasks={tasks} viewAllHref="https://example.com/tasks" />
+                <NoticeList notices={notices} viewAllHref="../Notifications/index.html" />
+            </HomeContent>
+        </ToastProvider>
     );
 }
