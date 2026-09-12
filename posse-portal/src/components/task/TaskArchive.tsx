@@ -3,7 +3,7 @@
 // タスク一覧の統合コンポーネント。タブ状態・ページ状態を保持し、
 // フィルタ → ページ分割 → 各部品（タブ / 件数 / 表 / ページネーション）へ受け渡す。
 import { useMemo, useState } from "react";
-import TaskPagination from "@/components/task/TaskPagination";
+import Pagination from "@/components/common/Pagination";
 import TaskTable from "@/components/task/TaskTable";
 import TaskTabs from "@/components/task/TaskTabs";
 import type { TaskItem, TaskTabKey } from "@/components/task/types";
@@ -74,7 +74,7 @@ function TaskArchive({ tasks, pageSize = 5 }: TaskArchiveProps) {
             <TaskTable tasks={pagedTasks} />
 
             {/* ページネーション */}
-            <TaskPagination
+            <Pagination
                 currentPage={safePage}
                 totalPages={totalPages}
                 totalItems={totalItems}

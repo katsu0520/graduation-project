@@ -1,7 +1,12 @@
 // タスク表の1行。マーカー / 属性タグ / タスク名 / ステータス / 提出期限 を表示する。
 // 期限超過・未提出・必須のタスクは重要行として強調する（左赤ボーダー・薄赤背景・赤文字）。
 import Dot from "@/components/common/Dot";
-import { ImportantBadge, StatusBadge, TagBadge } from "@/components/task/Badges";
+import {
+    ImportantBadge,
+    StatusBadge,
+    TagBadge,
+} from "@/components/common/Badges";
+import { taskTagColorClass } from "@/components/common/badge";
 import { isImportantTask, type TaskItem } from "@/components/task/types";
 
 type TaskTableRowProps = {
@@ -45,7 +50,11 @@ function TaskTableRow({ task }: TaskTableRowProps) {
 
             {/* 属性タグ */}
             <div className="w-[110px] shrink-0">
-                <TagBadge tag={task.tag} label={task.tagLabel} dimmed={submitted} />
+                <TagBadge
+                    label={task.tagLabel}
+                    colorClass={taskTagColorClass[task.tag]}
+                    dimmed={submitted}
+                />
             </div>
 
             {/* タスク名（重要バッジ付き） */}

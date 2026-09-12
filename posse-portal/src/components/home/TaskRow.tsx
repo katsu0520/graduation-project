@@ -1,5 +1,6 @@
 // タスク一覧の1行。マーカー・タスク名・ステータスバッジ・期限を表示する。
 import Dot from "@/components/common/Dot";
+import { StatusBadge } from "@/components/common/Badges";
 import type { Task } from "@/components/home/TaskList";
 
 type TaskRowProps = {
@@ -23,9 +24,7 @@ function TaskRow({ task }: TaskRowProps) {
 
         {/* ステータスバッジ（未提出） */}
         <div className="w-30 shrink-0">
-            <span className="inline-flex rounded-xl bg-[#fff0f0] px-2.5 py-1 text-sm font-semibold text-[#ff5c5c]">
-            未提出
-            </span>
+            <StatusBadge status="not-submitted" />
         </div>
 
         {/* 提出期限 */}

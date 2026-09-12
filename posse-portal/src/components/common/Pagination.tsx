@@ -1,7 +1,7 @@
-// ページネーション。前へ / ページ番号 / 次へ と、表示件数テキストを描画する。
-// 状態は親（TaskArchive）が保持する。
+// 汎用ページネーション。前へ / ページ番号 / 次へ と、表示件数テキストを描画する。
+// 状態は親が保持する（この部品は表示とクリック通知のみ）。
 
-type TaskPaginationProps = {
+type PaginationProps = {
     currentPage: number; // 1始まり
     totalPages: number;
     totalItems: number;
@@ -10,14 +10,14 @@ type TaskPaginationProps = {
     onPageChange: (page: number) => void;
 };
 
-function TaskPagination({
+function Pagination({
     currentPage,
     totalPages,
     totalItems,
     startItem,
     endItem,
     onPageChange,
-}: TaskPaginationProps) {
+}: PaginationProps) {
     const canPrev = currentPage > 1;
     const canNext = currentPage < totalPages;
 
@@ -76,4 +76,4 @@ function TaskPagination({
     );
 }
 
-export default TaskPagination;
+export default Pagination;

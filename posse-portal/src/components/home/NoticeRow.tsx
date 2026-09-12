@@ -1,5 +1,6 @@
 // お知らせ一覧の1行。未読ドット・タグ・タイトル・受信時刻を表示する。
 import { tagColorClass } from "@/components/common/badge";
+import { TagBadge } from "@/components/common/Badges";
 import Dot from "@/components/common/Dot";
 import type { Notice } from "@/components/home/NoticeList";
 
@@ -16,11 +17,11 @@ function NoticeRow({ notice }: NoticeRowProps) {
             <Dot show={!notice.read} wrapperClassName="w-2" />
 
             {/* タグ */}
-            <span
-                className={`inline-flex rounded px-2 py-0.5 text-[13px] font-medium whitespace-nowrap ${tagColorClass[notice.tagVariant]}`}
-            >
-                {notice.tag}
-            </span>
+            <TagBadge
+                label={notice.tag}
+                colorClass={tagColorClass[notice.tagVariant]}
+                className="whitespace-nowrap"
+            />
 
             {/* タイトル（未読は太字） */}
             <span
