@@ -13,7 +13,7 @@ type MenuItem = {
     { label: "ホーム", icon: "/sidebar/home.icon.png", href: "" },
     { label: "タスク一覧", icon: "/sidebar/task.icon.png", href: "" },
     { label: "お知らせ一覧", icon: "/sidebar/notification.icon.png", href: "" },
-    { label: "グループ", icon: "/sidebar/group.icon.png", href: "" },
+    { label: "グループ", icon: "/sidebar/group.icon.png", href: "/groups" },
     { label: "情報発信", icon: "/sidebar/outbox.icon.png", href: "" },
     ];
 
