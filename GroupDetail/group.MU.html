@@ -130,10 +130,29 @@
 
   .comment-section { display: flex; flex-direction: column; gap: 10px; }
   .comment-section-label { font-weight: 700; font-size: 13px; color: #8a8a8a; }
-  .comment-list { display: flex; flex-direction: column; gap: 8px; }
-  .comment-item { background: #f7f9fa; border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .comment-list { display: flex; flex-direction: column; gap: 10px; }
+  .comment-item { background: #f7f9fa; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .comment-top-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .comment-sender { font-weight: 700; font-size: 13px; color: #2b2b2b; }
-  .comment-text { font-size: 14px; color: #2b2b2b; line-height: 1.5; }
+  .comment-text { font-size: 14px; color: #2b2b2b; line-height: 1.5; white-space: pre-line; }
+  .comment-actions { display: flex; align-items: center; gap: 16px; }
+  .like-btn {
+    background: none; border: none; cursor: pointer; font-size: 13px; color: #6b7280;
+    display: flex; align-items: center; gap: 4px; font-weight: 700; padding: 0;
+  }
+  .like-btn.liked { color: #0071bc; }
+  .reply-btn { background: none; border: none; cursor: pointer; font-size: 13px; color: #0071bc; font-weight: 700; padding: 0; }
+  .reply-box { display: flex; gap: 8px; margin-top: 4px; }
+  .reply-box input {
+    flex: 1; height: 32px; padding: 0 10px; border: 1px solid #e5e8ea; border-radius: 6px;
+    font-size: 13px; font-family: inherit; background: #fff; color: #2b2b2b;
+  }
+  .reply-box button {
+    background: #0071bc; color: #fff; border: none; border-radius: 6px; padding: 0 14px;
+    font-weight: 700; font-size: 13px; cursor: pointer; flex-shrink: 0;
+  }
+  .replies-list { display: flex; flex-direction: column; gap: 8px; margin-left: 18px; padding-left: 12px; border-left: 2px solid #e5e8ea; }
+  .replies-list .comment-item { background: #f0f3f5; }
   .comment-input-row { display: flex; gap: 8px; }
   .comment-input {
     flex: 1; height: 36px; padding: 0 12px; border: 1px solid #e5e8ea; border-radius: 6px;
@@ -436,7 +455,12 @@
     showToast('提出済みにしました');
   }
 
-  /* ===== お知らせ一覧（旧タイムラインもすべてここに統合、+ボタンで開閉、チャット欄あり） ===== */
+  /* ===== お知らせ一覧（旧タイムラインもすべてここに統合、+ボタンで開閉、全件にコメント欄あり） ===== */
+  const CURRENT_USER_NAME = '③4.0期生佐藤大介';
+  const CURRENT_USER_ROLE = 'サバリ';
+  const CURRENT_USER_ROLE_CLASS = 'role-sabari';
+  let commentIdCounter = 100;
+
   const noticesData = [
     {
       id: 'n1', tag: '#MU', tagClass: 'tag-mu', scope: '所属先：熱中_③MU',
@@ -445,7 +469,13 @@
       time: '8月24日', senderName: '③4.0期生佐藤大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
       attachments: [], task: null,
       comments: [
-        { name: '③4.0期生高橋陽子', text: '現地参加します！場所の詳細教えてください🙏' }
+        {
+          id: 'c1', name: '③4.0期生高橋陽子', role: 'サバリ', roleClass: 'role-sabari',
+          text: '現地参加します！場所の詳細教えてください🙏', likes: 1, likedByMe: false,
+          replies: [
+            { id: 'c1r1', name: '③4.0期生佐藤大介', role: 'サバリ', roleClass: 'role-sabari', text: '詳細は別途DMしますね！', likes: 0, likedByMe: false }
+          ]
+        }
       ]
     },
     {
@@ -468,9 +498,14 @@
       ],
       task: null,
       comments: [
-        { name: '③4.0期生田中美咲', text: 'テック WS の内容は事前に予習しておいた方がいいですか？' },
-        { name: '③4.0期生佐藤大介', text: '前回の復習が中心なので、特別な予習は不要です！' },
-        { name: '③4.0期生鈴木一郎', text: '了解しました、参加します！' }
+        {
+          id: 'c2', name: '③4.0期生田中美咲', role: 'サバリ', roleClass: 'role-sabari',
+          text: 'テック WS の内容は事前に予習しておいた方がいいですか？', likes: 2, likedByMe: false,
+          replies: [
+            { id: 'c2r1', name: '③4.0期生佐藤大介', role: 'サバリ', roleClass: 'role-sabari', text: '前回の復習が中心なので、特別な予習は不要です！', likes: 1, likedByMe: false },
+            { id: 'c2r2', name: '③4.0期生鈴木一郎', role: 'サバリ', roleClass: 'role-sabari', text: '了解しました、参加します！', likes: 0, likedByMe: false }
+          ]
+        }
       ]
     },
     {
@@ -480,7 +515,10 @@
       time: '8月17日', senderName: '③4.0期生佐藤大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
       attachments: [], task: null,
       comments: [
-        { name: '③4.0期生伊藤健太', text: '承知しました、次回よろしくお願いします！' }
+        {
+          id: 'c3', name: '③4.0期生伊藤健太', role: 'サバリ', roleClass: 'role-sabari',
+          text: '承知しました、次回よろしくお願いします！', likes: 0, likedByMe: false, replies: []
+        }
       ]
     },
     {
@@ -491,14 +529,110 @@
       attachments: [ { name: 'MU講義イントロスライド.pdf', url: '#' } ],
       task: null,
       comments: [
-        { name: '③4.0期生渡辺さくら', text: 'よろしくお願いします！楽しみです😊' },
-        { name: '③4.0期生高橋陽子', text: 'チーム紹介の準備しておきます！' }
+        {
+          id: 'c4', name: '③4.0期生渡辺さくら', role: 'サバリ', roleClass: 'role-sabari',
+          text: 'よろしくお願いします！楽しみです😊', likes: 1, likedByMe: false,
+          replies: [
+            { id: 'c4r1', name: '③4.0期生高橋陽子', role: 'サバリ', roleClass: 'role-sabari', text: 'チーム紹介の準備しておきます！', likes: 0, likedByMe: false }
+          ]
+        }
       ]
     }
   ];
 
-  function commentHTML(c) {
-    return `<div class="comment-item"><span class="comment-sender">${c.name}</span><span class="comment-text">${c.text}</span></div>`;
+  function findCommentById(n, id) {
+    for (const c of n.comments) {
+      if (c.id === id) return c;
+      const r = c.replies.find(x => x.id === id);
+      if (r) return r;
+    }
+    return null;
+  }
+
+  function commentItemHTML(c, isReply) {
+    return `
+      <div class="comment-item">
+        <div class="comment-top-row">
+          <span class="role-text ${c.roleClass}">${c.role}</span>
+          <span class="comment-sender">${c.name}</span>
+        </div>
+        <div class="comment-text">${c.text}</div>
+        <div class="comment-actions">
+          <button class="like-btn ${c.likedByMe ? 'liked' : ''}" onclick="toggleLike('${c.id}')">👍 ${c.likes}</button>
+          ${!isReply ? `<button class="reply-btn" onclick="toggleReplyBox('${c.id}')">返信する</button>` : ''}
+        </div>
+        ${!isReply ? `<div class="reply-box" id="reply-box-${c.id}" style="display:none;">
+          <input type="text" id="reply-input-${c.id}" placeholder="返信を入力...">
+          <button onclick="postReply('${c.id}')">送信</button>
+        </div>` : ''}
+      </div>
+    `;
+  }
+
+  function commentSectionHTML(n) {
+    const total = n.comments.reduce((s, c) => s + 1 + c.replies.length, 0);
+    return `
+      <div class="comment-section">
+        <span class="comment-section-label" id="comment-label-${n.id}">💬 コメント（${total}）</span>
+        <div class="comment-list" id="comment-list-${n.id}">
+          ${n.comments.map(c => `
+            ${commentItemHTML(c, false)}
+            ${c.replies.length > 0 ? `<div class="replies-list">${c.replies.map(r => commentItemHTML(r, true)).join('')}</div>` : ''}
+          `).join('')}
+        </div>
+        <div class="comment-input-row">
+          <input type="text" class="comment-input" id="comment-input-${n.id}" placeholder="コメントを入力...">
+          <button class="btn-comment-post" onclick="postComment('${n.id}')">送信</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function refreshCommentSection(noticeId) {
+    const n = noticesData.find(x => x.id === noticeId);
+    const detail = document.getElementById('notice-' + noticeId).querySelector('.comment-section-wrap');
+    detail.innerHTML = commentSectionHTML(n);
+  }
+
+  function toggleLike(id) {
+    const openId = document.querySelector('.notice-item.open')?.id.replace('notice-', '');
+    const n = noticesData.find(x => x.id === openId);
+    if (!n) return;
+    const c = findCommentById(n, id);
+    if (!c) return;
+    c.likedByMe = !c.likedByMe;
+    c.likes += c.likedByMe ? 1 : -1;
+    refreshCommentSection(n.id);
+  }
+
+  function toggleReplyBox(commentId) {
+    const box = document.getElementById('reply-box-' + commentId);
+    if (!box) return;
+    box.style.display = box.style.display === 'none' ? 'flex' : 'none';
+  }
+
+  function postReply(commentId) {
+    const input = document.getElementById('reply-input-' + commentId);
+    const text = input.value.trim();
+    if (!text) return;
+    const openId = document.querySelector('.notice-item.open')?.id.replace('notice-', '');
+    const n = noticesData.find(x => x.id === openId);
+    const c = n.comments.find(x => x.id === commentId);
+    if (!c) return;
+    commentIdCounter++;
+    c.replies.push({ id: 'c' + commentIdCounter, name: CURRENT_USER_NAME, role: CURRENT_USER_ROLE, roleClass: CURRENT_USER_ROLE_CLASS, text, likes: 0, likedByMe: false });
+    refreshCommentSection(n.id);
+  }
+
+  function postComment(id) {
+    const input = document.getElementById('comment-input-' + id);
+    const text = input.value.trim();
+    if (!text) return;
+    const n = noticesData.find(x => x.id === id);
+    commentIdCounter++;
+    n.comments.push({ id: 'c' + commentIdCounter, name: CURRENT_USER_NAME, role: CURRENT_USER_ROLE, roleClass: CURRENT_USER_ROLE_CLASS, text, likes: 0, likedByMe: false, replies: [] });
+    input.value = '';
+    refreshCommentSection(id);
   }
 
   function renderNotices() {
@@ -534,33 +668,10 @@
               </div>
               ${n.task.formLink ? `<a class="task-form-link" href="${n.task.formLink}" target="_blank" rel="noopener">提出フォームを開く →</a>` : ''}
             </div>` : ''}
-          ${n.comments ? `
-            <div class="comment-section">
-              <span class="comment-section-label" id="comment-label-${n.id}">💬 コメント（${n.comments.length}）</span>
-              <div class="comment-list" id="comment-list-${n.id}">
-                ${n.comments.map(commentHTML).join('')}
-              </div>
-              <div class="comment-input-row">
-                <input type="text" class="comment-input" id="comment-input-${n.id}" placeholder="コメントを入力...">
-                <button class="btn-comment-post" onclick="postComment('${n.id}')">送信</button>
-              </div>
-            </div>` : ''}
+          <div class="comment-section-wrap">${commentSectionHTML(n)}</div>
         </div>
       </div>
     `).join('');
-  }
-
-  function postComment(id) {
-    const input = document.getElementById('comment-input-' + id);
-    const text = input.value.trim();
-    if (!text) return;
-    const n = noticesData.find(x => x.id === id);
-    if (!n.comments) n.comments = [];
-    const newComment = { name: '③4.0期生佐藤大介', text: text };
-    n.comments.push(newComment);
-    document.getElementById('comment-list-' + id).insertAdjacentHTML('beforeend', commentHTML(newComment));
-    document.getElementById('comment-label-' + id).textContent = `💬 コメント（${n.comments.length}）`;
-    input.value = '';
   }
 
   function toggleNotice(id) {
