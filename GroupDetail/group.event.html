@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POSSE Hub - 夏のデラックス</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    background: #f7f9fa;
+    color: #2b2b2b;
+    display: flex;
+    min-height: 100vh;
+  }
+  a { text-decoration: none; color: inherit; }
+
+  /* ===== Sidebar ===== */
+  .sidebar {
+    width: 260px; background: #fff; border-right: 1px solid #e5e8ea;
+    display: flex; flex-direction: column; padding: 24px 16px; flex-shrink: 0;
+  }
+  .sidebar-top { display: flex; flex-direction: column; gap: 32px; }
+  .logo-section { display: flex; align-items: center; gap: 8px; padding-left: 8px; }
+  .logo-icon {
+    width: 28px; height: 28px; background: #0071bc; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 20px;
+  }
+  .logo-text { font-weight: 700; font-size: 24px; color: #2b2b2b; }
+  .nav-menu { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .menu-item {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px;
+    width: 100%; color: #2b2b2b; font-weight: 500; font-size: 17px; cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .menu-item:hover { background: #f0f3f5; }
+  .menu-item.active { background: #e5f2fa; color: #0071bc; font-weight: 600; }
+  .menu-item.active:hover { background: #d9edf9; }
+  .menu-item .icon { width: 22px; height: 22px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .menu-icon { width: 22px; height: 22px; object-fit: contain; display: block; flex-shrink: 0; opacity: 0.7; }
+  .menu-item .label { flex: 1; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff5c5c; flex-shrink: 0; }
+
+  /* ===== Main ===== */
+  .main-container { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .header {
+    height: 64px; background: #fff; border-bottom: 1px solid #e5e8ea;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 32px; flex-shrink: 0;
+  }
+  .header-left { font-weight: 600; font-size: 20px; color: #8a8a8a; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .header-right .user-name { font-weight: 500; font-size: 17px; color: #2b2b2b; }
+  .avatar { width: 36px; height: 36px; border-radius: 18px; overflow: hidden; background: #d9d9d9; flex-shrink: 0; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .scroll-area { display: flex; flex-direction: column; gap: 24px; padding: 32px; width: 100%; }
+
+  /* ===== Group title row ===== */
+  .group-title-row { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+  .title-left { display: flex; align-items: center; gap: 12px; }
+  .icon-wrap {
+    width: 40px; height: 40px; background: #0071bc; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; font-size: 18px;
+  }
+  .title-text { display: flex; flex-direction: column; gap: 2px; }
+  .title-text .title-main { font-weight: 700; font-size: 24px; color: #2b2b2b; white-space: nowrap; }
+  .title-text .title-sub { font-weight: 400; font-size: 16px; color: #8a8a8a; white-space: nowrap; }
+  .btn-group { display: flex; }
+  .secondary-btn {
+    background: #fff; border: 1px solid #e5e8ea; border-radius: 6px; padding: 8px 16px;
+    font-weight: 600; font-size: 16px; color: #2b2b2b; cursor: pointer; white-space: nowrap;
+  }
+  .secondary-btn:hover { background: #f0f3f5; }
+
+  /* ===== Shared card + heading-with-bar (unified across all group pages) ===== */
+  .card-section {
+    background: #fff; border: 1px solid #e5e8ea; border-radius: 12px; padding: 20px;
+    display: flex; flex-direction: column; gap: 16px; width: 100%;
+  }
+  .card-header-row { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+  .section-heading {
+    font-weight: 700; font-size: 18px; color: #2b2b2b;
+    padding-left: 12px; border-left: 4px solid #0071bc;
+  }
+  .card-header-row .card-link { font-weight: 600; font-size: 14px; color: #0071bc; cursor: pointer; }
+  .card-header-row .card-link:hover { text-decoration: underline; }
+
+  /* ===== Group description ===== */
+  .group-desc-text { font-size: 15px; color: #4b5563; line-height: 1.7; }
+
+  /* ===== Task list ===== */
+  .tasks-list { display: flex; flex-direction: column; }
+  .task-item {
+    border-bottom: 1px solid #e5e8ea; display: flex; align-items: center; gap: 12px;
+    padding: 12px 0; width: 100%; cursor: pointer; transition: background 0.15s ease;
+  }
+  .task-item:hover { background: #fafbfd; }
+  .task-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .task-item .task-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .task-item .task-name { font-weight: 600; font-size: 16px; color: #2b2b2b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .task-item .task-due { font-weight: 400; font-size: 13px; color: #8a8a8a; }
+  .status-badge {
+    display: inline-flex; flex-shrink: 0; padding: 4px 10px; border-radius: 12px;
+    font-weight: 600; font-size: 14px; white-space: nowrap;
+  }
+  .status-badge.not-started { background: #fff0f0; color: #ff5c5c; }
+  .status-badge.submitted { background: #eaf7ee; color: #2e7d32; }
+
+  /* ===== Notice list (accordion / +ボタン開閉、ポップではない) ===== */
+  .notices-list { display: flex; flex-direction: column; }
+  .notice-item { border-bottom: 1px solid #e5e8ea; width: 100%; }
+  .notices-list .notice-item:last-child { border-bottom: none; }
+
+  .notice-header-row {
+    display: flex; align-items: center; gap: 12px; padding: 14px 0; cursor: pointer; width: 100%;
+  }
+  .notice-toggle-btn {
+    width: 24px; height: 24px; border-radius: 6px; border: 1px solid #d7dbe0; background: #fff;
+    color: #0071bc; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; cursor: pointer; transition: background 0.15s ease; order: 3; margin-left: auto;
+  }
+  .notice-item.open .notice-toggle-btn { background: #e5f2fa; border-color: #0071bc; }
+  .notice-tags { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; flex-wrap: wrap; order: 1; }
+  .notice-title { font-weight: 600; font-size: 16px; color: #2b2b2b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .notice-date { font-weight: 400; font-size: 13px; color: #8a8a8a; white-space: nowrap; flex-shrink: 0; order: 2; }
+
+  .notice-detail { display: none; padding: 0 0 20px 0; flex-direction: column; gap: 14px; }
+  .notice-item.open .notice-detail { display: flex; }
+
+  .comment-section { display: flex; flex-direction: column; gap: 10px; }
+  .comment-section-label { font-weight: 700; font-size: 13px; color: #8a8a8a; }
+  .comment-list { display: flex; flex-direction: column; gap: 10px; }
+  .comment-item { background: #f7f9fa; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .comment-top-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .comment-sender { font-weight: 700; font-size: 13px; color: #2b2b2b; }
+  .comment-text { font-size: 14px; color: #2b2b2b; line-height: 1.5; white-space: pre-line; }
+  .comment-actions { display: flex; align-items: center; gap: 16px; }
+  .like-btn {
+    background: none; border: none; cursor: pointer; font-size: 13px; color: #6b7280;
+    display: flex; align-items: center; gap: 4px; font-weight: 700; padding: 0;
+  }
+  .like-btn.liked { color: #0071bc; }
+  .reply-btn { background: none; border: none; cursor: pointer; font-size: 13px; color: #0071bc; font-weight: 700; padding: 0; }
+  .reply-box { display: flex; gap: 8px; margin-top: 4px; }
+  .reply-box input {
+    flex: 1; height: 32px; padding: 0 10px; border: 1px solid #e5e8ea; border-radius: 6px;
+    font-size: 13px; font-family: inherit; background: #fff; color: #2b2b2b;
+  }
+  .reply-box button {
+    background: #0071bc; color: #fff; border: none; border-radius: 6px; padding: 0 14px;
+    font-weight: 700; font-size: 13px; cursor: pointer; flex-shrink: 0;
+  }
+  .replies-list { display: flex; flex-direction: column; gap: 8px; margin-left: 18px; padding-left: 12px; border-left: 2px solid #e5e8ea; }
+  .replies-list .comment-item { background: #f0f3f5; }
+  .comment-input-row { display: flex; gap: 8px; }
+  .comment-input {
+    flex: 1; height: 36px; padding: 0 12px; border: 1px solid #e5e8ea; border-radius: 6px;
+    font-size: 14px; font-family: inherit; background: #fff; color: #2b2b2b;
+  }
+  .btn-comment-post {
+    background: #0071bc; color: #fff; border: none; border-radius: 6px; padding: 0 16px;
+    font-weight: 700; font-size: 13px; cursor: pointer; flex-shrink: 0;
+  }
+  .btn-comment-post:hover { background: #005c99; }
+
+  .notice-sender-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: #2b2b2b; }
+  .notice-sender-row .sender-name { font-weight: 700; }
+  .notice-body-text { font-size: 15px; color: #2b2b2b; line-height: 1.8; white-space: pre-line; word-break: break-word; }
+  .notice-body-text a { color: #0071bc; text-decoration: underline; }
+
+  .hashtag { display: inline-flex; padding: 2px 8px; border-radius: 4px; font-weight: 500; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+  .tag-mu { background: #e6f4fb; color: #0b6b8a; }
+  .tag-event { background: #ffedd5; color: #c2410c; }
+  .tag-payment { background: #fee2e2; color: #b91c1c; }
+
+  .role-badge { display: inline-flex; padding: 2px 8px; border-radius: 10px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+  .role-text { font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .role-text.role-master { color: #92400e; background: none; }
+  .role-text.role-sabari { color: #075985; background: none; }
+  .role-master { background: #fef3c7; color: #92400e; }
+  .role-sabari { background: #e0f2fe; color: #075985; }
+
+  .attachment-card, .task-card {
+    background: #f7f9fa; border: 1px solid #e5e8ea; border-radius: 10px; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .attachment-card .attach-label, .task-card-header .task-label { font-weight: 700; font-size: 13px; color: #8a8a8a; }
+  .attachment-row { display: flex; align-items: center; gap: 8px; }
+  .attachment-row .file-icon { font-size: 16px; flex-shrink: 0; }
+  .attachment-row a { color: #0071bc; font-weight: 600; font-size: 15px; text-decoration: underline; }
+
+  .task-card-header { display: flex; align-items: center; gap: 8px; }
+  .task-card-header .task-icon { font-size: 16px; }
+  .task-card-name { font-weight: 700; font-size: 16px; color: #2b2b2b; }
+  .task-card-row { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #6b7280; flex-wrap: wrap; }
+  .required-chip { display: inline-flex; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; }
+  .required-chip.required { background: #fff0f0; color: #ff5c5c; }
+  .required-chip.optional { background: #f3f4f6; color: #4b5563; }
+  .task-form-link { color: #0071bc; font-weight: 600; font-size: 14px; text-decoration: underline; cursor: pointer; width: fit-content; }
+
+  /* ===== Modal (task detail / member list) ===== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(20,20,25,0.55);
+    display: none; align-items: center; justify-content: center; z-index: 200; padding: 40px;
+  }
+  .modal-box {
+    background: #fff; border-radius: 16px; width: 560px; max-width: 100%;
+    max-height: 85vh; display: flex; flex-direction: column;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.32); overflow: hidden;
+  }
+  .modal-header {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+    padding: 22px 28px; border-bottom: 1px solid #e5e8ea; flex-shrink: 0;
+  }
+  .modal-header-title { font-weight: 700; font-size: 19px; color: #2b2b2b; line-height: 1.4; }
+  .modal-close-btn { background: none; border: none; font-size: 20px; color: #8a8a8a; cursor: pointer; line-height: 1; padding: 4px; flex-shrink: 0; }
+  .modal-close-btn:hover { color: #2b2b2b; }
+  .modal-scroll { overflow-y: auto; padding: 20px 28px 26px; display: flex; flex-direction: column; gap: 16px; }
+  .modal-footer { padding: 16px 28px; border-top: 1px solid #e5e8ea; display: flex; justify-content: flex-end; gap: 12px; flex-shrink: 0; }
+  .btn-modal-close {
+    background: #fff; border: 1px solid #e5e8ea; border-radius: 6px; padding: 9px 22px;
+    font-weight: 600; font-size: 15px; color: #2b2b2b; cursor: pointer;
+  }
+  .btn-modal-close:hover { background: #f0f3f5; }
+  .btn-submit-task { background: #0071bc; border: none; border-radius: 6px; padding: 9px 22px; font-weight: 700; font-size: 15px; color: #fff; cursor: pointer; }
+  .btn-submit-task:hover { background: #005c99; }
+  .scope-label { font-size: 13px; color: #6b7280; }
+
+  /* ===== Member list ===== */
+  .member-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid #e5e8ea;
+  }
+  .member-list-wrap .member-row:last-child { border-bottom: none; }
+  .member-full-label { font-weight: 600; font-size: 15px; color: #2b2b2b; }
+  .meta-chip {
+    display: inline-flex; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 12px;
+    background: #f3f4f6; color: #4b5563;
+  }
+  .meta-chip.edit-perm { background: #e5f2fa; color: #0071bc; }
+
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+    background: #2b2b2b; color: #fff; padding: 12px 24px; border-radius: 8px;
+    font-size: 15px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    display: none; z-index: 300;
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="logo-section">
+        <div class="logo-icon">P</div>
+        <div class="logo-text">POSSE Hub</div>
+      </div>
+      <nav class="nav-menu">
+        <a class="menu-item" href="../home/index.html">
+          <span class="icon"><img class="menu-icon" src="../icon/home.icon.png" alt=""></span>
+          <span class="label">ホーム</span>
+        </a>
+        <a class="menu-item" href="../Task/index.html">
+          <span class="icon"><img class="menu-icon" src="../icon/task.icon.png" alt=""></span>
+          <span class="label">タスク一覧</span>
+          <span class="dot"></span>
+        </a>
+        <a class="menu-item" href="../Notifications/index.html">
+          <span class="icon"><img class="menu-icon" src="../icon/notification.icon.png" alt=""></span>
+          <span class="label">お知らせ一覧</span>
+        </a>
+        <a class="menu-item active" href="../Group/index.html">
+          <span class="icon"><img class="menu-icon" src="../icon/group.icon.png" alt=""></span>
+          <span class="label">グループ</span>
+        </a>
+        <a class="menu-item" href="../Outbox/index.html">
+          <span class="icon"><img class="menu-icon" src="../icon/outbox.icon.png" alt=""></span>
+          <span class="label">情報発信</span>
+        </a>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <div class="main-container">
+    <header class="header">
+      <div class="header-left">POSSE 3期生 ポータル</div>
+      <div class="header-right">
+        <span class="user-name">佐藤 大介</span>
+        <div class="avatar"><img src="https://placehold.co/72x72" alt="avatar"></div>
+      </div>
+    </header>
+
+    <div class="scroll-area">
+
+      <!-- Group title -->
+      <div class="group-title-row">
+        <div class="title-left">
+          <div class="icon-wrap">🏖️</div>
+          <div class="title-text">
+            <div class="title-main">夏のデラックス</div>
+            <div class="title-sub">臨時イベント活動ポータル</div>
+          </div>
+        </div>
+        <div class="btn-group">
+          <div class="secondary-btn" onclick="openMemberModal()">メンバー一覧</div>
+        </div>
+      </div>
+
+      <!-- Group description -->
+      <div class="card-section">
+        <div class="section-heading">グループについて</div>
+        <p class="group-desc-text">夏季に開催される臨時イベント「夏のデラックス」の運営用グループです。参加登録、集金、当日の案内など、イベントに関する連絡はすべてここで行われます。イベント終了後はアーカイブに移動します。</p>
+      </div>
+
+      <!-- Task list -->
+      <div class="card-section">
+        <div class="section-heading">タスク一覧</div>
+        <div class="tasks-list" id="tasks-list"></div>
+      </div>
+
+      <!-- Notice list（旧タイムラインもすべて統合） -->
+      <div class="card-section">
+        <div class="section-heading">お知らせ一覧</div>
+        <div class="notices-list" id="notices-list"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== Task Detail Modal ===== -->
+  <div class="modal-overlay" id="task-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-header-title" id="task-modal-title"></div>
+        <button class="modal-close-btn" onclick="closeTaskModal()">✕</button>
+      </div>
+      <div class="modal-scroll">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="hashtag" id="task-modal-tag"></span>
+        </div>
+        <div class="notice-sender-row">
+          <span class="role-text" id="task-modal-role-badge"></span>
+          <span class="sender-name" id="task-modal-sender"></span>
+        </div>
+        <div class="notice-body-text" id="task-modal-body"></div>
+        <div id="task-modal-attachment-wrap"></div>
+        <div class="task-card">
+          <div class="task-card-row">
+            <span id="task-modal-due"></span>
+            <span class="required-chip required" id="task-modal-required">必須</span>
+          </div>
+          <div id="task-modal-form-link-wrap"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-close" onclick="closeTaskModal()">閉じる</button>
+        <button class="btn-submit-task" id="task-modal-submit-btn">提出済みにする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Member List Modal ===== -->
+  <div class="modal-overlay" id="member-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-header-title">メンバー一覧（夏のデラックス）</div>
+        <button class="modal-close-btn" onclick="closeMemberModal()">✕</button>
+      </div>
+      <div class="modal-scroll member-list-wrap" id="member-list"></div>
+      <div class="modal-footer">
+        <button class="btn-modal-close" onclick="closeMemberModal()">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  function linkify(text) {
+    return text.replace(/(https?:\/\/[^\s\n]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  }
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 2400);
+  }
+
+  /* ===== タスク一覧 ===== */
+  const tasksData = [
+    {
+      id: 't1', name: '夏デラ集金の支払い', tag: '#夏デラ', tagClass: 'tag-payment', scope: '所属先：夏のデラックス（カルチャー局）',
+      senderName: '③4.0期生山田花子（カルチャー局）', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
+      body: 'PayPayにて指定の送金先（@Kokono）へ702円をお支払いください。既にお支払い済みの方も、差額分のお支払いをお願いします。',
+      due: '追って通知', required: true, formLink: '',
+      attachments: [ { name: '夏デラ参加費　支払いガイド.pdf', url: '#' } ], submitted: false
+    },
+    {
+      id: 't2', name: '夏デラ参加登録フォーム', tag: '#夏デラ', tagClass: 'tag-event', scope: '所属先：夏のデラックス',
+      senderName: '③4.0期生山田花子（カルチャー局）', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
+      body: '夏デラ本番への参加可否を、期限までにフォームからご回答ください。',
+      due: '8月18日（火） 23:59', required: true, formLink: 'https://forms.gle/natsudera-example',
+      attachments: [], submitted: false
+    }
+  ];
+
+  function renderTasks() {
+    const list = document.getElementById('tasks-list');
+    const visible = tasksData.filter(t => !t.submitted);
+    list.innerHTML = visible.map(t => `
+      <div class="task-item" onclick="openTaskModal('${t.id}')">
+        <div class="task-info">
+          <span class="task-name">${t.name}</span>
+          <span class="task-due">期限: ${t.due}</span>
+        </div>
+        <span class="status-badge not-started">未提出</span>
+      </div>
+    `).join('');
+  }
+
+  function openTaskModal(id) {
+    const t = tasksData.find(x => x.id === id);
+    if (!t) return;
+    document.getElementById('task-modal-title').textContent = t.name;
+    document.getElementById('task-modal-tag').textContent = t.tag;
+    document.getElementById('task-modal-tag').className = 'hashtag ' + t.tagClass;
+    document.getElementById('task-modal-role-badge').textContent = t.senderRole;
+    document.getElementById('task-modal-role-badge').className = 'role-text ' + t.senderRoleClass;
+    document.getElementById('task-modal-sender').textContent = t.senderName;
+    document.getElementById('task-modal-body').innerHTML = linkify(t.body);
+    document.getElementById('task-modal-due').textContent = '提出期限: ' + t.due;
+
+    const requiredChip = document.getElementById('task-modal-required');
+    requiredChip.textContent = t.required ? '必須' : '任意';
+    requiredChip.className = 'required-chip ' + (t.required ? 'required' : 'optional');
+
+    document.getElementById('task-modal-attachment-wrap').innerHTML = (t.attachments && t.attachments.length > 0) ? `
+      <div class="attachment-card">
+        <span class="attach-label">添付ファイル</span>
+        ${t.attachments.map(a => `<div class="attachment-row"><span class="file-icon">📎</span><a href="${a.url}" target="_blank" rel="noopener">${a.name}</a></div>`).join('')}
+      </div>` : '';
+
+    document.getElementById('task-modal-form-link-wrap').innerHTML = t.formLink
+      ? `<a class="task-form-link" href="${t.formLink}" target="_blank" rel="noopener">提出フォームを開く →</a>`
+      : `<span class="scope-label">このタスクにはフォームリンクがありません（提出方法は本文をご確認ください）</span>`;
+
+    document.getElementById('task-modal-submit-btn').onclick = () => markTaskSubmitted(t.id);
+    document.getElementById('task-modal').style.display = 'flex';
+  }
+  function closeTaskModal() { document.getElementById('task-modal').style.display = 'none'; }
+  document.getElementById('task-modal').addEventListener('click', (e) => { if (e.target.id === 'task-modal') closeTaskModal(); });
+
+  function markTaskSubmitted(id) {
+    const t = tasksData.find(x => x.id === id);
+    if (t) t.submitted = true;
+    renderTasks();
+    closeTaskModal();
+    showToast('提出済みにしました');
+  }
+
+  /* ===== お知らせ一覧（+ボタンで開閉、全件にコメント欄あり） ===== */
+  const CURRENT_USER_NAME = '③4.0期生佐藤大介';
+  const CURRENT_USER_ROLE = 'サバリ';
+  const CURRENT_USER_ROLE_CLASS = 'role-sabari';
+  let commentIdCounter = 100;
+
+  const noticesData = [
+    {
+      id: 'n1', tag: '#夏デラ', tagClass: 'tag-payment', scope: '所属先：夏のデラックス（カルチャー局）',
+      title: '【夏デラ集金のお知らせ】',
+      body: '@All\n\n夜分遅くに失礼します(お願いします)\n\nカルチャー局からです‼️\n先日は夏デラにご参加来ていただきありがとうございました(顔文字)\n集金に関して連絡があります！\n\n\n◾️支払い対象者：夏デラ参加者\n※参加予定で当日欠席した方は支払いしなくて大丈夫です\n\n◾️支払い方法：PayPay\n@Kokono へ送金お願いします\n※現金がいいなど相談がある方はお気軽にカルチャー局までご連絡ください\n\n◾️支払い額：702円\n既に支払い済みの人も全員見てください‼️\n\n支払い金額に訂正があります！\nこちら側で加算していない費用があったためMUで告知した時と異なります。混乱させて申し訳ないです(お願いします)\n\nMUで告知→426円\n⚠️訂正後→702円\n\n※既に支払いしてくれた方は差額の276円追加でお支払いしていただきたいです！二度手間になって申し訳ない💦',
+      time: '8月28日', senderName: '③4.0期生山田花子（カルチャー局）', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
+      attachments: [ { name: '夏デラ参加費　支払いガイド.pdf', url: '#' } ],
+      task: { name: '夏デラ集金の支払い', due: '追って通知', required: true, formLink: '' },
+      comments: [
+        {
+          id: 'c1', name: '③4.0期生中村優', role: '', roleClass: '',
+          text: '訂正後の702円で認識しました。追加分の276円もお支払いしますね🙏', likes: 4, likedByMe: false,
+          replies: [
+            { id: 'c1r1', name: '③4.0期生山田花子（カルチャー局）', role: 'サバリ', roleClass: 'role-sabari', text: 'ありがとうございます！助かります🙇‍♀️', likes: 2, likedByMe: false }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'n2', tag: '#夏デラ', tagClass: 'tag-event', scope: '所属先：夏のデラックス',
+      title: '夏デラ開催前日のご案内',
+      body: '明日はいよいよ夏デラ本番です！\n\n◾️集合時間：17:30\n◾️集合場所：〇〇駅 南口改札前\n◾️持ち物：飲み物、着替え、参加費（現地精算の方のみ）\n\n忘れ物がないよう、前日のうちに準備をお願いします。雨天の場合の対応は当日朝にスレッドでお知らせします。',
+      time: '8月20日', senderName: '③4.0期生山田花子（カルチャー局）', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
+      attachments: [], task: null,
+      comments: [
+        {
+          id: 'c2', name: '③4.0期生小林綾', role: '', roleClass: '',
+          text: '雨天中止になる可能性もありますか？', likes: 0, likedByMe: false,
+          replies: [
+            { id: 'c2r1', name: '③4.0期生山田花子（カルチャー局）', role: 'サバリ', roleClass: 'role-sabari', text: '荒天でない限りは決行予定です。中止の場合は当日朝までにご連絡します。', likes: 1, likedByMe: false }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'n3', tag: '#夏デラ', tagClass: 'tag-event', scope: '所属先：夏のデラックス',
+      title: '夏デラ参加者募集の締め切りについて',
+      body: '夏デラの参加者募集は今週末で締め切ります。まだ参加登録フォームにご回答いただいていない方は、期限までに必ずご回答ください。\n\n参加希望の方が定員を超えた場合は抽選となる可能性があります。',
+      time: '8月15日', senderName: '③4.0期生山田花子（カルチャー局）', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
+      attachments: [],
+      task: { name: '夏デラ参加登録フォーム', due: '8月18日（火） 23:59', required: true, formLink: 'https://forms.gle/natsudera-example' },
+      comments: []
+    }
+  ];
+
+  function findCommentById(n, id) {
+    for (const c of n.comments) {
+      if (c.id === id) return c;
+      const r = c.replies.find(x => x.id === id);
+      if (r) return r;
+    }
+    return null;
+  }
+
+  function commentItemHTML(c, isReply) {
+    return `
+      <div class="comment-item">
+        <div class="comment-top-row">
+          <span class="role-text ${c.roleClass}">${c.role}</span>
+          <span class="comment-sender">${c.name}</span>
+        </div>
+        <div class="comment-text">${c.text}</div>
+        <div class="comment-actions">
+          <button class="like-btn ${c.likedByMe ? 'liked' : ''}" onclick="toggleLike('${c.id}')">👍 ${c.likes}</button>
+          ${!isReply ? `<button class="reply-btn" onclick="toggleReplyBox('${c.id}')">返信する</button>` : ''}
+        </div>
+        ${!isReply ? `<div class="reply-box" id="reply-box-${c.id}" style="display:none;">
+          <input type="text" id="reply-input-${c.id}" placeholder="返信を入力...">
+          <button onclick="postReply('${c.id}')">送信</button>
+        </div>` : ''}
+      </div>
+    `;
+  }
+
+  function commentSectionHTML(n) {
+    const total = n.comments.reduce((s, c) => s + 1 + c.replies.length, 0);
+    return `
+      <div class="comment-section">
+        <span class="comment-section-label" id="comment-label-${n.id}">💬 コメント（${total}）</span>
+        <div class="comment-list" id="comment-list-${n.id}">
+          ${n.comments.map(c => `
+            ${commentItemHTML(c, false)}
+            ${c.replies.length > 0 ? `<div class="replies-list">${c.replies.map(r => commentItemHTML(r, true)).join('')}</div>` : ''}
+          `).join('')}
+        </div>
+        <div class="comment-input-row">
+          <input type="text" class="comment-input" id="comment-input-${n.id}" placeholder="コメントを入力...">
+          <button class="btn-comment-post" onclick="postComment('${n.id}')">送信</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function refreshCommentSection(noticeId) {
+    const n = noticesData.find(x => x.id === noticeId);
+    const detail = document.getElementById('notice-' + noticeId).querySelector('.comment-section-wrap');
+    detail.innerHTML = commentSectionHTML(n);
+  }
+
+  function toggleLike(id) {
+    const openId = document.querySelector('.notice-item.open')?.id.replace('notice-', '');
+    const n = noticesData.find(x => x.id === openId);
+    if (!n) return;
+    const c = findCommentById(n, id);
+    if (!c) return;
+    c.likedByMe = !c.likedByMe;
+    c.likes += c.likedByMe ? 1 : -1;
+    refreshCommentSection(n.id);
+  }
+
+  function toggleReplyBox(commentId) {
+    const box = document.getElementById('reply-box-' + commentId);
+    if (!box) return;
+    box.style.display = box.style.display === 'none' ? 'flex' : 'none';
+  }
+
+  function postReply(commentId) {
+    const input = document.getElementById('reply-input-' + commentId);
+    const text = input.value.trim();
+    if (!text) return;
+    const openId = document.querySelector('.notice-item.open')?.id.replace('notice-', '');
+    const n = noticesData.find(x => x.id === openId);
+    const c = n.comments.find(x => x.id === commentId);
+    if (!c) return;
+    commentIdCounter++;
+    c.replies.push({ id: 'c' + commentIdCounter, name: CURRENT_USER_NAME, role: CURRENT_USER_ROLE, roleClass: CURRENT_USER_ROLE_CLASS, text, likes: 0, likedByMe: false });
+    refreshCommentSection(n.id);
+  }
+
+  function postComment(id) {
+    const input = document.getElementById('comment-input-' + id);
+    const text = input.value.trim();
+    if (!text) return;
+    const n = noticesData.find(x => x.id === id);
+    commentIdCounter++;
+    n.comments.push({ id: 'c' + commentIdCounter, name: CURRENT_USER_NAME, role: CURRENT_USER_ROLE, roleClass: CURRENT_USER_ROLE_CLASS, text, likes: 0, likedByMe: false, replies: [] });
+    input.value = '';
+    refreshCommentSection(id);
+  }
+
+  function renderNotices() {
+    const list = document.getElementById('notices-list');
+    list.innerHTML = noticesData.map(n => `
+      <div class="notice-item" id="notice-${n.id}">
+        <div class="notice-header-row" onclick="toggleNotice('${n.id}')">
+          <div class="notice-tags">
+            <span class="hashtag ${n.tagClass}">${n.tag}</span>
+            <span class="notice-title">${n.title}</span>
+          </div>
+          <span class="notice-date">${n.time}</span>
+          <button class="notice-toggle-btn" id="notice-toggle-${n.id}">+</button>
+        </div>
+        <div class="notice-detail">
+          <div class="notice-sender-row">
+            <span class="role-text ${n.senderRoleClass}">${n.senderRole}</span>
+            <span class="sender-name">${n.senderName}</span>
+          </div>
+          <div class="notice-body-text">${linkify(n.body)}</div>
+          ${n.attachments.length > 0 ? `
+            <div class="attachment-card">
+              <span class="attach-label">添付ファイル</span>
+              ${n.attachments.map(a => `<div class="attachment-row"><span class="file-icon">📎</span><a href="${a.url}" target="_blank" rel="noopener">${a.name}</a></div>`).join('')}
+            </div>` : ''}
+          ${n.task ? `
+            <div class="task-card">
+              <div class="task-card-header"><span class="task-icon">📋</span><span class="task-label">添付タスク</span></div>
+              <div class="task-card-name">${n.task.name}</div>
+              <div class="task-card-row">
+                <span>提出期限: ${n.task.due}</span>
+                <span class="required-chip ${n.task.required ? 'required' : 'optional'}">${n.task.required ? '必須' : '任意'}</span>
+              </div>
+              ${n.task.formLink ? `<a class="task-form-link" href="${n.task.formLink}" target="_blank" rel="noopener">提出フォームを開く →</a>` : ''}
+            </div>` : ''}
+          <div class="comment-section-wrap">${commentSectionHTML(n)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function toggleNotice(id) {
+    const item = document.getElementById('notice-' + id);
+    const btn = document.getElementById('notice-toggle-' + id);
+    const isOpen = item.classList.contains('open');
+    item.classList.toggle('open', !isOpen);
+    btn.textContent = isOpen ? '+' : '−';
+  }
+
+  /* ===== メンバー一覧（臨時イベントのため複数POSSEが混在） ===== */
+  const membersData = [
+    { name: '山田花子', posse: '③', term: '4.0期生', canEdit: true },
+    { name: '佐藤大介', posse: '③', term: '4.0期生', canEdit: false },
+    { name: '高橋陽子', posse: '③', term: '4.0期生', canEdit: false },
+    { name: '中村優', posse: '②', term: '3.5期生', canEdit: false },
+    { name: '小林綾', posse: '②', term: '3.5期生', canEdit: false },
+    { name: '石川舞', posse: '①', term: '3.0期生', canEdit: false }
+  ];
+
+  function renderMembers() {
+    const list = document.getElementById('member-list');
+    list.innerHTML = membersData.map(m => `
+      <div class="member-row">
+        <span class="member-full-label">${m.posse} ${m.term} ${m.name}</span>
+        ${m.canEdit ? '<span class="meta-chip edit-perm">編集権限あり</span>' : ''}
+      </div>
+    `).join('');
+  }
+
+  function openMemberModal() {
+    renderMembers();
+    document.getElementById('member-modal').style.display = 'flex';
+  }
+  function closeMemberModal() { document.getElementById('member-modal').style.display = 'none'; }
+  document.getElementById('member-modal').addEventListener('click', (e) => { if (e.target.id === 'member-modal') closeMemberModal(); });
+
+  renderTasks();
+  renderNotices();
+</script>
+
+</body>
+</html>
