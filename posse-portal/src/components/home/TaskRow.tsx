@@ -18,7 +18,7 @@ function TaskRow({ task }: TaskRowProps) {
 
       {/* タスク名 */}
       <div className="text-md min-w-0 flex-1 truncate font-semibold">
-        {task.name}
+        {task.title}
       </div>
 
       {/* ステータスバッジ（未提出） */}

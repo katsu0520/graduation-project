@@ -1,28 +1,50 @@
+// lib/dummy/taskData.ts
 import type { Task } from "@/types/task";
 
 export const tasks: Task[] = [
   {
     id: 1,
-    name: "JOB交流会",
-    dueAt: "2026-08-25T12:00:00+09:00",
+    noticeId: 1,
+    title: "夏ハッカソン　参加費振り込み",
+    dueAt: "2026-09-16T23:59+09:00",
+    formUrl: null,
+    isRequired: true,
     submitted: false,
   },
   {
     id: 2,
-    name: "夏ハッカソン　参加費振り込み",
-    dueAt: "2026-08-23T23:59:00+09:00",
+    noticeId: 4,
+    title: "夏デラ集金の支払い",
+    dueAt: "2026-09-20T23:59+09:00",
+    formUrl: null,
+    isRequired: true,
     submitted: false,
   },
   {
     id: 3,
-    name: "9/7MUライトニングトーク　スライド作成",
-    dueAt: "2026-09-07T23:59:00+09:00",
+    noticeId: 5,
+    title: "JOB交流会　参加登録",
+    dueAt: "2026-09-25T12:00+09:00",
+    formUrl: "https://forms.gle/job-example",
+    isRequired: true,
     submitted: false,
   },
   {
     id: 4,
-    name: "夏デラ集金の支払い",
-    dueAt: "2026-09-30T23:59:00+09:00",
+    noticeId: 9,
+    title: "9/7MUライトニングトーク　スライド作成",
+    dueAt: "2026-09-18T23:59+09:00",
+    formUrl: null,
+    isRequired: false,
     submitted: false,
+  },
+  {
+    id: 5,
+    noticeId: 8,
+    title: "POSSEフェス 出欠フォーム回答",
+    dueAt: "2026-07-19T23:59+09:00",
+    formUrl: "https://forms.gle/possefes-example",
+    isRequired: true,
+    submitted: true,
   },
 ];
