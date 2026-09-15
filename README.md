@@ -12,7 +12,7 @@ cd graduation-project/posse-portal
 pnpm install
 
 # 起動
-pnpm dev
+pnpm run dev
 ```
 http://localhost:3000 が開けば完了。
 
