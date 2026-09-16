@@ -109,9 +109,29 @@
   .content{ padding:32px; max-width:1080px; width:100%; }
  
   /* ---------- Persistent page header ---------- */
-  .main-page-header{ margin-bottom:20px; }
+  .main-page-header{ margin-bottom:20px;display: flex;align-items: center;justify-content: space-between;gap: 16px; }
   .main-page-header h1{ font-size:26px; margin:0 0 6px; }
   .main-page-header p{ margin:0; color:var(--text-sub); font-size:14px; }
+
+ /*-----------btn-------------*/
+ .btn-create-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 700;
+    font-size: 14.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+ .btn-create-group:hover{
+  background: var(--primary-dark);
+ }
  
   /* ---------- Mode segment control (POSSE生として / 本部生として) ---------- */
   .mode-segment{
@@ -252,8 +272,11 @@
  
       <!-- Persistent page title -->
       <div class="main-page-header">
-        <h1>グループ一覧</h1>
-        <p id="main-page-desc">自分に閲覧権限があるグループが表示されています。</p>
+        <div>
+          <h1>グループ一覧</h1>
+          <p id="main-page-desc">自分に閲覧権限があるグループが表示されています。</p>
+        </div>
+        <button class="btn-create-group" onclick="location.href='../Group create/index.html'">＋　新規作成</button>
       </div>
  
       <!-- Mode switch: POSSE生として / 本部生として -->
