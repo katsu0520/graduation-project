@@ -280,13 +280,13 @@
           <h1>グループ一覧</h1>
           <p id="main-page-desc">自分に閲覧権限があるグループが表示されています。</p>
         </div>
-        <button class="btn-create-group" onclick="location.href='../GroupCreate/index.html'">＋　新規作成</button>
+        <a  href="../GroupCreate/index.html"><button class="btn-create-group">＋　新規作成</button></a>
       </div>
  
       <!-- Mode switch: POSSE生として / 本部生として -->
       <div class="mode-segment">
         <button class="mode-btn active" id="mode-btn-posse" onclick="setMode('posse')">POSSE生として</button>
-        <button class="mode-btn" id="mode-btn-hq" onclick="setMode('hq')">本部生として</button>
+        <a class="mode-btn" id="mode-btn-hq" onclick="setMode('hq')">本部生として</a>
       </div>
  
       <!-- ================= MODE: POSSE生として ================= -->
