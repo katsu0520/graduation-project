@@ -67,12 +67,12 @@
   /* ===== Main ===== */
   .main-container { flex: 1; display: flex; flex-direction: column; min-width: 0; }
   .header {
-    height: 64px; background: #fff; border-bottom: 1px solid #e5e8ea;
+    height: 64px; background: #0071bc; border-bottom: 1px solid #e5e8ea;
     display: flex; align-items: center; justify-content: space-between; padding: 0 32px; flex-shrink: 0;
   }
-  .header-left { font-weight: 600; font-size: 20px; color: #8a8a8a; }
+  .header-left { font-weight: 600; font-size: 20px; color: #fff; }
   .header-right { display: flex; align-items: center; gap: 12px; }
-  .header-right .user-name { font-weight: 500; font-size: 17px; color: #2b2b2b; }
+  .header-right .user-name { font-weight: 500; font-size: 17px; color: #fff; }
   .role-chip {
     display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 10px;
     font-size: 13px; font-weight: 700; background: #e0f2fe; color: #075985;
@@ -356,7 +356,7 @@
         <div class="logo-text">POSSE Hub</div>
       </div>
       <nav class="nav-menu">
-        <a class="menu-item active" href="../home/index.html">
+        <a class="menu-item" href="../home/index.html">
           <span class="icon"><img class="menu-icon" src="../icon/home.icon.png" alt=""></span>
           <span class="label">ホーム</span>
         </a>
@@ -373,7 +373,7 @@
           <span class="icon"><img class="menu-icon" src="../icon/group.icon.png" alt=""></span>
           <span class="label">グループ</span>
         </a>
-        <a class="menu-item" href="../Outbox/index.html">
+        <a class="menu-item active" href="../Outbox/index.html">
           <span class="icon"><img class="menu-icon" src="../icon/outbox.icon.png" alt=""></span>
           <span class="label">情報発信</span>
         </a>
@@ -384,9 +384,8 @@
   <!-- ===== Main ===== -->
   <div class="main-container">
     <header class="header">
-      <div class="header-left">情報発信</div>
+      <div class="header-left">POSSE 3期生 ポータル</div>
       <div class="header-right">
-        <span class="role-chip">サバリ</span>
         <span class="user-name">佐藤 大介</span>
         <div class="avatar"><img src="https://placehold.co/72x72" alt="avatar"></div>
       </div>
