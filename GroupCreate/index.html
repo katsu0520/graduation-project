@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POSSE Hub - グループ作成</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    background: #f7f9fa;
+    color: #2b2b2b;
+    display: flex;
+    min-height: 100vh;
+  }
+  a { text-decoration: none; color: inherit; }
+
+  /* ===== Sidebar ===== */
+  .sidebar {
+    width: 260px;
+    background: #fff;
+    border-right: 1px solid #e5e8ea;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 16px;
+    flex-shrink: 0;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+  }
+  .sidebar-top { display: flex; flex-direction: column; gap: 32px; }
+  .logo-section { display: flex; align-items: center; gap: 8px; padding-left: 8px; }
+  .logo-icon {
+    width: 28px; height: 28px;
+    background: #0071bc;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 20px;
+  }
+  .logo-text { font-weight: 700; font-size: 24px; color: #2b2b2b; }
+ 
+  .nav-menu { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .menu-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    width: 100%;
+    color: #2b2b2b;
+    font-weight: 500;
+    font-size: 17px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .menu-item:hover { background: #f0f3f5; }
+  .menu-item.active { background: #e5f2fa; color: #0071bc; font-weight: 600; }
+  .menu-item.active:hover { background: #d9edf9; }
+  .menu-item .icon { width: 22px; height: 22px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .menu-icon { width: 22px; height: 22px; object-fit: contain; display: block; flex-shrink: 0;opacity: 0.7; }
+  .menu-item .label { flex: 1; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff5c5c; flex-shrink: 0; }
+ 
+  .toggle-arrow {
+    font-size: 17px; line-height: 1; color: #8a8a8a; flex-shrink: 0; width: 18px; text-align: center;
+    user-select: none;
+  }
+  .menu-item.active .toggle-arrow { color: #0071bc; }
+ 
+  .menu-group { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+
+  /* ===== Main ===== */
+  .main-container { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .header {
+    height: 64px; background: #0071bc; border-bottom: 1px solid #e5e8ea;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 32px; flex-shrink: 0;
+  }
+  .header-left { font-weight: 600; font-size: 20px; color: #fff; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .header-right .user-name { font-weight: 500; font-size: 17px; color: #fff; }
+  .avatar { width: 36px; height: 36px; border-radius: 18px; overflow: hidden; background: #d9d9d9; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .scroll-area { display: flex; flex-direction: column; gap: 20px; padding: 32px 40px; width: 100%; }
+
+  .page-title-row { display: flex; align-items: center; justify-content: space-between; }
+  .page-title { display: flex; flex-direction: column; gap: 4px; }
+  .page-title h1 { font-size: 24px; font-weight: 700; color: #2b2b2b; }
+  .page-title p { font-size: 14px; color: #8a8a8a; }
+  .btn-cancel-link { font-size: 14px; font-weight: 600; color: #6b7280; cursor: pointer; }
+  .btn-cancel-link:hover { text-decoration: underline; }
+
+  .card-section {
+    background: #fff; border: 1px solid #e5e8ea; border-radius: 12px; padding: 24px;
+    display: flex; flex-direction: column; gap: 20px;
+  }
+  .section-heading { font-weight: 700; font-size: 18px; color: #2b2b2b; padding-left: 12px; border-left: 4px solid #0071bc; }
+  .section-sub { font-size: 13px; color: #8a8a8a; margin-top: -12px; }
+
+  .field-group { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .field-group label { font-weight: 600; font-size: 15px; color: #2b2b2b; }
+  .required-mark { color: #ff5c5c; font-weight: 700; margin-left: 4px; font-size: 13px; }
+  .text-input {
+    background: #f7f9fa; border: 1px solid #e5e8ea; border-radius: 6px;
+    height: 42px; padding: 0 14px; font-size: 16px; color: #2b2b2b; font-family: inherit; width: 100%;
+  }
+  .textarea { height: auto; min-height: 100px; padding: 10px 14px; resize: vertical; line-height: 1.6; }
+  .text-input::placeholder { color: #8a8a8a; }
+  .char-count { font-size: 12px; color: #8a8a8a; text-align: right; }
+
+  /* ===== 新: メンバー検索バー ＋ 詳細条件 ===== */
+  .member-search-wrap {
+    border: 1px solid #e5e8ea; border-radius: 10px; overflow: hidden; background: #fff;
+  }
+  .search-bar-row {
+    display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  }
+  .search-input-box {
+    flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0;
+    background: #f7f9fa; border: 1px solid #e5e8ea; border-radius: 8px; height: 42px; padding: 0 14px;
+  }
+  .search-input-box .search-icon { color: #8a8a8a; font-size: 15px; flex-shrink: 0; }
+  .search-input-box input {
+    flex: 1; border: none; background: transparent; outline: none; min-width: 0;
+    font-size: 15px; font-family: inherit; color: #2b2b2b;
+  }
+  .search-input-box input::placeholder { color: #8a8a8a; }
+  .btn-filter-toggle {
+    display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+    background: #fff; border: 2px solid #e5e8ea; border-radius: 8px; padding: 9px 18px;
+    font-weight: 700; font-size: 15px; color: #2b2b2b; cursor: pointer; font-family: inherit;
+  }
+  .btn-filter-toggle.open { border-color: #0071bc; color: #0071bc; }
+  .btn-filter-toggle .caret { font-size: 11px; }
+  .result-count { flex-shrink: 0; font-size: 14px; color: #6b7280; white-space: nowrap; }
+
+  .filter-panel {
+    display: none; gap: 40px; padding: 18px 16px 20px;
+    border-top: 1px solid #e5e8ea; flex-wrap: wrap; align-items: flex-start;
+  }
+  .filter-panel.open { display: flex; }
+  .filter-col { display: flex; flex-direction: column; gap: 10px; }
+  .filter-col .filter-label { font-weight: 700; font-size: 14px; color: #6b7280; }
+  .filter-options { display: flex; flex-wrap: wrap; gap: 10px 18px; max-width: 330px; }
+  .filter-options label { display: flex; align-items: center; gap: 6px; font-size: 15px; color: #2b2b2b; cursor: pointer; white-space: nowrap; }
+  .filter-options input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0071bc; cursor: pointer; }
+  .btn-clear-filters {
+    align-self: center; background: #fff; border: 1px solid #e5e8ea; border-radius: 8px;
+    padding: 10px 20px; font-weight: 700; font-size: 15px; color: #2b2b2b; cursor: pointer; font-family: inherit;
+    white-space: nowrap;
+  }
+  .btn-clear-filters:hover { background: #f0f3f5; }
+
+  /* ===== 新: 一括操作バー ===== */
+  .bulk-bar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: #f7f9fa; border: 1px solid #e5e8ea; border-radius: 8px; padding: 10px 14px;
+  }
+  .bulk-check-label { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: #2b2b2b; cursor: pointer; }
+  .bulk-check-label input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0071bc; cursor: pointer; }
+  .bulk-divider { width: 1px; height: 20px; background: #e5e8ea; }
+  .bulk-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+  .bulk-actions .bulk-hint { font-size: 13px; color: #8a8a8a; }
+  .btn-bulk {
+    background: #fff; border: 1px solid #0071bc; border-radius: 6px; padding: 7px 14px;
+    font-weight: 700; font-size: 13px; color: #0071bc; cursor: pointer; font-family: inherit;
+  }
+  .btn-bulk:hover { background: #e5f2fa; }
+  .btn-bulk.danger { border-color: #e5e8ea; color: #6b7280; }
+  .btn-bulk.danger:hover { background: #f0f3f5; }
+
+  /* Member picker list */
+  .member-picker-list { display: flex; flex-direction: column; border: 1px solid #e5e8ea; border-radius: 10px; overflow: hidden; }
+  .member-picker-row {
+    display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #e5e8ea; background: #fff;
+  }
+  .member-picker-list .member-picker-row:last-child { border-bottom: none; }
+  .member-picker-row.is-selected { background: #f4faff; }
+  .member-picker-row .row-check { width: 16px; height: 16px; accent-color: #0071bc; cursor: pointer; flex-shrink: 0; }
+  .member-picker-row .member-avatar-sm {
+    width: 30px; height: 30px; border-radius: 15px; background: #e5f2fa; color: #0071bc;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0;
+  }
+  .member-picker-row .member-label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .member-picker-row .member-name { font-size: 14.5px; font-weight: 600; color: #2b2b2b; }
+  .member-picker-row .member-meta { font-size: 12px; color: #8a8a8a; }
+  .row-tag {
+    display: inline-flex; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 11px;
+    background: #f3f4f6; color: #4b5563; flex-shrink: 0;
+  }
+  .row-tag.role-honbu { background: #fef3c7; color: #92400e; }
+  .row-tag.role-sabari { background: #e0f2fe; color: #075985; }
+  .edit-perm-label {
+    display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+    font-size: 13.5px; font-weight: 600; color: #0071bc; cursor: pointer;
+    border: 1px solid #cfe6f5; border-radius: 6px; padding: 6px 12px; background: #fff;
+  }
+  .edit-perm-label input[type="checkbox"] { width: 15px; height: 15px; accent-color: #0071bc; cursor: pointer; }
+  .edit-perm-label.is-disabled { color: #b8bdc2; border-color: #eef0f2; cursor: default; background: #fafbfd; }
+  .no-result { padding: 24px; text-align: center; font-size: 14px; color: #8a8a8a; background: #fff; }
+
+  .selected-members-panel { display: flex; flex-direction: column; gap: 10px; }
+  .selected-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .selected-members-panel .panel-label { font-weight: 700; font-size: 13px; color: #8a8a8a; }
+  .selected-chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .selected-chip {
+    display: inline-flex; align-items: center; gap: 8px; background: #f7f9fa; border: 1px solid #e5e8ea;
+    border-radius: 999px; padding: 6px 8px 6px 14px; font-size: 13.5px; color: #2b2b2b;
+  }
+  .selected-chip .perm-label { font-weight: 700; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+  .perm-label.edit { background: #e5f2fa; color: #0071bc; }
+  .perm-label.view { background: #f3f4f6; color: #4b5563; }
+  .chip-remove {
+    width: 18px; height: 18px; border-radius: 50%; border: none; background: #e5e8ea; color: #6b7280;
+    font-size: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+  }
+  .chip-remove:hover { background: #ff5c5c; color: #fff; }
+  .empty-selected-hint { font-size: 13.5px; color: #8a8a8a; }
+
+  /* Notice composer (optional) */
+  .checkbox-label { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; color: #2b2b2b; cursor: pointer; width: fit-content; }
+  .checkbox-label input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0071bc; cursor: pointer; }
+
+  .task-blocks-list { display: flex; flex-direction: column; gap: 14px; }
+  .task-block {
+    display: flex; flex-direction: column; gap: 14px; background: #fafbfd; border: 1px solid #e5e8ea;
+    border-radius: 8px; padding: 16px; position: relative;
+  }
+  .task-block-header { display: flex; align-items: center; justify-content: space-between; }
+  .task-block-header .task-block-label { font-weight: 700; font-size: 13px; color: #8a8a8a; }
+  .task-remove-btn { background: none; border: none; color: #8a8a8a; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .task-remove-btn:hover { color: #ff5c5c; }
+  .task-fields-row { display: flex; gap: 16px; width: 100%; }
+  .task-fields-row .field-group2 { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+  .task-fields-row .field-group2 label { font-weight: 600; font-size: 13px; color: #8a8a8a; }
+
+  .btn-add-task {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    background: #fff; border: 1.5px dashed #0071bc; border-radius: 8px; padding: 10px;
+    font-weight: 600; font-size: 15px; color: #0071bc; cursor: pointer; width: 100%;
+  }
+  .btn-add-task:hover { background: #e5f2fa; }
+
+  .file-drop {
+    border: 1.5px dashed #c9ced3; border-radius: 8px; padding: 20px; text-align: center;
+    color: #8a8a8a; font-size: 15px; cursor: pointer; background: #fafbfd;
+  }
+  .file-drop:hover { background: #f0f3f5; border-color: #0071bc; color: #0071bc; }
+
+  /* Bottom actions */
+  .bottom-actions {
+    display: flex; justify-content: flex-end; gap: 12px; padding: 20px 0 4px;
+  }
+  .btn-secondary {
+    background: #fff; border: 1px solid #e5e8ea; border-radius: 6px; padding: 11px 24px;
+    font-weight: 600; font-size: 15px; color: #2b2b2b; cursor: pointer;
+  }
+  .btn-secondary:hover { background: #f0f3f5; }
+  .btn-primary {
+    background: #0071bc; border: none; border-radius: 6px; padding: 11px 28px;
+    font-weight: 700; font-size: 15px; color: #fff; cursor: pointer;
+  }
+  .btn-primary:hover { background: #005c99; }
+
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+    background: #2b2b2b; color: #fff; padding: 12px 24px; border-radius: 8px;
+    font-size: 15px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    display: none; z-index: 300; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="logo-section">
+        <div class="logo-icon">P</div>
+        <div class="logo-text">POSSE Hub</div>
+      </div>
+      <nav class="nav-menu">
+        <a class="menu-item active" href="./index.html">
+          <span class="icon"><img class="menu-icon" src="../icon/home.icon.png" alt=""></span>
+          <span class="label">ホーム</span>
+        </a>
+        <a class="menu-item" href="./Task/index.html">
+          <span class="icon"><img class="menu-icon" src="../icon/task.icon.png" alt=""></span>
+          <span class="label">タスク一覧</span>
+          <span class="dot"></span>
+        </a>
+        <a class="menu-item" href="./Notifications/index.html">
+          <span class="icon"><img class="menu-icon" src="../icon/notification.icon.png" alt=""></span>
+          <span class="label">お知らせ一覧</span>
+        </a>
+        <a class="menu-item" href="./Group/honbu.html">
+          <span class="icon"><img class="menu-icon" src="../icon/group.icon.png" alt=""></span>
+          <span class="label">グループ</span>
+        </a>
+        <a class="menu-item" href="./Outbox/index.html">
+          <span class="icon"><img class="menu-icon" src="../icon/outbox.icon.png" alt=""></span>
+          <span class="label">情報発信</span>
+        </a>
+        <a class="menu-item" href="./User management/index.html">
+          <span class="icon"><img class="menu-icon" src="../icon/user management.png" alt=""></span>
+          <span class="label">ユーザー管理</span>
+        </a>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <div class="main-container">
+    <header class="header">
+      <div class="header-left">POSSE 本部 ポータル</div>
+      <div class="header-right">
+        <span class="user-name">佐藤 大介</span>
+        <div class="avatar"><img src="https://placehold.co/72x72" alt="avatar"></div>
+      </div>
+    </header>
+
+    <div class="scroll-area">
+
+      <div class="page-title-row">
+        <div class="page-title">
+          <h1>グループ作成</h1>
+          <p>新しいグループを作成します。名前・説明・メンバーは必須です。</p>
+        </div>
+        <span class="btn-cancel-link" onclick="location.href='../Group/honbu.html'">← グループ一覧に戻る</span>
+      </div>
+
+      <!-- 基本情報 -->
+      <div class="card-section">
+        <div class="section-heading">基本情報</div>
+
+        <div class="field-group">
+          <label>グループの名前<span class="required-mark">必須</span></label>
+          <input type="text" class="text-input" id="group-name" placeholder="例：熱中_④MU、卒業制作プロジェクトA">
+        </div>
+
+        <div class="field-group">
+          <label>グループの説明<span class="required-mark">必須</span></label>
+          <textarea class="text-input textarea" id="group-desc" placeholder="このグループが何のためのものか、簡単に説明してください"></textarea>
+        </div>
+      </div>
+
+      <!-- メンバー招待 -->
+      <div class="card-section">
+        <div class="section-heading">メンバーを招待</div>
+        <div class="section-sub">チェックを入れた人だけが、このグループを見られるようになります。さらに編集権限を付けると、その人はお知らせの発信やグループ設定の変更もできます。</div>
+
+        <!-- 検索バー + 詳細条件 -->
+        <div class="member-search-wrap">
+          <div class="search-bar-row">
+            <div class="search-input-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="member-search" placeholder="名前・メールアドレスで検索" oninput="applyFilters()">
+            </div>
+            <button class="btn-filter-toggle" id="filter-toggle-btn" onclick="toggleFilterPanel()">
+              <span class="caret" id="filter-caret">▼</span>詳細条件
+            </button>
+            <span class="result-count" id="result-count">0 件</span>
+          </div>
+
+          <div class="filter-panel" id="filter-panel">
+            <div class="filter-col">
+              <span class="filter-label">所属POSSE</span>
+              <div class="filter-options" id="filter-posse">
+                <label><input type="checkbox" value="①" onchange="applyFilters()"><span>①</span></label>
+                <label><input type="checkbox" value="②" onchange="applyFilters()"><span>②</span></label>
+                <label><input type="checkbox" value="③" onchange="applyFilters()"><span>③</span></label>
+              </div>
+            </div>
+
+            <div class="filter-col">
+              <span class="filter-label">現在のフェーズ</span>
+              <div class="filter-options" id="filter-phase">
+                <label><input type="checkbox" value="phase1" onchange="applyFilters()"><span>phase1</span></label>
+                <label><input type="checkbox" value="phase2" onchange="applyFilters()"><span>phase2</span></label>
+                <label><input type="checkbox" value="phase3" onchange="applyFilters()"><span>phase3</span></label>
+                <label><input type="checkbox" value="phase4" onchange="applyFilters()"><span>phase4</span></label>
+                <label><input type="checkbox" value="結束5,6" onchange="applyFilters()"><span>結束5,6</span></label>
+                <label><input type="checkbox" value="結束7,8" onchange="applyFilters()"><span>結束7,8</span></label>
+              </div>
+            </div>
+
+            <div class="filter-col">
+              <span class="filter-label">ロール（複数選択可）</span>
+              <div class="filter-options" id="filter-role">
+                <label><input type="checkbox" value="本部" onchange="applyFilters()"><span>本部</span></label>
+                <label><input type="checkbox" value="サバリ" onchange="applyFilters()"><span>サバリ</span></label>
+                <label><input type="checkbox" value="メンバー" onchange="applyFilters()"><span>メンバー</span></label>
+              </div>
+            </div>
+
+            <button class="btn-clear-filters" onclick="clearFilters()">条件をクリア</button>
+          </div>
+        </div>
+
+        <!-- 一括操作バー -->
+        <div class="bulk-bar">
+          <label class="bulk-check-label">
+            <input type="checkbox" id="select-all-check" onchange="toggleSelectAll(this.checked)">
+            <span id="select-all-label">表示中のすべてを招待する</span>
+          </label>
+          <div class="bulk-divider"></div>
+          <span class="bulk-hint" id="bulk-selected-hint">招待中 0 人</span>
+          <div class="bulk-actions">
+            <span class="bulk-hint">招待した人へ一括設定：</span>
+            <button class="btn-bulk" onclick="bulkSetCanEdit(true)">編集権限を付ける</button>
+            <button class="btn-bulk danger" onclick="bulkSetCanEdit(false)">編集権限を外す</button>
+            <button class="btn-bulk danger" onclick="bulkRemove()">招待から外す</button>
+          </div>
+        </div>
+
+        <div class="member-picker-list" id="member-picker-list"></div>
+
+        <div class="selected-members-panel">
+          <div class="selected-panel-head">
+            <span class="panel-label" id="selected-count-label">このグループを見られるメンバー（0人）</span>
+            <button class="btn-bulk danger" onclick="clearAllSelected()">すべて解除</button>
+          </div>
+          <div class="selected-chip-row" id="selected-chip-row">
+            <span class="empty-selected-hint">まだ誰も招待されていません。チェックを入れた人だけがこのグループを見られます。</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- お知らせを一緒に送る（任意） -->
+      <div class="card-section">
+        <div class="section-heading">お知らせを一緒に送る（任意）</div>
+        <div class="section-sub">今すぐお知らせを発信することもできますし、グループの作成だけ行い、お知らせは後から発信することもできます。</div>
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="notice-toggle" onchange="toggleNoticeSection()">
+          <span>グループ作成と同時にお知らせを送る</span>
+        </label>
+
+        <div id="notice-section" style="display:none; flex-direction:column; gap:20px;">
+
+          <div class="field-group">
+            <label>タイトル</label>
+            <input type="text" class="text-input" id="notice-title" placeholder="お知らせのタイトルを入力してください">
+          </div>
+
+          <div class="field-group">
+            <label>本文</label>
+            <textarea class="text-input textarea" id="notice-body" placeholder="お知らせ内容を入力してください"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label>ファイル添付</label>
+            <div class="file-drop">📎 ファイルをドラッグ&ドロップ、またはクリックして選択（任意）</div>
+          </div>
+
+          <div class="field-group">
+            <label class="checkbox-label" style="font-size:15px;">
+              <input type="checkbox" id="task-toggle" onchange="toggleTaskSection()">
+              <span>タスクを追加する</span>
+            </label>
+            <div id="task-section" style="display:none;">
+              <div class="task-blocks-list" id="task-list"></div>
+              <button type="button" class="btn-add-task" onclick="addTaskBlock()" style="margin-top:12px;">＋ タスクを追加する</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="bottom-actions">
+        <button class="btn-secondary" onclick="location.href='../Group/honbu.html'">キャンセル</button>
+        <button class="btn-primary" onclick="createGroup()">グループを作成する</button>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  /* ===== 名簿データ（フラットな1つの配列で管理。検索・絞り込み対象） ===== */
+  const rosterData = [
+    { id: 'm01', name: '井上大和',   email: 'inoue@example.com',    posse: '①', phase: 'phase1', role: 'メンバー', term: '3.0期生' },
+    { id: 'm02', name: '斎藤陽菜',   email: 'saito@example.com',    posse: '①', phase: 'phase2', role: 'サバリ',   term: '3.0期生' },
+    { id: 'm03', name: '松本悠斗',   email: 'matsumoto@example.com',posse: '①', phase: '結束5,6', role: 'メンバー', term: '3.0期生' },
+    { id: 'm04', name: '中村優',     email: 'nakamura@example.com', posse: '②', phase: 'phase3', role: 'メンバー', term: '3.5期生' },
+    { id: 'm05', name: '小林綾',     email: 'kobayashi@example.com',posse: '②', phase: 'phase3', role: 'サバリ',   term: '3.5期生' },
+    { id: 'm06', name: '清水美月',   email: 'shimizu@example.com',  posse: '②', phase: '結束5,6', role: 'メンバー', term: '3.5期生' },
+    { id: 'm07', name: '山田蒼',     email: 'yamadaa@example.com',  posse: '②', phase: '結束7,8', role: 'メンバー', term: '3.5期生' },
+    { id: 'm08', name: '森優花',     email: 'mori@example.com',     posse: '②', phase: '結束7,8', role: 'メンバー', term: '3.5期生' },
+    { id: 'm09', name: '佐藤大介',   email: 'sato@example.com',     posse: '③', phase: 'phase4', role: 'サバリ',   term: '4.0期生' },
+    { id: 'm10', name: '高橋陽子',   email: 'takahashi@example.com',posse: '③', phase: 'phase4', role: 'サバリ',   term: '4.0期生' },
+    { id: 'm11', name: '田中美咲',   email: 'tanaka@example.com',   posse: '③', phase: 'phase4', role: 'メンバー', term: '4.0期生' },
+    { id: 'm12', name: '鈴木一郎',   email: 'suzuki@example.com',   posse: '③', phase: 'phase3', role: 'メンバー', term: '4.0期生' },
+    { id: 'm13', name: '伊藤健太',   email: 'ito@example.com',      posse: '③', phase: 'phase3', role: 'メンバー', term: '4.0期生' },
+    { id: 'm14', name: '渡辺さくら', email: 'watanabe@example.com', posse: '③', phase: 'phase2', role: 'メンバー', term: '4.0期生' },
+    { id: 'm15', name: '山田花子',   email: 'yamadah@example.com',  posse: '③', phase: 'phase4', role: '本部',     term: '4.0期生' },
+    { id: 'm16', name: '岡田陸',     email: 'okada@example.com',    posse: '③', phase: '結束7,8', role: 'メンバー', term: '4.0期生' },
+    { id: 'm17', name: '福田咲良',   email: 'fukuda@example.com',   posse: '③', phase: '結束7,8', role: 'メンバー', term: '4.0期生' },
+    { id: 'm18', name: '橋本蒼太',   email: 'hashimoto@example.com',posse: '③', phase: '結束5,6', role: '本部',     term: '4.0期生' }
+  ];
+
+  /* 招待状態: id -> { member, canEdit }
+     ここに入っている人＝このグループを見られる人。canEdit が true なら編集権限あり */
+  const selectedMembers = {};
+  let filteredMembers = [...rosterData];
+
+  /* ===== 詳細条件パネルの開閉 ===== */
+  function toggleFilterPanel() {
+    const panel = document.getElementById('filter-panel');
+    const btn = document.getElementById('filter-toggle-btn');
+    const caret = document.getElementById('filter-caret');
+    const isOpen = panel.classList.toggle('open');
+    btn.classList.toggle('open', isOpen);
+    caret.textContent = isOpen ? '▲' : '▼';
+  }
+
+  function getCheckedValues(containerId) {
+    return Array.from(document.querySelectorAll(`#${containerId} input[type="checkbox"]:checked`)).map(c => c.value);
+  }
+
+  function clearFilters() {
+    document.querySelectorAll('#filter-panel input[type="checkbox"]').forEach(c => { c.checked = false; });
+    document.getElementById('member-search').value = '';
+    applyFilters();
+  }
+
+  /* ===== 絞り込み ===== */
+  function applyFilters() {
+    const keyword = document.getElementById('member-search').value.trim().toLowerCase();
+    const posseList = getCheckedValues('filter-posse');
+    const phaseList = getCheckedValues('filter-phase');
+    const roleList  = getCheckedValues('filter-role');
+
+    filteredMembers = rosterData.filter(m => {
+      const matchKeyword = !keyword
+        || m.name.toLowerCase().includes(keyword)
+        || m.email.toLowerCase().includes(keyword);
+      const matchPosse = posseList.length === 0 || posseList.includes(m.posse);
+      const matchPhase = phaseList.length === 0 || phaseList.includes(m.phase);
+      const matchRole  = roleList.length === 0  || roleList.includes(m.role);
+      return matchKeyword && matchPosse && matchPhase && matchRole;
+    });
+
+    renderMemberPickerList();
+  }
+
+  /* ===== 一覧の描画 ===== */
+  function roleClass(role) {
+    if (role === '本部') return 'role-honbu';
+    if (role === 'サバリ') return 'role-sabari';
+    return '';
+  }
+
+  function renderMemberPickerList() {
+    document.getElementById('result-count').textContent = `${filteredMembers.length} 件`;
+
+    const list = document.getElementById('member-picker-list');
+    if (filteredMembers.length === 0) {
+      list.innerHTML = '<div class="no-result">条件に一致するメンバーが見つかりませんでした。</div>';
+    } else {
+      list.innerHTML = filteredMembers.map(m => {
+        const sel = selectedMembers[m.id];
+        const canEdit = sel ? sel.canEdit : false;
+        return `
+          <div class="member-picker-row ${sel ? 'is-selected' : ''}">
+            <input type="checkbox" class="row-check" ${sel ? 'checked' : ''} onchange="toggleMember('${m.id}', this.checked)">
+            <div class="member-avatar-sm">${m.name.charAt(0)}</div>
+            <div class="member-label">
+              <span class="member-name">${m.name}</span>
+              <span class="member-meta">${m.posse} ${m.term}・${m.phase}・${m.email}</span>
+            </div>
+            <span class="row-tag ${roleClass(m.role)}">${m.role}</span>
+            <label class="edit-perm-label ${sel ? '' : 'is-disabled'}">
+              <input type="checkbox" ${canEdit ? 'checked' : ''} ${sel ? '' : 'disabled'} onchange="setCanEdit('${m.id}', this.checked)">
+              <span>編集権限</span>
+            </label>
+          </div>
+        `;
+      }).join('');
+    }
+
+    updateSelectAllCheckbox();
+    renderSelectedPanel();
+  }
+
+  /* ===== 選択・権限操作 ===== */
+  function findMemberById(id) {
+    return rosterData.find(m => m.id === id) || null;
+  }
+
+  function toggleMember(id, checked) {
+    if (checked) {
+      // 招待する＝このグループが見えるようになる。編集権限は初期値オフ
+      selectedMembers[id] = { member: findMemberById(id), canEdit: false };
+    } else {
+      delete selectedMembers[id];
+    }
+    renderMemberPickerList();
+  }
+
+  function setCanEdit(id, checked) {
+    if (selectedMembers[id]) {
+      selectedMembers[id].canEdit = checked;
+      renderMemberPickerList();
+    }
+  }
+
+  /* ===== 一括操作 ===== */
+  function toggleSelectAll(checked) {
+    filteredMembers.forEach(m => {
+      if (checked) {
+        if (!selectedMembers[m.id]) selectedMembers[m.id] = { member: m, canEdit: false };
+      } else {
+        delete selectedMembers[m.id];
+      }
+    });
+    renderMemberPickerList();
+  }
+
+  function updateSelectAllCheckbox() {
+    const box = document.getElementById('select-all-check');
+    const allSelected = filteredMembers.length > 0 && filteredMembers.every(m => selectedMembers[m.id]);
+    const someSelected = filteredMembers.some(m => selectedMembers[m.id]);
+    box.checked = allSelected;
+    box.indeterminate = !allSelected && someSelected;
+    document.getElementById('select-all-label').textContent = `表示中のすべてを招待する（${filteredMembers.length}人）`;
+    document.getElementById('bulk-selected-hint').textContent = `招待中 ${Object.keys(selectedMembers).length} 人`;
+  }
+
+  /* 招待済みの人へ、まとめて編集権限を付与／解除する */
+  function bulkSetCanEdit(canEdit) {
+    const ids = Object.keys(selectedMembers);
+    if (ids.length === 0) { showToast('先に招待するメンバーを選択してください'); return; }
+    ids.forEach(id => { selectedMembers[id].canEdit = canEdit; });
+    renderMemberPickerList();
+    showToast(canEdit ? `${ids.length}人に編集権限を付与しました` : `${ids.length}人の編集権限を外しました`);
+  }
+
+  /* 表示中かつ招待済みの人を、まとめて招待から外す */
+  function bulkRemove() {
+    const targets = filteredMembers.filter(m => selectedMembers[m.id]);
+    if (targets.length === 0) { showToast('招待中のメンバーがいません'); return; }
+    targets.forEach(m => { delete selectedMembers[m.id]; });
+    renderMemberPickerList();
+    showToast(`${targets.length}人を招待から外しました`);
+  }
+
+  function clearAllSelected() {
+    const count = Object.keys(selectedMembers).length;
+    if (count === 0) return;
+    Object.keys(selectedMembers).forEach(id => delete selectedMembers[id]);
+    renderMemberPickerList();
+    showToast('招待をすべて解除しました');
+  }
+
+  function removeSelected(id) {
+    delete selectedMembers[id];
+    renderMemberPickerList();
+  }
+
+  /* ===== 選択済みパネル ===== */
+  function renderSelectedPanel() {
+    const ids = Object.keys(selectedMembers);
+    document.getElementById('selected-count-label').textContent = `このグループを見られるメンバー（${ids.length}人）`;
+    const row = document.getElementById('selected-chip-row');
+    if (ids.length === 0) {
+      row.innerHTML = '<span class="empty-selected-hint">まだ誰も招待されていません。チェックを入れた人だけがこのグループを見られます。</span>';
+      return;
+    }
+    row.innerHTML = ids.map(id => {
+      const { member, canEdit } = selectedMembers[id];
+      const permLabel = canEdit ? '編集権限' : '閲覧のみ';
+      const permClass = canEdit ? 'edit' : 'view';
+      return `
+        <span class="selected-chip">
+          ${member.posse} ${member.term} ${member.name}
+          <span class="perm-label ${permClass}">${permLabel}</span>
+          <button class="chip-remove" onclick="removeSelected('${id}')">✕</button>
+        </span>
+      `;
+    }).join('');
+  }
+
+  /* ===== お知らせ同時送信（任意） ===== */
+  function toggleNoticeSection() {
+    const checked = document.getElementById('notice-toggle').checked;
+    document.getElementById('notice-section').style.display = checked ? 'flex' : 'none';
+  }
+
+  function toggleTaskSection() {
+    const checked = document.getElementById('task-toggle').checked;
+    document.getElementById('task-section').style.display = checked ? 'block' : 'none';
+  }
+
+  let taskCounter = 0;
+  function addTaskBlock() {
+    taskCounter += 1;
+    const id = 'task-block-' + taskCounter;
+    const wrap = document.createElement('div');
+    wrap.className = 'task-block';
+    wrap.id = id;
+    wrap.innerHTML = `
+      <div class="task-block-header">
+        <span class="task-block-label">タスク ${taskCounter}</span>
+        <button type="button" class="task-remove-btn" onclick="removeTaskBlock('${id}')">削除</button>
+      </div>
+      <div class="task-fields-row">
+        <div class="field-group2">
+          <label>タスク名</label>
+          <input type="text" class="text-input">
+        </div>
+        <div class="field-group2">
+          <label>提出期限</label>
+          <input type="text" class="text-input" placeholder="例：2026/09/30 23:59">
+        </div>
+      </div>
+      <div class="field-group2">
+        <label>フォームリンク（任意）</label>
+        <input type="text" class="text-input" placeholder="https://forms.gle/...">
+      </div>
+    `;
+    document.getElementById('task-list').appendChild(wrap);
+  }
+  function removeTaskBlock(id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  }
+
+  /* ===== 作成処理（デモ） ===== */
+  function createGroup() {
+    const name = document.getElementById('group-name').value.trim();
+    const desc = document.getElementById('group-desc').value.trim();
+    const memberCount = Object.keys(selectedMembers).length;
+
+    if (!name) { showToast('グループの名前を入力してください'); return; }
+    if (!desc) { showToast('グループの説明を入力してください'); return; }
+    if (memberCount === 0) { showToast('メンバーを1人以上招待してください'); return; }
+
+    const noticeOn = document.getElementById('notice-toggle').checked;
+    let msg = `「${name}」を作成しました（メンバー${memberCount}人）`;
+    if (noticeOn) msg += '。お知らせも発信されました。';
+    showToast(msg);
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 2800);
+  }
+
+  /* 初期描画 */
+  applyFilters();
+</script>
+
+</body>
+</html>
