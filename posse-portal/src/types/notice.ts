@@ -6,6 +6,7 @@ export type Notice = {
   groupName: string;
   title: string;
   body: string;
+  authorId: string;
   authorName: string;
   authorRole: string;
   publishedAt: string;
