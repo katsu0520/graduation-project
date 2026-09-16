@@ -401,7 +401,7 @@
       id: 't1', name: '講演会感想フォーム', tag: '#MU', tagClass: 'tag-mu', scope: '所属先：熱中_③MU',
       senderName: '③4.0期生佐藤大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
       body: '先日の講演会について、感想フォームへのご回答をお願いします。次回以降の企画の参考にさせていただきます。',
-      due: '7月6日', required: true, formLink: 'https://forms.gle/mu-kanso-example',
+      due: '5月25日', required: true, formLink: 'https://example.com/forms/003',
       attachments: [], submitted: false
     }
   ];
@@ -466,79 +466,88 @@
   const CURRENT_USER_ROLE_CLASS = 'role-sabari';
   let commentIdCounter = 100;
 
+  // 開催日の古い順に 第1回〜第5回。表示は最新（第5回）が上に来るよう新しい順に並べています。
   const noticesData = [
     {
-      id: 'n1', tag: '#MU', tagClass: 'tag-mu', scope: '所属先：熱中_③MU',
-      title: '本日のMUでレンタルスペース借りてます！',
-      body: '本日のMUは、いつものZoomではなく〇〇駅近くのレンタルスペースで対面開催します。参加できる方はぜひ現地にお越しください。オンライン参加も引き続き可能です。',
-      time: '8月24日', senderName: '③4.0期生佐藤大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
-      attachments: [], task: null,
-      comments: [
-        {
-          id: 'c1', name: '③4.0期生高橋陽子', role: 'サバリ', roleClass: 'role-sabari',
-          text: '現地参加します！場所の詳細教えてください🙏', likes: 1, likedByMe: false,
-          replies: [
-            { id: 'c1r1', name: '③4.0期生佐藤大介', role: 'サバリ', roleClass: 'role-sabari', text: '詳細は別途DMしますね！', likes: 0, likedByMe: false }
-          ]
-        }
-      ]
-    },
-    {
-      id: 'n2', tag: '#MU', tagClass: 'tag-mu', scope: '所属先：熱中_③MU',
-      title: '講演会感想フォームの回答お願いします！',
-      body: '先日の講演会について、感想フォームへのご回答をお願いします。次回以降の企画の参考にさせていただきます。',
-      time: '7月6日', senderName: '③4.0期生佐藤大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
-      attachments: [],
-      task: { name: '講演会感想フォーム', due: '7月6日', required: true, formLink: 'https://forms.gle/mu-kanso-example' },
-      comments: []
-    },
-    {
-      id: 'n3', tag: '#MU', tagClass: 'tag-mu', scope: '所属先：熱中_③MU',
-      title: '本日（8月24日）第3回チェックテストのご案内',
-      body: '今日は第3回チェックテスト（実践形式）です！この機会にわかっていない部分をしっかり理解して、夏休みの学習計画を立てましょう！！\n\n■ 時間\n19:30 〜 22:30\n\n■ Zoomリンク\nhttps://us02web.zoom.us/j/85326072655?pwd=DEtVYq774gOdMBuTqW36hkgtUpa3zR.1\n（③のリンクです。今日は本部からのお知らせはないため、各POSSEのZoomをご利用ください）\n\n■ タイムテーブル\n19:30 - 19:35：集合\n19:35 - 20:30：チェックテスト\n20:30 - 21:25：テックWS\n21:25 - 21:55：各局からのお知らせ\n21:55 - 22:15：横もく振り返り\n22:15 - 22:30：ブラシスタイム\n\n■ 人格の振り返り（各局からのお知らせ終了後）\nメインルームで人格の振り返りを記入（5分）→ 横もくごとにブレイクアウトルームへ移動 → 横もくで人格の振り返りを共有（10分）→ 振り返り終了後、ブラシスタイム',
-      time: '本日', senderName: '③4.0期生佐藤大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
+      id: 'n5', tag: '#MU', tagClass: 'tag-mu', scope: '所属先：熱中_③MU',
+      title: '第5回MU',
+      body: '【第5回MU】\n\n■日時\n2026年06月08日 19:30〜22:30\n\n■今回の内容\n第1回チェックテスト＆テックWS\n\n■概要\nこれまでの学習内容の理解度を確認する第1回チェックテストを実施します。テスト後はテックWSで解説を行い、つまずきやすいポイントを全体で共有します。夏に向けた学習計画を立てる回です。\n\n■タイムテーブル\n19:30 - 19:35：集合\n19:35 - 20:30：チェックテスト\n20:30 - 21:25：テックWS\n21:25 - 21:55：各局からのお知らせ\n21:55 - 22:15：横もく振り返り\n22:15 - 22:30：ブラシスタイム\n\n■参加URL\nhttps://example.com/meeting/005\n\n■補足\n当日のテックWS資料を添付しています。復習に活用してください。',
+      time: '6月8日', senderName: '③4.0期生佐藤大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
       attachments: [
-        { name: '座談会質問記入用Googleスライド', url: '#' },
-        { name: '熱中ターム課題ドキュメント(10月版)', url: '#' }
+        { name: 'テックWS解説スライド.pdf', url: 'https://example.com/materials/005' }
       ],
       task: null,
       comments: [
         {
-          id: 'c2', name: '③4.0期生田中美咲', role: 'サバリ', roleClass: 'role-sabari',
-          text: 'テック WS の内容は事前に予習しておいた方がいいですか？', likes: 2, likedByMe: false,
+          id: 'c5', name: '③4.0期生田中美咲', role: 'サバリ', roleClass: 'role-sabari',
+          text: 'テストの範囲はこれまでの全部ですか？', likes: 2, likedByMe: false,
           replies: [
-            { id: 'c2r1', name: '③4.0期生佐藤大介', role: 'サバリ', roleClass: 'role-sabari', text: '前回の復習が中心なので、特別な予習は不要です！', likes: 1, likedByMe: false },
-            { id: 'c2r2', name: '③4.0期生鈴木一郎', role: 'サバリ', roleClass: 'role-sabari', text: '了解しました、参加します！', likes: 0, likedByMe: false }
+            { id: 'c5r1', name: '③4.0期生佐藤大介', role: 'サバリ', roleClass: 'role-sabari', text: '第1回〜第4回の内容が中心です！', likes: 1, likedByMe: false }
           ]
         }
       ]
     },
     {
       id: 'n4', tag: '#MU', tagClass: 'tag-mu', scope: '所属先：熱中_③MU',
-      title: '本日のMUはお休みです！！',
-      body: '本日予定していたMUはお休みとなります。次回開催時にあらためてご連絡します。',
-      time: '8月17日', senderName: '③4.0期生佐藤大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
+      title: '第4回MU',
+      body: '【第4回MU】\n\n■日時\n2026年06月01日 19:30〜22:30\n\n■今回の内容\n先輩LT・交流会\n\n■概要\n先輩メンバーによるLT（ライトニングトーク）を聞き、これまでの活動やキャリアの歩みを学びます。後半は交流会形式で、少人数に分かれて自由に質問・雑談ができる時間を設けます。\n\n■タイムテーブル\n19:30 - 19:40：集合・オリエン\n19:40 - 20:40：先輩LT（3名）\n20:40 - 21:40：交流会（ブレイクアウト）\n21:40 - 22:10：全体共有\n22:10 - 22:30：各局からのお知らせ\n\n■参加URL\nhttps://example.com/meeting/004\n\n■補足\n交流会は横もくごとに分かれます。事前に聞きたいことをまとめておくとスムーズです。',
+      time: '6月1日', senderName: '③4.0期生佐藤大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
       attachments: [], task: null,
       comments: [
         {
-          id: 'c3', name: '③4.0期生伊藤健太', role: 'サバリ', roleClass: 'role-sabari',
-          text: '承知しました、次回よろしくお願いします！', likes: 0, likedByMe: false, replies: []
+          id: 'c4', name: '③4.0期生渡辺さくら', role: 'サバリ', roleClass: 'role-sabari',
+          text: '先輩に質問できるの楽しみです😊', likes: 1, likedByMe: false,
+          replies: [
+            { id: 'c4r1', name: '③4.0期生高橋陽子', role: 'サバリ', roleClass: 'role-sabari', text: '質問リスト作っておきます！', likes: 0, likedByMe: false }
+          ]
         }
       ]
     },
     {
-      id: 'n5', tag: '#MU', tagClass: 'tag-mu', scope: '所属先：熱中_③MU',
-      title: '第1回MUキックオフミーティング',
-      body: '第1回MUキックオフミーティング。各グループのテーマ設定を行います。\n\n■ 本日やること\n19:00 - 20:00：アイスブレイク＆チーム紹介\n20:00 - 21:00：熱中目標・約束事の策定\n\n■ ミーティング情報\nZoomリンクアーカイブ（パスコードは全体Slackのピン留め参照）',
-      time: '8月10日', senderName: '③4.0期生佐藤大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
-      attachments: [ { name: 'MU講義イントロスライド.pdf', url: '#' } ],
+      id: 'n3', tag: '#MU', tagClass: 'tag-mu', scope: '所属先：熱中_③MU',
+      title: '第3回MU',
+      body: '【第3回MU】\n\n■日時\n2026年05月25日 19:30〜22:30\n\n■今回の内容\n講演会（ゲスト登壇）\n\n■概要\n外部ゲストをお招きした講演会を開催します。現場での働き方やキャリアの考え方について伺い、後半は質疑応答の時間を設けます。終了後は感想フォームへの回答をお願いします。\n\n■タイムテーブル\n19:30 - 19:40：集合\n19:40 - 21:00：講演会\n21:00 - 21:40：質疑応答\n21:40 - 22:10：横もく振り返り\n22:10 - 22:30：各局からのお知らせ\n\n■参加URL\nhttps://example.com/meeting/003\n\n■補足\n講演会後に感想フォームの提出をお願いします（下記タスク参照）。',
+      time: '5月25日', senderName: '③4.0期生佐藤大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
+      attachments: [],
+      task: { name: '講演会感想フォーム', due: '5月25日', required: true, formLink: 'https://example.com/forms/003' },
+      comments: [
+        {
+          id: 'c3', name: '③4.0期生伊藤健太', role: 'サバリ', roleClass: 'role-sabari',
+          text: 'ゲストの方はどんな分野の方ですか？', likes: 0, likedByMe: false, replies: []
+        }
+      ]
+    },
+    {
+      id: 'n2', tag: '#MU', tagClass: 'tag-mu', scope: '所属先：熱中_③MU',
+      title: '第2回MU',
+      body: '【第2回MU】\n\n■日時\n2026年05月18日 19:30〜22:30\n\n■今回の内容\n行動指針のワークショップ\n\n■概要\nチームで大切にする行動指針を言語化するワークショップを行います。少人数のグループに分かれて意見を出し合い、最後に全体で共有します。今後の活動の土台となる回です。\n\n■タイムテーブル\n19:30 - 19:40：集合・アイスブレイク\n19:40 - 20:40：グループワーク\n20:40 - 21:30：全体共有\n21:30 - 22:00：横もく振り返り\n22:00 - 22:30：各局からのお知らせ\n\n■参加URL\nhttps://example.com/meeting/002\n\n■補足\nワークショップで使用するワークシートを添付しています。当日までに目を通しておいてください。',
+      time: '5月18日', senderName: '③4.0期生佐藤大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
+      attachments: [
+        { name: '行動指針ワークシート.pdf', url: 'https://example.com/materials/002' }
+      ],
       task: null,
       comments: [
         {
-          id: 'c4', name: '③4.0期生渡辺さくら', role: 'サバリ', roleClass: 'role-sabari',
+          id: 'c2', name: '③4.0期生鈴木一郎', role: 'サバリ', roleClass: 'role-sabari',
+          text: 'ワークシート事前に記入していきますね！', likes: 1, likedByMe: false, replies: []
+        }
+      ]
+    },
+    {
+      id: 'n1', tag: '#MU', tagClass: 'tag-mu', scope: '所属先：熱中_③MU',
+      title: '第1回MU',
+      body: '【第1回MU】\n\n■日時\n2026年05月11日 19:30〜22:30\n\n■今回の内容\nキックオフ\n\n■概要\n熱中タームのキックオフMUです。アイスブレイクとチーム紹介を行い、タームを通じての目標や約束事を策定します。これから一緒に活動する仲間との顔合わせの回です。\n\n■タイムテーブル\n19:30 - 20:00：アイスブレイク＆チーム紹介\n20:00 - 21:00：熱中目標・約束事の策定\n21:00 - 21:40：グループごとのテーマ設定\n21:40 - 22:10：全体共有\n22:10 - 22:30：各局からのお知らせ\n\n■参加URL\nhttps://example.com/meeting/001\n\n■補足\nキックオフのイントロスライドを添付しています。当日の流れを確認しておいてください。',
+      time: '5月11日', senderName: '③4.0期生佐藤大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
+      attachments: [
+        { name: 'MU講義イントロスライド.pdf', url: 'https://example.com/materials/001' }
+      ],
+      task: null,
+      comments: [
+        {
+          id: 'c1', name: '③4.0期生高橋陽子', role: 'サバリ', roleClass: 'role-sabari',
           text: 'よろしくお願いします！楽しみです😊', likes: 1, likedByMe: false,
           replies: [
-            { id: 'c4r1', name: '③4.0期生高橋陽子', role: 'サバリ', roleClass: 'role-sabari', text: 'チーム紹介の準備しておきます！', likes: 0, likedByMe: false }
+            { id: 'c1r1', name: '③4.0期生佐藤大介', role: 'サバリ', roleClass: 'role-sabari', text: 'こちらこそ！チーム紹介の準備しておいてください🙌', likes: 0, likedByMe: false }
           ]
         }
       ]
