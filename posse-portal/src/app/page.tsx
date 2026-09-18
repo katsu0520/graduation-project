@@ -1,5 +1,5 @@
 import PageContainer from "@/components/common/PageContainer";
-import NoticeBanner from "@/components/common/NoticeBanner";
+import NoticeBanner from "@/components/home/NoticeBanner";
 import NoticeList from "@/components/home/NoticeList";
 import TaskList from "@/components/home/TaskList";
 import { getPendingTasks } from "@/lib/repository/taskRepository";

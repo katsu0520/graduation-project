@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import CardSection from "@/components/common/CardSection";
+import CardSection from "@/components/home/CardSection";
 import TaskRow from "@/components/home/TaskRow";
 import NoticeTaskDetailModal from "./NoticeTaskDetailModal";
 import type { TaskWithNotice } from "@/types/task";
