@@ -12,15 +12,15 @@ export type NodeKind = "folder" | "group" | "section";
 
 // ツリーノード
 export type GroupNode = {
-    id: string;
-    kind: NodeKind;
-    name: string;
-    color?: FolderColor;
-    meta?: string; // 更新日など（例: "本日更新" / "2日前"）
-    desc?: string; // section の説明文
-    unread?: boolean; // 未読ドット
-    viewOnly?: boolean; // 「閲覧のみ」バッジ（アーカイブ）
-    children?: GroupNode[];
+  id: string;
+  kind: NodeKind;
+  name: string;
+  color?: FolderColor;
+  meta?: string; // 更新日など（例: "本日更新" / "2日前"）
+  desc?: string; // section の説明文
+  unread?: boolean; // 未読ドット
+  viewOnly?: boolean; // 「閲覧のみ」バッジ（アーカイブ）
+  children?: GroupNode[];
 };
 
 // モード
