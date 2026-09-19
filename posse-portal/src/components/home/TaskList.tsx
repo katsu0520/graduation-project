@@ -1,42 +1,51 @@
-// 未提出タスク一覧セクション。タスク配列を受け取り未提出のみを一覧表示する。
-import CardSection from "@/components/common/CardSection";
-import TaskRow from "@/components/home/TaskRow";
+"use client";
 
-export type Task = {
-    id: string;
-    name: string;
-    due: string;
-    dueVariant: "red" | "gray";
-    submitted: boolean;
-};
+import { useState } from "react";
+import CardSection from "@/components/home/CardSection";
+import TaskRow from "@/components/home/TaskRow";
+import NoticeTaskDetailModal from "./NoticeTaskDetailModal";
+import type { TaskWithNotice } from "@/types/task";
 
 type TaskListProps = {
-    tasks: Task[];
-    viewAllHref?: string;
+  tasks: TaskWithNotice[];
 };
 
+function TaskList({ tasks }: TaskListProps) {
+  const unsubmittedTasks = tasks.filter((task) => !task.submitted);
+  const [selected, setselected] = useState<TaskWithNotice | null>(null);
 
-function TaskList({ tasks, viewAllHref }: TaskListProps) {
-    const unsubmittedTasks = tasks.filter((task) => !task.submitted);
+  return (
+    <CardSection title="未提出タスク一覧" viewAllLabel="すべてのタスクを見る →">
+      {/* タスク一覧（件数は可変） */}
+      {unsubmittedTasks.length > 0 ? (
+        <div className="flex flex-col">
+          {unsubmittedTasks.map((task) => (
+            <button
+              key={task.id}
+              type="button"
+              onClick={() => setselected(task)}
+              className="text-left"
+            >
+              <TaskRow key={task.id} task={task} />
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p className="text-md text-gray-400">未提出のタスクはありません。</p>
+      )}
 
-    return (
-        <CardSection
-            title="未提出タスク一覧"
-            viewAllHref={viewAllHref}
-            viewAllLabel="すべてのタスクを見る →"
-        >
-            {/* タスク一覧（件数は可変） */}
-            {unsubmittedTasks.length > 0 ? (
-                <div className="flex flex-col">
-                {unsubmittedTasks.map((task) => (
-                    <TaskRow key={task.id} task={task} />
-                ))}
-                </div>
-            ) : (
-                <p className="text-md text-gray-400">未提出のタスクはありません。</p>
-            )}
-        </CardSection>
-    );
+      {selected && (
+        <NoticeTaskDetailModal
+          title={selected.title}
+          notice={selected.notice}
+          task={selected}
+          onClose={() => setselected(null)}
+          submitLavel="提出済みにする"
+          onSubmit={() => setselected(null)}
+        />
+      )}
+    </CardSection>
+  );
 }
 
 export default TaskList;

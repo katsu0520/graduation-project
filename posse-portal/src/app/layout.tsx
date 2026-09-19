@@ -11,12 +11,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ja">
-      <body className="min-h-full">
+      <body>
         <div className="flex min-h-screen">
           <Sidebar />
-          <div className="flex flex-1 flex-col">
+          <div className="flex-1">
             <Header />
-            <main className="flex-1">{children}</main>
+            <main>{children}</main>
           </div>
         </div>
       </body>
