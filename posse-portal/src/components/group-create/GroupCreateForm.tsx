@@ -4,9 +4,10 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import Field from "./Field";
 import SectionCard from "./SectionCard";
-import MemberInvite from "./MemberInvite";
-import NoticeComposer from "./NoticeComposer";
-import type { InvitedMember, RosterMember } from "@/types/roster";
+import MemberInvite from "./member-invite/MemberInvite";
+import NoticeComposer from "./notice-composer/NoticeComposer";
+import { useInvitedMembers } from "./hooks/useInvitedMembers";
+import type { RosterMember } from "@/types/roster";
 
 type GroupCreateFormProps = {
   roster: RosterMember[];
@@ -15,12 +16,11 @@ type GroupCreateFormProps = {
 function GroupCreateForm({ roster }: GroupCreateFormProps) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [invited, setInvited] = useState<Record<string, InvitedMember>>({});
   const [noticeEnabled, setNoticeEnabled] = useState(false);
   const [toast, setToast] = useState("");
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const findMember = (id: string) => roster.find((m) => m.id === id) ?? null;
+  const invitedApi = useInvitedMembers(roster);
 
   const notify = (message: string) => {
     setToast(message);
@@ -28,70 +28,10 @@ function GroupCreateForm({ roster }: GroupCreateFormProps) {
     toastTimer.current = setTimeout(() => setToast(""), 2800);
   };
 
-  const toggleMember = (id: string, checked: boolean) => {
-    setInvited((prev) => {
-      const next = { ...prev };
-      if (checked) {
-        const member = findMember(id);
-        if (member) next[id] = { member, canEdit: false };
-      } else {
-        delete next[id];
-      }
-      return next;
-    });
-  };
-
-  const setCanEdit = (id: string, canEdit: boolean) => {
-    setInvited((prev) =>
-      prev[id] ? { ...prev, [id]: { ...prev[id], canEdit } } : prev,
-    );
-  };
-
-  const toggleSelectAll = (ids: string[], checked: boolean) => {
-    setInvited((prev) => {
-      const next = { ...prev };
-      ids.forEach((id) => {
-        if (checked) {
-          if (!next[id]) {
-            const member = findMember(id);
-            if (member) next[id] = { member, canEdit: false };
-          }
-        } else {
-          delete next[id];
-        }
-      });
-      return next;
-    });
-  };
-
-  const bulkSetCanEdit = (ids: string[], canEdit: boolean) => {
-    setInvited((prev) => {
-      const next = { ...prev };
-      ids.forEach((id) => {
-        if (next[id]) next[id] = { ...next[id], canEdit };
-      });
-      return next;
-    });
-  };
-
-  const bulkRemove = (ids: string[]) => {
-    setInvited((prev) => {
-      const next = { ...prev };
-      ids.forEach((id) => delete next[id]);
-      return next;
-    });
-  };
-
-  const clearAll = () => {
-    if (Object.keys(invited).length === 0) return;
-    setInvited({});
-    notify("招待をすべて解除しました");
-  };
-
   const createGroup = () => {
     const trimmedName = name.trim();
     const trimmedDesc = description.trim();
-    const memberCount = Object.keys(invited).length;
+    const memberCount = invitedApi.invitedIds.length;
 
     if (!trimmedName) {
       notify("グループの名前を入力してください");
@@ -150,17 +90,7 @@ function GroupCreateForm({ roster }: GroupCreateFormProps) {
         title="メンバーを招待"
         description="チェックを入れた人だけが、このグループを見られるようになります。さらに編集権限を付けると、その人はお知らせの発信やグループ設定の変更もできます。"
       >
-        <MemberInvite
-          roster={roster}
-          invited={invited}
-          onToggleMember={toggleMember}
-          onSetCanEdit={setCanEdit}
-          onToggleSelectAll={toggleSelectAll}
-          onBulkSetCanEdit={bulkSetCanEdit}
-          onBulkRemove={bulkRemove}
-          onClearAll={clearAll}
-          onNotify={notify}
-        />
+        <MemberInvite roster={roster} api={invitedApi} onNotify={notify} />
       </SectionCard>
 
       <SectionCard
