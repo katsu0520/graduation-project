@@ -1,7 +1,7 @@
 create type term as enum ('necchu', 'kessoku');
 
 create table public.periods (
-    period_number integer primary key,
+    period_number numeric(3,1) primary key,
     term public.term
 );
 
