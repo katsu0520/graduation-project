@@ -1,0 +1,15 @@
+insert into public.periods (period_number, term) values
+    (1, null),
+    (1.5, null),
+    (2, null),
+    (2.5, null),
+    (3, null),
+    (3.5, null),
+    (4, 'kessoku'),
+    (4.5, 'kessoku'),
+    (5, 'kessoku'),
+    (5.5, 'kessoku'),
+    (6, 'necchu'),
+    (6.5, 'necchu'),
+    (7, 'necchu'),
+    (7.5, 'necchu');
