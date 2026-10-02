@@ -212,11 +212,13 @@
     vertical-align:middle;
   }
   .stat-row.is-alert .stat-name { color: var(--red); font-weight:700; }
+
   .empty-msg { font-size: 13.5px; color: var(--muted); padding: 6px 0; }
 
   /* Notices flat list */
   .notices-list { display:flex; flex-direction:column; }
   .feed-row { display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--border); cursor:pointer; min-width:0; }
+
   .notices-list .feed-row:last-child { border-bottom:none; padding-bottom:0; }
   .feed-row:hover { background:#fafcff; }
   .unread-badge-slot { width:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
@@ -320,6 +322,7 @@
           <div class="menu-item active">
             <a class="menu-link" href="./index.html">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-house preview-icon"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+
               <span class="label">ホーム</span>
             </a>
             <button class="toggle-arrow" type="button" aria-label="ホームの子メニューを開閉" aria-expanded="true" aria-controls="submenu-home" onclick="toggleSubmenu('home')"><svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="3,2 14,8 3,14"/></svg></button>
@@ -707,6 +710,7 @@
       <span class="user-name">${currentUser.name}</span>
     `;
   }
+  function groupOf(id) { return groupsData.find(g => g.id === id); }
 
   function excerpt(text, max) {
     const flat = text.replace(/\n+/g, ' ').trim();
