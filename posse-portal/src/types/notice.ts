@@ -7,7 +7,6 @@ export type Notice = {
   title: string;
   body: string;
   authorName: string;
-  authorRole: string;
   publishedAt: string;
   read: boolean;
   taskId: number | null;
