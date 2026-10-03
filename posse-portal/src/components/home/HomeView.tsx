@@ -1,0 +1,63 @@
+// ホーム画面の全体レイアウト。
+// 元HTML（POSSE PORT ホーム）の scroll-area / equal-row / dual-row / col-stack 構成を再現する。
+// 各セクションの中身は後続 Issue で差し替える前提のプレースホルダ。
+//
+// 構成:
+//   scroll-area
+//     ├─ Hero
+//     ├─ equal-row ( やること | あなたへのお知らせ )
+//     └─ dual-row
+//          ├─ 左カラム col-stack ( 未読のお知らせ / 今週のおすすめ )
+//          └─ 右カラム col-stack ( グループ / バナー )
+
+import type { ReactNode } from "react";
+
+// レイアウト確認用の仮枠。後続 Issue で各セクションのコンポーネントに差し替える。
+function PlaceholderSection({ children }: { children: ReactNode }) {
+  return (
+    <section className="border-border flex min-w-0 flex-col gap-4 overflow-hidden rounded-[16px] border bg-white p-[22px]">
+      {children}
+    </section>
+  );
+}
+
+function HomeView() {
+  return (
+    // 元: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px / min-w:0 / overflow-x:hidden )
+    <div className="flex min-w-0 flex-col gap-[22px] overflow-x-hidden px-[32px] pt-[22px] pb-[40px]">
+      {/* 後続 Issue: Hero */}
+      <section className="border-border flex min-h-[210px] min-w-0 flex-col overflow-hidden rounded-[16px] border bg-white p-[22px]">
+        Hero
+      </section>
+
+      {/* 元: .equal-row ( grid 1fr 1fr / gap:22px ) */}
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[22px]">
+        {/* 後続 Issue: やること */}
+        <PlaceholderSection>やること</PlaceholderSection>
+        {/* 後続 Issue: あなたへのお知らせ */}
+        <PlaceholderSection>あなたへのお知らせ</PlaceholderSection>
+      </div>
+
+      {/* 元: .dual-row ( grid 2fr 1fr / gap:22px / align-items:start ) */}
+      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-[22px]">
+        {/* 左カラム 元: .col-stack ( flex-col / gap:22px / min-w:0 ) */}
+        <div className="flex min-w-0 flex-col gap-[22px]">
+          {/* 後続 Issue: 未読のお知らせ */}
+          <PlaceholderSection>未読のお知らせ</PlaceholderSection>
+          {/* 後続 Issue: 今週のおすすめ */}
+          <PlaceholderSection>今週のおすすめ</PlaceholderSection>
+        </div>
+
+        {/* 右カラム 元: .col-stack */}
+        <div className="flex min-w-0 flex-col gap-[22px]">
+          {/* 後続 Issue: グループ */}
+          <PlaceholderSection>グループ</PlaceholderSection>
+          {/* 後続 Issue: バナー */}
+          <PlaceholderSection>バナー</PlaceholderSection>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default HomeView;

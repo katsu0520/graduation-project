@@ -37,15 +37,18 @@ function SearchIcon() {
   );
 }
 
-async function Header() {
-  const user = await getCurrentUser();
-
-  // 元デザインの区切り「・」（.user-info-sep: color border, 13px）
-  const Sep = () => (
-    <span className="text-border text-[13px]" aria-hidden="true">
+// 元デザインの区切り「・」（.user-info-sep: color border, 13px）。
+// コンポーネントではなく要素を返すヘルパにして、render 中のコンポーネント生成を避ける。
+function sep(key: string) {
+  return (
+    <span key={key} className="text-border text-[13px]" aria-hidden="true">
       ・
     </span>
   );
+}
+
+async function Header() {
+  const user = await getCurrentUser();
 
   return (
     // .header: h:66px, bg:#fff, border-bottom:1px, flex, space-between, padding:0 28px, gap:20px
@@ -69,7 +72,7 @@ async function Header() {
               {BADGE_LABEL[role]}
             </span>
           ))}
-          {user.badgeRoles.length > 0 && <Sep />}
+          {user.badgeRoles.length > 0 && sep("after-badge")}
 
           {/* ターム（任意表示）。設定時のみ出す。 */}
           {user.term && (
@@ -77,7 +80,7 @@ async function Header() {
               <span className="text-muted text-[13.5px] font-semibold">
                 {user.term}
               </span>
-              <Sep />
+              {sep("after-term")}
             </>
           )}
 
@@ -85,12 +88,12 @@ async function Header() {
           <span className="text-muted text-[13.5px] font-semibold">
             {user.className}
           </span>
-          <Sep />
+          {sep("after-class")}
           {/* 期（例: 6.0期生） */}
           <span className="text-muted text-[13.5px] font-semibold">
             {user.periodLabel}
           </span>
-          <Sep />
+          {sep("after-period")}
           {/* .user-name: 700, 15px, text */}
           <span className="text-text text-[15px] font-bold">{user.name}</span>
         </div>
