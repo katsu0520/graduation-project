@@ -12,6 +12,8 @@
 
 import type { ReactNode } from "react";
 import HeroSection from "@/components/home/HeroSection";
+import TodoSection from "@/components/home/TodoSection";
+import { tasks } from "@/lib/dummy/taskData";
 
 // レイアウト確認用の仮枠。後続 Issue で各セクションのコンポーネントに差し替える。
 function PlaceholderSection({ children }: { children: ReactNode }) {
@@ -31,8 +33,8 @@ function HomeView() {
 
       {/* 元: .equal-row ( grid 1fr 1fr / gap:22px ) */}
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[22px]">
-        {/* 後続 Issue: やること */}
-        <PlaceholderSection>やること</PlaceholderSection>
+        {/* やること */}
+        <TodoSection tasks={tasks} />
         {/* 後続 Issue: あなたへのお知らせ */}
         <PlaceholderSection>あなたへのお知らせ</PlaceholderSection>
       </div>
