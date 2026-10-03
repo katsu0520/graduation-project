@@ -1,9 +1,17 @@
 // 新デザインサイドバーのメニュー定義。
 // href はページ未作成のためプレースホルダ("#")。ページ作成後に差し替える。
 
+import type { SidebarIconKey } from "./SidebarIcons";
+
+export type { SidebarIconKey };
+
 export type SidebarSubItem = {
   label: string;
   href: string;
+  // サブメニュー項目の lucide アイコン（元デザインでは circle-check / bell が付く）
+  icon?: SidebarIconKey;
+  // グループ項目用の丸カラーアイコンの色（元デザインの iconSlot round + g.color 相当）。
+  colorDot?: string;
   // 未読などを示す赤ドット
   dot?: boolean;
 };
@@ -18,15 +26,9 @@ export type SidebarNavItem = {
   subItems?: SidebarSubItem[];
   // 初期状態で展開しておくか
   defaultOpen?: boolean;
+  // ページ未作成のため href で判定できない間、ここで現在地を手動指定する。
+  active?: boolean;
 };
-
-export type SidebarIconKey =
-  | "home"
-  | "check"
-  | "bell"
-  | "folder"
-  | "pen"
-  | "users";
 
 export const sidebarNav: SidebarNavItem[] = [
   {
@@ -35,9 +37,10 @@ export const sidebarNav: SidebarNavItem[] = [
     href: "#",
     icon: "home",
     defaultOpen: true,
+    active: true,
     subItems: [
-      { label: "やること一覧", href: "#", dot: true },
-      { label: "お知らせ一覧", href: "#" },
+      { label: "やること一覧", href: "#", icon: "check", dot: true },
+      { label: "お知らせ一覧", href: "#", icon: "bell" },
     ],
   },
   {

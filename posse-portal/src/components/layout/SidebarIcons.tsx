@@ -1,6 +1,13 @@
 // 新デザインサイドバー用のアイコン（元デザインの lucide SVG をそのまま再現）。
 // stroke="currentColor" なので文字色を継承する。
-import type { SidebarIconKey } from "./sidebarNav.config";
+
+export type SidebarIconKey =
+  | "home"
+  | "check"
+  | "bell"
+  | "folder"
+  | "pen"
+  | "users";
 
 type IconProps = {
   className?: string;

@@ -1,7 +1,8 @@
 "use client";
 
 // 単一メニュー項目。フラットなリンク、または子メニューを持つ展開式項目。
-// アクティブ判定は usePathname、サブメニュー開閉は useState。
+// アクティブ判定は usePathname（href 設定後）＋ config の active フラグ（href 未設定時の手動指定）。
+// サブメニュー開閉は useState。
 // 元デザインの .menu-item / .menu-link / .toggle-arrow / .submenu を px・色まで再現。
 
 import Link from "next/link";
@@ -50,15 +51,14 @@ function SidebarMenuItem({ item }: { item: SidebarNavItem }) {
   const hasSub = item.subItems !== undefined;
   const [open, setOpen] = useState(item.defaultOpen ?? false);
 
-  // href が "#" のうちは擬似的にアクティブにならない。実パス設定後に一致判定が効く。
-  const isActive = item.href !== "#" && pathname === item.href;
+  // href が実パスなら usePathname 一致で判定、未設定(#)の間は config の active を使う。
+  const isActive =
+    (item.href !== "#" && pathname === item.href) || item.active === true;
 
   // .menu-item の共通クラス（gap:10px, padding:9px 10px, radius:10px, 600/15px）
   const itemBase =
     "flex items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-[15px] font-semibold transition-colors duration-150";
-  const itemState = isActive
-    ? "bg-sky text-brand"
-    : "text-text hover:bg-mist";
+  const itemState = isActive ? "bg-sky text-brand" : "text-text hover:bg-mist";
 
   // 子メニューを持たないフラットなリンク
   if (!hasSub) {
@@ -72,20 +72,27 @@ function SidebarMenuItem({ item }: { item: SidebarNavItem }) {
 
   // 子メニューを持つ展開式項目（.menu-group）
   const submenuId = `submenu-${item.key}`;
+  // active 時はアイコンも brand 色（.menu-item.active .toggle-arrow 等の挙動に合わせる）
+  const toggleColor = isActive ? "text-brand" : "";
   return (
     <div className="flex flex-col">
       <div className={`${itemBase} ${itemState}`}>
         {/* .menu-link: アイコン + ラベル。クリックで本体ページへ */}
-        <Link href={item.href} className="flex min-w-0 flex-1 items-center gap-[10px]">
+        <Link
+          href={item.href}
+          className="flex min-w-0 flex-1 items-center gap-[10px]"
+        >
           <SidebarIcon name={item.icon} className="size-[22px] opacity-75" />
           <span className="flex-1 whitespace-nowrap">{item.label}</span>
         </Link>
-        <ToggleArrow
-          expanded={open}
-          onClick={() => setOpen((v) => !v)}
-          label={`${item.label}の子メニューを開閉`}
-          controls={submenuId}
-        />
+        <div className={toggleColor}>
+          <ToggleArrow
+            expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            label={`${item.label}の子メニューを開閉`}
+            controls={submenuId}
+          />
+        </div>
       </div>
 
       {/* .submenu: gap:2px, margin:2px 0 6px 20px, padding-left:12px, border-left:2px solid sky */}
@@ -101,7 +108,20 @@ function SidebarMenuItem({ item }: { item: SidebarNavItem }) {
               // .submenu a: gap:8px, padding:6px 8px, radius:8px, 500/14px, muted, hover bg-mist text-brand
               className="text-muted hover:bg-mist hover:text-brand flex items-center gap-[8px] rounded-[8px] px-[8px] py-[6px] text-[14px] font-medium"
             >
-              <span>{sub.label}</span>
+              {sub.icon && (
+                <SidebarIcon
+                  name={sub.icon}
+                  className="size-[18px] shrink-0 opacity-75"
+                />
+              )}
+              {/* グループの丸カラーアイコン（元: .icon-slot.s-18.round + g.color） */}
+              {sub.colorDot && (
+                <span
+                  className="size-[18px] shrink-0 rounded-full"
+                  style={{ background: sub.colorDot }}
+                />
+              )}
+              <span className="flex-1">{sub.label}</span>
               {/* .nav-dot: 6px 円 red（元: margin-left:4px） */}
               {sub.dot && (
                 <span className="bg-red ml-[4px] size-[6px] shrink-0 rounded-full" />
