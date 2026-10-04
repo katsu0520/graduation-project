@@ -3,926 +3,871 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>POSSE Hub - ホーム</title>
+<title>POSSE PORT - ホーム</title>
 <style>
+  :root{
+    --brand: #1683D8;
+    --ocean: #0878BE;
+    --brand-dark: #0878BE;
+    --brand-deep: #173B63;
+    --sky: #E3F3FD;
+    --bg: #F5FAFE;
+    --mist: #EAF5FB;
+    --card: #ffffff;
+    --border: #E3EDF4;
+    --text: #17324D;
+    --body-text: #334155;
+    --muted: #718096;
+    --disabled: #AAB7C4;
+    --red: #F05B68;
+    --amber: #E7A92B;
+    --purple: #8064D8;
+    --green: #36A878;
+    --sky-blue: #BFE7FA;   /* WORLD: Sky (影・装飾用の水色) */
+    --shadow-sky: 0 6px 22px rgba(191,231,250,.9);
+    --radius: 16px;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-    background: #f7f9fa;
-    color: #2b2b2b;
+    background: var(--bg);
+    color: var(--text);
     display: flex;
     min-height: 100vh;
   }
-  a { text-decoration: none; }
- 
-  /* ===== Sidebar ===== */
+  a { text-decoration: none; color: inherit; }
+  button { font-family: inherit; }
+
+  /* ===================== Icon / image slots =====================
+     画像を差し込める枠。<img> が読み込めればそのまま表示、
+     ファイルが無い場合は <img> を取り除き、淡い水色のプレースホルダーが残る。 */
+  .icon-slot {
+    --s: 22px;
+    width: var(--s); height: var(--s); flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 6px; overflow: hidden;
+    background: var(--tint, var(--mist));
+  }
+  .icon-slot > img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .icon-slot.has-img { background: transparent; }
+  .icon-slot.s-16 { --s: 16px; border-radius: 4px; }
+  .icon-slot.s-18 { --s: 18px; border-radius: 5px; }
+  .icon-slot.s-20 { --s: 20px; }
+  .icon-slot.s-22 { --s: 22px; }
+  .icon-slot.s-30 { --s: 30px; border-radius: 9px; }
+  .icon-slot.s-38 { --s: 38px; border-radius: 10px; }
+  .icon-slot.round { border-radius: 50%; }
+
+  .img-slot { position: relative; overflow: hidden; }
+  .img-slot > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .img-slot.has-img .slot-hint { display: none; }
+
+  /* ===================== Sidebar ===================== */
   .sidebar {
-    width: 260px;
+    width: 250px;
     background: #fff;
-    border-right: 1px solid #e5e8ea;
+    border-right: 1px solid var(--border);
     display: flex;
     flex-direction: column;
-    padding: 24px 16px;
+    justify-content: space-between;
+    padding: 22px 14px;
     flex-shrink: 0;
     height: 100vh;
     position: sticky;
     top: 0;
   }
-  .sidebar-top { display: flex; flex-direction: column; gap: 32px; }
-  .logo-section { display: flex; align-items: center; gap: 8px; padding-left: 8px; }
+  .sidebar-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+  .logo-section { display: flex; align-items: center; gap: 8px; padding: 0 6px 22px; }
   .logo-icon {
-    width: 28px; height: 28px;
-    background: #0071bc;
-    border-radius: 6px;
-    display: flex; align-items: center; justify-content: center;
-    color: #fff; font-weight: 800; font-size: 20px;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: conic-gradient(from 210deg, #8DDBEA, #1683D8 55%, #173B63 100%);
+    flex-shrink: 0; box-shadow: inset 0 0 0 2px rgba(255,255,255,.5);
   }
-  .logo-text { font-weight: 700; font-size: 24px; color: #2b2b2b; }
- 
-  .nav-menu { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .logo-text { display:flex; flex-direction:column; line-height:1; }
+  .logo-text .p1 { font-weight: 800; font-size: 17px; color: var(--brand-deep); letter-spacing: .5px; }
+  .logo-text .p2 { font-weight: 600; font-size: 10px; color: var(--brand); letter-spacing: 3px; }
+
+  .nav-menu { display: flex; flex-direction: column; gap: 3px; }
+  .menu-group { display: flex; flex-direction: column; }
   .menu-item {
-    display: flex; align-items: center; gap: 12px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    width: 100%;
-    color: #2b2b2b;
-    font-weight: 500;
-    font-size: 17px;
-    cursor: pointer;
-    transition: background 0.15s ease;
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 10px; font-weight: 600; font-size: 15px;
+    color: var(--text); cursor: pointer; transition: background .15s ease;
   }
-  .menu-item:hover { background: #f0f3f5; }
-  .menu-item.active { background: #e5f2fa; color: #0071bc; font-weight: 600; }
-  .menu-item.active:hover { background: #d9edf9; }
-  .menu-item .icon { width: 22px; height: 22px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-  .menu-icon { width: 22px; height: 22px; object-fit: contain; display: block; flex-shrink: 0;opacity: 0.7; }
-  .menu-item .label { flex: 1; }
-  .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff5c5c; flex-shrink: 0; }
- 
+  .menu-item:hover { background: var(--mist); }
+  .menu-item.active { background: var(--sky); color: var(--brand); }
+  .menu-link { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; color: inherit; }
+  .menu-icon { opacity: .75; }
+  .menu-item .label { flex: 1; white-space: nowrap; }
+  .nav-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
+
+  /* 開閉の三角（文字サイズ＝1em に合わせる） */
   .toggle-arrow {
-    font-size: 17px; line-height: 1; color: #8a8a8a; flex-shrink: 0; width: 18px; text-align: center;
-    user-select: none;
+    font-size: inherit; width: 1em; height: 1em; padding: 4px; box-sizing: content-box;
+    flex-shrink: 0; background: none; border: none; border-radius: 6px;
+    color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
   }
-  .menu-item.active .toggle-arrow { color: #0071bc; }
- 
-  .menu-group { display: flex; flex-direction: column; gap: 4px; width: 100%; }
- 
-/* ===== Main ===== */
-.main-container { flex: 1; display: flex; flex-direction: column; min-width: 0; }
- 
- .header {
-   height: 64px;
-   background: #0071bc;
-   border-bottom: 1px solid #e5e8ea;
-   display: flex;
-   align-items: center;
-   justify-content: space-between;
-   padding: 0 32px;
-   flex-shrink: 0;
- }
- .header-left { font-weight: 600; font-size: 20px; color: #fff; }
- .header-right { display: flex; align-items: center; gap: 12px; }
- .header-right .user-name { font-weight: 500; font-size: 17px; color: #fff; }
- .avatar {
-   width: 36px; height: 36px; border-radius: 18px; overflow: hidden;
-   background: #d9d9d9;
- }
- .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
- 
- .scroll-area {
-   display: flex; flex-direction: column; gap: 23px;
-   padding-top: 23px;
-   padding-left: 40px;
-   padding-right: 40px;
-   padding-bottom: 40px;
-   width: 100%;
- }
- 
- /* Urgent banner */
- .urgent-banner {
-   display: flex;
-   align-items: stretch;
-   background: #fff;
-   border: 1px solid #e5e8ea;
-   border-radius: 8px;
-   box-shadow: 0 3px 2.5px rgba(0,0,0,0.1);
-   overflow: hidden;
- }
- .urgent-banner .accent-bar { width: 6px; background: #0071bc; flex-shrink: 0; }
- .urgent-banner .banner-content {
-   display: flex; align-items: center; gap: 15px;
-   padding: 22px 16px;
-   flex: 1;
- }
- .urgent-banner .banner-content .icon { width: 18px; height: 18px; flex-shrink: 0; color: #0071bc; }
- .urgent-banner p { font-weight: 600; font-size: 17px; color: #00558d; line-height: 1.4; }
- 
- /* ===== Shared card + section-title-row (used by both タスク & お知らせ) ===== */
- .card-section {
-   background: #fff;
-   border: 1px solid #e5e8ea;
-   border-radius: 12px;
-   box-shadow: 0 3px 2.5px rgba(0,0,0,0.1);
-   padding: 25px;
-   display: flex; flex-direction: column; gap: 22px;
- }
- .section-title-row { display: flex; align-items: center; justify-content: space-between; }
- .section-title-row h2 { font-weight: 700; font-size: 20px; color: #2b2b2b; }
- .section-title-row a { font-weight: 600; font-size: 16px; color: #0071bc; flex-shrink: 0; }
- 
- /* Tasks list (line-separated, not a table) */
- .tasks-list { display: flex; flex-direction: column; }
- .task-row {
-   display: flex; align-items: center; gap: 12px;
-   padding: 12px 0;
-   border-bottom: 1px solid #e5e8ea;
-   cursor: pointer;
-   transition: background 0.15s ease;
- }
- .task-row:hover { background: #fafbfd; }
- .tasks-list .task-row:last-child { border-bottom: none; padding-bottom: 0; }
- .task-row .col-marker { width: 16px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
- .task-row .col-marker .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff5c5c; }
- .task-row .col-name { flex: 1; font-size: 17px; color: #2b2b2b; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
- .task-row .col-name.bold { font-weight: 600; }
- .task-row .col-name.regular { font-weight: 400; }
- .task-row .col-status { width: 120px; flex-shrink: 0; }
- .task-row .col-due { width: 160px; flex-shrink: 0; font-weight: 600; font-size: 16px; text-align: center; }
- 
- .status-badge {
-   display: inline-flex;
-   padding: 4px 10px;
-   border-radius: 12px;
-   font-weight: 600;
-   font-size: 14px;
-   white-space: nowrap;
- }
- .status-badge.not-started { background: #fff0f0; color: #ff5c5c; }
- .status-badge.submitted { background: #eaf7ee; color: #2e7d32; }
- 
- .btn-submit-task {
-   background: #0071bc; border: none; border-radius: 6px; padding: 10px 24px;
-   font-weight: 700; font-size: 15px; color: #fff; cursor: pointer;
- }
- .btn-submit-task:hover { background: #005c99; }
- .task-due-row { display: flex; align-items: center; gap: 10px; font-size: 15px; color: #2b2b2b; }
- 
- .due-red { color: #ff5c5c; }
- .due-gray { color: #8a8a8a; }
- 
- /* ===== Notices (unified, flat, newest first) ===== */
- .notices-list { display: flex; flex-direction: column; }
- .notices-list .feed-row {
-   padding: 12px 0;
-   border-bottom: 1px solid #e5e8ea;
-   cursor: pointer;
-   transition: background 0.15s ease;
- }
- .notices-list .feed-row:hover { background: #fafbfd; }
- .notices-list .feed-row:last-child { border-bottom: none; padding-bottom: 0; }
- 
- .feed-items { display: flex; flex-direction: column; gap: 10px; }
- .feed-row { display: flex; flex-direction: column; gap: 4px; }
- .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
- .card-tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
- .hashtag {
-   display: inline-flex;
-   padding: 2px 8px;
-   border-radius: 4px;
-   font-weight: 500;
-   font-size: 13px;
-   white-space: nowrap;
- }
- .card-top .feed-title { font-weight: 400; font-size: 17px; color: #2b2b2b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
- .card-top .feed-title:hover { text-decoration: underline; color: #0071bc; }
- .card-top .feed-title.unread { font-weight: 700; }
- .unread-badge-slot { width: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
- .unread-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff5c5c; flex-shrink: 0; }
- .feed-time { font-weight: 400; font-size: 14px; color: #8a8a8a; white-space: nowrap; }
- .feed-desc {
-   font-weight: 400; font-size: 16px; color: #8a8a8a; line-height: 1.4;
-   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
- }
+  .toggle-arrow:hover { background: rgba(22,131,216,.10); }
+  .menu-item.active .toggle-arrow { color: var(--brand); }
+  .toggle-arrow svg { width: 100%; height: 100%; fill: currentColor; transition: transform .15s ease; }
+  .toggle-arrow[aria-expanded="true"] svg { transform: rotate(90deg); }
 
- /* Small comment-count hint on the collapsed row */
- .feed-comment-hint { font-size: 13px; color: #8a8a8a; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
- 
- /* Tag color variants */
- .tag-mu { background: #e6f4fb; color: #0b6b8a; }
- .tag-nechu { background: #eaf7ee; color: #2e7d32; }
- .tag-all { background: #f3f4f6; color: #4b5563; }
- .tag-deadline { background: #fee2e2; color: #b91c1c; }
- .tag-class { background: #ede9fe; color: #6d28d9; }
- 
- .role-badge { display: inline-flex; padding: 2px 8px; border-radius: 10px; font-weight: 700; font-size: 12px; white-space: nowrap; }
- .role-master { background: #fef3c7; color: #92400e; }
- .role-sabari { background: #e0f2fe; color: #075985; }
- .role-text { font-weight: 700; font-size: 13px; white-space: nowrap; }
- .role-text.role-master { color: #92400e; }
- .role-text.role-sabari { color: #075985; }
- 
- /* ===== Notice detail modal (large, spacious) ===== */
- .modal-overlay {
-   position: fixed; inset: 0; background: rgba(20,20,25,0.55);
-   display: none; align-items: center; justify-content: center; z-index: 200; padding: 40px;
- }
- .modal-box {
-   background: #fff; border-radius: 16px;
-   width: calc(100vw - 520px); /* 左右あわせてサイドバー幅(260px)相当の余白を確保 */
-   max-width: 980px; min-width: 480px;
-   max-height: 85vh; display: flex; flex-direction: column;
-   box-shadow: 0 24px 70px rgba(0,0,0,0.32); overflow: hidden;
- }
- .modal-header {
-   display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
-   padding: 26px 32px; border-bottom: 1px solid #e5e8ea; flex-shrink: 0;
- }
- .modal-header-title { font-weight: 700; font-size: 21px; color: #2b2b2b; line-height: 1.4; }
- .modal-close-btn { background: none; border: none; font-size: 22px; color: #8a8a8a; cursor: pointer; line-height: 1; padding: 4px; flex-shrink: 0; }
- .modal-close-btn:hover { color: #2b2b2b; }
- 
- .modal-scroll { overflow-y: auto; padding: 24px 32px 32px; display: flex; flex-direction: column; gap: 20px; }
- 
- .modal-meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
- .scope-label { font-size: 13px; color: #6b7280; }
- .modal-sender-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; color: #2b2b2b; }
- .modal-sender-row .sender-name { font-weight: 700; }
- .modal-time { font-size: 13px; color: #8a8a8a; }
- 
- .modal-body-text { font-size: 15px; color: #2b2b2b; line-height: 1.9; white-space: pre-line; word-break: break-word; }
- .modal-body-text a { color: #0071bc; text-decoration: underline; }
- 
- .attachment-card {
-   background: #f7f9fa; border: 1px solid #e5e8ea; border-radius: 10px; padding: 12px 16px;
-   display: flex; flex-direction: column; gap: 8px;
- }
- .attachment-card .attach-label { font-weight: 700; font-size: 13px; color: #8a8a8a; }
- .attachment-row { display: flex; align-items: center; gap: 8px; }
- .attachment-row .file-icon { font-size: 16px; flex-shrink: 0; }
- .attachment-row a { color: #0071bc; font-weight: 600; font-size: 15px; text-decoration: underline; }
- 
- .task-card {
-   background: #f7f9fa; border: 1px solid #e5e8ea; border-radius: 10px; padding: 16px 18px;
-   display: flex; flex-direction: column; gap: 10px;
- }
- .task-card-header { display: flex; align-items: center; gap: 8px; }
- .task-card-header .task-icon { font-size: 16px; }
- .task-card-header .task-label { font-weight: 700; font-size: 13px; color: #8a8a8a; }
- .task-card-name { font-weight: 700; font-size: 17px; color: #2b2b2b; }
- .task-card-row { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #6b7280; flex-wrap: wrap; }
- .required-chip { display: inline-flex; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; }
- .required-chip.required { background: #fff0f0; color: #ff5c5c; }
- .required-chip.optional { background: #f3f4f6; color: #4b5563; }
- .task-form-link { color: #0071bc; font-weight: 600; font-size: 14px; text-decoration: underline; cursor: pointer; width: fit-content; }
- .task-card-footer { display: flex; justify-content: flex-end; }
- .btn-goto-task {
-   background: #0071bc; border: none; border-radius: 6px; padding: 8px 18px;
-   font-weight: 700; font-size: 14px; color: #fff; cursor: pointer;
- }
- .btn-goto-task:hover { background: #005c99; }
- 
- .modal-footer { padding: 18px 32px; border-top: 1px solid #e5e8ea; display: flex; justify-content: flex-end; flex-shrink: 0; }
- .btn-modal-close {
-   background: #fff; border: 1px solid #e5e8ea; border-radius: 6px; padding: 10px 26px;
-   font-weight: 600; font-size: 15px; color: #2b2b2b; cursor: pointer;
- }
- .btn-modal-close:hover { background: #f0f3f5; }
+  .submenu { display:flex; flex-direction:column; gap:2px; margin: 2px 0 6px 20px; padding-left: 12px; border-left: 2px solid var(--sky); }
+  .submenu.collapsed { display: none; }
+  .submenu a {
+    display:flex; align-items:center; gap:8px; padding: 6px 8px; border-radius:8px;
+    font-size: 14px; font-weight: 500; color: var(--muted);
+  }
+  .submenu a:hover { background:var(--mist); color: var(--brand); }
+  .submenu a .nav-dot { margin-left: 4px; }
 
- /* ===== Comment thread (nested replies + likes) ===== */
- .comment-section-wrap { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; border-top: 1px solid #e5e8ea; }
- .comment-section-label { font-weight: 700; font-size: 15px; color: #2b2b2b; padding-left: 10px; border-left: 4px solid #0071bc; }
- .comment-thread { display: flex; flex-direction: column; gap: 10px; }
- .comment-node { display: flex; flex-direction: column; gap: 8px; }
- .comment-box {
-   background: #f7f9fa; border: 1px solid #e5e8ea; border-radius: 10px; padding: 12px 14px;
-   display: flex; flex-direction: column; gap: 6px;
- }
- .comment-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
- .comment-name { font-weight: 700; font-size: 14px; color: #2b2b2b; }
- .comment-time { font-size: 12px; color: #8a8a8a; }
- .comment-text { font-size: 14.5px; color: #2b2b2b; line-height: 1.6; white-space: pre-line; word-break: break-word; }
- .comment-actions { display: flex; align-items: center; gap: 14px; }
- .btn-like {
-   display: inline-flex; align-items: center; gap: 5px; background: #fff; border: 1px solid #e5e8ea;
-   border-radius: 999px; padding: 3px 12px; font-size: 13px; font-weight: 600; color: #6b7280; cursor: pointer;
- }
- .btn-like:hover { background: #fff7e6; border-color: #f5c518; color: #a8760a; }
- .btn-like.liked { background: #fff7e6; border-color: #f5c518; color: #a8760a; }
- .btn-reply-toggle {
-   background: none; border: none; font-size: 13px; font-weight: 600; color: #0071bc; cursor: pointer; padding: 0;
- }
- .btn-reply-toggle:hover { text-decoration: underline; }
+  .sidebar-footer { padding: 10px 8px 4px; }
+  .sidebar-tagline { font-family: 'Brush Script MT','Segoe Script', cursive; color: var(--brand); font-size: 20px; line-height:1.2; opacity:.85; }
+  .sidebar-copyright { margin-top: 14px; font-size: 11px; color: var(--muted); }
+  .sidebar-copyright .brand { font-weight:800; color: var(--brand-deep); letter-spacing:1px; display:block; margin-bottom:2px; }
 
- .comment-replies { display: flex; flex-direction: column; gap: 8px; margin-left: 28px; padding-left: 14px; border-left: 2px solid #e5e8ea; }
+  /* ===================== Main ===================== */
+  .main-container { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 
- .reply-input-row { display: none; gap: 8px; margin-left: 28px; }
- .reply-input-row.open { display: flex; }
- .comment-input, .reply-input {
-   flex: 1; height: 38px; padding: 0 12px; border: 1px solid #e5e8ea; border-radius: 6px;
-   font-size: 14px; font-family: inherit; background: #fff; color: #2b2b2b;
- }
- .btn-comment-post {
-   background: #0071bc; color: #fff; border: none; border-radius: 6px; padding: 0 18px;
-   font-weight: 700; font-size: 14px; cursor: pointer; flex-shrink: 0;
- }
- .btn-comment-post:hover { background: #005c99; }
- .new-comment-row { display: flex; gap: 8px; }
- 
- .toast {
-   position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
-   background: #2b2b2b; color: #fff; padding: 12px 24px; border-radius: 8px;
-   font-size: 15px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.2);
-   display: none; z-index: 300;
- }</style>
+  .header {
+    height: 66px; background: #fff; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 28px; flex-shrink: 0; gap: 20px;
+  }
+  .search-box {
+    flex: 1; max-width: 420px; display:flex; align-items:center; gap:8px;
+    background: var(--mist); border-radius: 20px; padding: 9px 16px; color: var(--muted); font-size: 14px;
+  }
+  .header-right { display: flex; align-items: center; gap: 18px; flex-shrink:0; }
+  .bell-btn { position:relative; width:38px; height:38px; border-radius:50%; background: var(--mist); border:none; display:flex; align-items:center; justify-content:center; font-size:17px; cursor:pointer; }
+  .bell-btn .nav-dot { position:absolute; top:8px; right:9px; }
+  .user-chip { display:flex; align-items:center; gap:8px; cursor:pointer; color: var(--text); }
+  .user-chip .user-name { font-weight:600; font-size:15px; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: #d9d9d9; flex-shrink:0; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .caret { font-size: 11px; color: var(--muted); }
+  .search-box .icon-slot, .bell-btn .icon-slot { --tint: var(--sky); }
+
+  .scroll-area { display: flex; flex-direction: column; gap: 22px; padding: 22px 32px 40px; }
+
+  /* Hero */
+  .hero {
+    position: relative; border-radius: var(--radius); overflow: hidden; min-height: 210px;
+    padding: 30px 34px; color: #fff;
+    background: linear-gradient(120deg, #58B8E8 0%, #8DDBEA 40%, #B9C8F2 75%, #F4B7A5 100%);
+    display:flex; flex-direction:column; justify-content:center; gap: 12px;
+  }
+  .hero::after {
+    content:""; position:absolute; inset:0;
+    background: radial-gradient(circle at 85% 30%, rgba(255,255,255,.35), transparent 45%),
+                radial-gradient(circle at 70% 90%, rgba(255,255,255,.2), transparent 55%);
+    pointer-events:none;
+  }
+  .hero-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
+  .hero-image-slot {
+    position:absolute; right:0; top:0; bottom:0; width: 48%;
+    display:flex; align-items:center; justify-content:center;
+    color: rgba(255,255,255,.65); font-size: 13px; font-weight:600;
+    border-left: 1px dashed rgba(255,255,255,.35);
+  }
+  .hero-brand { display:flex; align-items:center; gap:8px; font-weight:800; font-size:18px; z-index:1; }
+  .hero-brand .logo-icon { background: #fff; }
+  .hero h1 { font-size: 26px; font-weight: 800; line-height:1.4; z-index:1; max-width: 52%; }
+  .hero p { font-size: 14px; line-height:1.7; opacity:.95; z-index:1; max-width: 48%; }
+  .hero-scribble { position:absolute; right:6%; top:14px; font-family:'Brush Script MT','Segoe Script',cursive; font-size:16px; color:#fff; opacity:.85; transform: rotate(-4deg); z-index:1; }
+
+  /* Shared card */
+  .equal-row { display:grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .dual-row { display:grid; grid-template-columns: 2fr 1fr; gap: 22px; align-items: start; }
+  .col-stack { display:flex; flex-direction:column; gap: 22px; min-width:0; }
+  .card-section {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow-sky); padding: 22px; display:flex; flex-direction:column; gap: 16px;
+  }
+  .section-header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .section-heading { display:flex; align-items:center; gap:10px; }
+  .section-title { font-weight:700; font-size:17px; }
+  .count-badge { background:var(--mist); color: var(--brand); font-weight:700; font-size:12px; padding:2px 9px; border-radius:10px; }
+  .see-all { font-weight:700; font-size:14px; color: var(--brand); flex-shrink:0; white-space:nowrap; }
+
+  /* Stat-style cards (やること / あなたへのお知らせ) */
+  .stat-body { display:flex; gap: 20px; }
+  .stat-block { width: 96px; flex-shrink:0; display:flex; flex-direction:column; align-items:flex-start; border-right: 1px solid var(--border); padding-right: 16px; }
+  .stat-number { font-size: 32px; font-weight: 800; color: var(--brand-deep); line-height:1; }
+  .stat-number .unit { font-size: 14px; font-weight:700; color: var(--muted); margin-left:2px; }
+  .stat-label { margin-top: 8px; font-size: 12px; color: var(--muted); font-weight:600; line-height:1.4; }
+  .stat-list { flex:1; display:flex; flex-direction:column; gap: 12px; min-width:0; }
+  .stat-row { display:flex; align-items:center; gap:10px; cursor:pointer; }
+  .stat-row .ring { width:8px; height:8px; border-radius:50%; border: 2px solid var(--brand); flex-shrink:0; }
+  .stat-row .fill-dot { width:8px; height:8px; border-radius:50%; background: var(--red); flex-shrink:0; }
+  .stat-row .stat-name { flex:1; font-size:14.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+  .stat-row .stat-meta { font-size: 12.5px; font-weight:700; color: var(--muted); white-space:nowrap; flex-shrink:0; }
+  .stat-row .stat-meta.due-red { color: var(--red); }
+  .empty-msg { font-size: 13.5px; color: var(--muted); padding: 6px 0; }
+
+  /* Notices flat list */
+  .notices-list { display:flex; flex-direction:column; }
+  .feed-row { display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--border); cursor:pointer; }
+  .notices-list .feed-row:last-child { border-bottom:none; padding-bottom:0; }
+  .feed-row:hover { background:#fafcff; }
+  .unread-badge-slot { width:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+  .unread-dot { width:8px; height:8px; border-radius:50%; background: var(--red); flex-shrink:0; }
+  .hashtag { display:inline-flex; padding:2px 8px; border-radius:6px; font-weight:600; font-size:12.5px; white-space:nowrap; flex-shrink:0; }
+  .feed-title { flex:1; font-weight:700; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+  .feed-time { font-size:13px; color: var(--muted); white-space:nowrap; flex-shrink:0; }
+  .chev { color: var(--muted); font-size:14px; flex-shrink:0; }
+
+  .tag-mu { background:#EAF6FF; color:#0878BE; }
+  .tag-nechu { background:#EAF8F1; color:#1f7a56; }
+  .tag-all { background:#EAF6FF; color:#0f5fa8; }
+  .tag-deadline { background:#FFF0F2; color:#c73646; }
+  .tag-class { background:#F1EDFF; color:#5f45b8; }
+  .tag-hack { background:#EAF6FF; color:#0f5fa8; }
+
+  /* Groups grid */
+  .groups-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .group-tile { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding: 16px 8px; border-radius:12px; border:1px solid var(--border); cursor:pointer; text-align:center; }
+  .group-tile:hover { border-color: var(--brand); box-shadow: var(--shadow-sky); }
+  .group-name { font-size:13px; font-weight:700; }
+
+  /* Recommendations */
+  .recommend-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
+  .recommend-card { border:1px solid var(--border); border-radius: 12px; overflow:hidden; display:flex; flex-direction:column; cursor:pointer; background:#fff; transition: box-shadow .15s ease; }
+  .recommend-card:hover { box-shadow: var(--shadow-sky); }
+  .recommend-thumb { height:96px; display:flex; align-items:flex-start; padding:8px; background: var(--tint, var(--mist)); }
+  .recommend-thumb .hashtag { position:relative; z-index:1; background: rgba(255,255,255,.88); }
+  .recommend-body { flex:1; padding: 10px 12px 6px; display:flex; flex-direction:column; gap:6px; }
+  .recommend-title { font-weight:700; font-size:14.5px; line-height:1.35; }
+  .recommend-desc { font-size:12.5px; color: var(--muted); line-height:1.5; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .recommend-meta { display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; font-size:12px; color: var(--muted); font-weight:600; margin-top:2px; }
+  .recommend-meta span { display:inline-flex; align-items:center; gap:4px; }
+  .recommend-foot { display:flex; justify-content:flex-end; padding: 0 12px 12px; }
+  .go-mark { width:26px; height:26px; border-radius:50%; background: var(--sky); color: var(--brand); display:flex; align-items:center; justify-content:center; transition: background .15s ease, color .15s ease; }
+  .go-mark svg { width:12px; height:12px; }
+  .recommend-card:hover .go-mark { background: var(--brand); color:#fff; }
+
+  /* Ad banner */
+  .banner-card { background: linear-gradient(160deg,#173B63, #0878BE 60%, #58B8E8 130%); color:#fff; border:none; justify-content:space-between; min-height: 210px; }
+  .banner-image-slot { flex:1; min-height:80px; border: 1px dashed rgba(255,255,255,.3); border-radius:10px; display:flex; align-items:center; justify-content:center; color: rgba(255,255,255,.5); font-size:12px; font-weight:600; }
+  .banner-image-slot.has-img { border-color: transparent; }
+  .banner-text { font-size: 16px; font-weight:700; line-height:1.5; }
+  .banner-footer { display:flex; align-items:center; justify-content:space-between; }
+  .banner-logo { font-weight:800; font-size:13px; letter-spacing:1px; opacity:.9; }
+  .banner-btn { background:#fff; color: var(--brand-deep); font-weight:700; font-size:13px; padding:7px 14px; border-radius:8px; border:none; cursor:pointer; }
+
+  /* ===== Modals (kept from previous version, restyled) ===== */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(15,25,45,0.55); display: none; align-items: center; justify-content: center; z-index: 200; padding: 40px; }
+  .modal-box { background: #fff; border-radius: 18px; width: calc(100vw - 520px); max-width: 980px; min-width: 480px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 24px 70px rgba(191,231,250,.65); overflow: hidden; }
+  .modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 26px 32px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .modal-header-title { font-weight: 700; font-size: 21px; line-height: 1.4; }
+  .modal-close-btn { background: none; border: none; font-size: 22px; color: var(--muted); cursor: pointer; line-height: 1; padding: 4px; flex-shrink: 0; }
+  .modal-close-btn:hover { color: var(--text); }
+  .modal-scroll { overflow-y: auto; padding: 24px 32px 32px; display: flex; flex-direction: column; gap: 20px; }
+  .modal-meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .scope-label { font-size: 13px; color: var(--muted); }
+  .modal-sender-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; }
+  .modal-sender-row .sender-name { font-weight: 700; }
+  .modal-time { font-size: 13px; color: var(--muted); }
+  .modal-body-text { font-size: 15px; line-height: 1.9; white-space: pre-line; word-break: break-word; color: var(--body-text); }
+  .modal-body-text a { color: var(--brand); text-decoration: underline; }
+  .attachment-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .attachment-card .attach-label { font-weight: 700; font-size: 13px; color: var(--muted); }
+  .attachment-row { display: flex; align-items: center; gap: 8px; }
+  .attachment-row a { color: var(--brand); font-weight: 600; font-size: 15px; text-decoration: underline; }
+  .task-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .task-card-header { display: flex; align-items: center; gap: 8px; }
+  .task-card-header .task-label { font-weight: 700; font-size: 13px; color: var(--muted); display:inline-flex; align-items:center; gap:6px; }
+  .task-card-name { font-weight: 700; font-size: 17px; }
+  .task-card-row { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #6b7280; flex-wrap: wrap; }
+  .required-chip { display: inline-flex; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; }
+  .required-chip.required { background: #fff0f0; color: var(--red); }
+  .required-chip.optional { background: #f3f4f6; color: #4b5563; }
+  .task-form-link { color: var(--brand); font-weight: 600; font-size: 14px; text-decoration: underline; cursor: pointer; width: fit-content; }
+  .task-card-footer { display: flex; justify-content: flex-end; }
+  .btn-goto-task { background: var(--brand); border: none; border-radius: 6px; padding: 8px 18px; font-weight: 700; font-size: 14px; color: #fff; cursor: pointer; }
+  .modal-footer { padding: 18px 32px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; flex-shrink: 0; }
+  .btn-modal-close { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 10px 26px; font-weight: 600; font-size: 15px; cursor: pointer; }
+  .btn-submit-task { background: var(--brand); border: none; border-radius: 6px; padding: 10px 24px; font-weight: 700; font-size: 15px; color: #fff; cursor: pointer; margin-left:12px; }
+  .role-badge { display: inline-flex; padding: 2px 8px; border-radius: 10px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+  .role-master { background: #fef3c7; color: #92400e; }
+  .role-sabari { background: #e0f2fe; color: #075985; }
+  .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); background: #1f2a37; color: #fff; padding: 12px 24px; border-radius: 8px; font-size: 15px; font-weight: 600; box-shadow: 0 6px 20px rgba(191,231,250,.6); display: none; z-index: 300; }
+</style>
 </head>
- 
 <body>
- 
+
   <!-- ===== Sidebar ===== -->
   <aside class="sidebar">
-    <div class="sidebar-top">
+    <div class="sidebar-scroll">
       <div class="logo-section">
-        <div class="logo-icon">P</div>
-        <div class="logo-text">POSSE Hub</div>
+        <div class="logo-icon"></div>
+        <div class="logo-text"><span class="p1">POSSE</span><span class="p2">PORT</span></div>
       </div>
+
       <nav class="nav-menu">
-        <a class="menu-item active" href="./index.html">
-          <span class="icon"><img class="menu-icon" src="../icon/home.icon.png" alt=""></span>
-          <span class="label">ホーム</span>
-        </a>
-        <a class="menu-item" href="./Task/index.html">
-          <span class="icon"><img class="menu-icon" src="../icon/task.icon.png" alt=""></span>
-          <span class="label">タスク一覧</span>
-          <span class="dot"></span>
-        </a>
-        <a class="menu-item" href="./Notifications/index.html">
-          <span class="icon"><img class="menu-icon" src="../icon/notification.icon.png" alt=""></span>
-          <span class="label">お知らせ一覧</span>
-        </a>
-        <a class="menu-item" href="./Group/honbu.html">
-          <span class="icon"><img class="menu-icon" src="../icon/group.icon.png" alt=""></span>
-          <span class="label">グループ</span>
-        </a>
+
+        <!-- ホーム（子: やること一覧 / お知らせ一覧） -->
+        <div class="menu-group" id="menu-home">
+          <div class="menu-item active">
+            <a class="menu-link" href="./index.html">
+              <span class="icon-slot s-22"><img class="menu-icon" src="../icon/home.icon.png" alt=""></span>
+              <span class="label">ホーム</span>
+            </a>
+            <button class="toggle-arrow" type="button" aria-label="ホームの子メニューを開閉" aria-expanded="true" aria-controls="submenu-home" onclick="toggleSubmenu('home')"><svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="3,2 14,8 3,14"/></svg></button>
+          </div>
+          <div class="submenu" id="submenu-home">
+            <a href="./Task/index.html">
+              <span class="icon-slot s-18"><img class="menu-icon" src="../icon/task.icon.png" alt=""></span>
+              <span>やること一覧</span><span class="nav-dot"></span>
+            </a>
+            <a href="./Notifications/index.html">
+              <span class="icon-slot s-18"><img class="menu-icon" src="../icon/notification.icon.png" alt=""></span>
+              <span>お知らせ一覧</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- グループ（子: グループ一覧。ホームと同じ三角開閉） -->
+        <div class="menu-group" id="menu-group">
+          <div class="menu-item">
+            <a class="menu-link" href="./Group/honbu.html">
+              <span class="icon-slot s-22"><img class="menu-icon" src="../icon/group.icon.png" alt=""></span>
+              <span class="label">グループ</span>
+            </a>
+            <button class="toggle-arrow" type="button" aria-label="グループの子メニューを開閉" aria-expanded="false" aria-controls="submenu-group" onclick="toggleSubmenu('group')"><svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="3,2 14,8 3,14"/></svg></button>
+          </div>
+          <div class="submenu collapsed" id="submenu-group"></div>
+        </div>
+
         <a class="menu-item" href="./Outbox/index.html">
-          <span class="icon"><img class="menu-icon" src="../icon/outbox.icon.png" alt=""></span>
+          <span class="icon-slot s-22"><img class="menu-icon" src="../icon/outbox.icon.png" alt=""></span>
           <span class="label">情報発信</span>
         </a>
         <a class="menu-item" href="./User management/index.html">
-          <span class="icon"><img class="menu-icon" src="../icon/user management.png" alt=""></span>
+          <span class="icon-slot s-22"><img class="menu-icon" src="../icon/user management.png" alt=""></span>
           <span class="label">ユーザー管理</span>
         </a>
       </nav>
     </div>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-tagline">Find your<br>next experience.</div>
+      <div class="sidebar-copyright"><span class="brand">POSSE PORT</span>© 2025 POSSE. All rights reserved.</div>
+    </div>
   </aside>
- 
+
   <!-- ===== Main ===== -->
   <div class="main-container">
     <header class="header">
-      <div class="header-left"></div>
+      <div class="search-box"><span class="icon-slot s-18"><img src="../icon/search.icon.png" alt=""></span><span>グループ・お知らせ・キーワードで検索</span></div>
       <div class="header-right">
-        <span class="user-name">佐藤 大介</span>
-        <div class="avatar">
-          <img src="https://placehold.co/72x72" alt="avatar">
+        <button class="bell-btn"><span class="icon-slot s-20"><img src="../icon/notification.icon.png" alt=""></span><span class="nav-dot"></span></button>
+        <div class="user-chip">
+          <div class="avatar"><img src="https://placehold.co/72x72" alt="avatar"></div>
+          <span class="user-name">佐藤 大介</span>
+          <span class="caret">▾</span>
         </div>
       </div>
     </header>
- 
-    <div class="scroll-area">
- 
-      <!-- Urgent banner -->
-      <div class="urgent-banner">
-        <div class="accent-bar"></div>
-        <div class="banner-content">
-          <span class="icon">⚠️</span>
-          <p>【重要なお知らせ】今日のMUはテスト期間のためお休みです。</p>
-        </div>
-      </div>
- 
-     <!-- Tasks section -->
-     <section class="card-section">
-      <div class="section-title-row">
-        <h2>未提出タスク一覧</h2>
-        <a href="./Task/index.html" target="_blank">すべてのタスクを見る →</a>
-      </div>
- 
-      <div class="tasks-list" id="tasks-list"></div>
-    </section>
- 
-    <!-- Notices -->
-    <section class="card-section">
-      <div class="section-title-row">
-        <h2>お知らせ</h2>
-        <a href="./Notifications/index.html">すべてのお知らせを見る →</a>
-      </div>
- 
-      <div class="notices-list" id="notices-list"></div>
-    </section>
- 
-  </div>
-</div>
- 
-<!-- ===== Task Detail Modal ===== -->
-<div class="modal-overlay" id="task-modal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <div class="modal-header-title" id="task-modal-title"></div>
-      <button class="modal-close-btn" onclick="closeTaskModal()">✕</button>
-    </div>
-    <div class="modal-scroll">
-      <div class="modal-meta-row">
-        <span class="hashtag" id="task-modal-tag"></span>
-      </div>
-      <div class="modal-sender-row">
-        <span class="role-text" id="task-modal-role-badge"></span>
-        <span class="sender-name" id="task-modal-sender"></span>
-      </div>
-      <div class="modal-body-text" id="task-modal-body"></div>
-      <div id="task-modal-attachment-wrap"></div>
-      <div class="task-card">
-        <div class="task-due-row">
-          <span id="task-modal-due"></span>
-          <span class="required-chip required" id="task-modal-required">必須</span>
-        </div>
-        <div id="task-modal-form-link-wrap"></div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn-modal-close" onclick="closeTaskModal()">閉じる</button>
-      <button class="btn-submit-task" id="task-modal-submit-btn" style="margin-left:12px;">提出済みにする</button>
-    </div>
-  </div>
-</div>
- 
-<!-- ===== Notice Detail Modal ===== -->
-<div class="modal-overlay" id="notice-modal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <div class="modal-header-title" id="modal-title"></div>
-      <button class="modal-close-btn" onclick="closeNoticeModal()">✕</button>
-    </div>
-    <div class="modal-scroll">
-      <div class="modal-meta-row">
-        <span class="hashtag" id="modal-tag"></span>
-      </div>
-      <div class="modal-sender-row">
-        <span class="role-text" id="modal-role-badge"></span>
-        <span class="sender-name" id="modal-sender"></span>
-        <span class="modal-time" id="modal-time"></span>
-      </div>
-      <div class="modal-body-text" id="modal-body"></div>
-      <div id="modal-attachment-wrap"></div>
-      <div id="modal-task-wrap"></div>
 
-      <!-- Comment thread -->
-      <div class="comment-section-wrap">
-        <span class="comment-section-label" id="comment-count-label">コメント</span>
-        <div class="comment-thread" id="comment-thread"></div>
-        <div class="new-comment-row">
-          <input type="text" class="comment-input" id="new-comment-input" placeholder="コメントを入力...">
-          <button class="btn-comment-post" onclick="postTopComment()">送信</button>
+    <div class="scroll-area">
+
+      <!-- Hero -->
+      <section class="hero img-slot">
+        <img class="hero-bg" src="../image/hero.jpg" alt="">
+        <div class="hero-brand"><span class="logo-icon"></span>POSSE PORT</div>
+        <h1>POSSEの価値に出会い、<br>次の経験へ。</h1>
+        <p>あなたに届く情報が、<br>新しい挑戦につながるきっかけになりますように。</p>
+        <span class="hero-scribble">New Experience, Next!</span>
+        <div class="hero-image-slot slot-hint">画像挿入エリア</div>
+      </section>
+
+      <!-- やること / あなたへのお知らせ -->
+      <div class="equal-row">
+        <section class="card-section">
+          <div class="section-header">
+            <div class="section-heading">
+              <span class="icon-slot s-30"><img src="../icon/task.icon.png" alt=""></span>
+              <span class="section-title">やること</span>
+            </div>
+            <a class="see-all" href="./Task/index.html">すべて見る →</a>
+          </div>
+          <div class="stat-body">
+            <div class="stat-block">
+              <div class="stat-number" id="todo-count">0<span class="unit">件</span></div>
+              <div class="stat-label">未提出タスク</div>
+            </div>
+            <div class="stat-list" id="todo-list"></div>
+          </div>
+        </section>
+
+        <section class="card-section">
+          <div class="section-header">
+            <div class="section-heading">
+              <span class="icon-slot s-30"><img src="../icon/mention.icon.png" alt=""></span>
+              <span class="section-title">あなたへのお知らせ</span>
+            </div>
+            <a class="see-all" href="./Notifications/index.html">すべて見る →</a>
+          </div>
+          <div class="stat-body">
+            <div class="stat-block">
+              <div class="stat-number" id="mention-count">0<span class="unit">件</span></div>
+              <div class="stat-label">メンションあり</div>
+            </div>
+            <div class="stat-list" id="mention-list"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 未読のお知らせ+今週のおすすめ / グループ+バナー -->
+      <div class="dual-row">
+        <div class="col-stack">
+          <section class="card-section">
+            <div class="section-header">
+              <div class="section-heading">
+                <span class="icon-slot s-30"><img src="../icon/notification.icon.png" alt=""></span>
+                <span class="section-title">未読のお知らせ</span>
+                <span class="count-badge" id="unread-count-badge">0件</span>
+              </div>
+              <a class="see-all" href="./Notifications/index.html">すべて見る →</a>
+            </div>
+            <div class="notices-list" id="notices-list"></div>
+          </section>
+
+          <section class="card-section">
+            <div class="section-header">
+              <div class="section-heading">
+                <span class="icon-slot s-30"><img src="../icon/recommend.icon.png" alt=""></span>
+                <span class="section-title">今週のおすすめ</span>
+                <span class="count-badge" id="recommend-count-badge">0件</span>
+              </div>
+              <a class="see-all" href="./Notifications/index.html">すべて見る →</a>
+            </div>
+            <div class="recommend-grid" id="recommend-grid"></div>
+          </section>
+        </div>
+
+        <div class="col-stack">
+          <section class="card-section">
+            <div class="section-header">
+              <div class="section-heading">
+                <span class="icon-slot s-30"><img src="../icon/group.icon.png" alt=""></span>
+                <span class="section-title">グループ</span>
+                <span class="count-badge" id="group-count-badge">0件</span>
+              </div>
+              <a class="see-all" href="./Group/honbu.html">すべて見る →</a>
+            </div>
+            <div class="groups-grid" id="groups-grid"></div>
+          </section>
+
+          <section class="card-section banner-card">
+            <div class="banner-text">あなたの次の経験を、<br>一緒に見つけよう。</div>
+            <div class="banner-image-slot img-slot"><span class="slot-hint">バナー画像挿入エリア</span><img src="../image/banner.jpg" alt=""></div>
+            <div class="banner-footer">
+              <span class="banner-logo">POSSE PORT</span>
+              <button class="banner-btn">詳しく見る →</button>
+            </div>
+          </section>
         </div>
       </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn-modal-close" onclick="closeNoticeModal()">閉じる</button>
+
     </div>
   </div>
-</div>
- 
-<div class="toast" id="toast"></div>
- 
+
+  <!-- ===== Task Detail Modal ===== -->
+  <div class="modal-overlay" id="task-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-header-title" id="task-modal-title"></div>
+        <button class="modal-close-btn" onclick="closeTaskModal()">✕</button>
+      </div>
+      <div class="modal-scroll">
+        <div class="modal-meta-row">
+          <span class="hashtag" id="task-modal-tag"></span>
+          <span class="scope-label" id="task-modal-scope"></span>
+        </div>
+        <div class="modal-sender-row">
+          <span class="role-badge" id="task-modal-role-badge"></span>
+          <span class="sender-name" id="task-modal-sender"></span>
+        </div>
+        <div class="modal-body-text" id="task-modal-body"></div>
+        <div id="task-modal-attachment-wrap"></div>
+        <div class="task-card">
+          <div class="task-card-row">
+            <span id="task-modal-due"></span>
+            <span class="required-chip required" id="task-modal-required">必須</span>
+          </div>
+          <div id="task-modal-form-link-wrap"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-close" onclick="closeTaskModal()">閉じる</button>
+        <button class="btn-submit-task" id="task-modal-submit-btn">提出済みにする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Notice Detail Modal ===== -->
+  <div class="modal-overlay" id="notice-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-header-title" id="modal-title"></div>
+        <button class="modal-close-btn" onclick="closeNoticeModal()">✕</button>
+      </div>
+      <div class="modal-scroll">
+        <div class="modal-meta-row">
+          <span class="hashtag" id="modal-tag"></span>
+          <span class="scope-label" id="modal-scope"></span>
+        </div>
+        <div class="modal-sender-row">
+          <span class="role-badge" id="modal-role-badge"></span>
+          <span class="sender-name" id="modal-sender"></span>
+          <span class="modal-time" id="modal-time"></span>
+        </div>
+        <div class="modal-body-text" id="modal-body"></div>
+        <div id="modal-attachment-wrap"></div>
+        <div id="modal-task-wrap"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal-close" onclick="closeNoticeModal()">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
 <script>
-  /* ===== Notice data =====
-     "sortValue" は新着順（大きいほど新しい）を決めるための内部値。
-     「今日」「昨日」は相対表記のため最上位に固定し、それ以外は月日から算出する。 */
+  /* ===================== Data ===================== */
   function dateSortValue(label) {
-    if (label.startsWith('今日')) return 100000;
+    if (label.includes('分前') || label.includes('時間前') || label.startsWith('今日')) return 100000 - (label.match(/\d+/) ? parseInt(label.match(/\d+/)[0]) : 0);
     if (label === '昨日') return 99000;
     const m = label.match(/(\d+)月(\d+)日/);
     if (m) return parseInt(m[1], 10) * 100 + parseInt(m[2], 10);
     return 0;
   }
 
-  let commentIdCounter = 1000;
-  function nextCommentId() { commentIdCounter += 1; return 'c' + commentIdCounter; }
- 
-  const noticesData = [
-    {
-      id: 'n1', tag: '#全体', tagClass: 'tag-all',
-      title: '【大至急】夏ハッカソンの参加費の振り込みをお願いします',
-      body: '夏ハッカソンの参加費（3,000円）の振り込み期限が明日までとなっています。\n\nまだお振り込みがお済みでない方は、指定口座へのお振込みをお願いします。振込確認が取れ次第、参加証をお送りします。',
-      time: '今日 10:24', senderName: '運営 事務局', senderRole: 'マスター', senderRoleClass: 'role-master',
-      attachments: [], read: false,
-      task: { name: '夏ハッカソン　参加費振り込み', due: '8月23日（日） 23:59', required: true, formLink: '' },
-      comments: []
-    },
-    {
-      id: 'n2', tag: '#MU', tagClass: 'tag-mu',
-      title: 'MUの欠席回数について',
-      body: '今期のMU欠席回数が規定の回数に近づいています。今後の出席状況について気になる点があれば、メンターまでご相談ください。',
-      time: '昨日', senderName: '高橋 陽子', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
-      attachments: [], read: false, task: null,
-      comments: [
-        {
-          id: 'c1', name: '③4.0期生 田中悠斗', role: '', roleClass: '', time: '4月23日 23:17',
-          text: '欠席回数についてもう少し詳しく教えていただけますか？現在何回カウントされているか知りたいです。',
-          likes: 3, liked: false,
-          replies: [
-            {
-              id: 'c1-r1', name: '③4.0期生 高橋陽子', role: 'サバリ', roleClass: 'role-sabari', time: '4月23日 23:40',
-              text: '規定は5回以上の欠席で退会となります。田中さんは現在3回の欠席がカウントされています。',
-              likes: 5, liked: false,
-              replies: [
-                {
-                  id: 'c1-r1-r1', name: '③4.0期生 田中悠斗', role: '', roleClass: '', time: '4月24日 08:10',
-                  text: '承知しました、ありがとうございます！次回から気をつけます。',
-                  likes: 1, liked: false, replies: []
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: 'n3', tag: '#全体', tagClass: 'tag-all',
-      title: '夏ハ参加費振込依頼',
-      body: '夏ハッカソンの参加費振込のご案内です。詳細は本文冒頭のお知らせと同一内容です。',
-      time: '8月10日', senderName: '運営 事務局', senderRole: 'マスター', senderRoleClass: 'role-master',
-      attachments: [], read: true,
-      task: { name: '夏ハッカソン　参加費振り込み', due: '8月23日（日） 23:59', required: true, formLink: '' },
-      comments: []
-    },
-    {
-      id: 'n4', tag: '#締切', tagClass: 'tag-deadline',
-      title: 'POSSEフェス 出欠フォームの回答をお願いします！🚨締切：7月19日（日）23:59🚨',
-      body: '来月開催予定のPOSSEフェスについて、出欠フォームへのご回答をお願いします。\n\n未回答の方には個別にリマインドが届きます。フォームは下記URLからご回答ください。\nhttps://forms.gle/possefes-example',
-      time: '7月7日', senderName: '運営 事務局', senderRole: 'マスター', senderRoleClass: 'role-master',
-      attachments: [], read: true,
-      task: { name: 'POSSEフェス 出欠フォーム回答', due: '7月19日（日） 23:59', required: true, formLink: 'https://forms.gle/possefes-example' },
-      comments: [
-        {
-          id: 'c2', name: '③4.0期生 鈴木一郎', role: '', roleClass: '', time: '7月8日 09:02',
-          text: '当日、途中参加でも出欠フォームには回答必須ですか？',
-          likes: 0, liked: false,
-          replies: [
-            {
-              id: 'c2-r1', name: '運営 事務局', role: 'マスター', roleClass: 'role-master', time: '7月8日 10:15',
-              text: 'はい、途中参加予定の方も一旦「参加」でご回答ください。',
-              likes: 2, liked: false, replies: []
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: 'n5', tag: '#熱中ターム', tagClass: 'tag-nechu',
-      title: 'POSSE道場からのお知らせ🥋',
-      body: '今週のPOSSE道場の開催内容が決定しました。参加希望の方は当日直接会場にお越しください。',
-      time: '8月10日', senderName: '佐藤 大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
-      attachments: [], read: true, task: null,
-      comments: []
-    },
-    {
-      id: 'n6', tag: '#熱中ターム', tagClass: 'tag-nechu',
-      title: 'JOB交流会のお知らせ',
-      body: '企業の方をお招きしたJOB交流会を開催します。参加を希望する方は、期限までに参加登録をお願いします。',
-      time: '8月18日', senderName: '佐藤 大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
-      attachments: [], read: false,
-      task: { name: 'JOB交流会　参加登録', due: '8月25日（火） 12:00', required: true, formLink: 'https://forms.gle/job-example' },
-      comments: []
-    },
-    {
-      id: 'n7', tag: '#POSSE③', tagClass: 'tag-class',
-      title: '【8/31】夏のDX　直前リマインド🌻',
-      body: '8/31の夏のDXの開催が近づいてきました。持ち物・集合時間の詳細は前回のお知らせをご確認ください。',
-      time: '10月22日', senderName: '高橋 陽子', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
-      attachments: [], read: true, task: null,
-      comments: []
-    },
-    {
-      id: 'n8', tag: '#熱中ターム', tagClass: 'tag-nechu',
-      title: '【夏デラ集金のお知らせ】',
-      body: '@All\n\n夜分遅くに失礼します(お願いします)\n\nカルチャー局からです‼️\n先日は夏デラにご参加来ていただきありがとうございました(顔文字)\n集金に関して連絡があります！\n\n\n◾️支払い対象者：夏デラ参加者\n※参加予定で当日欠席した方は支払いしなくて大丈夫です\n\n◾️支払い方法：PayPay\n@Kokono へ送金お願いします\n※現金がいいなど相談がある方はお気軽にカルチャー局までご連絡ください\n\n◾️支払い額：702円\n既に支払い済みの人も全員見てください‼️\n\n支払い金額に訂正があります！\nこちら側で加算していない費用があったためMUで告知した時と異なります。混乱させて申し訳ないです(お願いします)\n\nMUで告知→426円\n⚠️訂正後→702円\n\n※既に支払いしてくれた方は差額の276円追加でお支払いしていただきたいです！二度手間になって申し訳ない💦',
-      time: '8月28日', senderName: '山田 花子（カルチャー局）', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
-      attachments: [
-        { name: '夏デラ参加費　支払いガイド.pdf', url: '#' }
-      ],
-      read: false,
-      task: { name: '夏デラ集金の支払い', due: '追って通知', required: true, formLink: '' },
-      comments: []
-    }
+  /* icon: グループアイコン画像 / image: 今週のおすすめ等で使うグループのメイン画像 / color: 画像が無い時の代替色 */
+  const groupsData = [
+    { id:'mu',       name:'MU',          icon:'../icon/group/mu.png',       image:'../image/group/mu.jpg',       color:'#BFE7FA' },
+    { id:'yokomoku', name:'横もく',       icon:'../icon/group/yokomoku.png', image:'../image/group/yokomoku.jpg', color:'#DFF3FF' },
+    { id:'tatemoku', name:'縦もく',       icon:'../icon/group/tatemoku.png', image:'../image/group/tatemoku.jpg', color:'#EAF8F1' },
+    { id:'natsuha',  name:'夏ハッカソン', icon:'../icon/group/natsuha.png',  image:'../image/group/natsuha.jpg',  color:'#B9C8F2' },
+    { id:'hbs',      name:'HBS',         icon:'../icon/group/hbs.png',      image:'../image/group/hbs.jpg',      color:'#FFF7E5' },
+    { id:'dojo',     name:'POSSE道場',    icon:'../icon/group/dojo.png',     image:'../image/group/dojo.jpg',     color:'#F1EDFF' },
+    { id:'job',      name:'JOB交流会',    icon:'../icon/group/job.png',      image:'../image/group/job.jpg',      color:'#8DDBEA' },
+    { id:'event',    name:'イベント',     icon:'../icon/group/event.png',    image:'../image/group/event.jpg',    color:'#F4B7A5' },
+    { id:'archive',  name:'アーカイブ',   icon:'../icon/group/archive.png',  image:'../image/group/archive.jpg',  color:'#EAF5FB' }
   ];
- 
+
+  /* その他の小アイコン（差し替え用パス） */
+  const ICON = {
+    calendar:   '../icon/calendar.icon.png',
+    user:       '../icon/user.icon.png',
+    attachment: '../icon/attachment.icon.png',
+    task:       '../icon/task.icon.png'
+  };
+  function iconSlot(src, size, extra, tint) {
+    return `<span class="icon-slot ${size || 's-16'} ${extra || ''}"${tint ? ` style="--tint:${tint}"` : ''}><img src="${src}" alt=""></span>`;
+  }
+
+  /* 画像が読み込めたら has-img を付与、無ければ <img> を外してプレースホルダーを残す */
+  function hydrateImages() {
+    document.querySelectorAll('.icon-slot > img, .img-slot > img').forEach(img => {
+      if (img.dataset.hydrated) return;
+      img.dataset.hydrated = '1';
+      const ok = () => img.parentElement && img.parentElement.classList.add('has-img');
+      const fail = () => img.remove();
+      if (img.complete) { img.naturalWidth ? ok() : fail(); }
+      else { img.addEventListener('load', ok); img.addEventListener('error', fail); }
+    });
+  }
+  new MutationObserver(hydrateImages).observe(document.body, { childList: true, subtree: true });
+
+  /* ホーム・グループ共通：三角で子メニューを開閉 */
+  function toggleSubmenu(key) {
+    const sub = document.getElementById('submenu-' + key);
+    const btn = document.querySelector('#menu-' + key + ' .toggle-arrow');
+    const collapsed = sub.classList.toggle('collapsed');
+    btn.setAttribute('aria-expanded', String(!collapsed));
+  }
+
+  const noticesData = [
+    { id:'n1', type:'notice', tag:'#全体', tagClass:'tag-all', scope:'所属先：POSSE生全体',
+      title:'【大至急】夏ハッカソンの参加費の振り込みをお願いします',
+      body:'夏ハッカソンの参加費（3,000円）の振り込み期限が明日までとなっています。\n\nまだお振り込みがお済みでない方は、指定口座へのお振込みをお願いします。振込確認が取れ次第、参加証をお送りします。',
+      time:'今日 10:24', senderName:'運営 事務局', senderRole:'マスター', senderRoleClass:'role-master',
+      attachments:[], read:false, groupId:'natsuha',
+      task:{ name:'夏ハッカソン　参加費振り込み', due:'8月23日（日） 23:59', required:true, formLink:'' } },
+    { id:'n2', type:'notice', tag:'#MU', tagClass:'tag-mu', scope:'所属先：熱中_③MU（グループ）',
+      title:'MUの欠席回数について',
+      body:'今期のMU欠席回数が規定の回数に近づいています。今後の出席状況について気になる点があれば、メンターまでご相談ください。',
+      time:'昨日', senderName:'高橋 陽子', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      attachments:[], read:false, groupId:'mu', task:null },
+    { id:'n3', type:'notice', tag:'#全体', tagClass:'tag-all', scope:'所属先：POSSE生全体',
+      title:'夏ハ参加費振込依頼',
+      body:'夏ハッカソンの参加費振込のご案内です。詳細は本文冒頭のお知らせと同一内容です。',
+      time:'8月10日', senderName:'運営 事務局', senderRole:'マスター', senderRoleClass:'role-master',
+      attachments:[], read:true, groupId:'natsuha',
+      task:{ name:'夏ハッカソン　参加費振り込み', due:'8月23日（日） 23:59', required:true, formLink:'' } },
+    { id:'n4', type:'notice', tag:'#締切', tagClass:'tag-deadline', scope:'所属先：POSSE生全体',
+      title:'POSSEフェス 出欠フォームの回答をお願いします！🚨締切：7月19日（日）23:59🚨',
+      body:'来月開催予定のPOSSEフェスについて、出欠フォームへのご回答をお願いします。\n\n未回答の方には個別にリマインドが届きます。フォームは下記URLからご回答ください。\nhttps://forms.gle/possefes-example',
+      time:'7月7日', senderName:'運営 事務局', senderRole:'マスター', senderRoleClass:'role-master',
+      attachments:[], read:true, groupId:'event',
+      task:{ name:'POSSEフェス 出欠フォーム回答', due:'7月19日（日） 23:59', required:true, formLink:'https://forms.gle/possefes-example' } },
+    { id:'n5', type:'notice', tag:'#熱中ターム', tagClass:'tag-nechu', scope:'所属先：熱中ターム',
+      title:'POSSE道場からのお知らせ🥋',
+      body:'今週のPOSSE道場の開催内容が決定しました。参加希望の方は当日直接会場にお越しください。',
+      time:'8月10日', senderName:'佐藤 大介', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      attachments:[], read:true, groupId:'dojo', task:null },
+    { id:'n6', type:'notice', tag:'#熱中ターム', tagClass:'tag-nechu', scope:'所属先：熱中ターム',
+      title:'JOB交流会のお知らせ',
+      body:'企業の方をお招きしたJOB交流会を開催します。参加を希望する方は、期限までに参加登録をお願いします。',
+      time:'8月18日', senderName:'佐藤 大介', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      attachments:[], read:false, groupId:'job',
+      task:{ name:'JOB交流会　参加登録', due:'8月25日（火） 12:00', required:true, formLink:'https://forms.gle/job-example' } },
+    { id:'n7', type:'notice', tag:'#POSSE③', tagClass:'tag-class', scope:'所属先：POSSE③（クラス）',
+      title:'【8/31】夏のDX　直前リマインド🌻',
+      body:'8/31の夏のDXの開催が近づいてきました。持ち物・集合時間の詳細は前回のお知らせをご確認ください。',
+      time:'10月22日', senderName:'高橋 陽子', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      attachments:[], read:true, groupId:'event', task:null },
+    { id:'n8', type:'notice', tag:'#熱中ターム', tagClass:'tag-nechu', scope:'所属先：熱中ターム（カルチャー局）',
+      title:'【夏デラ集金のお知らせ】',
+      body:'@All\n\n夜分遅くに失礼します(お願いします)\n\nカルチャー局からです‼️\n先日は夏デラにご参加来ていただきありがとうございました(顔文字)\n集金に関して連絡があります！\n\n\n◾️支払い対象者：夏デラ参加者\n※参加予定で当日欠席した方は支払いしなくて大丈夫です\n\n◾️支払い方法：PayPay\n@Kokono へ送金お願いします\n※現金がいいなど相談がある方はお気軽にカルチャー局までご連絡ください\n\n◾️支払い額：702円\n既に支払い済みの人も全員見てください‼️\n\n支払い金額に訂正があります！\nこちら側で加算していない費用があったためMUで告知した時と異なります。混乱させて申し訳ないです(お願いします)\n\nMUで告知→426円\n⚠️訂正後→702円\n\n※既に支払いしてくれた方は差額の276円追加でお支払いしていただきたいです！二度手間になって申し訳ない💦',
+      time:'8月28日', senderName:'山田 花子（カルチャー局）', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      attachments:[ { name:'夏デラ参加費　支払いガイド.pdf', url:'#' } ],
+      read:false, groupId:'natsuha',
+      task:{ name:'夏デラ集金の支払い', due:'追って通知', required:true, formLink:'' } },
+    { id:'m1', type:'mention', tag:'#MU', tagClass:'tag-mu', scope:'個人宛メッセージ',
+      title:'田中さんからのメッセージ',
+      body:'今週のMUについて、少しお話ししたいことがあります。お手すきの際にご連絡いただけますでしょうか。',
+      time:'2分前', senderName:'田中 花子', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      attachments:[], read:false, groupId:'mu', task:null },
+    { id:'m2', type:'mention', tag:'#夏ハッカソン', tagClass:'tag-hack', scope:'個人宛メッセージ',
+      title:'夏ハッカソンのチーム分けについて',
+      body:'チーム分け結果を発表しました！自分のチームメンバーと集合場所をご確認ください。',
+      time:'1時間前', senderName:'運営 事務局', senderRole:'マスター', senderRoleClass:'role-master',
+      attachments:[], read:false, groupId:'natsuha', task:null }
+  ];
+
+  const tasksData = [
+    { id:'t1', name:'JOB交流会', tag:'#熱中ターム', tagClass:'tag-nechu', scope:'所属先：熱中ターム',
+      senderName:'佐藤 大介', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      body:'JOB交流会への参加希望を、期限までにフォームからご登録ください。当日は名刺代わりの自己紹介シートを1枚ご準備いただきます。',
+      due:'8月25日（火） 12:00', dueClass:'due-red', required:true, formLink:'https://forms.gle/job-example',
+      attachments:[], submitted:false },
+    { id:'t2', name:'夏ハッカソン　参加費振り込み', tag:'#全体', tagClass:'tag-all', scope:'所属先：POSSE生全体',
+      senderName:'運営 事務局', senderRole:'マスター', senderRoleClass:'role-master',
+      body:'夏ハッカソンの参加費（3,000円）を指定口座へお振込みください。振込確認が取れ次第、参加証をお送りします。',
+      due:'8月23日（日） 23:59', dueClass:'due-red', required:true, formLink:'',
+      attachments:[], submitted:false },
+    { id:'t3', name:'9/7MUライトニングトーク　スライド作成', tag:'#MU', tagClass:'tag-mu', scope:'所属先：熱中_③MU（グループ）',
+      senderName:'佐藤 大介', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      body:'ライトニングトーク発表用のスライドを期限までに作成し、指定フォルダへご提出ください。発表時間は1人5分の予定です。',
+      due:'9月7日(月)', dueClass:'due-gray', required:true, formLink:'',
+      attachments:[], submitted:false },
+    { id:'t4', name:'夏デラ集金の支払い', tag:'#熱中ターム', tagClass:'tag-nechu', scope:'所属先：熱中ターム（カルチャー局）',
+      senderName:'山田 花子（カルチャー局）', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      body:'PayPayにて指定の送金先（@Kokono）へ702円をお支払いください。既にお支払い済みの方も、差額分のお支払いをお願いします。',
+      due:'追って通知', dueClass:'due-gray', required:true, formLink:'',
+      attachments:[ { name:'夏デラ参加費　支払いガイド.pdf', url:'#' } ], submitted:false }
+  ];
+
+  const recommendPool = [
+    { id:'r1', groupId:'natsuha', tag:'#夏ハッカソン', title:'夏ハッカソン', desc:'チームでプロダクトを作る5日間！初心者も大歓迎です。', date:'8/25(月)〜8/29(金)', audience:'全員対象' },
+    { id:'r2', groupId:'archive', tag:'#ポートフォリオ', title:'ポートフォリオ提出（任意）', desc:'先輩・後輩に瞬時にチャンス！ポートフォリオ開発に取り組みます。', date:'9/10(水) 23:59', audience:'任意' },
+    { id:'r3', groupId:'mu', tag:'#MU', title:'MU（ミートアップ）', desc:'今週のテーマは夏の振り返りと今後の活動について。', date:'8/31(月) 19:00-21:00', audience:'全員対象' },
+    { id:'r4', groupId:'event', tag:'#イベント', title:'9/7 ライトニングトーク', desc:'先輩たちの実体験を聞けるチャンス！', date:'9/7(日) 19:00-21:00', audience:'全員対象' },
+    { id:'r5', groupId:'dojo', tag:'#POSSE道場', title:'POSSE道場 特別回', desc:'現役エンジニアによる実践ワークショップを開催します。', date:'9/3(木) 20:00-21:30', audience:'任意' },
+    { id:'r6', groupId:'job', tag:'#JOB交流会', title:'JOB交流会 事前準備会', desc:'当日に向けて自己紹介シートの作り方をレクチャーします。', date:'8/22(金) 18:00-19:00', audience:'全員対象' }
+  ];
+
   function linkify(text) {
     return text.replace(/(https?:\/\/[^\s\n]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
   }
- 
-  /* ===== ホームでは種類分けせず、新着順（降順）に1本のリストとして表示する ===== */
-  function renderNotices() {
-    const list = document.getElementById('notices-list');
-    const sorted = [...noticesData].sort((a, b) => dateSortValue(b.time) - dateSortValue(a.time));
-    list.innerHTML = sorted.map(n => `
-      <div class="feed-row" onclick="openNoticeModal('${n.id}')">
-        <div class="card-top">
-          <div class="card-tags">
-            <span class="unread-badge-slot">${!n.read ? '<span class="unread-dot"></span>' : ''}</span>
-            <span class="hashtag ${n.tagClass}">${n.tag}</span>
-            <span class="feed-title ${!n.read ? 'unread' : ''}">${n.title}</span>
-          </div>
-          <div style="display:flex; align-items:center; gap:14px;">
-            ${countAllComments(n.comments) > 0 ? `<span class="feed-comment-hint">💬 ${countAllComments(n.comments)}</span>` : ''}
-            <span class="feed-time">${n.time}</span>
-          </div>
-        </div>
+  function groupOf(id) { return groupsData.find(g => g.id === id); }
+
+  /* ===================== Render: Sidebar groups (三角で開閉) ===================== */
+  function renderSidebarGroups() {
+    document.getElementById('submenu-group').innerHTML = groupsData.map(g => `
+      <a href="./Group/detail.html?id=${g.id}">
+        ${iconSlot(g.icon, 's-18', 'round', g.color)}
+        <span>${g.name}</span>
+      </a>
+    `).join('');
+  }
+
+  /* ===================== Render: やること ===================== */
+  function renderTodo() {
+    const visible = tasksData.filter(t => !t.submitted);
+    document.getElementById('todo-count').innerHTML = visible.length + '<span class="unit">件</span>';
+    const list = document.getElementById('todo-list');
+    if (visible.length === 0) { list.innerHTML = '<div class="empty-msg">未提出のタスクはありません</div>'; return; }
+    list.innerHTML = visible.slice(0, 4).map(t => `
+      <div class="stat-row" onclick="openTaskModal('${t.id}')">
+        <span class="ring"></span>
+        <span class="stat-name">${t.name}</span>
+        <span class="stat-meta ${t.dueClass === 'due-red' ? 'due-red' : ''}">${t.due}</span>
       </div>
     `).join('');
   }
 
-  function countAllComments(list) {
-    if (!list) return 0;
-    let total = 0;
-    for (const c of list) {
-      total += 1 + countAllComments(c.replies);
-    }
-    return total;
-  }
-
-  function findCommentById(list, id) {
-    for (const c of list) {
-      if (c.id === id) return c;
-      const found = findCommentById(c.replies || [], id);
-      if (found) return found;
-    }
-    return null;
-  }
-
-  let currentNoticeId = null;
-
-  function commentNodeHTML(c, depth) {
-    return `
-      <div class="comment-node">
-        <div class="comment-box">
-          <div class="comment-head">
-            ${c.role ? `<span class="role-text ${c.roleClass}">${c.role}</span>` : ''}
-            <span class="comment-name">${c.name}</span>
-            <span class="comment-time">${c.time}</span>
-          </div>
-          <div class="comment-text">${c.text}</div>
-          <div class="comment-actions">
-            <button class="btn-like ${c.liked ? 'liked' : ''}" onclick="toggleLike('${c.id}')">👍 ${c.likes}</button>
-            <button class="btn-reply-toggle" onclick="toggleReplyBox('${c.id}')">返信</button>
-          </div>
-        </div>
-        <div class="reply-input-row" id="reply-row-${c.id}">
-          <input type="text" class="reply-input" id="reply-input-${c.id}" placeholder="返信を入力...">
-          <button class="btn-comment-post" onclick="postReply('${c.id}')">送信</button>
-        </div>
-        ${(c.replies && c.replies.length > 0) ? `
-          <div class="comment-replies">
-            ${c.replies.map(r => commentNodeHTML(r, depth + 1)).join('')}
-          </div>` : ''}
+  /* ===================== Render: あなたへのお知らせ (mentions) ===================== */
+  function renderMentions() {
+    const mentions = noticesData.filter(n => n.type === 'mention' && !n.read);
+    document.getElementById('mention-count').innerHTML = mentions.length + '<span class="unit">件</span>';
+    const list = document.getElementById('mention-list');
+    if (mentions.length === 0) { list.innerHTML = '<div class="empty-msg">新しいメンションはありません</div>'; return; }
+    list.innerHTML = mentions.map(n => `
+      <div class="stat-row" onclick="openNoticeModal('${n.id}')">
+        <span class="fill-dot"></span>
+        <span class="stat-name">${n.title}</span>
+        <span class="stat-meta">${n.time}</span>
       </div>
-    `;
+    `).join('');
   }
 
-  function renderComments() {
-    const n = noticesData.find(x => x.id === currentNoticeId);
-    if (!n) return;
-    const total = countAllComments(n.comments);
-    document.getElementById('comment-count-label').textContent = `コメント（${total}）`;
-    document.getElementById('comment-thread').innerHTML = n.comments.map(c => commentNodeHTML(c, 0)).join('');
+  /* ===================== Render: 未読のお知らせ ===================== */
+  function renderNotices() {
+    const unread = noticesData.filter(n => n.type === 'notice' && !n.read)
+      .sort((a, b) => dateSortValue(b.time) - dateSortValue(a.time));
+    document.getElementById('unread-count-badge').textContent = unread.length + '件';
+    const list = document.getElementById('notices-list');
+    if (unread.length === 0) { list.innerHTML = '<div class="empty-msg">未読のお知らせはありません</div>'; return; }
+    list.innerHTML = unread.map(n => `
+      <div class="feed-row" onclick="openNoticeModal('${n.id}')">
+        <span class="unread-badge-slot"><span class="unread-dot"></span></span>
+        <span class="hashtag ${n.tagClass}">${n.tag}</span>
+        <span class="feed-title">${n.title}</span>
+        <span class="feed-time">${n.time}</span>
+        <span class="chev">›</span>
+      </div>
+    `).join('');
   }
 
-  function toggleLike(commentId) {
-    const n = noticesData.find(x => x.id === currentNoticeId);
-    if (!n) return;
-    const c = findCommentById(n.comments, commentId);
-    if (!c) return;
-    if (c.liked) { c.liked = false; c.likes -= 1; } else { c.liked = true; c.likes += 1; }
-    renderComments();
+  /* ===================== Render: グループ ===================== */
+  function renderGroups() {
+    document.getElementById('group-count-badge').textContent = groupsData.length + '件';
+    document.getElementById('groups-grid').innerHTML = groupsData.map(g => `
+      <a class="group-tile" href="./Group/detail.html?id=${g.id}">
+        ${iconSlot(g.icon, 's-38', 'round', g.color)}
+        <span class="group-name">${g.name}</span>
+      </a>
+    `).join('');
   }
 
-  function toggleReplyBox(commentId) {
-    const row = document.getElementById('reply-row-' + commentId);
-    row.classList.toggle('open');
-    if (row.classList.contains('open')) {
-      document.getElementById('reply-input-' + commentId).focus();
-    }
+  /* ===================== Render: 今週のおすすめ ===================== */
+  function renderRecommendations() {
+    const shuffled = [...recommendPool].sort(() => Math.random() - 0.5).slice(0, 4);
+    document.getElementById('recommend-count-badge').textContent = shuffled.length + '件';
+    document.getElementById('recommend-grid').innerHTML = shuffled.map(r => {
+      const g = groupOf(r.groupId);
+      return `
+        <a class="recommend-card" href="./Notifications/index.html">
+          <div class="recommend-thumb img-slot" style="--tint:${g ? g.color : '#EAF5FB'};">
+            ${g && g.image ? `<img src="${g.image}" alt="">` : ''}
+            <span class="hashtag">${r.tag}</span>
+          </div>
+          <div class="recommend-body">
+            <div class="recommend-title">${r.title}</div>
+            <div class="recommend-desc">${r.desc}</div>
+            <div class="recommend-meta">
+              <span>${iconSlot(ICON.calendar, 's-16')}${r.date}</span>
+              <span>${iconSlot(ICON.user, 's-16')}${r.audience}</span>
+            </div>
+          </div>
+          <div class="recommend-foot">
+            <span class="go-mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+        </a>
+      `;
+    }).join('');
   }
 
-  function postReply(commentId) {
-    const input = document.getElementById('reply-input-' + commentId);
-    const text = input.value.trim();
-    if (!text) return;
-    const n = noticesData.find(x => x.id === currentNoticeId);
-    const parent = findCommentById(n.comments, commentId);
-    if (!parent) return;
-    if (!parent.replies) parent.replies = [];
-    parent.replies.push({
-      id: nextCommentId(), name: '③4.0期生 佐藤大介', role: 'サバリ', roleClass: 'role-sabari',
-      time: 'たった今', text: text, likes: 0, liked: false, replies: []
-    });
-    input.value = '';
-    renderComments();
-  }
-
-  function postTopComment() {
-    const input = document.getElementById('new-comment-input');
-    const text = input.value.trim();
-    if (!text) return;
-    const n = noticesData.find(x => x.id === currentNoticeId);
-    if (!n) return;
-    n.comments.push({
-      id: nextCommentId(), name: '③4.0期生 佐藤大介', role: 'サバリ', roleClass: 'role-sabari',
-      time: 'たった今', text: text, likes: 0, liked: false, replies: []
-    });
-    input.value = '';
-    renderComments();
-    renderNotices();
-  }
- 
+  /* ===================== Notice modal ===================== */
   function openNoticeModal(id) {
     const n = noticesData.find(x => x.id === id);
     if (!n) return;
- 
-    if (!n.read) {
-      n.read = true;
-      renderNotices();
-    }
+    if (!n.read) { n.read = true; renderNotices(); renderMentions(); }
 
-    currentNoticeId = id;
- 
     document.getElementById('modal-title').textContent = n.title;
     document.getElementById('modal-tag').textContent = n.tag;
     document.getElementById('modal-tag').className = 'hashtag ' + n.tagClass;
+    document.getElementById('modal-scope').textContent = n.scope;
     document.getElementById('modal-role-badge').textContent = n.senderRole;
-    document.getElementById('modal-role-badge').className = 'role-text ' + n.senderRoleClass;
+    document.getElementById('modal-role-badge').className = 'role-badge ' + n.senderRoleClass;
     document.getElementById('modal-sender').textContent = n.senderName;
     document.getElementById('modal-time').textContent = n.time + ' に受信';
     document.getElementById('modal-body').innerHTML = linkify(n.body);
- 
-    const attachWrap = document.getElementById('modal-attachment-wrap');
-    if (n.attachments && n.attachments.length > 0) {
-      attachWrap.innerHTML = `
-        <div class="attachment-card">
-          <span class="attach-label">添付ファイル</span>
-          ${n.attachments.map(a => `
-            <div class="attachment-row">
-              <span class="file-icon">📎</span>
-              <a href="${a.url}" target="_blank" rel="noopener">${a.name}</a>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    } else {
-      attachWrap.innerHTML = '';
-    }
- 
-    const taskWrap = document.getElementById('modal-task-wrap');
-    if (n.task) {
-      taskWrap.innerHTML = `
-        <div class="task-card">
-          <div class="task-card-header">
-            <span class="task-icon">📋</span>
-            <span class="task-label">添付タスク</span>
-          </div>
-          <div class="task-card-name">${n.task.name}</div>
-          <div class="task-card-row">
-            <span>提出期限: ${n.task.due}</span>
-            <span class="required-chip ${n.task.required ? 'required' : 'optional'}">${n.task.required ? '必須' : '任意'}</span>
-          </div>
-          ${n.task.formLink ? `<a class="task-form-link" href="${n.task.formLink}" target="_blank" rel="noopener">提出フォームを開く →</a>` : ''}
-          <div class="task-card-footer">
-            <button class="btn-goto-task" onclick="location.href='../Task/index.html'">タスク一覧で見る</button>
-          </div>
-        </div>
-      `;
-    } else {
-      taskWrap.innerHTML = '';
-    }
 
-    if (!n.comments) n.comments = [];
-    renderComments();
- 
+    const attachWrap = document.getElementById('modal-attachment-wrap');
+    attachWrap.innerHTML = (n.attachments && n.attachments.length > 0) ? `
+      <div class="attachment-card">
+        <span class="attach-label">添付ファイル</span>
+        ${n.attachments.map(a => `<div class="attachment-row">${iconSlot(ICON.attachment, 's-16')}<a href="${a.url}" target="_blank" rel="noopener">${a.name}</a></div>`).join('')}
+      </div>` : '';
+
+    const taskWrap = document.getElementById('modal-task-wrap');
+    taskWrap.innerHTML = n.task ? `
+      <div class="task-card">
+        <div class="task-card-header"><span class="task-label">${iconSlot(ICON.task, 's-16')}添付タスク</span></div>
+        <div class="task-card-name">${n.task.name}</div>
+        <div class="task-card-row">
+          <span>提出期限: ${n.task.due}</span>
+          <span class="required-chip ${n.task.required ? 'required' : 'optional'}">${n.task.required ? '必須' : '任意'}</span>
+        </div>
+        ${n.task.formLink ? `<a class="task-form-link" href="${n.task.formLink}" target="_blank" rel="noopener">提出フォームを開く →</a>` : ''}
+        <div class="task-card-footer"><button class="btn-goto-task" onclick="location.href='./Task/index.html'">タスク一覧で見る</button></div>
+      </div>` : '';
+
     document.getElementById('notice-modal').style.display = 'flex';
   }
- 
-  function closeNoticeModal() {
-    document.getElementById('notice-modal').style.display = 'none';
-    currentNoticeId = null;
-  }
- 
-  document.getElementById('notice-modal').addEventListener('click', (e) => {
-    if (e.target.id === 'notice-modal') closeNoticeModal();
-  });
- 
-  /* ===== Task list (home widget) : only 未提出/提出済みの2ステータス ===== */
-  const tasksData = [
-    {
-      id: 't1', name: 'JOB交流会', tag: '#熱中ターム', tagClass: 'tag-nechu',
-      senderName: '佐藤 大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
-      body: 'JOB交流会への参加希望を、期限までにフォームからご登録ください。当日は名刺代わりの自己紹介シートを1枚ご準備いただきます。',
-      due: '8月25日（火） 12:00', dueClass: 'due-red', required: true, formLink: 'https://forms.gle/job-example',
-      attachments: [], submitted: false
-    },
-    {
-      id: 't2', name: '夏ハッカソン　参加費振り込み', tag: '#全体', tagClass: 'tag-all',
-      senderName: '運営 事務局', senderRole: 'マスター', senderRoleClass: 'role-master',
-      body: '夏ハッカソンの参加費（3,000円）を指定口座へお振込みください。振込確認が取れ次第、参加証をお送りします。',
-      due: '8月23日（日） 23:59', dueClass: 'due-red', required: true, formLink: '',
-      attachments: [], submitted: false
-    },
-    {
-      id: 't3', name: '9/7MUライトニングトーク　スライド作成', tag: '#MU', tagClass: 'tag-mu',
-      senderName: '佐藤 大介', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
-      body: 'ライトニングトーク発表用のスライドを期限までに作成し、指定フォルダへご提出ください。発表時間は1人5分の予定です。',
-      due: '9月7日(月)', dueClass: 'due-gray', required: true, formLink: '',
-      attachments: [], submitted: false
-    },
-    {
-      id: 't4', name: '夏デラ集金の支払い', tag: '#熱中ターム', tagClass: 'tag-nechu',
-      senderName: '山田 花子（カルチャー局）', senderRole: 'サバリ', senderRoleClass: 'role-sabari',
-      body: 'PayPayにて指定の送金先（@Kokono）へ702円をお支払いください。既にお支払い済みの方も、差額分のお支払いをお願いします。',
-      due: '追って通知', dueClass: 'due-gray', required: true, formLink: '',
-      attachments: [ { name: '夏デラ参加費　支払いガイド.pdf', url: '#' } ], submitted: false
-    }
-  ];
- 
-  function renderTasks() {
-    const list = document.getElementById('tasks-list');
-    const visible = tasksData.filter(t => !t.submitted);
-    list.innerHTML = visible.map(t => `
-      <div class="task-row" onclick="openTaskModal('${t.id}')">
-        <div class="col-marker"><span class="dot"></span></div>
-        <div class="col-name bold">${t.name}</div>
-        <div class="col-status"><span class="status-badge not-started">未提出</span></div>
-        <div class="col-due ${t.dueClass}">${t.due}</div>
-      </div>
-    `).join('');
-  }
- 
+  function closeNoticeModal() { document.getElementById('notice-modal').style.display = 'none'; }
+  document.getElementById('notice-modal').addEventListener('click', (e) => { if (e.target.id === 'notice-modal') closeNoticeModal(); });
+
+  /* ===================== Task modal ===================== */
   function openTaskModal(id) {
     const t = tasksData.find(x => x.id === id);
     if (!t) return;
- 
     document.getElementById('task-modal-title').textContent = t.name;
     document.getElementById('task-modal-tag').textContent = t.tag;
     document.getElementById('task-modal-tag').className = 'hashtag ' + t.tagClass;
+    document.getElementById('task-modal-scope').textContent = t.scope;
     document.getElementById('task-modal-role-badge').textContent = t.senderRole;
-    document.getElementById('task-modal-role-badge').className = 'role-text ' + t.senderRoleClass;
+    document.getElementById('task-modal-role-badge').className = 'role-badge ' + t.senderRoleClass;
     document.getElementById('task-modal-sender').textContent = t.senderName;
     document.getElementById('task-modal-body').innerHTML = linkify(t.body);
     document.getElementById('task-modal-due').textContent = '提出期限: ' + t.due;
- 
+
     const requiredChip = document.getElementById('task-modal-required');
     requiredChip.textContent = t.required ? '必須' : '任意';
     requiredChip.className = 'required-chip ' + (t.required ? 'required' : 'optional');
- 
+
     const attachWrap = document.getElementById('task-modal-attachment-wrap');
-    if (t.attachments && t.attachments.length > 0) {
-      attachWrap.innerHTML = `
-        <div class="attachment-card">
-          <span class="attach-label">添付ファイル</span>
-          ${t.attachments.map(a => `
-            <div class="attachment-row">
-              <span class="file-icon">📎</span>
-              <a href="${a.url}" target="_blank" rel="noopener">${a.name}</a>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    } else {
-      attachWrap.innerHTML = '';
-    }
- 
+    attachWrap.innerHTML = (t.attachments && t.attachments.length > 0) ? `
+      <div class="attachment-card">
+        <span class="attach-label">添付ファイル</span>
+        ${t.attachments.map(a => `<div class="attachment-row">${iconSlot(ICON.attachment, 's-16')}<a href="${a.url}" target="_blank" rel="noopener">${a.name}</a></div>`).join('')}
+      </div>` : '';
+
     const formLinkWrap = document.getElementById('task-modal-form-link-wrap');
     formLinkWrap.innerHTML = t.formLink
       ? `<a class="task-form-link" href="${t.formLink}" target="_blank" rel="noopener">提出フォームを開く →</a>`
       : `<span class="scope-label">このタスクにはフォームリンクがありません（提出方法は本文をご確認ください）</span>`;
- 
-    const submitBtn = document.getElementById('task-modal-submit-btn');
-    submitBtn.onclick = () => markTaskSubmitted(t.id);
- 
+
+    document.getElementById('task-modal-submit-btn').onclick = () => markTaskSubmitted(t.id);
     document.getElementById('task-modal').style.display = 'flex';
   }
- 
-  function closeTaskModal() {
-    document.getElementById('task-modal').style.display = 'none';
-  }
- 
-  document.getElementById('task-modal').addEventListener('click', (e) => {
-    if (e.target.id === 'task-modal') closeTaskModal();
-  });
- 
+  function closeTaskModal() { document.getElementById('task-modal').style.display = 'none'; }
+  document.getElementById('task-modal').addEventListener('click', (e) => { if (e.target.id === 'task-modal') closeTaskModal(); });
+
   function markTaskSubmitted(id) {
     const t = tasksData.find(x => x.id === id);
     if (t) t.submitted = true;
-    renderTasks();
+    renderTodo();
     closeTaskModal();
     showToast('提出済みにしました');
   }
- 
+
   function showToast(msg) {
     const toast = document.getElementById('toast');
     toast.textContent = msg;
@@ -930,10 +875,16 @@
     clearTimeout(window.__toastTimer);
     window.__toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 2400);
   }
- 
-  renderTasks();
+
+  /* ===================== Init ===================== */
+  hydrateImages();
+  renderSidebarGroups();
+  renderTodo();
+  renderMentions();
   renderNotices();
+  renderGroups();
+  renderRecommendations();
 </script>
- 
+
 </body>
 </html>
