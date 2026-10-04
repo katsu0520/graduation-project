@@ -42,7 +42,6 @@ function NoticeTaskDetailModal({
     >
       <span>#{notice.groupName}</span>
       <div>
-        <span>{notice.authorRole}</span>
         <span>{notice.authorName}</span>
         <span>{formatRelativeDateTime(notice.publishedAt)}に受信</span>
       </div>

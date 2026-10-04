@@ -4,6 +4,7 @@ export type Task = {
   id: number;
   noticeId: number;
   title: string;
+  body: string;
   dueAt: string;
   formUrl: string | null;
   isRequired: boolean;
