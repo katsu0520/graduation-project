@@ -7,7 +7,6 @@ export type Notice = {
   title: string;
   body: string;
   authorName: string;
-  authorRole: string;
   publishedAt: string;
   read: boolean;
   taskId: number | null;
@@ -15,4 +14,21 @@ export type Notice = {
 
 export type NoticeWithTask = Notice & {
   task: Task | null;
+};
+
+export type NoticeListItem = {
+  id: number;
+  groupId: number;
+  groupName: string;
+  title: string;
+  publishedAt: string;
+};
+
+export type NoticeDetail = {
+  id: number;
+  groupName: string;
+  title: string;
+  body: string;
+  authorName: string;
+  publishedAt: string;
 };
