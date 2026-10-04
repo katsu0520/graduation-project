@@ -1,7 +1,7 @@
 --
 -- folder_id は 07_folders.sql の id に対応
 --  1 本部から        8 熱中       12 MU
---  3 ターム別        9 結束
+--  3 ターム別        9 結束       13 就活
 --  4 ハッカソン関係  10 2025      11 2026
 --  5 POSSE①  6 POSSE②  7 POSSE③
 --
@@ -31,6 +31,10 @@ insert into public.groups (id, name, folder_id, archived) values
     (23, 'かだサポ',                       6,  false),
     (24, 'サバリからのお知らせ③',          7,  false),
     (25, '夏のDX',                         7,  false),
-    (26, 'かだサポ',                       7,  false);
+    (26, 'かだサポ',                       7,  false),
+    (27, '結束サバリ',                     9,  false),
+    (28, '結束 夏のVacation',              9,  false),
+    (29, 'POSSEフェス',                    1,  false),
+    (30, 'POSSE就活',                      13, false);
 
 select setval(pg_get_serial_sequence('public.groups', 'id'), (select max(id) from public.groups));
