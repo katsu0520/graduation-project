@@ -10,24 +10,15 @@
 //          ├─ 左カラム col-stack ( 未読のお知らせ / 今週のおすすめ )
 //          └─ 右カラム col-stack ( グループ / バナー )
 
-import type { ReactNode } from "react";
 import HeroSection from "@/components/home/HeroSection";
 import TodoSection from "@/components/home/TodoSection";
 import MentionSection from "@/components/home/MentionSection";
 import UnreadNoticeSection from "@/components/home/UnreadNoticeSection";
 import GroupSection from "@/components/home/GroupSection";
 import RecommendationSection from "@/components/home/RecommendationSection";
+import HomeBanner from "@/components/home/HomeBanner";
 import { tasks } from "@/lib/dummy/taskData";
 import { notices } from "@/lib/dummy/noticeData";
-
-// レイアウト確認用の仮枠。後続 Issue で各セクションのコンポーネントに差し替える。
-function PlaceholderSection({ children }: { children: ReactNode }) {
-  return (
-    <section className="border-border flex min-w-0 flex-col gap-4 overflow-hidden rounded-[16px] border bg-white p-[22px]">
-      {children}
-    </section>
-  );
-}
 
 function HomeView() {
   return (
@@ -58,8 +49,8 @@ function HomeView() {
         <div className="flex min-w-0 flex-col gap-[22px]">
           {/* グループ */}
           <GroupSection />
-          {/* 後続 Issue: バナー */}
-          <PlaceholderSection>バナー</PlaceholderSection>
+          {/* バナー */}
+          <HomeBanner />
         </div>
       </div>
     </div>
