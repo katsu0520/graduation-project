@@ -13,6 +13,8 @@ export const notices: Notice[] = [
     publishedAt: "2026-09-14T10:24+09:00",
     read: false,
     taskId: 1,
+    type: "mention",
+    displayTime: "今日10:02",
   },
   {
     id: 2,
@@ -25,6 +27,8 @@ export const notices: Notice[] = [
     publishedAt: "2026-09-13T18:30+09:00",
     read: false,
     taskId: null,
+    type: "mention",
+    displayTime: "今日11:02",
   },
   {
     id: 3,

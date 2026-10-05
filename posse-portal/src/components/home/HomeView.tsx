@@ -13,7 +13,9 @@
 import type { ReactNode } from "react";
 import HeroSection from "@/components/home/HeroSection";
 import TodoSection from "@/components/home/TodoSection";
+import MentionSection from "@/components/home/MentionSection";
 import { tasks } from "@/lib/dummy/taskData";
+import { notices } from "@/lib/dummy/noticeData";
 
 // レイアウト確認用の仮枠。後続 Issue で各セクションのコンポーネントに差し替える。
 function PlaceholderSection({ children }: { children: ReactNode }) {
@@ -35,8 +37,8 @@ function HomeView() {
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[22px]">
         {/* やること */}
         <TodoSection tasks={tasks} />
-        {/* 後続 Issue: あなたへのお知らせ */}
-        <PlaceholderSection>あなたへのお知らせ</PlaceholderSection>
+        {/* あなたへのお知らせ */}
+        <MentionSection notices={notices} />
       </div>
 
       {/* 元: .dual-row ( grid 2fr 1fr / gap:22px / align-items:start ) */}
