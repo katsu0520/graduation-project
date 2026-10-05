@@ -16,6 +16,7 @@ import TodoSection from "@/components/home/TodoSection";
 import MentionSection from "@/components/home/MentionSection";
 import UnreadNoticeSection from "@/components/home/UnreadNoticeSection";
 import GroupSection from "@/components/home/GroupSection";
+import RecommendationSection from "@/components/home/RecommendationSection";
 import { tasks } from "@/lib/dummy/taskData";
 import { notices } from "@/lib/dummy/noticeData";
 
@@ -49,8 +50,8 @@ function HomeView() {
         <div className="flex min-w-0 flex-col gap-[22px]">
           {/* 未読のお知らせ */}
           <UnreadNoticeSection />
-          {/* 後続 Issue: 今週のおすすめ */}
-          <PlaceholderSection>今週のおすすめ</PlaceholderSection>
+          {/* 今週のおすすめ */}
+          <RecommendationSection />
         </div>
 
         {/* 右カラム 元: .col-stack */}
