@@ -3,16 +3,18 @@ import { CURRENT_USER_ID } from "@/lib/constants";
 import { getUserGroupIds } from "./groupRepository";
 import type { Task, TodoListItem } from "@/types/task";
 
-export async function getPendingTasks(): Promise<Task[]> {
+export async function getPendingTasks(groupId?: number): Promise<Task[]> {
   const groupIds = await getUserGroupIds();
-  if (groupIds.length === 0) return [];
+  const targetGroupIds =
+    groupId === undefined ? groupIds : groupIds.filter((id) => id === groupId);
+  if (targetGroupIds.length === 0) return [];
 
   const { data, error } = await supabase
     .from("tasks")
     .select(
       "id, notice_id, title, due_at, form_url, is_required, task_submissions(user_id), notices!inner()",
     )
-    .in("notices.group_id", groupIds)
+    .in("notices.group_id", targetGroupIds)
     .eq("task_submissions.user_id", CURRENT_USER_ID)
     .order("due_at", { ascending: true });
 
