@@ -24,6 +24,10 @@ export type NoticeListItem = {
   publishedAt: string;
 };
 
+export type NoticeListItemWithAuthor = NoticeListItem & {
+  authorName: string;
+};
+
 export type NoticeDetail = {
   id: number;
   groupName: string;
