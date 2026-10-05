@@ -14,6 +14,7 @@ import type { ReactNode } from "react";
 import HeroSection from "@/components/home/HeroSection";
 import TodoSection from "@/components/home/TodoSection";
 import MentionSection from "@/components/home/MentionSection";
+import UnreadNoticeSection from "@/components/home/UnreadNoticeSection";
 import { tasks } from "@/lib/dummy/taskData";
 import { notices } from "@/lib/dummy/noticeData";
 
@@ -45,8 +46,8 @@ function HomeView() {
       <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-[22px]">
         {/* 左カラム 元: .col-stack ( flex-col / gap:22px / min-w:0 ) */}
         <div className="flex min-w-0 flex-col gap-[22px]">
-          {/* 後続 Issue: 未読のお知らせ */}
-          <PlaceholderSection>未読のお知らせ</PlaceholderSection>
+          {/* 未読のお知らせ */}
+          <UnreadNoticeSection />
           {/* 後続 Issue: 今週のおすすめ */}
           <PlaceholderSection>今週のおすすめ</PlaceholderSection>
         </div>
