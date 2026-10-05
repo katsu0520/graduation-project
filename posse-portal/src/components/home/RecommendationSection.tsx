@@ -7,18 +7,20 @@
 //   カードのクリック遷移/詳細モーダルは未実装のため、リンク/ハンドラは後続 Issue で接続。
 
 import Link from "next/link";
+import CardImage from "@/components/home/CardImage";
 
 // 「すべて見る」リンク先。お知らせ一覧ページは未作成のため既存ルーティング同様プレースホルダ。
 const NOTICE_LIST_HREF = "#";
 
-// 画像が無い場合のフォールバック色（groupData の GROUP_ICON_DEFAULT_COLOR と同値）。
-const FALLBACK_COLOR = "#BFE7FA";
-
-// 直書きするおすすめ（タグ / タイトル / 本文抜粋 / 画像フォールバック色）。
+// 直書きするおすすめ（タグ / タイトル / 本文抜粋 / 画像 / 画像フォールバック色）。
+// image を設定すると写真が表示される。未設定 or 読み込み失敗時は color（既定: 水色）。
 type RecoCard = {
   tag: string;
   title: string;
   desc: string;
+  // 写真の URL（例: "/recommend/xxx.png"）。未設定なら color フォールバック。
+  image?: string;
+  // 写真が無い/失敗時の背景色（グループカラー想定。未設定は既定の水色）。
   color?: string;
 };
 const recoCards: RecoCard[] = [
@@ -125,15 +127,13 @@ function RecommendationSection() {
               href={NOTICE_LIST_HREF}
               className="group border-border hover:border-brand flex flex-col overflow-hidden rounded-[12px] border bg-white text-left transition hover:shadow-md"
             >
-              {/* 上部画像領域（画像が無いため color フォールバック）＋ 左上タグ */}
-              <div
-                className="relative h-[84px] w-full"
-                style={{ background: card.color ?? FALLBACK_COLOR }}
-              >
+              {/* 上部画像領域: image があれば写真、無ければ color（既定水色）フォールバック。
+                  左上タグは画像/フォールバックどちらの上にも重ねる。 */}
+              <CardImage image={card.image} color={card.color} alt={card.title}>
                 <span className="text-brand absolute top-[8px] left-[8px] inline-flex max-w-[calc(100%-16px)] items-center overflow-hidden rounded-[6px] bg-white/90 px-[8px] py-[2px] text-[11px] font-bold text-ellipsis whitespace-nowrap">
                   #{card.tag}
                 </span>
-              </div>
+              </CardImage>
 
               {/* 本文: タイトル（2行省略）＋ 本文抜粋 ＋ 右下矢印 */}
               <div className="flex min-w-0 flex-1 flex-col gap-[6px] p-[12px]">
