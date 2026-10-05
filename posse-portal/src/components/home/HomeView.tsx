@@ -15,6 +15,7 @@ import HeroSection from "@/components/home/HeroSection";
 import TodoSection from "@/components/home/TodoSection";
 import MentionSection from "@/components/home/MentionSection";
 import UnreadNoticeSection from "@/components/home/UnreadNoticeSection";
+import GroupSection from "@/components/home/GroupSection";
 import { tasks } from "@/lib/dummy/taskData";
 import { notices } from "@/lib/dummy/noticeData";
 
@@ -54,8 +55,8 @@ function HomeView() {
 
         {/* 右カラム 元: .col-stack */}
         <div className="flex min-w-0 flex-col gap-[22px]">
-          {/* 後続 Issue: グループ */}
-          <PlaceholderSection>グループ</PlaceholderSection>
+          {/* グループ */}
+          <GroupSection />
           {/* 後続 Issue: バナー */}
           <PlaceholderSection>バナー</PlaceholderSection>
         </div>
