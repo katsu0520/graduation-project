@@ -11,6 +11,14 @@ export type Task = {
   submitted: boolean;
 };
 
+export type TodoListItem = {
+  id: number;
+  groupName: string;
+  title: string;
+  dueAt: string;
+  submittedAt: string | null;
+};
+
 export type TaskWithNotice = Task & {
   notice: Notice;
 };
