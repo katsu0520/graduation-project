@@ -57,3 +57,21 @@ export async function getGroupWithNotices(
     })),
   };
 }
+
+export async function getPostableGroups(): Promise<GroupListItem[]> {
+  const { data, error } = await supabase
+    .from("user_groups")
+    .select("groups!inner(id, name)")
+    .eq("user_id", CURRENT_USER_ID)
+    .eq("can_post", true)
+    .eq("groups.archived", false);
+
+  if (error) throw error;
+
+  return data.map((userGroup) => userGroup.groups);
+}
+
+export async function canPostToGroup(groupId: number): Promise<boolean> {
+  const postableGroups = await getPostableGroups();
+  return postableGroups.some((group) => group.id === groupId);
+}

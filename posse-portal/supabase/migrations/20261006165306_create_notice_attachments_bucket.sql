@@ -1,0 +1,1 @@
+insert into storage.buckets(id, name, public) values ('notice-attachments', 'notice-attachments', false);
