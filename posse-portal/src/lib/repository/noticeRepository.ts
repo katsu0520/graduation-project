@@ -1,7 +1,11 @@
 import { supabase } from "@/lib/supabase/server";
-import { CURRENT_USER_ID } from "@/lib/constants";
-import { getUserGroupIds } from "@/lib/repository/groupRepository";
+import { CURRENT_USER_ID, NOTICE_ATTACHMENT_BUCKET } from "@/lib/constants";
+import {
+  canPostToGroup,
+  getUserGroupIds,
+} from "@/lib/repository/groupRepository";
 import type {
+  CreateNoticeInput,
   NoticeDetail,
   NoticeListItem,
   NoticeListItemWithAuthor,
@@ -97,4 +101,76 @@ export async function markNoticeAsRead(noticeId: number): Promise<void> {
     );
 
   if (error) throw error;
+}
+
+export async function createNotice(
+  noticeInput: CreateNoticeInput,
+): Promise<void> {
+  if (!(await canPostToGroup(noticeInput.groupId))) {
+    throw new Error("このグループには投稿できません");
+  }
+
+  const { data: notice, error } = await supabase
+    .from("notices")
+    .insert({
+      group_id: noticeInput.groupId,
+      author_id: CURRENT_USER_ID,
+      title: noticeInput.title,
+      body: noticeInput.body,
+    })
+    .select("id")
+    .single();
+
+  if (error) throw error;
+
+  const uploadedPaths: string[] = [];
+
+  try {
+    if (noticeInput.attachments.length > 0) {
+      for (const file of noticeInput.attachments) {
+        const path = `${notice.id}/${crypto.randomUUID()}`;
+        const { error: uploadError } = await supabase.storage
+          .from(NOTICE_ATTACHMENT_BUCKET)
+          .upload(path, file, { contentType: file.type });
+
+        if (uploadError) throw uploadError;
+        uploadedPaths.push(path);
+      }
+
+      const { error: attachmentError } = await supabase
+        .from("notice_attachments")
+        .insert(
+          noticeInput.attachments.map((file, index) => ({
+            notice_id: notice.id,
+            path: uploadedPaths[index],
+            file_name: file.name,
+            mime_type: file.type,
+          })),
+        );
+
+      if (attachmentError) throw attachmentError;
+    }
+
+    if (noticeInput.tasks.length > 0) {
+      const { error: taskError } = await supabase.from("tasks").insert(
+        noticeInput.tasks.map((task) => ({
+          notice_id: notice.id,
+          title: task.title,
+          due_at: task.dueAt,
+          form_url: task.formUrl,
+          is_required: task.isRequired,
+        })),
+      );
+
+      if (taskError) throw taskError;
+    }
+  } catch (error) {
+    if (uploadedPaths.length > 0) {
+      await supabase.storage
+        .from(NOTICE_ATTACHMENT_BUCKET)
+        .remove(uploadedPaths);
+    }
+    await supabase.from("notices").delete().eq("id", notice.id);
+    throw error;
+  }
 }

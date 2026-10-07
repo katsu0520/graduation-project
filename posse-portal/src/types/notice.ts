@@ -36,3 +36,18 @@ export type NoticeDetail = {
   authorName: string;
   publishedAt: string;
 };
+
+export type CreateNoticeInput = {
+  groupId: number;
+  title: string;
+  body: string;
+  attachments: File[];
+  tasks: CreateTaskInput[];
+};
+
+export type CreateTaskInput = {
+  title: string;
+  dueAt: string;
+  formUrl: string | null;
+  isRequired: boolean;
+};
