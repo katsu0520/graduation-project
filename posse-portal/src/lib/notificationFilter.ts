@@ -82,3 +82,24 @@ const TAG_PALETTES = [
 export function noticeTagClass(groupId: number): string {
   return TAG_PALETTES[groupId % TAG_PALETTES.length];
 }
+
+
+// ページネーションの表示要素を生成する（元HTML pageItems）。
+// 総ページが 7 以下なら全ページ番号、超える場合は現在ページ周辺＋先頭/末尾を出し、
+// 間を省略記号 "…" で表す。戻り値は number（ページ番号）または "…"（省略）の配列。
+export function buildPageItems(
+  current: number,
+  totalPages: number,
+): (number | "…")[] {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+  const items: (number | "…")[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(totalPages - 1, current + 1);
+  if (start > 2) items.push("…");
+  for (let i = start; i <= end; i++) items.push(i);
+  if (end < totalPages - 1) items.push("…");
+  items.push(totalPages);
+  return items;
+}

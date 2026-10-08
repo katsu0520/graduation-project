@@ -1,18 +1,17 @@
 "use client";
 
-// お知らせ一覧の結果テーブル（issue3）。元HTML の #results-card 内（結果ヘッダー + 表頭 + 行 + 0件）を再現。
+// お知らせ一覧の結果テーブル（issue3 + issue4）。
+// 元HTML の #results-card 内（結果ヘッダー + 表頭 + 行 + 0件 + ページネーション）を再現。
 //
-// 構成（元HTML）:
-//   results-header : 「すべてのお知らせ / 検索結果」 + 「N 件が該当しました」 + 未読ピル
-//   table-head     : お気に入り / グループ / 題名 / ロール / 発信者 / 受信日時（すべて左揃え）
-//   notice-row ×N  : NoticeTableRow（未読/既読の見た目）
-//   empty-row      : 0件時「条件に一致するお知らせはありません」
+// issue3: 絞り込み・件数・未読ピル・表頭・0件表示
+// issue4: お気に入り切替・ページネーション（1ページ 10件）・行クリックでモーダル
 //
-// 絞り込みは lib/notificationFilter の matchesNoticeFilter を使い、受信日時の降順に並べる。
-// ページネーション・お気に入り操作・行クリックのモーダル連携は issue4 で接続する。
-// 本 issue では「適用条件に対する全該当件数の一覧・件数・0件表示」までを担う。
+// 絞り込みは lib/notificationFilter の matchesNoticeFilter、並びは受信日時の降順。
+// 既読は「元データの read」または「このセッションで開いて既読化した readIds」で判定する
+// （元データ（ダミー）を直接書き換えないため、readIds を外から受け取る）。
 
 import NoticeTableRow from "@/components/notifications/NoticeTableRow";
+import NoticePagination from "@/components/notifications/NoticePagination";
 import { matchesNoticeFilter } from "@/lib/notificationFilter";
 import {
   type NoticeFilterCriteria,
@@ -25,11 +24,20 @@ type NoticeResultsTableProps = {
   notices: Notice[];
   // 適用中の検索条件。
   filter: NoticeFilterCriteria;
-  // お気に入り ID 集合（issue4 で管理。issue3 では空集合でよい）。
-  favoriteIds?: ReadonlySet<number>;
-  onToggleFavorite?: (noticeId: number) => void;
-  onOpen?: (noticeId: number) => void;
+  // お気に入り ID 集合。
+  favoriteIds: ReadonlySet<number>;
+  // このセッションで開いて既読化したお知らせ ID 集合。
+  readIds: ReadonlySet<number>;
+  // 現在ページ（1 始まり）とページ変更ハンドラ。
+  currentPage: number;
+  onPageChange: (page: number) => void;
+  // お気に入り切替・行クリック。
+  onToggleFavorite: (noticeId: number) => void;
+  onOpen: (noticeId: number) => void;
 };
+
+// 1ページあたりの表示件数（元HTML PAGE_SIZE）。
+const PAGE_SIZE = 10;
 
 // 表頭セル（左揃え・muted・13px/700）。元: .table-head p / span.hd。
 function HeadCell({ className, label }: { className: string; label?: string }) {
@@ -40,17 +48,24 @@ function HeadCell({ className, label }: { className: string; label?: string }) {
   );
 }
 
-const EMPTY_FAVORITES: ReadonlySet<number> = new Set<number>();
-
 function NoticeResultsTable({
   notices,
   filter,
-  favoriteIds = EMPTY_FAVORITES,
+  favoriteIds,
+  readIds,
+  currentPage,
+  onPageChange,
   onToggleFavorite,
   onOpen,
 }: NoticeResultsTableProps) {
+  // 既読の実効判定（元データ read か、セッション内で既読化したか）。
+  const isRead = (notice: Notice) => notice.read || readIds.has(notice.id);
+
   // 絞り込み → 受信日時の降順（新しい順）。
+  // 未読のみ絞り込みは実効既読で評価するため、matchesNoticeFilter には
+  // read を実効値へ差し替えたオブジェクトを渡す。
   const results = notices
+    .map((n) => ({ ...n, read: isRead(n) }))
     .filter((n) => matchesNoticeFilter(n, filter, favoriteIds))
     .sort(
       (a, b) =>
@@ -59,8 +74,13 @@ function NoticeResultsTable({
 
   const total = results.length;
   const unreadCount = results.filter((n) => !n.read).length;
-  // 条件が1つでも有効なら「検索結果」、無ければ「すべてのお知らせ」。
   const hasActiveCondition = countActiveConditions(filter) > 0;
+
+  // 現在ページ分だけスライス（ページ範囲外に出た場合は末尾ページへ丸める）。
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * PAGE_SIZE;
+  const pageItems = results.slice(startIndex, startIndex + PAGE_SIZE);
 
   return (
     // 元: .card-section #results-card（白 / 角丸16 / shadow-sky / padding22 / gap16）
@@ -98,7 +118,7 @@ function NoticeResultsTable({
 
         {/* 本文（0件時は empty-row） */}
         {total > 0 ? (
-          results.map((notice) => (
+          pageItems.map((notice) => (
             <NoticeTableRow
               key={notice.id}
               notice={notice}
@@ -113,6 +133,14 @@ function NoticeResultsTable({
           </div>
         )}
       </div>
+
+      {/* ページネーション（元: .pagination-row） */}
+      <NoticePagination
+        currentPage={safePage}
+        totalItems={total}
+        pageSize={PAGE_SIZE}
+        onPageChange={onPageChange}
+      />
     </section>
   );
 }
