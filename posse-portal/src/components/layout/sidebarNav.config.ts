@@ -40,7 +40,7 @@ export const sidebarNav: SidebarNavItem[] = [
     active: true,
     subItems: [
       { label: "やること一覧", href: "#", icon: "check", dot: true },
-      { label: "お知らせ一覧", href: "#", icon: "bell" },
+      { label: "お知らせ一覧", href: "/notifications", icon: "bell" },
     ],
   },
   {
