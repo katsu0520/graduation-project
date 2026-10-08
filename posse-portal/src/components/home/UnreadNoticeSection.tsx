@@ -7,8 +7,15 @@
 // タグは最大15文字想定。見切れないよう固定幅ではなく内容幅（w-fit）で表示し、
 // min-width だけ確保してタイトル開始位置がある程度揃うようにする（省略・クリップはしない）。
 
+"use client";
+
 import Link from "next/link";
 import { SidebarIcon } from "@/components/layout/SidebarIcons";
+
+type UnreadNoticeSectionProps = {
+  // お知らせ行クリック時の処理（詳細モーダル接続用）。クリックされた行のタイトルを渡す。
+  onNoticeClick?: (title: string) => void;
+};
 
 // 「すべて見る」リンク先。お知らせ一覧ページは未作成のため既存ルーティング同様プレースホルダ。
 const NOTICE_LIST_HREF = "#";
@@ -38,7 +45,7 @@ function ChevronRightIcon() {
   );
 }
 
-function UnreadNoticeSection() {
+function UnreadNoticeSection({ onNoticeClick }: UnreadNoticeSectionProps) {
   return (
     <section className="border-border flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border bg-white p-[22px]">
       {/* ヘッダー: 左にアイコン+タイトル+件数バッジ、右に「すべて見る →」 */}
@@ -63,7 +70,11 @@ function UnreadNoticeSection() {
       <div className="flex flex-col">
         {/* 1件目: 10/5 MU */}
         <div className="border-border border-b">
-          <div className="hover:bg-mist flex w-full items-center gap-[10px] rounded-[8px] px-[6px] py-[8px] transition-colors duration-150">
+          <button
+            type="button"
+            onClick={() => onNoticeClick?.("10/5 MU")}
+            className="hover:bg-mist flex w-full items-center gap-[10px] rounded-[8px] px-[6px] py-[8px] text-left transition-colors duration-150"
+          >
             <span className="bg-red size-[8px] shrink-0 rounded-full" />
             <span className={`bg-purple/15 text-purple ${TAG_BASE}`}>
               #MU③2026春
@@ -77,12 +88,16 @@ function UnreadNoticeSection() {
             <span className="text-muted">
               <ChevronRightIcon />
             </span>
-          </div>
+          </button>
         </div>
 
         {/* 2件目: 横もく参加日のフォーム回答して下さい */}
         <div className="border-border border-b">
-          <div className="hover:bg-mist flex w-full items-center gap-[10px] rounded-[8px] px-[6px] py-[8px] transition-colors duration-150">
+          <button
+            type="button"
+            onClick={() => onNoticeClick?.("横もく参加日のフォーム回答して下さい")}
+            className="hover:bg-mist flex w-full items-center gap-[10px] rounded-[8px] px-[6px] py-[8px] text-left transition-colors duration-150"
+          >
             <span className="bg-red size-[8px] shrink-0 rounded-full" />
             <span className={`bg-sky text-brand ${TAG_BASE}`}>
               #横もく2026春
@@ -96,12 +111,16 @@ function UnreadNoticeSection() {
             <span className="text-muted">
               <ChevronRightIcon />
             </span>
-          </div>
+          </button>
         </div>
 
         {/* 3件目: 夏デラ集金のお知らせ */}
         <div className="border-border border-b">
-          <div className="hover:bg-mist flex w-full items-center gap-[10px] rounded-[8px] px-[6px] py-[8px] transition-colors duration-150">
+          <button
+            type="button"
+            onClick={() => onNoticeClick?.("夏デラ集金のお知らせ")}
+            className="hover:bg-mist flex w-full items-center gap-[10px] rounded-[8px] px-[6px] py-[8px] text-left transition-colors duration-150"
+          >
             <span className="bg-red size-[8px] shrink-0 rounded-full" />
             <span className={`bg-green/15 text-green ${TAG_BASE}`}>
               #夏のDX③2026
@@ -115,12 +134,16 @@ function UnreadNoticeSection() {
             <span className="text-muted">
               <ChevronRightIcon />
             </span>
-          </div>
+          </button>
         </div>
 
         {/* 4件目: JOB交流会（最後の行は下線なし） */}
         <div>
-          <div className="hover:bg-mist flex w-full items-center gap-[10px] rounded-[8px] px-[6px] py-[8px] transition-colors duration-150">
+          <button
+            type="button"
+            onClick={() => onNoticeClick?.("JOB交流会")}
+            className="hover:bg-mist flex w-full items-center gap-[10px] rounded-[8px] px-[6px] py-[8px] text-left transition-colors duration-150"
+          >
             <span className="bg-red size-[8px] shrink-0 rounded-full" />
             <span className={`bg-amber/15 text-amber ${TAG_BASE}`}>
               #JOB交流会2026春
@@ -134,7 +157,7 @@ function UnreadNoticeSection() {
             <span className="text-muted">
               <ChevronRightIcon />
             </span>
-          </div>
+          </button>
         </div>
       </div>
     </section>
