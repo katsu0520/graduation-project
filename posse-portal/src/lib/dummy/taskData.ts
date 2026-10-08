@@ -1,50 +1,52 @@
 // lib/dummy/taskData.ts
+//
+// Supabase の seed（14_tasks.sql / 15_task_submissions.sql）をそのまま写したダミーデータ。
+// バックエンド接続前の暫定で、接続時は taskRepository をリポジトリ実装に差し替える。
+//
+// 現在ログイン中のユーザー: 鈴木 悠真（...004）。
+// 表示対象は、鈴木が所属するグループのお知らせ（noticeData 参照）に紐づくタスクのみ。
+//   → 14_tasks.sql のうち notice_id が 1 / 4 / 5 / 16 のもの（task 1, 2, 3, 7）。
+// submitted は 15_task_submissions.sql の現在ユーザー提出有無から導出する。
+//   → ...004 の提出レコードは無いため、すべて false。
+// ※ tasks テーブルに添付の概念は無いため attachments は設定しない。
+//
 import type { Task } from "@/types/task";
 
 export const tasks: Task[] = [
   {
     id: 1,
     noticeId: 1,
-    title: "夏ハッカソン　参加費振り込み",
-    dueAt: "2026-09-16T23:59+09:00",
-    formUrl: null,
+    title: "POSSEフェスの出欠を回答する",
+    dueAt: "2026-09-18T23:59:00+09:00",
+    formUrl: "https://example.com/forms/posse-fes",
     isRequired: true,
     submitted: false,
   },
   {
     id: 2,
     noticeId: 4,
-    title: "夏デラ集金の支払い",
-    dueAt: "2026-09-20T23:59+09:00",
-    formUrl: null,
-    isRequired: true,
+    title: "今週の横もくを入力する",
+    dueAt: "2026-09-17T18:00:00+09:00",
+    formUrl: "https://example.com/forms/yokomoku",
+    isRequired: false,
     submitted: false,
   },
   {
     id: 3,
     noticeId: 5,
-    title: "JOB交流会　参加登録",
-    dueAt: "2026-09-25T12:00+09:00",
-    formUrl: "https://forms.gle/job-example",
-    isRequired: true,
-    submitted: false,
-  },
-  {
-    id: 4,
-    noticeId: 9,
-    title: "9/7MUライトニングトーク　スライド作成",
-    dueAt: "2026-09-18T23:59+09:00",
+    title: "MU①の事前課題を確認する",
+    dueAt: "2026-10-01T12:00:00+09:00",
     formUrl: null,
     isRequired: false,
     submitted: false,
   },
   {
-    id: 5,
-    noticeId: 8,
-    title: "POSSEフェス 出欠フォーム回答",
-    dueAt: "2026-07-19T23:59+09:00",
-    formUrl: "https://forms.gle/possefes-example",
+    id: 7,
+    noticeId: 16,
+    title: "夏ハッカソン運営MTGの出欠を回答する",
+    dueAt: "2026-09-05T23:59:00+09:00",
+    formUrl: "https://example.com/forms/hackathon-mtg",
     isRequired: true,
-    submitted: true,
+    submitted: false,
   },
 ];
