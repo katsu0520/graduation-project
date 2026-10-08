@@ -12,6 +12,28 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* ===== 新デザイン用カラートークン（デザインの値をそのまま使用） ===== */
+@theme {
+  --color-brand: #1683d8;
+  --color-ocean: #0878be;
+  --color-brand-dark: #0878be;
+  --color-brand-deep: #173b63;
+  --color-sky: #e3f3fd;
+  --color-page: #f5fafe;
+  --color-mist: #eaf5fb;
+  --color-card: #ffffff;
+  --color-border: #e3edf4;
+  --color-text: #17324d;
+  --color-body-text: #334155;
+  --color-muted: #718096;
+  --color-disabled: #aab7c4;
+  --color-red: #f05b68;
+  --color-amber: #e7a92b;
+  --color-purple: #8064d8;
+  --color-green: #36a878;
+  --color-sky-blue: #bfe7fa;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
