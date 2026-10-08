@@ -67,8 +67,11 @@ function HomeView() {
       <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-[22px]">
         {/* 左カラム 元: .col-stack ( flex-col / gap:22px / min-w:0 ) */}
         <div className="flex min-w-0 flex-col gap-[22px]">
-          {/* 未読のお知らせ（クリックで中身モーダルを開く接続は別 Issue で対応） */}
-          <UnreadNoticeSection />
+          {/* 未読のお知らせ */}
+          <UnreadNoticeSection
+            notices={notices}
+            onNoticeClick={handleNoticeClickById}
+          />
           {/* 今週のおすすめ */}
           <RecommendationSection />
         </div>

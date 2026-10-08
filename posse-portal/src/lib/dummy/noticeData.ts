@@ -28,7 +28,7 @@ export const notices: Notice[] = [
   {
     id: 1,
     groupId: 1,
-    groupName: "POSSE全体へのお知らせ",
+    groupName: "POSSEフェス",
     title: "POSSEフェス開催のお知らせ",
     body: "今年もPOSSEフェスを開催します！\n各自スケジュールを確認のうえ、期限までに出欠回答をお願いします。\n当日の詳細は追って共有します。",
     authorName: "山本 湊",
@@ -48,7 +48,7 @@ export const notices: Notice[] = [
   {
     id: 2,
     groupId: 1,
-    groupName: "POSSE全体へのお知らせ",
+    groupName: "POSSE全体",
     title: "今月の全体スケジュールについて",
     body: "今月の全体スケジュールを共有します。\n各種イベントの日程を確認しておいてください。",
     authorName: "田中 蓮",
@@ -61,7 +61,7 @@ export const notices: Notice[] = [
   {
     id: 3,
     groupId: 2,
-    groupName: "熱中タームへのお知らせ",
+    groupName: "熱中全体",
     title: "熱中ターム 今週のお知らせ",
     body: "熱中ターム今週の連絡です。\n今週の予定と提出物を確認してください。",
     authorName: "鈴木 悠真",
