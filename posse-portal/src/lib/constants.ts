@@ -9,3 +9,5 @@ export const NOTICE_ATTACHMENT_MIME_TYPES = [
   "image/png",
   "image/jpeg",
 ];
+
+export const GROUP_CREATER_ROLE_NAMES = ["サーバントリーダー", "本部"];

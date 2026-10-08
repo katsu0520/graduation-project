@@ -1,4 +1,4 @@
-import type { NoticeListItem } from "@/types/notice";
+import type { CreateNoticeInput, NoticeListItem } from "@/types/notice";
 
 export type GroupListItem = {
   id: number;
@@ -7,4 +7,16 @@ export type GroupListItem = {
 
 export type GroupWithNotices = GroupListItem & {
   notices: Pick<NoticeListItem, "id" | "title" | "publishedAt">[];
+};
+
+export type GroupMemberInput = {
+  userId: string;
+  canPost: boolean;
+};
+
+export type CreateGroupInput = {
+  name: string;
+  description: string;
+  members: GroupMemberInput[];
+  notice: Omit<CreateNoticeInput, "groupId"> | null;
 };
