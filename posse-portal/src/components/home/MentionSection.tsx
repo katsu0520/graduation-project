@@ -1,13 +1,11 @@
+"use client";
+
 // ホーム画面「あなたへのお知らせ」セクション。
 // カード構造（ヘッダー / 左:件数ブロック / 右:一覧）は「やること」(TodoSection) と揃える。
 //
-// 表示ルール:
-//   - type === "mention" かつ未読(!read)のお知らせのみ対象
-//   - 件数はその未読メンション件数
-//   - 並びはデータ配列の順のまま（追加の sort はしない）
-//   - 0件時は「新しいメンションはありません」
-//
-// データは親から notices を受け取り、後で API 差し替えしやすくする（表示専用）。
+// 表示対象: 親から渡される notices のうち「個人宛メンション（type === "mention"）」かつ「未読（!read）」。
+//           グループ投稿は「未読のお知らせ」側に出すため、ここには含めない。
+// 各行クリックで noticeId を onNoticeClick で親へ渡し、詳細モーダルを開く。
 
 import Link from "next/link";
 import { SidebarIcon } from "@/components/layout/SidebarIcons";
@@ -16,7 +14,7 @@ import type { Notice } from "@/types/notice";
 
 type MentionSectionProps = {
   notices: Notice[];
-  // メンションクリック時の処理（後続 Issue の詳細モーダル接続用）。
+  // メンションクリック時の処理（詳細モーダル接続用）。
   onNoticeClick?: (noticeId: number) => void;
 };
 

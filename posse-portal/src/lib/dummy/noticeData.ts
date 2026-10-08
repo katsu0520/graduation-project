@@ -14,8 +14,10 @@
 //   taskId      : 14_tasks.sql（notice_id → task.id）
 //   displayTime : 10_notices.sql の created_at（MM/DD。表示専用）
 //
-// メンション（誰宛てか）の DB は未整備のため暫定で、基本は現在ユーザー自身を宛先にする。
-//   type: "mention" / mentionedUserIds: [現在ユーザー]
+// お知らせ種別（type / mentionedUserIds）について:
+//   グループに紐づく投稿は個人宛メンションではないため type を付けない（＝「未読のお知らせ」側）。
+//   自分個人宛メンションに相当するものだけ type: "mention" + mentionedUserIds を設定する
+//   （＝「あなたへのお知らせ」側）。メンション機能の DB は未整備のため暫定。
 //
 import type { Notice } from "@/types/notice";
 
@@ -34,6 +36,7 @@ export const notices: Notice[] = [
     publishedAt: "2026-09-10T10:00:00+09:00",
     read: true,
     taskId: 1,
+    // 個人宛メンション（出欠回答の依頼）
     type: "mention",
     mentionedUserIds: [CURRENT_USER_ID],
     displayTime: "09/10",
@@ -53,8 +56,6 @@ export const notices: Notice[] = [
     publishedAt: "2026-09-12T09:00:00+09:00",
     read: false,
     taskId: null,
-    type: "mention",
-    mentionedUserIds: [CURRENT_USER_ID],
     displayTime: "09/12",
   },
   {
@@ -68,8 +69,6 @@ export const notices: Notice[] = [
     publishedAt: "2026-09-13T08:30:00+09:00",
     read: false,
     taskId: null,
-    type: "mention",
-    mentionedUserIds: [CURRENT_USER_ID],
     displayTime: "09/13",
   },
   {
@@ -83,8 +82,6 @@ export const notices: Notice[] = [
     publishedAt: "2026-09-14T08:00:00+09:00",
     read: false,
     taskId: 2,
-    type: "mention",
-    mentionedUserIds: [CURRENT_USER_ID],
     displayTime: "09/14",
   },
   {
@@ -98,6 +95,7 @@ export const notices: Notice[] = [
     publishedAt: "2026-09-13T12:00:00+09:00",
     read: false,
     taskId: 3,
+    // 個人宛メンション（事前課題の確認依頼）
     type: "mention",
     mentionedUserIds: [CURRENT_USER_ID],
     displayTime: "09/13",
@@ -114,8 +112,6 @@ export const notices: Notice[] = [
     publishedAt: "2026-09-11T15:00:00+09:00",
     read: false,
     taskId: null,
-    type: "mention",
-    mentionedUserIds: [CURRENT_USER_ID],
     displayTime: "09/11",
   },
   {
@@ -129,8 +125,6 @@ export const notices: Notice[] = [
     publishedAt: "2026-09-13T20:00:00+09:00",
     read: true,
     taskId: 7,
-    type: "mention",
-    mentionedUserIds: [CURRENT_USER_ID],
     displayTime: "09/13",
   },
   {
@@ -144,8 +138,6 @@ export const notices: Notice[] = [
     publishedAt: "2026-09-14T20:00:00+09:00",
     read: false,
     taskId: null,
-    type: "mention",
-    mentionedUserIds: [CURRENT_USER_ID],
     displayTime: "09/14",
     attachments: [{ name: "夏ハッカソン2026_バナー.jpg", url: "#" }],
   },

@@ -3,8 +3,8 @@
 // ホーム画面の全体レイアウト。
 // 元HTML（POSSE PORT ホーム）の scroll-area / equal-row / dual-row / col-stack 構成を再現する。
 //
-// 今 Issue では、やること／あなたへのお知らせ／未読のお知らせの各行クリックで
-// 詳細モーダル（中身は次 Issue）を開き、✕／閉じるで閉じるところまでを担う。
+// やること／あなたへのお知らせ／未読のお知らせの各行クリックで詳細モーダルを開く。
+// お知らせモーダルは中身込みで表示し、タスクモーダルの中身は Issue 4 で実装予定。
 // 開閉状態は useState で管理し、DOM の直接操作（getElementById / style.display）は使わない。
 //
 // 構成:
@@ -27,21 +27,20 @@ import NoticeDetailModal from "@/components/home/NoticeDetailModal";
 import TaskDetailModal from "@/components/home/TaskDetailModal";
 import { tasks } from "@/lib/dummy/taskData";
 import { notices } from "@/lib/dummy/noticeData";
+import type { NoticeWithTask } from "@/types/notice";
 
 function HomeView() {
-  // 開いているお知らせ／タスクのタイトル。null のときはモーダルを閉じる。
-  const [openNoticeTitle, setOpenNoticeTitle] = useState<string | null>(null);
+  // 開いているお知らせ（紐づくタスク込み）。null のときはモーダルを閉じる。
+  const [openNotice, setOpenNotice] = useState<NoticeWithTask | null>(null);
+  // 開いているタスクのタイトル（タスクモーダルの中身は Issue 4 で実装）。
   const [openTaskTitle, setOpenTaskTitle] = useState<string | null>(null);
 
-  // お知らせ行クリック: id から該当お知らせのタイトルを引いてモーダルを開く。
+  // お知らせ行クリック: id から該当お知らせを探し、紐づくタスクを合成して開く。
   const handleNoticeClickById = (noticeId: number) => {
     const notice = notices.find((n) => n.id === noticeId);
-    if (notice) setOpenNoticeTitle(notice.title);
-  };
-
-  // 未読のお知らせ（直書き）はタイトル文字列が直接渡ってくる。
-  const handleNoticeClickByTitle = (title: string) => {
-    setOpenNoticeTitle(title);
+    if (!notice) return;
+    const task = tasks.find((t) => t.id === notice.taskId) ?? null;
+    setOpenNotice({ ...notice, task });
   };
 
   // タスク行クリック: id から該当タスクのタイトルを引いてモーダルを開く。
@@ -68,8 +67,8 @@ function HomeView() {
       <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-[22px]">
         {/* 左カラム 元: .col-stack ( flex-col / gap:22px / min-w:0 ) */}
         <div className="flex min-w-0 flex-col gap-[22px]">
-          {/* 未読のお知らせ */}
-          <UnreadNoticeSection onNoticeClick={handleNoticeClickByTitle} />
+          {/* 未読のお知らせ（クリックで中身モーダルを開く接続は別 Issue で対応） */}
+          <UnreadNoticeSection />
           {/* 今週のおすすめ */}
           <RecommendationSection />
         </div>
@@ -83,11 +82,11 @@ function HomeView() {
         </div>
       </div>
 
-      {/* お知らせ詳細モーダル（中身は次 Issue。今は開閉のみ） */}
+      {/* お知らせ詳細モーダル（紐づくタスク込みで中身を表示） */}
       <NoticeDetailModal
-        isOpen={openNoticeTitle !== null}
-        title={openNoticeTitle ?? ""}
-        onClose={() => setOpenNoticeTitle(null)}
+        notice={openNotice}
+        isOpen={openNotice !== null}
+        onClose={() => setOpenNotice(null)}
       />
 
       {/* タスク詳細モーダル（中身は次 Issue。今は開閉のみ） */}
