@@ -12,7 +12,7 @@ export async function getPendingTasks(groupId?: number): Promise<Task[]> {
   const { data, error } = await supabase
     .from("tasks")
     .select(
-      "id, notice_id, title, due_at, form_url, is_required, task_submissions(user_id), notices!inner()",
+      "id, notice_id, title, body, due_at, form_url, is_required, task_submissions(user_id), notices!inner()",
     )
     .in("notices.group_id", targetGroupIds)
     .eq("task_submissions.user_id", CURRENT_USER_ID)
@@ -26,7 +26,7 @@ export async function getPendingTasks(groupId?: number): Promise<Task[]> {
       id: task.id,
       noticeId: task.notice_id,
       title: task.title,
-      body: "", // TODO: tasks に body カラム追加後に task.body に差し替え
+      body: task.body ?? "",
       dueAt: task.due_at,
       formUrl: task.form_url,
       isRequired: task.is_required,

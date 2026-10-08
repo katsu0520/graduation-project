@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase/server";
 import { CURRENT_USER_ID, NOTICE_ATTACHMENT_BUCKET } from "@/lib/constants";
 import {
-  canPostToGroup,
+  canUserPostToGroup,
   getUserGroupIds,
 } from "@/lib/repository/groupRepository";
 import type {
@@ -106,7 +106,7 @@ export async function markNoticeAsRead(noticeId: number): Promise<void> {
 export async function createNotice(
   noticeInput: CreateNoticeInput,
 ): Promise<void> {
-  if (!(await canPostToGroup(noticeInput.groupId))) {
+  if (!(await canUserPostToGroup(noticeInput.groupId))) {
     throw new Error("このグループには投稿できません");
   }
 
@@ -156,6 +156,7 @@ export async function createNotice(
         noticeInput.tasks.map((task) => ({
           notice_id: notice.id,
           title: task.title,
+          body: task.body,
           due_at: task.dueAt,
           form_url: task.formUrl,
           is_required: task.isRequired,

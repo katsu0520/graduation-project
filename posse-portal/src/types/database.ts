@@ -98,6 +98,7 @@ export type Database = {
           archived: boolean;
           created_at: string;
           created_by: string | null;
+          description: string;
           folder_id: number | null;
           id: number;
           name: string;
@@ -107,6 +108,7 @@ export type Database = {
           archived?: boolean;
           created_at?: string;
           created_by?: string | null;
+          description: string;
           folder_id?: number | null;
           id?: number;
           name: string;
@@ -116,6 +118,7 @@ export type Database = {
           archived?: boolean;
           created_at?: string;
           created_by?: string | null;
+          description?: string;
           folder_id?: number | null;
           id?: number;
           name?: string;
@@ -403,6 +406,7 @@ export type Database = {
       };
       tasks: {
         Row: {
+          body: string | null;
           due_at: string;
           form_url: string | null;
           id: number;
@@ -411,6 +415,7 @@ export type Database = {
           title: string;
         };
         Insert: {
+          body?: string | null;
           due_at: string;
           form_url?: string | null;
           id?: number;
@@ -419,6 +424,7 @@ export type Database = {
           title: string;
         };
         Update: {
+          body?: string | null;
           due_at?: string;
           form_url?: string | null;
           id?: number;

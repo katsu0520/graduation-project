@@ -47,6 +47,7 @@ export type CreateNoticeInput = {
 
 export type CreateTaskInput = {
   title: string;
+  body: string | null;
   dueAt: string;
   formUrl: string | null;
   isRequired: boolean;
