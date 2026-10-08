@@ -1,5 +1,6 @@
 --
 -- 1 本部から
+-- ├─ 13 就活
 -- ├─ 3 ターム別
 -- │  ├─ 8 熱中 ─ 12 MU
 -- │  └─ 9 結束
@@ -23,6 +24,7 @@ insert into public.folders (id, name, parent_id, class_room_id) values
     (9,  '結束',           3,    null),
     (10, '2025',          4,    null),
     (11, '2026',          4,    null),
-    (12, 'MU',            8,    null);
+    (12, 'MU',            8,    null),
+    (13, '就活',           1,    null);
 
 select setval(pg_get_serial_sequence('public.folders', 'id'), (select max(id) from public.folders));
