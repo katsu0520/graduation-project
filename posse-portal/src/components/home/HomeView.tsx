@@ -18,10 +18,12 @@ import GroupSection from "@/components/home/GroupSection";
 import NoticeSection from "@/components/home/NoticeSection";
 import type { Task } from "@/types/task";
 import type { NoticeListItem } from "@/types/notice";
+import type { GroupListItem } from "@/types/group";
 
 type HomeViewProps = {
   tasks: Task[];
   notices: NoticeListItem[];
+  groups: GroupListItem[];
 };
 
 // レイアウト確認用の仮枠。後続 Issue で各セクションのコンポーネントに差し替える。
@@ -33,7 +35,7 @@ function PlaceholderSection({ children }: { children: ReactNode }) {
   );
 }
 
-function HomeView({ tasks, notices }: HomeViewProps) {
+function HomeView({ tasks, notices, groups }: HomeViewProps) {
   return (
     // 元: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px / min-w:0 / overflow-x:hidden )
     <div className="flex min-w-0 flex-col gap-[22px] overflow-x-hidden px-[32px] pt-[22px] pb-[40px]">
@@ -62,7 +64,7 @@ function HomeView({ tasks, notices }: HomeViewProps) {
         {/* 右カラム 元: .col-stack */}
         <div className="flex min-w-0 flex-col gap-[22px]">
           {/* グループ */}
-          <GroupSection />
+          <GroupSection groups={groups} />
           {/* 後続 Issue: バナー */}
           <PlaceholderSection>バナー</PlaceholderSection>
         </div>
