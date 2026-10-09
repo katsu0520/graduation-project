@@ -1,38 +1,141 @@
-// 現在ユーザーが所属する（＝サイドバーで見える）グループを取得する。
-// 現状はダミーデータ（src/lib/dummy/groupData.ts）を参照。
-// バックエンド接続時は、ここを Supabase クエリ（user_groups × groups）に差し替える。
+import { supabase } from "@/lib/supabase/server";
+import { CURRENT_USER_ID, GROUP_CREATER_ROLE_NAMES } from "@/lib/constants";
+import type {
+  GroupListItem,
+  GroupWithNotices,
+  CreateGroupInput,
+} from "@/types/group";
+import { isAllUsersActive } from "@/lib/repository/profileRepository";
+import { createNotice } from "@/lib/repository/noticeRepository";
 
-import {
-  currentUserId,
-  groups,
-  userGroups,
-  groupColorMap,
-  GROUP_ICON_DEFAULT_COLOR,
-} from "@/lib/dummy/groupData";
-import type { SidebarGroup } from "@/types/group";
+export async function getUserGroupIds(): Promise<number[]> {
+  const { data, error } = await supabase
+    .from("user_groups")
+    .select("group_id")
+    .eq("user_id", CURRENT_USER_ID);
 
-export async function getMyGroups(): Promise<SidebarGroup[]> {
-  // サイドバーに表示しないグループ ID。
-  // 「POSSE全体へのお知らせ」(1) /「熱中タームへのお知らせ」(2) は非表示。
-  // （シードのお知らせが参照しているためグループ自体は削除せず、表示だけ除外する）
-  const hiddenGroupIds = [1, 2];
+  if (error) throw error;
 
-  // 現在ユーザーの所属（user_groups）に対応する group を解決する。
-  const myGroupIds = userGroups
-    .filter((ug) => ug.userId === currentUserId)
-    .map((ug) => ug.groupId);
+  return data.map((userGroup) => userGroup.group_id);
+}
 
-  return groups
-    .filter(
-      (g) =>
-        myGroupIds.includes(g.id) &&
-        !g.archived &&
-        !hiddenGroupIds.includes(g.id),
-    )
-    .map((g) => ({
-      id: g.id,
-      name: g.name,
-      // 色マップに無ければデフォルト色。
-      color: groupColorMap[g.id] ?? GROUP_ICON_DEFAULT_COLOR,
-    }));
+export async function getGroups(): Promise<GroupListItem[]> {
+  const groupIds = await getUserGroupIds();
+  if (groupIds.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from("groups")
+    .select("id, name")
+    .in("id", groupIds)
+    .eq("archived", false)
+    .order("id", { ascending: true });
+
+  if (error) throw error;
+
+  return data;
+}
+
+export async function getGroupWithNotices(
+  groupId: number,
+): Promise<GroupWithNotices | null> {
+  const groupIds = await getUserGroupIds();
+  if (!groupIds.includes(groupId)) return null;
+
+  const { data, error } = await supabase
+    .from("groups")
+    .select("id, name, notices(id, title, created_at)")
+    .eq("id", groupId)
+    .eq("archived", false)
+    .eq("notices.show_in_group", true)
+    .order("created_at", { referencedTable: "notices", ascending: false })
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) return null;
+
+  return {
+    id: data.id,
+    name: data.name,
+    notices: data.notices.map((notice) => ({
+      id: notice.id,
+      title: notice.title,
+      publishedAt: notice.created_at,
+    })),
+  };
+}
+
+export async function getPostableGroups(): Promise<GroupListItem[]> {
+  const { data, error } = await supabase
+    .from("user_groups")
+    .select("groups!inner(id, name)")
+    .eq("user_id", CURRENT_USER_ID)
+    .eq("can_post", true)
+    .eq("groups.archived", false);
+
+  if (error) throw error;
+
+  return data.map((userGroup) => userGroup.groups);
+}
+
+export async function canUserPostToGroup(groupId: number): Promise<boolean> {
+  const postableGroups = await getPostableGroups();
+  return postableGroups.some((group) => group.id === groupId);
+}
+
+export async function canUserCreateGroup(): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("user_roles")
+    .select("roles!inner(name)")
+    .eq("user_id", CURRENT_USER_ID)
+    .in("roles.name", GROUP_CREATER_ROLE_NAMES);
+
+  if (error) throw error;
+
+  return data.length > 0;
+}
+
+export async function createGroup(groupInput: CreateGroupInput): Promise<void> {
+  if (!(await canUserCreateGroup())) {
+    throw new Error("グループを作成する権限がありません");
+  }
+
+  const members = [
+    { userId: CURRENT_USER_ID, canPost: true },
+    ...groupInput.members.filter((member) => member.userId !== CURRENT_USER_ID),
+  ];
+
+  if (!(await isAllUsersActive(members.map((member) => member.userId)))) {
+    throw new Error("選択できないメンバーが含まれています");
+  }
+
+  const { data: group, error } = await supabase
+    .from("groups")
+    .insert({
+      name: groupInput.name,
+      description: groupInput.description,
+      created_by: CURRENT_USER_ID,
+    })
+    .select("id")
+    .single();
+
+  if (error) throw error;
+
+  try {
+    const { error: memberError } = await supabase.from("user_groups").insert(
+      members.map((member) => ({
+        user_id: member.userId,
+        group_id: group.id,
+        can_post: member.canPost,
+      })),
+    );
+
+    if (memberError) throw memberError;
+
+    if (groupInput.notice) {
+      await createNotice({ ...groupInput.notice, groupId: group.id });
+    }
+  } catch (error) {
+    await supabase.from("groups").delete().eq("id", group.id);
+    throw error;
+  }
 }

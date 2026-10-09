@@ -1,28 +1,22 @@
-// グループ関連の型。Supabase の groups / user_groups テーブル（supabase/migrations）に対応。
-// バックエンド接続前はダミーデータ（src/lib/dummy/groupData.ts）で代用する。
+import type { CreateNoticeInput, NoticeListItem } from "@/types/notice";
 
-// public.groups テーブル
-export type Group = {
+export type GroupListItem = {
   id: number;
   name: string;
-  archived: boolean;
-  folderId: number | null;
 };
 
-// public.user_groups テーブル（ユーザーとグループの所属関係）
-export type UserGroup = {
+export type GroupWithNotices = GroupListItem & {
+  notices: Pick<NoticeListItem, "id" | "title" | "publishedAt">[];
+};
+
+export type GroupMemberInput = {
   userId: string;
-  groupId: number;
-  // そのグループに投稿できる権限
   canPost: boolean;
 };
 
-// サイドバーのグループ一覧に表示する最小限の形
-export type SidebarGroup = {
-  id: number;
+export type CreateGroupInput = {
   name: string;
-  // 丸アイコンの色。groups テーブルに色カラムが無いため、
-  // 後から色マップ（src/lib/dummy/groupData.ts の groupColorMap）で割り当てる。
-  // 未指定の場合は UI 側でデフォルト色を使う。
-  color?: string;
+  description: string;
+  members: GroupMemberInput[];
+  notice: Omit<CreateNoticeInput, "groupId"> | null;
 };
