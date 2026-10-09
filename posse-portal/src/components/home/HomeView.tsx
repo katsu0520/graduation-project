@@ -50,6 +50,7 @@ function HomeView({ tasks, notices, groups }: HomeViewProps) {
           {/* 未読のお知らせ */}
           <UnreadNoticeSection notices={notices} />
           {/* 今週のおすすめ */}
+          {/* TODO: 選定ロジック・画像の仕様確定後に修正*/}
           <RecommendationSection />
         </div>
 
@@ -58,6 +59,7 @@ function HomeView({ tasks, notices, groups }: HomeViewProps) {
           {/* グループ */}
           <GroupSection groups={groups} />
           {/* バナー */}
+          {/* TODO: 画像・遷移先の仕様確定後に修正*/}
           <HomeBanner />
         </div>
       </div>
