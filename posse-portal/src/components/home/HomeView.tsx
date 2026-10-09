@@ -44,6 +44,7 @@ function HomeView({ tasks, notices }: HomeViewProps) {
         {/* やること */}
         <TodoSection tasks={tasks} />
         {/* お知らせ */}
+        {/* TODO:DM機能の実装後、上段はDM（あなたへのお知らせ）に差し替え、このセクションは下段「未読のお知らせ」へ移動 */}
         <NoticeSection notices={notices} />
       </div>
 
@@ -52,7 +53,7 @@ function HomeView({ tasks, notices }: HomeViewProps) {
         {/* 左カラム 元: .col-stack ( flex-col / gap:22px / min-w:0 ) */}
         <div className="flex min-w-0 flex-col gap-[22px]">
           {/* 未読のお知らせ */}
-          <UnreadNoticeSection />
+          <UnreadNoticeSection notices={notices} />
           {/* 後続 Issue: 今週のおすすめ */}
           <PlaceholderSection>今週のおすすめ</PlaceholderSection>
         </div>
