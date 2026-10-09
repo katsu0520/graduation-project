@@ -4,10 +4,10 @@ import { getUnreadNotices } from "@/lib/repository/noticeRepository";
 import { getGroups } from "@/lib/repository/groupRepository";
 
 export default async function Home() {
-  const [tasks, notices, groups ] = await Promise.all([
+  const [tasks, notices, groups] = await Promise.all([
     getPendingTasks(),
     getUnreadNotices(),
-    getGroups()
+    getGroups(),
   ]);
 
   return <HomeView tasks={tasks} notices={notices} groups={groups} />;

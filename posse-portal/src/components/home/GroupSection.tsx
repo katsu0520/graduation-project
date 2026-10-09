@@ -47,11 +47,17 @@ function GroupSection({ groups }: GroupSectionProps) {
           - grid-cols-3 固定なので件数が少なくても多くても崩れず、行が自動で増える。
           - auto-rows-fr + タイル h-full で、名前が改行して高さが変わっても行内のタイル高さが揃う。 */}
       {groups.length === 0 ? (
-        <p className="text-muted text-[13px]">参加しているグループはありません</p>
+        <p className="text-muted text-[13px]">
+          参加しているグループはありません
+        </p>
       ) : (
         <div className="grid auto-rows-fr grid-cols-3 gap-[12px]">
           {groups.map((group) => (
-            <Link key={group.id} href={GROUP_DETAIL_HREF} className={TILE_CLASS}>
+            <Link
+              key={group.id}
+              href={GROUP_DETAIL_HREF}
+              className={TILE_CLASS}
+            >
               {/* アイコン（画像が無いため color プレースホルダ。約25px 相当の丸） */}
               <span
                 className="size-[25px] shrink-0 rounded-full"
