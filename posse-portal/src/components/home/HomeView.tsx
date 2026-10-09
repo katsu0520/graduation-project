@@ -5,22 +5,29 @@
 // 構成:
 //   scroll-area
 //     ├─ Hero
-//     ├─ equal-row ( やること | あなたへのお知らせ )
+//     ├─ equal-row ( やること | お知らせ )
 //     └─ dual-row
 //          ├─ 左カラム col-stack ( 未読のお知らせ / 今週のおすすめ )
 //          └─ 右カラム col-stack ( グループ / バナー )
 
 import HeroSection from "@/components/home/HeroSection";
 import TodoSection from "@/components/home/TodoSection";
-import MentionSection from "@/components/home/MentionSection";
 import UnreadNoticeSection from "@/components/home/UnreadNoticeSection";
 import GroupSection from "@/components/home/GroupSection";
 import RecommendationSection from "@/components/home/RecommendationSection";
 import HomeBanner from "@/components/home/HomeBanner";
-import { tasks } from "@/lib/dummy/taskData";
-import { notices } from "@/lib/dummy/noticeData";
+import NoticeSection from "@/components/home/NoticeSection";
+import type { Task } from "@/types/task";
+import type { NoticeListItem } from "@/types/notice";
+import type { GroupListItem } from "@/types/group";
 
-function HomeView() {
+type HomeViewProps = {
+  tasks: Task[];
+  notices: NoticeListItem[];
+  groups: GroupListItem[];
+};
+
+function HomeView({ tasks, notices, groups }: HomeViewProps) {
   return (
     // 元: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px / min-w:0 / overflow-x:hidden )
     <div className="flex min-w-0 flex-col gap-[22px] overflow-x-hidden px-[32px] pt-[22px] pb-[40px]">
@@ -31,8 +38,9 @@ function HomeView() {
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[22px]">
         {/* やること */}
         <TodoSection tasks={tasks} />
-        {/* あなたへのお知らせ */}
-        <MentionSection notices={notices} />
+        {/* お知らせ */}
+        {/* TODO:DM機能の実装後、上段はDM（あなたへのお知らせ）に差し替え、このセクションは下段「未読のお知らせ」へ移動 */}
+        <NoticeSection notices={notices} />
       </div>
 
       {/* 元: .dual-row ( grid 2fr 1fr / gap:22px / align-items:start ) */}
@@ -40,7 +48,7 @@ function HomeView() {
         {/* 左カラム 元: .col-stack ( flex-col / gap:22px / min-w:0 ) */}
         <div className="flex min-w-0 flex-col gap-[22px]">
           {/* 未読のお知らせ */}
-          <UnreadNoticeSection />
+          <UnreadNoticeSection notices={notices} />
           {/* 今週のおすすめ */}
           <RecommendationSection />
         </div>
@@ -48,7 +56,7 @@ function HomeView() {
         {/* 右カラム 元: .col-stack */}
         <div className="flex min-w-0 flex-col gap-[22px]">
           {/* グループ */}
-          <GroupSection />
+          <GroupSection groups={groups} />
           {/* バナー */}
           <HomeBanner />
         </div>
