@@ -1,18 +1,16 @@
 // 新デザインのヘッダー。元デザインの .header / .search-box / .header-right / .user-info を
 // px・色まで再現。表示ユーザーは現在ユーザー（getCurrentUser、現状ダミー）。
 
-import { getCurrentUser } from "@/lib/repository/userRepository";
-import type { BadgeRole } from "@/types/user";
+import { getHeaderProfile } from "@/lib/repository/profileRepository";
 
-// 元デザインの ROLE_LABEL / badge-* に対応（バッジを出すロールのみ）。
-const BADGE_LABEL: Record<BadgeRole, string> = {
-  sabari: "サバリ",
-  honbu: "本部",
+const ROLE_BADGES: Record<string, { label: string; color: string }> = {
+  サーバントリーダー: { label: "サバリ", color: "bg-purple" },
+  本部: { label: "本部", color: "bg-ocean" },
 };
-// badge-sabari: purple / badge-honbu: ocean
-const BADGE_COLOR: Record<BadgeRole, string> = {
-  sabari: "bg-purple",
-  honbu: "bg-ocean",
+
+const TERM_LABELS: Record<"necchu" | "kessoku", string> = {
+  necchu: "熱中ターム",
+  kessoku: "結束ターム",
 };
 
 // 虫眼鏡（lucide search）
@@ -38,7 +36,10 @@ function SearchIcon() {
 }
 
 async function Header() {
-  const user = await getCurrentUser();
+  const profile = await getHeaderProfile();
+  const badgeroleNames = profile.roleNames.filter(
+    (roleName) => ROLE_BADGES[roleName],
+  );
 
   // 元デザインの区切り「・」（.user-info-sep: color border, 13px）
   const Sep = () => (
@@ -61,21 +62,21 @@ async function Header() {
         {/* .user-info: gap:7px, color text, nowrap */}
         <div className="text-text flex items-center gap-[7px] whitespace-nowrap">
           {/* ロールバッジ（.user-role-badge: 2px 8px, radius:6px, 800/11px, #fff） */}
-          {user.badgeRoles.map((role) => (
+          {profile.roleNames.map((roleName) => (
             <span
-              key={role}
-              className={`inline-flex items-center rounded-[6px] px-[8px] py-[2px] text-[11px] font-extrabold text-white ${BADGE_COLOR[role]}`}
+              key={roleName}
+              className={`inline-flex items-center rounded-[6px] px-[8px] py-[2px] text-[11px] font-extrabold text-white ${ROLE_BADGES[roleName].color}`}
             >
-              {BADGE_LABEL[role]}
+              {ROLE_BADGES[roleName].label}
             </span>
           ))}
-          {user.badgeRoles.length > 0 && <Sep />}
+          {badgeroleNames.length > 0 && <Sep />}
 
           {/* ターム（任意表示）。設定時のみ出す。 */}
-          {user.term && (
+          {profile.term && (
             <>
               <span className="text-muted text-[13.5px] font-semibold">
-                {user.term}
+                {TERM_LABELS[profile.term]}
               </span>
               <Sep />
             </>
@@ -83,16 +84,18 @@ async function Header() {
 
           {/* クラス（例: POSSE①） */}
           <span className="text-muted text-[13.5px] font-semibold">
-            {user.className}
+            {profile.className}
           </span>
           <Sep />
           {/* 期（例: 6.0期生） */}
           <span className="text-muted text-[13.5px] font-semibold">
-            {user.periodLabel}
+            {profile.periodLabel}
           </span>
           <Sep />
           {/* .user-name: 700, 15px, text */}
-          <span className="text-text text-[15px] font-bold">{user.name}</span>
+          <span className="text-text text-[15px] font-bold">
+            {profile.name}
+          </span>
         </div>
       </div>
     </header>

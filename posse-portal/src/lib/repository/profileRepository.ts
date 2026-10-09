@@ -1,5 +1,27 @@
 import { supabase } from "@/lib/supabase/server";
 import type { MemberCandidate } from "@/types/profile";
+import { CURRENT_USER_ID } from "@/lib/constants";
+import type { HeaderProfile } from "@/types/profile";
+
+export async function getHeaderProfile(): Promise<HeaderProfile> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select(
+      "name, period_id, periods(term), class_rooms(name), user_roles(roles(name))",
+    )
+    .eq("id", CURRENT_USER_ID)
+    .single();
+
+  if (error) throw error;
+
+  return {
+    name: data.name,
+    roleNames: data.user_roles.map((userRole) => userRole.roles.name),
+    term: data.periods.term,
+    className: data.class_rooms.name,
+    periodLabel: `${data.period_id.toFixed(1)}期生`,
+  };
+}
 
 export async function getMemberCandidates(): Promise<MemberCandidate[]> {
   const { data, error } = await supabase
