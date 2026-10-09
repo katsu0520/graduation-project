@@ -5,7 +5,7 @@
 // 構成:
 //   scroll-area
 //     ├─ Hero
-//     ├─ equal-row ( やること | あなたへのお知らせ )
+//     ├─ equal-row ( やること | お知らせ )
 //     └─ dual-row
 //          ├─ 左カラム col-stack ( 未読のお知らせ / 今週のおすすめ )
 //          └─ 右カラム col-stack ( グループ / バナー )
@@ -13,12 +13,13 @@
 import type { ReactNode } from "react";
 import HeroSection from "@/components/home/HeroSection";
 import TodoSection from "@/components/home/TodoSection";
-import MentionSection from "@/components/home/MentionSection";
-import { notices } from "@/lib/dummy/noticeData";
+import NoticeSection from "@/components/home/NoticeSection";
 import type { Task } from "@/types/task";
+import type { NoticeListItem } from "@/types/notice";
 
 type HomeViewProps = {
   tasks: Task[];
+  notices: NoticeListItem[];
 };
 
 // レイアウト確認用の仮枠。後続 Issue で各セクションのコンポーネントに差し替える。
@@ -30,7 +31,7 @@ function PlaceholderSection({ children }: { children: ReactNode }) {
   );
 }
 
-function HomeView({ tasks }: HomeViewProps) {
+function HomeView({ tasks, notices }: HomeViewProps) {
   return (
     // 元: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px / min-w:0 / overflow-x:hidden )
     <div className="flex min-w-0 flex-col gap-[22px] overflow-x-hidden px-[32px] pt-[22px] pb-[40px]">
@@ -41,8 +42,8 @@ function HomeView({ tasks }: HomeViewProps) {
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[22px]">
         {/* やること */}
         <TodoSection tasks={tasks} />
-        {/* あなたへのお知らせ */}
-        <MentionSection notices={notices} />
+        {/* お知らせ */}
+        <NoticeSection notices={notices} />
       </div>
 
       {/* 元: .dual-row ( grid 2fr 1fr / gap:22px / align-items:start ) */}
