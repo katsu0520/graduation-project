@@ -4,11 +4,15 @@
 // タグは最大15文字想定。見切れないよう固定幅ではなく内容幅（w-fit）で表示し、
 // min-width だけ確保してタイトル開始位置がある程度揃うようにする（省略・クリップはしない）。
 
+"use client";
+
 import Link from "next/link";
 import { formatRelativeDateTime } from "@/lib/formatDate";
 import type { NoticeListItem } from "@/types/notice";
 
 type UnreadNoticeSectionProps = {
+  // お知らせ行クリック時の処理（詳細モーダル接続用）。クリックされた行のタイトルを渡す。
+  onNoticeClick?: (noticeId: number) => void;
   notices: NoticeListItem[];
 };
 
@@ -40,7 +44,10 @@ function ChevronRightIcon() {
   );
 }
 
-function UnreadNoticeSection({ notices }: UnreadNoticeSectionProps) {
+function UnreadNoticeSection({
+  notices,
+  onNoticeClick,
+}: UnreadNoticeSectionProps) {
   return (
     <section className="border-border flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border bg-white p-[22px]">
       {/* ヘッダー: タイトル+件数バッジ、右に「すべて見る →」 */}
@@ -67,7 +74,11 @@ function UnreadNoticeSection({ notices }: UnreadNoticeSectionProps) {
         <ul className="divide-border flex flex-col divide-y">
           {notices.map((notice) => (
             <li key={notice.id}>
-              <div className="hover:bg-mist flex w-full items-center gap-[10px] rounded-[8px] px-[6px] py-[8px] transition-colors duration-150">
+              <button
+                type="button"
+                onClick={() => onNoticeClick?.(notice.id)}
+                className="hover:bg-mist flex w-full items-center gap-[10px] rounded-[8px] px-[6px] py-[8px] text-left transition-colors duration-150"
+              >
                 <span className="bg-red size-[8px] shrink-0 rounded-full" />
                 <span className={`bg-purple/15 text-purple ${TAG_BASE}`}>
                   #{notice.groupName}
@@ -81,7 +92,7 @@ function UnreadNoticeSection({ notices }: UnreadNoticeSectionProps) {
                 <span className="text-muted">
                   <ChevronRightIcon />
                 </span>
-              </div>
+              </button>
             </li>
           ))}
         </ul>
