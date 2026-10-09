@@ -1,20 +1,19 @@
 // ホーム画面「未読のお知らせ」セクション。
-// カード構造（ヘッダー: アイコン+タイトル+件数バッジ / 右:すべて見る、本文: 未読一覧）を再現。
-//
-// ※ 現状は .ts のダミーデータではなく、未読お知らせを div に直書きしている。
-//   バックエンド接続時に、この直書き部分を notices データ由来の一覧へ差し替える想定。
-//
+// カード構造（ヘッダー: タイトル+件数バッジ / 右:すべて見る、本文: 未読一覧）を再現。
+// 親から未読のお知らせを受け取る（getUnreadNotices）。
 // タグは最大15文字想定。見切れないよう固定幅ではなく内容幅（w-fit）で表示し、
 // min-width だけ確保してタイトル開始位置がある程度揃うようにする（省略・クリップはしない）。
 
 "use client";
 
 import Link from "next/link";
-import { SidebarIcon } from "@/components/layout/SidebarIcons";
+import { formatRelativeDateTime } from "@/lib/formatDate";
+import type { NoticeListItem } from "@/types/notice";
 
 type UnreadNoticeSectionProps = {
   // お知らせ行クリック時の処理（詳細モーダル接続用）。クリックされた行のタイトルを渡す。
-  onNoticeClick?: (title: string) => void;
+  onNoticeClick?: (noticeId: number) => void;
+  notices: NoticeListItem[];
 };
 
 // 「すべて見る」リンク先。お知らせ一覧ページは未作成のため既存ルーティング同様プレースホルダ。
@@ -45,17 +44,19 @@ function ChevronRightIcon() {
   );
 }
 
-function UnreadNoticeSection({ onNoticeClick }: UnreadNoticeSectionProps) {
+function UnreadNoticeSection({
+  notices,
+  onNoticeClick,
+}: UnreadNoticeSectionProps) {
   return (
     <section className="border-border flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border bg-white p-[22px]">
-      {/* ヘッダー: 左にアイコン+タイトル+件数バッジ、右に「すべて見る →」 */}
+      {/* ヘッダー: タイトル+件数バッジ、右に「すべて見る →」 */}
       <div className="flex items-center justify-between">
         <div className="text-text flex items-center gap-[8px]">
-          <SidebarIcon name="bell" className="text-brand size-[20px]" />
           <h2 className="text-[16px] font-bold">未読のお知らせ</h2>
           {/* 未読件数バッジ（水色系。既存トークン bg-sky / text-brand を使用） */}
           <span className="bg-sky text-brand inline-flex items-center rounded-[10px] px-[8px] py-[2px] text-[12px] font-bold">
-            4件
+            {notices.length}件
           </span>
         </div>
         <Link
@@ -66,100 +67,36 @@ function UnreadNoticeSection({ onNoticeClick }: UnreadNoticeSectionProps) {
         </Link>
       </div>
 
-      {/* 本文: 未読一覧（div に直書き。新しいものが上） */}
-      <div className="flex flex-col">
-        {/* 1件目: 10/5 MU */}
-        <div className="border-border border-b">
-          <button
-            type="button"
-            onClick={() => onNoticeClick?.("10/5 MU")}
-            className="hover:bg-mist flex w-full items-center gap-[10px] rounded-[8px] px-[6px] py-[8px] text-left transition-colors duration-150"
-          >
-            <span className="bg-red size-[8px] shrink-0 rounded-full" />
-            <span className={`bg-purple/15 text-purple ${TAG_BASE}`}>
-              #MU③2026春
-            </span>
-            <span className="text-text min-w-0 flex-1 overflow-hidden text-[14px] font-medium text-ellipsis whitespace-nowrap">
-              10/5 MU
-            </span>
-            <span className="text-muted shrink-0 text-[12px] whitespace-nowrap">
-              今日10:24
-            </span>
-            <span className="text-muted">
-              <ChevronRightIcon />
-            </span>
-          </button>
-        </div>
-
-        {/* 2件目: 横もく参加日のフォーム回答して下さい */}
-        <div className="border-border border-b">
-          <button
-            type="button"
-            onClick={() => onNoticeClick?.("横もく参加日のフォーム回答して下さい")}
-            className="hover:bg-mist flex w-full items-center gap-[10px] rounded-[8px] px-[6px] py-[8px] text-left transition-colors duration-150"
-          >
-            <span className="bg-red size-[8px] shrink-0 rounded-full" />
-            <span className={`bg-sky text-brand ${TAG_BASE}`}>
-              #横もく2026春
-            </span>
-            <span className="text-text min-w-0 flex-1 overflow-hidden text-[14px] font-medium text-ellipsis whitespace-nowrap">
-              横もく参加日のフォーム回答して下さい
-            </span>
-            <span className="text-muted shrink-0 text-[12px] whitespace-nowrap">
-              昨日
-            </span>
-            <span className="text-muted">
-              <ChevronRightIcon />
-            </span>
-          </button>
-        </div>
-
-        {/* 3件目: 夏デラ集金のお知らせ */}
-        <div className="border-border border-b">
-          <button
-            type="button"
-            onClick={() => onNoticeClick?.("夏デラ集金のお知らせ")}
-            className="hover:bg-mist flex w-full items-center gap-[10px] rounded-[8px] px-[6px] py-[8px] text-left transition-colors duration-150"
-          >
-            <span className="bg-red size-[8px] shrink-0 rounded-full" />
-            <span className={`bg-green/15 text-green ${TAG_BASE}`}>
-              #夏のDX③2026
-            </span>
-            <span className="text-text min-w-0 flex-1 overflow-hidden text-[14px] font-medium text-ellipsis whitespace-nowrap">
-              夏デラ集金のお知らせ
-            </span>
-            <span className="text-muted shrink-0 text-[12px] whitespace-nowrap">
-              08/28
-            </span>
-            <span className="text-muted">
-              <ChevronRightIcon />
-            </span>
-          </button>
-        </div>
-
-        {/* 4件目: JOB交流会（最後の行は下線なし） */}
-        <div>
-          <button
-            type="button"
-            onClick={() => onNoticeClick?.("JOB交流会")}
-            className="hover:bg-mist flex w-full items-center gap-[10px] rounded-[8px] px-[6px] py-[8px] text-left transition-colors duration-150"
-          >
-            <span className="bg-red size-[8px] shrink-0 rounded-full" />
-            <span className={`bg-amber/15 text-amber ${TAG_BASE}`}>
-              #JOB交流会2026春
-            </span>
-            <span className="text-text min-w-0 flex-1 overflow-hidden text-[14px] font-medium text-ellipsis whitespace-nowrap">
-              JOB交流会
-            </span>
-            <span className="text-muted shrink-0 text-[12px] whitespace-nowrap">
-              08/18
-            </span>
-            <span className="text-muted">
-              <ChevronRightIcon />
-            </span>
-          </button>
-        </div>
-      </div>
+      {/* 本文: 未読一覧 or 空状態 */}
+      {notices.length === 0 ? (
+        <p className="text-muted text-[13px]">未読のお知らせはありません</p>
+      ) : (
+        <ul className="divide-border flex flex-col divide-y">
+          {notices.map((notice) => (
+            <li key={notice.id}>
+              <button
+                type="button"
+                onClick={() => onNoticeClick?.(notice.id)}
+                className="hover:bg-mist flex w-full items-center gap-[10px] rounded-[8px] px-[6px] py-[8px] text-left transition-colors duration-150"
+              >
+                <span className="bg-red size-[8px] shrink-0 rounded-full" />
+                <span className={`bg-purple/15 text-purple ${TAG_BASE}`}>
+                  #{notice.groupName}
+                </span>
+                <span className="text-text min-w-0 flex-1 overflow-hidden text-[14px] font-medium text-ellipsis whitespace-nowrap">
+                  {notice.title}
+                </span>
+                <span className="text-muted shrink-0 text-[12px] whitespace-nowrap">
+                  {formatRelativeDateTime(notice.publishedAt)}
+                </span>
+                <span className="text-muted">
+                  <ChevronRightIcon />
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
