@@ -44,7 +44,10 @@ function ChevronRightIcon() {
   );
 }
 
-function UnreadNoticeSection({ notices, onNoticeClick }: UnreadNoticeSectionProps) {
+function UnreadNoticeSection({
+  notices,
+  onNoticeClick,
+}: UnreadNoticeSectionProps) {
   return (
     <section className="border-border flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border bg-white p-[22px]">
       {/* ヘッダー: タイトル+件数バッジ、右に「すべて見る →」 */}

@@ -34,6 +34,7 @@ type HomeViewProps = {
   notices: NoticeListItem[];
   groups: GroupListItem[];
 };
+
 function HomeView({ tasks, notices, groups }: HomeViewProps) {
   // 開いているお知らせ／タスクのタイトル。null のときはモーダルを閉じる。
   const [openNoticeTitle, setOpenNoticeTitle] = useState<string | null>(null);
@@ -41,13 +42,13 @@ function HomeView({ tasks, notices, groups }: HomeViewProps) {
 
   // お知らせ行クリック: id から該当お知らせのタイトルを引いてモーダルを開く。
   const handleNoticeClickById = (noticeId: number) => {
-    const notice = notices.find((n) => n.id === noticeId);
+    const notice = notices.find((notice) => notice.id === noticeId);
     if (notice) setOpenNoticeTitle(notice.title);
   };
 
   // タスク行クリック: id から該当タスクのタイトルを引いてモーダルを開く。
   const handleTaskClickById = (taskId: number) => {
-    const task = tasks.find((t) => t.id === taskId);
+    const task = tasks.find((task) => task.id === taskId);
     if (task) setOpenTaskTitle(task.title);
   };
 
@@ -71,7 +72,10 @@ function HomeView({ tasks, notices, groups }: HomeViewProps) {
         {/* 左カラム 元: .col-stack ( flex-col / gap:22px / min-w:0 ) */}
         <div className="flex min-w-0 flex-col gap-[22px]">
           {/* 未読のお知らせ */}
-          <UnreadNoticeSection notices={notices} onNoticeClick={handleNoticeClickById}/>
+          <UnreadNoticeSection
+            notices={notices}
+            onNoticeClick={handleNoticeClickById}
+          />
           {/* 今週のおすすめ */}
           {/* TODO: 選定ロジック・画像の仕様確定後に修正*/}
           <RecommendationSection />
