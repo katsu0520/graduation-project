@@ -10,7 +10,6 @@
 // データは親から tasks を受け取り、後で API 差し替えしやすくする（表示専用）。
 
 import Link from "next/link";
-import { SidebarIcon } from "@/components/layout/SidebarIcons";
 import TodoItem from "@/components/home/TodoItem";
 import type { Task } from "@/types/task";
 
@@ -35,7 +34,6 @@ function TodoSection({ tasks, onTaskClick }: TodoSectionProps) {
       {/* ヘッダー: 左にアイコン+タイトル、右に「すべて見る →」 */}
       <div className="flex items-center justify-between">
         <div className="text-text flex items-center gap-[8px]">
-          <SidebarIcon name="check" className="text-brand size-[20px]" />
           <h2 className="text-[16px] font-bold">やること</h2>
         </div>
         <Link
