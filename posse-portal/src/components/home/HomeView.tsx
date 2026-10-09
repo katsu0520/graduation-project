@@ -11,6 +11,7 @@
 //          └─ 右カラム col-stack ( グループ / バナー )
 
 import type { ReactNode } from "react";
+import HeroSection from "@/components/home/HeroSection";
 
 // レイアウト確認用の仮枠。後続 Issue で各セクションのコンポーネントに差し替える。
 function PlaceholderSection({ children }: { children: ReactNode }) {
@@ -25,10 +26,8 @@ function HomeView() {
   return (
     // 元: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px / min-w:0 / overflow-x:hidden )
     <div className="flex min-w-0 flex-col gap-[22px] overflow-x-hidden px-[32px] pt-[22px] pb-[40px]">
-      {/* 後続 Issue: Hero */}
-      <section className="border-border flex min-h-[210px] min-w-0 flex-col overflow-hidden rounded-[16px] border bg-white p-[22px]">
-        Hero
-      </section>
+      {/* Hero */}
+      <HeroSection />
 
       {/* 元: .equal-row ( grid 1fr 1fr / gap:22px ) */}
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[22px]">
