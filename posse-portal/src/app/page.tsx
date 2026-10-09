@@ -1,5 +1,8 @@
 import HomeView from "@/components/home/HomeView";
+import { getPendingTasks } from "@/lib/repository/taskRepository";
 
-export default function Home() {
-  return <HomeView />;
+export default async function Home() {
+  const tasks = await getPendingTasks();
+
+  return <HomeView tasks={tasks} />;
 }
