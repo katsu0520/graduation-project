@@ -13,6 +13,7 @@
 import type { ReactNode } from "react";
 import HeroSection from "@/components/home/HeroSection";
 import TodoSection from "@/components/home/TodoSection";
+import UnreadNoticeSection from "@/components/home/UnreadNoticeSection";
 import NoticeSection from "@/components/home/NoticeSection";
 import type { Task } from "@/types/task";
 import type { NoticeListItem } from "@/types/notice";
@@ -43,6 +44,7 @@ function HomeView({ tasks, notices }: HomeViewProps) {
         {/* やること */}
         <TodoSection tasks={tasks} />
         {/* お知らせ */}
+        {/* TODO:DM機能の実装後、上段はDM（あなたへのお知らせ）に差し替え、このセクションは下段「未読のお知らせ」へ移動 */}
         <NoticeSection notices={notices} />
       </div>
 
@@ -50,8 +52,8 @@ function HomeView({ tasks, notices }: HomeViewProps) {
       <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-[22px]">
         {/* 左カラム 元: .col-stack ( flex-col / gap:22px / min-w:0 ) */}
         <div className="flex min-w-0 flex-col gap-[22px]">
-          {/* 後続 Issue: 未読のお知らせ */}
-          <PlaceholderSection>未読のお知らせ</PlaceholderSection>
+          {/* 未読のお知らせ */}
+          <UnreadNoticeSection notices={notices} />
           {/* 後続 Issue: 今週のおすすめ */}
           <PlaceholderSection>今週のおすすめ</PlaceholderSection>
         </div>
