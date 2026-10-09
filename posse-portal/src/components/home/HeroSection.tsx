@@ -76,9 +76,7 @@ function HeroSection({ imageSrc = "/hero.jpg" }: HeroSectionProps) {
       {/* ブランド表記（● POSSE PORT 横並び）。ロゴマークは共通部品を再利用。 */}
       <div className="flex items-center gap-[8px] text-white">
         <LogoMark size={22} />
-        <span className="text-[15px] font-bold tracking-[1px]">
-          POSSE PORT
-        </span>
+        <span className="text-[15px] font-bold tracking-[1px]">POSSE PORT</span>
       </div>
 
       {/* メインコピー（PC表示で2行） */}
