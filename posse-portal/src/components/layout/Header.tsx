@@ -1,5 +1,4 @@
-// 新デザインのヘッダー。元デザインの .header / .search-box / .header-right / .user-info を
-// px・色まで再現。表示ユーザーは現在ユーザー（getCurrentUser、現状ダミー）。
+// 新デザインのヘッダー。元デザインの .header / .search-box / .header-right / .user-info を再現。
 
 import { getHeaderProfile } from "@/lib/repository/profileRepository";
 
@@ -35,17 +34,20 @@ function SearchIcon() {
   );
 }
 
-async function Header() {
-  const profile = await getHeaderProfile();
-  const badgeroleNames = profile.roleNames.filter(
-    (roleName) => ROLE_BADGES[roleName],
-  );
-
-  // 元デザインの区切り「・」（.user-info-sep: color border, 13px）
-  const Sep = () => (
+// 元デザインの区切り「・」（.user-info-sep: color border, 13px）。
+// コンポーネントではなく要素を返すヘルパにして、render 中のコンポーネント生成を避ける。
+function sep() {
+  return (
     <span className="text-border text-[13px]" aria-hidden="true">
       ・
     </span>
+  );
+}
+
+async function Header() {
+  const profile = await getHeaderProfile();
+  const badgeRoleNames = profile.roleNames.filter(
+    (roleName) => ROLE_BADGES[roleName],
   );
 
   return (
@@ -62,7 +64,7 @@ async function Header() {
         {/* .user-info: gap:7px, color text, nowrap */}
         <div className="text-text flex items-center gap-[7px] whitespace-nowrap">
           {/* ロールバッジ（.user-role-badge: 2px 8px, radius:6px, 800/11px, #fff） */}
-          {profile.roleNames.map((roleName) => (
+          {badgeRoleNames.map((roleName) => (
             <span
               key={roleName}
               className={`inline-flex items-center rounded-[6px] px-[8px] py-[2px] text-[11px] font-extrabold text-white ${ROLE_BADGES[roleName].color}`}
@@ -70,7 +72,7 @@ async function Header() {
               {ROLE_BADGES[roleName].label}
             </span>
           ))}
-          {badgeroleNames.length > 0 && <Sep />}
+          {badgeRoleNames.length > 0 && sep()}
 
           {/* ターム（任意表示）。設定時のみ出す。 */}
           {profile.term && (
@@ -78,7 +80,7 @@ async function Header() {
               <span className="text-muted text-[13.5px] font-semibold">
                 {TERM_LABELS[profile.term]}
               </span>
-              <Sep />
+              {sep()}
             </>
           )}
 
@@ -86,12 +88,12 @@ async function Header() {
           <span className="text-muted text-[13.5px] font-semibold">
             {profile.className}
           </span>
-          <Sep />
+          {sep()}
           {/* 期（例: 6.0期生） */}
           <span className="text-muted text-[13.5px] font-semibold">
             {profile.periodLabel}
           </span>
-          <Sep />
+          {sep()}
           {/* .user-name: 700, 15px, text */}
           <span className="text-text text-[15px] font-bold">
             {profile.name}
