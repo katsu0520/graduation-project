@@ -1,21 +1,3 @@
-import type { Task } from "./task";
-
-export type Notice = {
-  id: number;
-  groupId: number;
-  groupName: string;
-  title: string;
-  body: string;
-  authorName: string;
-  publishedAt: string;
-  read: boolean;
-  taskId: number | null;
-};
-
-export type NoticeWithTask = Notice & {
-  task: Task | null;
-};
-
 export type NoticeListItem = {
   id: number;
   groupId: number;

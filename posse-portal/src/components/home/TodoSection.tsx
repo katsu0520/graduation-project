@@ -46,7 +46,7 @@ function TodoSection({ tasks, onTaskClick }: TodoSectionProps) {
       {/* 本文: 左に件数ブロック、右にタスク一覧 */}
       <div className="flex gap-[16px]">
         {/* 左: 未提出件数（元: width:108px / border-right / padding-right:14px） */}
-        <div className="border-border flex w-[108px] shrink-0 flex-col justify-center border-r pr-[14px]">
+        <div className="border-border flex w-[108px] shrink-0 flex-col justify-start border-r pr-[14px]">
           <span className="text-text text-[28px] leading-none font-extrabold">
             {tasks.length}件
           </span>

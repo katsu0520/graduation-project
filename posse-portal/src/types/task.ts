@@ -1,5 +1,3 @@
-import type { Notice } from "@/types/notice";
-
 export type Task = {
   id: number;
   noticeId: number;
@@ -17,8 +15,4 @@ export type TodoListItem = {
   title: string;
   dueAt: string;
   submittedAt: string | null;
-};
-
-export type TaskWithNotice = Task & {
-  notice: Notice;
 };
