@@ -13,7 +13,11 @@
 import type { ReactNode } from "react";
 import HeroSection from "@/components/home/HeroSection";
 import TodoSection from "@/components/home/TodoSection";
-import { tasks } from "@/lib/dummy/taskData";
+import type { Task } from "@/types/task";
+
+type HomeViewProps = {
+  tasks: Task[];
+};
 
 // レイアウト確認用の仮枠。後続 Issue で各セクションのコンポーネントに差し替える。
 function PlaceholderSection({ children }: { children: ReactNode }) {
@@ -24,7 +28,7 @@ function PlaceholderSection({ children }: { children: ReactNode }) {
   );
 }
 
-function HomeView() {
+function HomeView({ tasks }: HomeViewProps) {
   return (
     // 元: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px / min-w:0 / overflow-x:hidden )
     <div className="flex min-w-0 flex-col gap-[22px] overflow-x-hidden px-[32px] pt-[22px] pb-[40px]">

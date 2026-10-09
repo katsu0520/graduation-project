@@ -2,7 +2,7 @@
 // 元HTML .card（ヘッダー: アイコン + タイトル + すべて見る / 本文: 左に件数・右にタスク一覧）を再現。
 //
 // 表示ルール:
-//   - submitted === false のタスクのみ対象
+//   - 親から未提出タスクを受け取る
 //   - 件数は未提出タスク全体の件数
 //   - 一覧は先頭4件まで
 //   - 0件時は「未提出のタスクはありません」
@@ -26,8 +26,7 @@ const MAX_VISIBLE = 4;
 const TASK_LIST_HREF = "#";
 
 function TodoSection({ tasks, onTaskClick }: TodoSectionProps) {
-  const visibleTasks = tasks.filter((task) => !task.submitted);
-  const listTasks = visibleTasks.slice(0, MAX_VISIBLE);
+  const listTasks = tasks.slice(0, MAX_VISIBLE);
 
   return (
     <section className="border-border flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border bg-white p-[22px]">
@@ -49,7 +48,7 @@ function TodoSection({ tasks, onTaskClick }: TodoSectionProps) {
         {/* 左: 未提出件数（元: width:108px / border-right / padding-right:14px） */}
         <div className="border-border flex w-[108px] shrink-0 flex-col justify-center border-r pr-[14px]">
           <span className="text-text text-[28px] leading-none font-extrabold">
-            {visibleTasks.length}件
+            {tasks.length}件
           </span>
           <span className="text-muted mt-[6px] text-[12px]">未提出タスク</span>
         </div>
