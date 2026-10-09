@@ -10,7 +10,7 @@
 // 構成:
 //   scroll-area
 //     ├─ Hero
-//     ├─ equal-row ( やること | あなたへのお知らせ )
+//     ├─ equal-row ( やること | お知らせ )
 //     └─ dual-row
 //          ├─ 左カラム col-stack ( 未読のお知らせ / 今週のおすすめ )
 //          └─ 右カラム col-stack ( グループ / バナー )
@@ -18,17 +18,23 @@
 import { useState } from "react";
 import HeroSection from "@/components/home/HeroSection";
 import TodoSection from "@/components/home/TodoSection";
-import MentionSection from "@/components/home/MentionSection";
 import UnreadNoticeSection from "@/components/home/UnreadNoticeSection";
 import GroupSection from "@/components/home/GroupSection";
 import RecommendationSection from "@/components/home/RecommendationSection";
 import HomeBanner from "@/components/home/HomeBanner";
 import NoticeDetailModal from "@/components/home/NoticeDetailModal";
 import TaskDetailModal from "@/components/home/TaskDetailModal";
-import { tasks } from "@/lib/dummy/taskData";
-import { notices } from "@/lib/dummy/noticeData";
+import NoticeSection from "@/components/home/NoticeSection";
+import type { Task } from "@/types/task";
+import type { NoticeListItem } from "@/types/notice";
+import type { GroupListItem } from "@/types/group";
 
-function HomeView() {
+type HomeViewProps = {
+  tasks: Task[];
+  notices: NoticeListItem[];
+  groups: GroupListItem[];
+};
+function HomeView({ tasks, notices, groups }: HomeViewProps) {
   // 開いているお知らせ／タスクのタイトル。null のときはモーダルを閉じる。
   const [openNoticeTitle, setOpenNoticeTitle] = useState<string | null>(null);
   const [openTaskTitle, setOpenTaskTitle] = useState<string | null>(null);
@@ -37,11 +43,6 @@ function HomeView() {
   const handleNoticeClickById = (noticeId: number) => {
     const notice = notices.find((n) => n.id === noticeId);
     if (notice) setOpenNoticeTitle(notice.title);
-  };
-
-  // 未読のお知らせ（直書き）はタイトル文字列が直接渡ってくる。
-  const handleNoticeClickByTitle = (title: string) => {
-    setOpenNoticeTitle(title);
   };
 
   // タスク行クリック: id から該当タスクのタイトルを引いてモーダルを開く。
@@ -60,8 +61,9 @@ function HomeView() {
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[22px]">
         {/* やること */}
         <TodoSection tasks={tasks} onTaskClick={handleTaskClickById} />
-        {/* あなたへのお知らせ */}
-        <MentionSection notices={notices} onNoticeClick={handleNoticeClickById} />
+        {/* お知らせ */}
+        {/* TODO:DM機能の実装後、上段はDM（あなたへのお知らせ）に差し替え、このセクションは下段「未読のお知らせ」へ移動 */}
+        <NoticeSection notices={notices} />
       </div>
 
       {/* 元: .dual-row ( grid 2fr 1fr / gap:22px / align-items:start ) */}
@@ -69,16 +71,18 @@ function HomeView() {
         {/* 左カラム 元: .col-stack ( flex-col / gap:22px / min-w:0 ) */}
         <div className="flex min-w-0 flex-col gap-[22px]">
           {/* 未読のお知らせ */}
-          <UnreadNoticeSection onNoticeClick={handleNoticeClickByTitle} />
+          <UnreadNoticeSection notices={notices} onNoticeClick={handleNoticeClickById}/>
           {/* 今週のおすすめ */}
+          {/* TODO: 選定ロジック・画像の仕様確定後に修正*/}
           <RecommendationSection />
         </div>
 
         {/* 右カラム 元: .col-stack */}
         <div className="flex min-w-0 flex-col gap-[22px]">
           {/* グループ */}
-          <GroupSection />
+          <GroupSection groups={groups} />
           {/* バナー */}
+          {/* TODO: 画像・遷移先の仕様確定後に修正*/}
           <HomeBanner />
         </div>
       </div>
