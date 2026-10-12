@@ -3,723 +3,869 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>POSSE Hub - グループ一覧（本部生）</title>
+<title>POSSE PORT - グループ一覧</title>
 <style>
   :root{
-    --primary:#0071BC;
-    --primary-light:#E5F2FA;
-    --primary-dark:#00558D;
-    --bg:#F7F9FA;
-    --card-bg:#FFFFFF;
-    --text:#2B2B2B;
-    --text-sub:#8A8A8A;
-    --border:#E5E8EA;
-    --neutral-folder:#B9C2CA;
-    --neutral-folder-light:#EEF1F3;
-    --color-hbs:#6B7280;
-    --color-mu:#0891B2;
-    --color-yokomoku:#8B5CF6;
+    --brand: #1683D8;
+    --ocean: #0878BE;
+    --brand-dark: #0878BE;
+    --brand-deep: #173B63;
+    --sky: #E3F3FD;
+    --bg: #F5FAFE;
+    --mist: #EAF5FB;
+    --card: #ffffff;
+    --border: #E3EDF4;
+    --text: #17324D;
+    --body-text: #334155;
+    --muted: #718096;
+    --disabled: #AAB7C4;
+    --red: #F05B68;
+    --amber: #E7A92B;
+    --purple: #8064D8;
+    --green: #36A878;
+    --sky-blue: #BFE7FA;
+    --shadow-sky: 0 6px 22px rgba(191,231,250,.9);
+    --radius: 16px;
   }
-  *{box-sizing:border-box;}
-  body{
-    margin:0;
-    font-family:"Hiragino Sans","Noto Sans JP",-apple-system,sans-serif;
-    background:var(--bg);
-    color:var(--text);
-    font-size:16px;
-    line-height:1.7;
-  }
-  .app{ display:flex; min-height:100vh; }
- 
-  /* ===== Sidebar ===== */
-.sidebar a {
-    text-decoration: none;
-    color: inherit;
-  }
-  .sidebar {
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-    width: 260px;
-    background: #fff;
-    border-right: 1px solid #e5e8ea;
+    background: var(--bg);
+    color: var(--text);
     display: flex;
-    flex-direction: column;
-    padding: 24px 16px;
-    flex-shrink: 0;
-    height: 100vh;
-    position: sticky;
-    top: 0;
-    line-height: normal;
+    min-height: 100vh;
   }
-  .sidebar-top { display: flex; flex-direction: column; gap: 32px; }
-  .logo-section { display: flex; align-items: center; gap: 8px; padding-left: 8px; }
-  .logo-icon {
-    width: 28px; height: 28px;
-    background: #0071bc;
-    border-radius: 6px;
-    display: flex; align-items: center; justify-content: center;
-    color: #fff; font-weight: 800; font-size: 20px;
-  }
-  .logo-text { font-weight: 700; font-size: 24px; color: #2b2b2b; }
- 
-  .nav-menu { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-  .menu-item {
-    display: flex; align-items: center; gap: 12px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    width: 100%;
-    color: #2b2b2b;
-    font-weight: 500;
-    font-size: 17px;
-    cursor: pointer;
-    transition: background 0.15s ease;
-  }
-  .menu-item:hover { background: #f0f3f5; }
-  .menu-item.active { background: #e5f2fa; color: #0071bc; font-weight: 600; }
-  .menu-item.active:hover { background: #d9edf9; }
-  .menu-item .icon { width: 22px; height: 22px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-  .menu-icon { width: 22px; height: 22px; object-fit: contain; display: block; flex-shrink: 0;opacity: 0.7; }
-  .menu-item .label { flex: 1; }
-  .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff5c5c; flex-shrink: 0; }
- 
-  .toggle-arrow {
-    font-size: 17px; line-height: 1; color: #8a8a8a; flex-shrink: 0; width: 18px; text-align: center;
-    user-select: none;
-  }
-  .menu-item.active .toggle-arrow { color: #0071bc; }
- 
-  .menu-group { display: flex; flex-direction: column; gap: 4px; width: 100%; }
- 
-  /* ---------- Main ---------- */
-  .main{ flex:1; display:flex; flex-direction:column; min-width:0; }
-  .header {
-   height: 64px;
-   background: #0071bc;
-   border-bottom: 1px solid #e5e8ea;
-   display: flex;
-   align-items: center;
-   justify-content: space-between;
-   padding: 0 32px;
-   flex-shrink: 0;
- }
- .header-left { font-weight: 600; font-size: 20px; color: #fff; }
- .header-right { display: flex; align-items: center; gap: 12px; }
- .header-right .user-name { font-weight: 500; font-size: 17px; color: #fff; }
- .avatar {
-   width: 36px; height: 36px; border-radius: 18px; overflow: hidden;
-   background: #d9d9d9;
- }
- .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
- 
-  .content{ padding:32px; max-width:1080px; width:100%; }
- 
-  /* ---------- Persistent page header ---------- */
-  .main-page-header{ margin-bottom:20px;display: flex;align-items: center;justify-content: space-between;gap: 16px; }
-  .main-page-header h1{ font-size:26px; margin:0 0 6px; }
-  .main-page-header p{ margin:0; color:var(--text-sub); font-size:14px; }
+  a { text-decoration: none; color: inherit; }
+  button { font-family: inherit; }
 
- /*-----------btn-------------*/
- .btn-create-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--primary);
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    padding: 10px 20px;
-    font-weight: 700;
-    font-size: 14.5px;
-    cursor: pointer;
-    white-space: nowrap;
-    flex-shrink: 0;
-}
- .btn-create-group:hover{
-  background: var(--primary-dark);
- }
- 
-  /* ---------- Mode segment control (POSSE生として / 本部生として) ---------- */
-  .mode-segment{
-    display:inline-flex; background:var(--neutral-folder-light); border-radius:10px; padding:4px; gap:4px;
-    margin-bottom:24px;
+  /* ===================== Icon / image slots ===================== */
+  .icon-slot {
+    --s: 22px;
+    width: var(--s); height: var(--s); flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 6px; overflow: hidden;
+    background: var(--tint, var(--mist));
   }
-  .mode-btn{
-    appearance:none; border:none; background:transparent; font-family:inherit; cursor:pointer;
-    padding:9px 18px; border-radius:8px; font-weight:700; font-size:14.5px; color:var(--text-sub);
+  .icon-slot > img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .icon-slot.has-img { background: transparent; }
+  .icon-slot.s-16 { --s: 16px; border-radius: 4px; }
+  .icon-slot.s-18 { --s: 18px; border-radius: 5px; }
+  .icon-slot.s-20 { --s: 20px; }
+  .icon-slot.s-25 { --s: 25px; border-radius: 0; }
+  .icon-slot.round { border-radius: 50%; }
+  .img-slot { position: relative; overflow: hidden; }
+  .img-slot > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .img-slot.has-img .slot-hint { display: none; }
+
+  /* ===================== Sidebar (ホームと共通) ===================== */
+  .sidebar {
+    width: 250px; background: #fff; border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 22px 14px; flex-shrink: 0; height: 100vh; position: sticky; top: 0;
   }
-  .mode-btn.active{ background:#fff; color:var(--primary); box-shadow:0 1px 3px rgba(0,0,0,0.1); }
- 
-  .page-header{ margin-bottom:20px; }
-  .page-header h1{ font-size:22px; margin:0 0 4px; }
-  .page-header p{ margin:0; color:var(--text-sub); font-size:14px; }
- 
-  /* ---------- Tabs ---------- */
-  .tabs{ display:flex; gap:4px; border-bottom:1px solid var(--border); margin-bottom:28px; }
-  .tab-btn{
-    appearance:none; background:none; border:none; padding:12px 18px; font-size:15px; font-weight:600;
-    color:var(--text-sub); cursor:pointer; border-bottom:2px solid transparent; display:flex; align-items:center; gap:6px;
+  .sidebar-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+  .logo-section { display: flex; align-items: center; gap: 8px; padding: 0 6px 22px; }
+  .logo-icon {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: conic-gradient(from 210deg, #8DDBEA, #1683D8 55%, #173B63 100%);
+    flex-shrink: 0; box-shadow: inset 0 0 0 2px rgba(255,255,255,.5);
   }
-  .tab-btn.active{ color:var(--primary); border-bottom-color:var(--primary); }
-  .tab-btn .count{ font-size:12px; background:var(--neutral-folder-light); color:var(--text-sub); padding:1px 7px; border-radius:999px; }
-  .tab-btn.active .count{ background:var(--primary-light); color:var(--primary); }
-  .tab-panel{ display:none; }
-  .tab-panel.active{ display:block; }
-  .mode-panel{ display:none; }
-  .mode-panel.active{ display:block; }
- 
-  /* ---------- Section ---------- */
-  .section-block{ margin-bottom:36px; }
-  .section-label{ display:flex; align-items:baseline; gap:8px; margin-bottom:14px; }
-  .section-label h2{ font-size:15px; font-weight:700; margin:0; }
-  .section-label span{ font-size:12.5px; color:var(--text-sub); }
- 
-  /* ---------- Folder-detail "page" view ---------- */
-  .view{ display:none; }
-  .view.active{ display:block; }
- 
-  .breadcrumb{ margin:0 0 20px; font-size:14px; color:var(--text-sub); }
-  .breadcrumb a{ color:var(--primary); font-weight:600; text-decoration:none; cursor:pointer; }
-  .breadcrumb a:hover{ text-decoration:underline; }
-  .breadcrumb .sep{ margin:0 6px; color:var(--text-sub); }
- 
-  .folder-page-header h1{ font-size:22px; margin:0 0 4px; display:flex; align-items:center; gap:10px; }
-  .folder-page-header h1 .icon-mark{ font-size:20px; }
- 
-  /* ---------- Group / folder grid ---------- */
-  .grid{ display:grid; gap:18px; }
-  .grid.regular{ grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); }
-  .grid.small{ grid-template-columns:repeat(auto-fill, minmax(132px, 1fr)); }
- 
-  .folder-card{
-    background:var(--card-bg); border:1px solid var(--border); border-radius:14px; padding:18px 16px;
-    display:flex; flex-direction:column; gap:10px; text-decoration:none; color:var(--text);
-    position:relative; cursor:pointer; transition:box-shadow .15s ease, transform .15s ease;
+  .logo-text { display:flex; flex-direction:column; line-height:1; }
+  .logo-text .p1 { font-weight: 800; font-size: 17px; color: var(--brand-deep); letter-spacing: .5px; }
+  .logo-text .p2 { font-weight: 600; font-size: 10px; color: var(--brand); letter-spacing: 3px; }
+
+  .nav-menu { display: flex; flex-direction: column; gap: 3px; }
+  .menu-group { display: flex; flex-direction: column; }
+  .menu-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 10px; font-weight: 600; font-size: 15px;
+    color: var(--text); cursor: pointer; transition: background .15s ease;
   }
-  .folder-card:hover{ box-shadow:0 4px 14px rgba(0,0,0,0.06); transform:translateY(-1px); }
-  .grid.small .folder-card{ padding:14px 12px; gap:8px; }
- 
-  .folder-icon{ width:44px;height:34px; border-radius:6px 8px 8px 8px; position:relative; }
-  .folder-icon::before{ content:""; position:absolute; top:-7px; left:0; width:20px; height:8px; border-radius:4px 4px 0 0; background:inherit; }
-  .grid.small .folder-icon{ width:34px;height:26px; }
-  .grid.small .folder-icon::before{ width:15px; height:6px; }
- 
-  .folder-icon.neutral{ background:var(--neutral-folder); }
-  .folder-icon.hbs{ background:var(--color-hbs); }
-  .folder-icon.mu{ background:var(--color-mu); }
-  .folder-icon.yokomoku{ background:var(--color-yokomoku); }
-  .folder-icon.hq{ background:var(--primary); }
- 
-  .folder-name{ font-size:15px; font-weight:700; line-height:1.4; }
-  .grid.small .folder-name{ font-size:13.5px; }
-  .folder-meta{ font-size:12px; color:var(--text-sub); }
-  .folder-count{ font-size:11.5px; color:var(--primary); font-weight:600; }
- 
-  .unread-dot{ position:absolute; top:14px; right:14px; width:8px;height:8px; border-radius:50%; background:#E4573D; }
-  .view-only-badge{
-    font-size:11px; color:var(--text-sub); background:var(--neutral-folder-light);
-    padding:2px 8px; border-radius:999px; align-self:flex-start;
+  .menu-item:hover { background: var(--mist); }
+  .menu-item.active { background: var(--sky); color: var(--brand); }
+  .menu-link { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; color: inherit; }
+  .menu-item .label { flex: 1; white-space: nowrap; }
+  .nav-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
+
+  .toggle-arrow {
+    font-size: inherit; width: 1em; height: 1em; padding: 4px; box-sizing: content-box;
+    flex-shrink: 0; background: none; border: none; border-radius: 6px;
+    color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .toggle-arrow:hover { background: rgba(22,131,216,.10); }
+  .menu-item.active .toggle-arrow { color: var(--brand); }
+  .toggle-arrow svg { width: 100%; height: 100%; fill: currentColor; transition: transform .15s ease; }
+  .toggle-arrow[aria-expanded="true"] svg { transform: rotate(90deg); }
+
+  .submenu { display:flex; flex-direction:column; gap:2px; margin: 2px 0 6px 20px; padding-left: 12px; border-left: 2px solid var(--sky); }
+  .submenu.collapsed { display: none; }
+  .submenu a {
+    display:flex; align-items:center; gap:8px; padding: 6px 8px; border-radius:8px;
+    font-size: 14px; font-weight: 500; color: var(--muted);
+  }
+  .submenu a:hover { background:var(--mist); color: var(--brand); }
+  .submenu a.active { background: var(--sky); color: var(--brand); font-weight: 700; }
+  .submenu a .nav-dot { margin-left: 4px; }
+
+  .sidebar-footer { padding: 10px 8px 4px; }
+  .sidebar-tagline { font-family: 'Brush Script MT','Segoe Script', cursive; color: var(--brand); font-size: 20px; line-height:1.2; opacity:.85; }
+  .sidebar-copyright { margin-top: 14px; font-size: 11px; color: var(--muted); }
+  .sidebar-copyright .brand { font-weight:800; color: var(--brand-deep); letter-spacing:1px; display:block; margin-bottom:2px; }
+
+  /* ===================== Main / Header (ホームと共通) ===================== */
+  .main-container { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .header {
+    height: 66px; background: #fff; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 28px; flex-shrink: 0; gap: 20px;
+  }
+  .search-box {
+    flex: 1; max-width: 420px; display:flex; align-items:center; gap:8px;
+    background: var(--mist); border-radius: 20px; padding: 9px 16px; color: var(--muted); font-size: 14px;
+  }
+  .header-right { display: flex; align-items: center; gap: 18px; flex-shrink:0; }
+  .bell-btn { position:relative; width:38px; height:38px; border-radius:50%; background: var(--mist); border:none; display:flex; align-items:center; justify-content:center; font-size:17px; cursor:pointer; }
+  .bell-btn .nav-dot { position:absolute; top:8px; right:9px; }
+  .user-info { display:flex; align-items:center; gap:7px; color: var(--text); white-space:nowrap; }
+  .user-role-badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:6px; font-weight:800; font-size:11px; color:#fff; flex-shrink:0; }
+  .user-role-badge.badge-sabari { background: var(--purple); }
+  .user-role-badge.badge-honbu { background: var(--ocean); }
+  .user-info-sep { color: var(--border); font-size:13px; }
+  .user-term, .user-phase, .user-class { font-size:13.5px; font-weight:600; color: var(--muted); }
+  .user-name { font-weight:700; font-size:15px; color: var(--text); }
+  .search-box .icon-slot, .bell-btn .icon-slot { --tint: var(--sky); }
+
+  .scroll-area { display: flex; flex-direction: column; gap: 22px; padding: 22px 32px 40px; min-width:0; overflow-x:hidden; }
+
+  /* ===== ページ上部：ヒーロー画像の上にタイトルと説明文を重ねる =====
+     画像は枠線のあるカードにせず、マスクでぼかして背景になじませる。
+     ・左端は透明（タイトルが終わるあたりから徐々に画像が見え始める）
+     ・上下も透明にフェードし、下側は一覧カードの背面までまたがる */
+  .page-hero { position: relative; padding: 30px 4px 46px; z-index: 0; }
+  .page-hero-bg {
+    position: absolute; z-index: -1;
+    top: -22px; bottom: -78px; left: -32px; right: -32px;
+    background: linear-gradient(120deg, #58B8E8 0%, #8DDBEA 40%, #B9C8F2 75%, #F4B7A5 100%);
+    opacity: .9;
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0%, transparent 20%, rgba(0,0,0,.45) 40%, #000 65%),
+      linear-gradient(to bottom, transparent 0%, #000 28%, #000 55%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent 0%, transparent 20%, rgba(0,0,0,.45) 40%, #000 65%),
+      linear-gradient(to bottom, transparent 0%, #000 28%, #000 55%, transparent 100%);
+    mask-composite: intersect;
+    pointer-events: none;
+  }
+  .page-hero-bg.has-img { background: none; }
+  .page-hero-text { position: relative; display: flex; flex-direction: column; gap: 6px; }
+  .page-hero-text h1 { font-size: 26px; font-weight: 800; color: var(--brand-deep); line-height: 1.4; }
+  .page-hero-text p { font-size: 14.5px; color: var(--body-text); }
+
+  /* ===== Card (ホームと共通トーン) ===== */
+  .card-section {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow-sky); padding: 22px; display:flex; flex-direction:column; gap: 16px;
+    min-width: 0; overflow: hidden;
+  }
+  .card-section.over-hero { position: relative; z-index: 1; background: rgba(255,255,255,.9); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+
+  /* ===== タグ（グループ名） ===== */
+  .hashtag { display:inline-flex; align-items:center; justify-content:center; width:96px; padding:2px 6px; border-radius:6px; font-weight:600; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex-shrink:0; }
+  .tag-blue   { background:#EAF6FF; color:#0f5fa8; }
+  .tag-green  { background:#EAF8F1; color:#1f7a56; }
+  .tag-purple { background:#F1EDFF; color:#5f45b8; }
+  .tag-amber  { background:#FFF7E5; color:#8a6500; }
+  .tag-gray   { background:#F1F4F7; color:#5b6b7c; }
+
+  .role-badge { display: inline-flex; padding: 2px 9px; border-radius: 6px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+  .role-badge.role-master { background: #fef3c7; color: #92400e; }
+  .role-badge.role-sabari { background: #e0f2fe; color: #075985; }
+
+
+  /* ===================== グループ一覧 専用 ===================== */
+  .btn-create {
+    display:inline-flex; align-items:center; gap:8px; flex-shrink:0; margin-left:auto;
+    background: var(--brand); color:#fff; font-weight:700; font-size:14px;
+    padding:10px 20px; border-radius:10px; white-space:nowrap;
+    box-shadow: 0 4px 14px rgba(22,131,216,.25); transition: background .15s ease, transform .15s ease;
+  }
+  .btn-create:hover { background: var(--ocean); transform: translateY(-1px); }
+  .btn-create svg { width:16px; height:16px; }
+
+  .group-card-section { gap:18px; }
+  .card-top { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+
+  /* POSSE生として／本部生として */
+  .mode-segment { display:inline-flex; align-self:flex-start; background: var(--mist); border-radius:12px; padding:4px; gap:4px; }
+  .mode-segment.hidden { display:none; }
+  .mode-btn { border:none; background:transparent; cursor:pointer; padding:8px 18px; border-radius:9px; font-weight:700; font-size:14px; color: var(--muted); transition: background .15s, color .15s; }
+  .mode-btn:hover { color: var(--brand); }
+  .mode-btn.active { background:#fff; color: var(--brand); box-shadow: 0 2px 8px rgba(191,231,250,.9); }
+
+  /* タブ（やること一覧と同じ見た目） */
+  .tab-bar { display:flex; gap:4px; border-bottom:1px solid var(--border); width:100%; }
+  .tab-btn { background:none; border:none; cursor:pointer; padding:11px 16px; font-size:15px; font-weight:700; color: var(--muted); border-bottom:2px solid transparent; margin-bottom:-1px; display:flex; align-items:center; gap:8px; }
+  .tab-btn:hover { color: var(--brand); }
+  .tab-btn .count-pill { font-size:12px; font-weight:700; background: var(--mist); color: var(--muted); padding:1px 9px; border-radius:999px; }
+  .tab-btn.active { color: var(--brand); border-bottom-color: var(--brand); }
+  .tab-btn.active .count-pill { background: var(--sky); color: var(--brand); }
+
+  /* パンくず */
+  .breadcrumb { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:14px; color: var(--muted); font-weight:600; min-width:0; }
+  .breadcrumb:empty { display:none; }
+  .breadcrumb a, .breadcrumb button { background:none; border:none; padding:2px 4px; border-radius:6px; cursor:pointer; color: var(--brand); font-weight:700; font-size:14px; }
+  .breadcrumb a:hover, .breadcrumb button:hover { background: var(--sky); }
+  .breadcrumb .sep { color: var(--disabled); }
+  .breadcrumb .current { color: var(--text); font-weight:700; padding:2px 4px; }
+
+  /* 検索条件パネル（お知らせ一覧と同じ作り） */
+  .filter-panel { border:1px solid var(--border); border-radius:12px; padding:14px 18px; background: #FBFDFF; }
+  .filter-panel.hidden { display:none; }
+  .filter-toggle { display:flex; align-items:center; gap:10px; width:100%; background:none; border:none; padding:0; cursor:pointer; text-align:left; color: var(--text); }
+  .filter-toggle .ft-icon { width:20px; height:20px; color: var(--brand); flex-shrink:0; }
+  .filter-toggle .ft-title { font-weight:700; font-size:15.5px; }
+  .filter-active-count { display:none; background: var(--brand); color:#fff; font-size:12px; font-weight:800; border-radius:10px; padding:1px 8px; }
+  .filter-toggle .ft-state { margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color: var(--brand); }
+  .filter-toggle .ft-chevron { width:16px; height:16px; transition: transform .2s ease; }
+  .filter-toggle[aria-expanded="true"] .ft-chevron { transform: rotate(180deg); }
+  .filter-collapse { display:grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
+  .filter-collapse.open { grid-template-rows: 1fr; }
+  .filter-collapse-inner { overflow:hidden; min-height:0; visibility:hidden; transition: visibility .25s; }
+  .filter-collapse.open .filter-collapse-inner { visibility:visible; }
+  .filter-body { display:flex; flex-direction:column; gap:16px; padding-top:18px; }
+  .filter-row { display:flex; gap:24px; align-items:flex-start; }
+  .filter-label { width:104px; flex-shrink:0; font-weight:700; font-size:14px; color: var(--text); padding-top:7px; }
+  .filter-control { flex:1; min-width:0; }
+  .filter-hint { margin-top:6px; font-size:12px; color: var(--muted); }
+  .chip-group { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip-check { position:relative; display:inline-flex; cursor:pointer; }
+  .chip-check input { position:absolute; opacity:0; width:0; height:0; }
+  .chip-check span { display:inline-flex; align-items:center; gap:6px; padding:6px 13px; border-radius:999px; border:1px solid var(--border); background:#fff; font-size:13px; font-weight:600; color: var(--muted); transition: background .12s, border-color .12s, color .12s; }
+  .chip-check span svg { width:14px; height:14px; }
+  .chip-check:hover span { border-color: var(--sky-blue); }
+  .chip-check input:checked + span { background: var(--sky); border-color: var(--brand); color: var(--brand); }
+  .chip-check input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .text-input { height:38px; padding:0 14px; border:1px solid var(--border); border-radius:10px; background:#fff; font-size:14px; color: var(--text); font-family:inherit; width:100%; max-width:720px; }
+  .text-input::placeholder { color: var(--disabled); }
+  .text-input:focus { outline:none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(22,131,216,.12); }
+  .date-range { display:flex; align-items:center; gap:10px; flex-wrap:wrap; color: var(--muted); }
+  .date-range .text-input { width:170px; }
+  .filter-actions { display:flex; justify-content:flex-end; gap:10px; padding-top:16px; border-top:1px solid var(--border); }
+  .btn-clear { background:#fff; border:1px solid var(--border); border-radius:8px; padding:9px 20px; font-weight:700; font-size:14px; color: var(--text); cursor:pointer; }
+  .btn-clear:hover { background: var(--mist); }
+  .btn-search { background: var(--brand); border:none; border-radius:8px; padding:9px 26px; font-weight:700; font-size:14px; color:#fff; cursor:pointer; }
+  .btn-search:hover { background: var(--ocean); }
+
+  /* セクション */
+  .g-section + .g-section { margin-top:26px; }
+  .g-section-head { display:flex; align-items:baseline; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+  .g-section-head h2 { font-size:17px; font-weight:800; color: var(--text); }
+  .g-section-head span { font-size:12.5px; color: var(--muted); }
+  .g-section-head .n { font-weight:700; color: var(--brand); }
+
+  /* カード（今週のおすすめと同じトーン） */
+  .g-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap:16px; }
+  .gcard {
+    position:relative; min-width:0; display:flex; flex-direction:column; text-align:left;
+    border:1px solid var(--border); border-radius:14px; overflow:hidden; background:#fff;
+    font:inherit; color:inherit; cursor:pointer; padding:0;
+    transition: box-shadow .15s ease, transform .15s ease;
+  }
+  .gcard:hover { box-shadow: var(--shadow-sky); transform: translateY(-1px); }
+  .gcard:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+
+  .gthumb { position:relative; height:112px; padding:10px; display:flex; align-items:flex-start; justify-content:space-between; gap:8px; background: var(--tint, var(--mist)); }
+  .gthumb .hashtag { position:relative; z-index:1; width:auto; max-width:calc(100% - 64px); padding:3px 10px; background: rgba(255,255,255,.9); }
+  .gthumb-right { position:relative; z-index:1; display:flex; align-items:center; gap:6px; margin-left:auto; }
+  .view-only { font-size:11px; font-weight:700; color: var(--muted); background: rgba(255,255,255,.9); padding:2px 8px; border-radius:999px; white-space:nowrap; }
+  .unread-dot { width:10px; height:10px; border-radius:50%; background: var(--red); box-shadow: 0 0 0 2px #fff; }
+
+  /* フォルダ（本部生・アーカイブ） */
+  .gcard.folder .gthumb { align-items:center; justify-content:center; background: linear-gradient(135deg, var(--f1, #58B8E8) 0%, var(--f2, #8DDBEA) 100%); }
+  .gcard.folder.sub .gthumb { --f1:#DDEFFA; --f2:#EEF5FD; }
+  .gcard.folder .folder-glyph { width:58px; height:58px; color:#fff; filter: drop-shadow(0 4px 10px rgba(23,59,99,.18)); }
+  .gcard.folder.sub .folder-glyph { color: var(--brand); opacity:.75; filter:none; }
+  .gcard.folder .gthumb-right { position:absolute; top:10px; right:10px; }
+  .folder-count-chip { font-size:11px; font-weight:700; color: var(--brand-deep); background: rgba(255,255,255,.9); padding:2px 9px; border-radius:999px; }
+
+  .gbody { flex:1; padding:12px 14px 4px; display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .gtitle { font-weight:800; font-size:15.5px; line-height:1.35; color: var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .gdesc { font-size:12.5px; color: var(--muted); line-height:1.55; min-height:calc(1.55em * 2); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .gmeta { display:flex; flex-direction:column; gap:3px; margin-top:4px; font-size:12px; font-weight:600; color: var(--muted); }
+  .gmeta span { display:flex; align-items:center; gap:6px; min-width:0; white-space:nowrap; }
+  .gmeta svg { width:14px; height:14px; flex-shrink:0; color: var(--brand); }
+  .gmeta .period-label { color: var(--disabled); font-weight:600; }
+  .gpath { font-size:11.5px; font-weight:700; color: var(--brand); background: var(--sky); border-radius:6px; padding:2px 8px; align-self:flex-start; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .gfoot { display:flex; justify-content:flex-end; padding:0 14px 12px; }
+  .go-mark { width:26px; height:26px; border-radius:50%; background: var(--sky); color: var(--brand); display:flex; align-items:center; justify-content:center; transition: background .15s ease, color .15s ease; }
+  .go-mark svg { width:12px; height:12px; }
+  .gcard:hover .go-mark { background: var(--brand); color:#fff; }
+
+  .empty-state { padding:44px 12px; text-align:center; color: var(--muted); font-size:14px; line-height:1.8; }
+  .empty-state strong { display:block; font-size:15px; color: var(--body-text); margin-bottom:2px; }
+
+  @media (max-width: 760px) {
+    .filter-row { flex-direction:column; gap:6px; }
+    .filter-label { width:auto; padding-top:0; }
   }
 </style>
 </head>
 <body>
-<div class="app">
- 
-  <!-- ===== Sidebar ===== -->
+  <!-- ===== Sidebar（ホームと同一構成） ===== -->
   <aside class="sidebar">
-    <div class="sidebar-top">
+    <div class="sidebar-scroll">
       <div class="logo-section">
-        <div class="logo-icon">P</div>
-        <div class="logo-text">POSSE Hub</div>
+        <div class="logo-icon"></div>
+        <div class="logo-text"><span class="p1">POSSE</span><span class="p2">PORT</span></div>
       </div>
+
       <nav class="nav-menu">
-        <a class="menu-item" href="../index.html">
-          <span class="icon"><img class="menu-icon" src="../icon/home.icon.png" alt=""></span>
-          <span class="label">ホーム</span>
-        </a>
-        <a class="menu-item" href="../Task/index.html">
-          <span class="icon"><img class="menu-icon" src="../icon/task.icon.png" alt=""></span>
-          <span class="label">タスク一覧</span>
-          <span class="dot"></span>
-        </a>
-        <a class="menu-item" href="../Notifications/index.html">
-          <span class="icon"><img class="menu-icon" src="../icon/notification.icon.png" alt=""></span>
-          <span class="label">お知らせ一覧</span>
-        </a>
-        <a class="menu-item active" href="../Group/honbu.html">
-          <span class="icon"><img class="menu-icon" src="../icon/group.icon.png" alt=""></span>
-          <span class="label">グループ</span>
-        </a>
+        <div class="menu-group" id="menu-home">
+          <div class="menu-item">
+            <a class="menu-link" href="../index.html">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              <span class="label">ホーム</span>
+            </a>
+            <button class="toggle-arrow" type="button" aria-label="ホームの子メニューを開閉" aria-expanded="false" aria-controls="submenu-home" onclick="toggleSubmenu('home')"><svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="3,2 14,8 3,14"/></svg></button>
+          </div>
+          <div class="submenu collapsed" id="submenu-home">
+            <a href="../Task/index.html">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
+              <span>やること一覧</span><span class="nav-dot"></span>
+            </a>
+            <a href="../Notifications/index.html">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
+              <span>お知らせ一覧</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="menu-group" id="menu-group">
+          <div class="menu-item active">
+            <a class="menu-link" href="../Group/honbu.html">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+              <span class="label">グループ</span>
+            </a>
+            <button class="toggle-arrow" type="button" aria-label="グループの子メニューを開閉" aria-expanded="true" aria-controls="submenu-group" onclick="toggleSubmenu('group')"><svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="3,2 14,8 3,14"/></svg></button>
+          </div>
+          <div class="submenu" id="submenu-group"></div>
+        </div>
+
         <a class="menu-item" href="../Outbox/index.html">
-          <span class="icon"><img class="menu-icon" src="../icon/outbox.icon.png" alt=""></span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>
           <span class="label">情報発信</span>
         </a>
         <a class="menu-item" href="../User management/index.html">
-          <span class="icon"><img class="menu-icon" src="../icon/user management.png" alt=""></span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-1a2 2 0 00-2-2H9a2 2 0 00-2 2v1"/><path d="M19 10h1a2 2 0 012 2v1"/><path d="M5 10H4a2 2 0 00-2 2v1"/><circle cx="12" cy="11" r="3"/><circle cx="18" cy="4" r="2"/><circle cx="6" cy="4" r="2"/></svg>
           <span class="label">ユーザー管理</span>
         </a>
       </nav>
     </div>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-tagline">Find your<br>next experience.</div>
+      <div class="sidebar-copyright"><span class="brand">POSSE PORT</span>© 2025 POSSE. All rights reserved.</div>
+    </div>
   </aside>
- 
-  <!-- Main -->
-  <div class="main">
+
+  <!-- ===== Main ===== -->
+  <div class="main-container">
     <header class="header">
-      <div class="header-left"></div>
+      <div class="search-box">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="preview-icon"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        <span>グループ・お知らせ・キーワードで検索</span></div>
       <div class="header-right">
-        <span class="user-name">佐藤 大介</span>
-        <div class="avatar">
-          <img src="https://placehold.co/72x72" alt="avatar">
-        </div>
+        <div class="user-info" id="user-info"></div>
       </div>
     </header>
- 
-    <div class="content">
- 
-      <!-- Persistent page title -->
-      <div class="main-page-header">
-        <div>
+    <div class="scroll-area">
+
+      <div class="page-hero">
+        <div class="page-hero-bg img-slot"><img src="../image/hero.jpg" alt=""></div>
+        <div class="page-hero-text">
           <h1>グループ一覧</h1>
-          <p id="main-page-desc">自分に閲覧権限があるグループが表示されています。</p>
+          <p id="hero-desc"></p>
         </div>
-        <a  href="../GroupCreate/index.html"><button class="btn-create-group">＋　新規作成</button></a>
       </div>
- 
-      <!-- Mode switch: POSSE生として / 本部生として -->
-      <div class="mode-segment">
-        <button class="mode-btn active" id="mode-btn-posse" onclick="setMode('posse')">POSSE生として</button>
-        <a class="mode-btn" id="mode-btn-hq" onclick="setMode('hq')">本部生として</a>
-      </div>
- 
-      <!-- ================= MODE: POSSE生として ================= -->
-      <div class="mode-panel active" id="mode-posse">
- 
-        <div class="tabs">
-          <button class="tab-btn active" data-tab="posse-groups" onclick="setPosseTab('groups')">グループ <span class="count">7</span></button>
-          <button class="tab-btn" data-tab="posse-archive" onclick="setPosseTab('archive')">アーカイブ <span class="count">3</span></button>
-        </div>
- 
-        <!-- Groups -->
-        <div class="tab-panel active" id="tab-posse-groups">
-          <div class="view active" id="posse-groups-root">
-            <div class="section-block">
-              <div class="section-label">
-                <h2>定例グループ</h2>
-                <span>毎週・継続的に活動するグループ</span>
-              </div>
-              <div class="grid regular">
-                <a class="folder-card" href="../GroupDetail/group.MU.html">
-                  <span class="unread-dot"></span>
-                  <div class="folder-icon mu"></div>
-                  <div class="folder-name">MU</div>
-                  <div class="folder-meta">本日更新</div>
-                </a>
-                <a class="folder-card" href="#">
-                  <div class="folder-icon yokomoku"></div>
-                  <div class="folder-name">横もく</div>
-                  <div class="folder-meta">2日前</div>
-                </a>
-                <a class="folder-card" href="#">
-                  <div class="folder-icon hbs"></div>
-                  <div class="folder-name">HBS関連</div>
-                  <div class="folder-meta">5日前</div>
-                </a>
-              </div>
-            </div>
- 
-            <div class="section-block">
-              <div class="section-label">
-                <h2>臨時イベント</h2>
-                <span>期間限定で開催され、終了後はアーカイブされます</span>
-              </div>
-              <div class="grid small">
-                <div class="folder-card" onclick="openPosseTempFolder()">
-                  <div class="folder-icon neutral"></div>
-                  <div class="folder-name">夏ハッカソン</div>
-                  <div class="folder-meta"><span class="folder-count">中を見る →</span></div>
-                </div>
-                <a class="folder-card" href="../GroupDetail/group.event.html">
-                  <div class="folder-icon neutral"></div>
-                  <div class="folder-name">夏のDX</div>
-                  <div class="folder-meta">1週間前</div>
-                </a>
-                <a class="folder-card" href="#">
-                  <div class="folder-icon neutral"></div>
-                  <div class="folder-name">POSSE道場</div>
-                  <div class="folder-meta">4日前</div>
-                </a>
-              </div>
-            </div>
+
+      <section class="card-section over-hero group-card-section">
+        <div class="card-top">
+          <!-- POSSE生として / 本部生として（本部権限を持つ人だけに表示） -->
+          <div class="mode-segment" id="mode-segment" role="tablist" aria-label="表示の切り替え">
+            <button type="button" class="mode-btn active" id="mode-btn-posse" role="tab" onclick="setMode('posse')">POSSE生として</button>
+            <button type="button" class="mode-btn" id="mode-btn-hq" role="tab" onclick="setMode('hq')">本部生として</button>
           </div>
- 
-          <div class="view" id="posse-groups-folder-view">
-            <div class="page-header folder-page-header">
-              <h1><span class="icon-mark">📁</span>夏ハッカソン</h1>
-              <p class="breadcrumb">
-                <a onclick="backToPosseGroupsRoot()">グループ</a>
-                <span class="sep">＞</span>
-                <a onclick="backToPosseGroupsRoot()">臨時イベント</a>
-                <span class="sep">＞</span>
-                <span>夏ハッカソン</span>
-              </p>
-            </div>
-            <div class="grid small">
-              <a class="folder-card" href="#"><div class="folder-icon neutral"></div><div class="folder-name">夏ハッカソン全体</div><div class="folder-meta">本日更新</div></a>
-              <a class="folder-card" href="#"><div class="folder-icon neutral"></div><div class="folder-name">夏ハ運営</div><div class="folder-meta">2日前</div></a>
-              <a class="folder-card" href="#"><div class="folder-icon neutral"></div><div class="folder-name">夏ハッカソンチームC</div><div class="folder-meta">3日前</div></a>
+          <a class="btn-create" href="../GroupCreate/index.html">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            新規グループ作成
+          </a>
+        </div>
+
+        <div class="tab-bar" id="tab-bar" role="tablist"></div>
+
+        <!-- 検索条件（開閉式）：「本部生として」の2タブと、POSSE生のアーカイブだけに表示 -->
+        <div class="filter-panel" id="filter-panel">
+          <button class="filter-toggle" id="filter-toggle" type="button" aria-expanded="false" aria-controls="filter-collapse">
+            <svg class="ft-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+            <span class="ft-title">検索条件</span>
+            <span class="filter-active-count" id="filter-active-count">0</span>
+            <span class="ft-state"><span id="ft-state-text">開く</span><svg class="ft-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+          </button>
+          <div class="filter-collapse" id="filter-collapse">
+            <div class="filter-collapse-inner">
+              <form class="filter-body" id="filter-form"></form>
             </div>
           </div>
         </div>
- 
-        <!-- Archive -->
-        <div class="tab-panel" id="tab-posse-archive">
-          <div class="view active" id="posse-archive-root">
-            <div class="grid small">
-              <div class="folder-card" onclick="openPosseArchiveFolder('summer')">
-                <div class="folder-icon neutral"></div>
-                <div class="folder-name">2026年 夏のイベント</div>
-                <div class="folder-meta"><span class="folder-count">中を見る →</span></div>
-              </div>
-              <div class="folder-card" onclick="openPosseArchiveFolder('spring')">
-                <div class="folder-icon neutral"></div>
-                <div class="folder-name">2026年 春のイベント</div>
-                <div class="folder-meta"><span class="folder-count">中を見る →</span></div>
-              </div>
-              <div class="folder-card" onclick="openPosseArchiveFolder('team2025')">
-                <div class="folder-icon neutral"></div>
-                <div class="folder-name">2025年度 チーム開発</div>
-                <div class="folder-meta"><span class="folder-count">中を見る →</span></div>
-              </div>
-            </div>
-          </div>
- 
-          <div class="view" id="posse-archive-folder-view">
-            <div class="page-header folder-page-header">
-              <h1><span class="icon-mark">📁</span><span id="posse-archive-folder-title"></span></h1>
-              <p class="breadcrumb">
-                <a onclick="backToPosseArchiveRoot()">アーカイブ</a>
-                <span class="sep">＞</span>
-                <span id="posse-archive-folder-crumb"></span>
-              </p>
-            </div>
-            <div class="grid small" id="posse-archive-folder-grid"></div>
-          </div>
-        </div>
- 
-      </div>
- 
-      <!-- ================= MODE: 本部生として ================= -->
-      <div class="mode-panel" id="mode-hq">
- 
-        <div class="tabs">
-          <button class="tab-btn active" data-tab="hq-groups" onclick="setHqTab('groups')">グループ <span class="count">全POSSE</span></button>
-          <button class="tab-btn" data-tab="hq-archive" onclick="setHqTab('archive')">アーカイブ <span class="count">全POSSE</span></button>
-        </div>
- 
-        <div class="tab-panel active" id="tab-hq-groups">
-          <div class="breadcrumb" id="hq-groups-breadcrumb" style="display:none;"></div>
-          <div class="grid regular" id="hq-groups-grid"></div>
-        </div>
- 
-        <div class="tab-panel" id="tab-hq-archive">
-          <div class="breadcrumb" id="hq-archive-breadcrumb" style="display:none;"></div>
-          <div class="grid small" id="hq-archive-grid"></div>
-        </div>
- 
-      </div>
- 
+
+        <nav class="breadcrumb" id="breadcrumb" aria-label="現在の場所"></nav>
+
+        <div id="group-content"></div>
+      </section>
+
     </div>
   </div>
-</div>
- 
+
 <script>
-  /* ================= Persistent header description ================= */
-  const descByModeTab = {
-    'posse-groups': '自分に閲覧権限があるグループが表示されています。',
-    'posse-archive': '過去の、自分に閲覧権限があったグループが表示されます。',
-    'hq-groups': '本部生として、全POSSE（①〜③）のグループを閲覧できます。',
-    'hq-archive': '本部生として、全POSSE・全タームの過去のグループを閲覧できます。'
-  };
-  function updateDesc(){
-    const key = currentMode + '-' + (currentMode === 'posse' ? possCurrentTab : hqCurrentTab);
-    document.getElementById('main-page-desc').textContent = descByModeTab[key];
+  /* ===== ユーザー情報（ホームと同じデータ構造） ===== */
+  const currentUser = { name: '佐藤 大介', roles: ['sabari', 'honbu'], term: '熱中ターム', phase: 'Phase5', posseClass: 'POSSE③' };
+  const ROLE_LABEL = { sabari: 'サバリ', honbu: '本部' };
+  function renderUserInfo() {
+    const badges = (currentUser.roles || []).map(r => `<span class="user-role-badge badge-${r}">${ROLE_LABEL[r] || r}</span>`).join('');
+    const sep = '<span class="user-info-sep">・</span>';
+    document.getElementById('user-info').innerHTML = `
+      ${badges}${badges ? sep : ''}
+      <span class="user-term">${currentUser.term}</span>${sep}
+      <span class="user-phase">${currentUser.phase}</span>${sep}
+      <span class="user-class">${currentUser.posseClass}</span>${sep}
+      <span class="user-name">${currentUser.name}</span>
+    `;
   }
- 
-  /* ================= Mode switching ================= */
-  let currentMode = 'posse';
-  function setMode(mode){
-    currentMode = mode;
-    document.getElementById('mode-btn-posse').classList.toggle('active', mode==='posse');
-    document.getElementById('mode-btn-hq').classList.toggle('active', mode==='hq');
-    document.getElementById('mode-posse').classList.toggle('active', mode==='posse');
-    document.getElementById('mode-hq').classList.toggle('active', mode==='hq');
-    updateDesc();
+
+  function iconSlot(src, size, extra, tint) {
+    return `<span class="icon-slot ${size || 's-16'} ${extra || ''}"${tint ? ` style="--tint:${tint}"` : ''}><img src="${src}" alt=""></span>`;
   }
- 
-  /* ================= POSSE生モード：タブ ================= */
-  let possCurrentTab = 'groups';
-  function setPosseTab(tab){
-    possCurrentTab = tab;
-    document.querySelectorAll('#mode-posse .tab-btn').forEach(b=>b.classList.remove('active'));
-    document.querySelector(`#mode-posse .tab-btn[data-tab="posse-${tab}"]`).classList.add('active');
-    document.getElementById('tab-posse-groups').classList.toggle('active', tab==='groups');
-    document.getElementById('tab-posse-archive').classList.toggle('active', tab==='archive');
-    updateDesc();
+  function hydrateImages() {
+    document.querySelectorAll('.icon-slot > img, .img-slot > img').forEach(img => {
+      if (img.dataset.hydrated) return;
+      img.dataset.hydrated = '1';
+      const ok = () => img.parentElement && img.parentElement.classList.add('has-img');
+      const fail = () => img.remove();
+      if (img.complete) { img.naturalWidth ? ok() : fail(); } else { img.addEventListener('load', ok); img.addEventListener('error', fail); }
+    });
   }
- 
-  function openPosseTempFolder(){
-    document.getElementById('posse-groups-root').classList.remove('active');
-    document.getElementById('posse-groups-folder-view').classList.add('active');
-    window.scrollTo(0,0);
+  new MutationObserver(hydrateImages).observe(document.body, { childList: true, subtree: true });
+
+  function toggleSubmenu(key) {
+    const sub = document.getElementById('submenu-' + key);
+    const btn = document.querySelector('#menu-' + key + ' .toggle-arrow');
+    const collapsed = sub.classList.toggle('collapsed');
+    btn.setAttribute('aria-expanded', String(!collapsed));
   }
-  function backToPosseGroupsRoot(){
-    document.getElementById('posse-groups-folder-view').classList.remove('active');
-    document.getElementById('posse-groups-root').classList.add('active');
-    window.scrollTo(0,0);
-  }
- 
-  const posseArchiveChildren = {
-    summer: { title:'2026年 夏のイベント', items:[
-      { name:'夏合宿2026', viewOnly:true },
-      { name:'新人歓迎ハッカソン', viewOnly:true },
-      { name:'サマーインターン説明会', viewOnly:true }
-    ]},
-    spring: { title:'2026年 春のイベント', items:[
-      { name:'新歓イベント運営', viewOnly:true },
-      { name:'春のワークショップ', viewOnly:true }
-    ]},
-    team2025: { title:'2025年度 チーム開発', items:[
-      { name:'チーム開発2025本戦', viewOnly:true }
-    ]}
-  };
-  function renderPlainGrid(container, items){
-    container.innerHTML = items.map(item => `
-      <a class="folder-card" href="#">
-        <div class="folder-icon neutral"></div>
-        <div class="folder-name">${item.name}</div>
-        ${item.viewOnly ? '<span class="view-only-badge">閲覧のみ</span>' : `<div class="folder-meta">${item.meta||''}</div>`}
-      </a>
+
+  const groupsData = [
+    { id:'mu', name:'MU', icon:'../icon/group/mu.png', color:'#BFE7FA' },
+    { id:'yokomoku', name:'横もく', icon:'../icon/group/yokomoku.png', color:'#CDEFDD' },
+    { id:'posse3', name:'POSSE③', icon:'../icon/group/posse3.png', color:'#F4B7A5' },
+    { id:'hbs', name:'HBS関連', icon:'../icon/group/hbs.png', color:'#DEE4EB' },
+    { id:'sabari3', name:'③サバリ', icon:'../icon/group/sabari3.png', color:'#DDD3FA' },
+    { id:'culture3', name:'③カルチャー局', icon:'../icon/group/culture3.png', color:'#DDD3FA' },
+    { id:'natsuha', name:'夏ハッカソン', icon:'../icon/group/natsuha.png', color:'#F8CFE0' },
+    { id:'natsuha-ops', name:'夏ハ運営', icon:'../icon/group/natsuha-ops.png', color:'#F8CFE0' },
+    { id:'natsuha-c', name:'夏ハッカソンチームC', icon:'../icon/group/natsuha-c.png', color:'#F8CFE0' },
+    { id:'event-dx', name:'夏のDX', icon:'../icon/group/dx.png', color:'#FFE6A8' },
+    { id:'dojo', name:'POSSE道場', icon:'../icon/group/dojo.png', color:'#F8CFE0' }
+  ];
+  function renderSidebarGroups() {
+    document.getElementById('submenu-group').innerHTML = groupsData.map(g => `
+      <a href="../Group/detail.html?id=${g.id}">${iconSlot(g.icon, 's-18', 'round', g.color)}<span>${g.name}</span></a>
     `).join('');
   }
-  function openPosseArchiveFolder(key){
-    const data = posseArchiveChildren[key];
-    document.getElementById('posse-archive-folder-title').textContent = data.title;
-    document.getElementById('posse-archive-folder-crumb').textContent = data.title;
-    renderPlainGrid(document.getElementById('posse-archive-folder-grid'), data.items);
-    document.getElementById('posse-archive-root').classList.remove('active');
-    document.getElementById('posse-archive-folder-view').classList.add('active');
-    window.scrollTo(0,0);
+
+
+  /* ===================================================================
+     グループ一覧
+     ・アーカイブされていないグループは、フォルダに入れず 1 つずつカードで表示する
+     ・アーカイブに送られたグループはフォルダに入る
+     ・フォルダ構成になるのは「本部生として」と「アーカイブ」。この 2 つには検索がある
+     =================================================================== */
+  const HAS_HQ = (currentUser.roles || []).includes('honbu');   // 本部権限があれば「本部生として」を表示
+
+  const ICON = {
+    users:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    cal:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>',
+    folder: '<svg class="folder-glyph" viewBox="0 0 24 24" fill="rgba(255,255,255,.28)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
+    arrow:  '<svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    fsmall: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>'
+  };
+
+  /* ---------- データ ----------
+     グループの画像は ../image/group/<key>.jpg に置くと、カード上部に表示される（無ければ色の面） */
+  const STYLE = {
+    /* 定例グループ：MU／横もく／HBS関連／サバリ系（③サバリ・③カルチャー局は同じ色）／POSSE（①〜③共通）… 5色 */
+    mu:        { fg:'#0F5FA8', tint:'#BFE7FA' },   // 水色
+    yokomoku:  { fg:'#1F7A56', tint:'#CDEFDD' },   // 緑
+    hbs:       { fg:'#5B6B7C', tint:'#DEE4EB' },   // 灰色
+    sabari:    { fg:'#5F45B8', tint:'#DDD3FA' },   // 紫
+    posse:     { fg:'#A8452A', tint:'#F4B7A5' },   // オレンジ（POSSE①〜③共通）
+    /* 臨時グループ：本部系（夏ハッカソン・夏ハ運営・チームC・POSSE道場）／サバリ系（夏のDX）… 2色 */
+    tmpHq:     { fg:'#A8336A', tint:'#F8CFE0' },   // ピンク
+    tmpSabari: { fg:'#8A6500', tint:'#FFE6A8' },   // 黄色
+    /* アーカイブ（閲覧のみ）は色分けせず淡いグレー */
+    archive:   { fg:'#5B6B7C', tint:'#E4ECF3' }
+  };
+  const REG_PERIOD = ['2026/04/01', '2027/03/31'];
+
+  /* グループ 1 件分 */
+  function G(id, style, tag, name, desc, members, period, opt) {
+    return Object.assign({ kind:'group', id, style, tag, name, desc, members, from: period[0], to: period[1],
+      href: '../Group/detail.html?id=' + id }, opt || {});
   }
-  function backToPosseArchiveRoot(){
-    document.getElementById('posse-archive-folder-view').classList.remove('active');
-    document.getElementById('posse-archive-root').classList.add('active');
-    window.scrollTo(0,0);
-  }
- 
-  /* ================= 本部生モード：ジェネリックなツリー階層ナビゲーション ================= */
- 
-  // 各タームの「アーカイブカテゴリ」を自動生成するヘルパー
-  function makeArchiveCategories(prefix){
+  const sec = (id, name, desc, children) => {
+    const type = name === '定例グループ' ? 'regular' : 'event';      // 種別（定例系／イベント系）
+    children.forEach(c => { if (!c.type) c.type = type; });
+    return { kind:'section', id, name, desc, children };
+  };
+  const fol = (id, name, desc, children, opt) => Object.assign({ kind:'folder', id, name, desc, children }, opt || {});
+
+  const D_REG = '毎週・継続的に活動するグループ';
+  const D_TMP = '期間限定で開催されるイベント・特別なグループ';
+
+  /* POSSE生として：アーカイブされていないグループ（フォルダなし） */
+  const posseGroups = [
+    sec('s-reg', '定例グループ', D_REG, [
+      G('mu',       'mu',       'MU',          'MU',            'ミートアップ（月曜開催）の情報や参加申し込みはこちら。',     48, REG_PERIOD, { unread:true }),
+      G('yokomoku', 'yokomoku', '横もく',      '横もく',        '同期チームでのカリキュラムの情報をまとめています。',         24, REG_PERIOD),
+      G('posse3',   'posse',    'POSSE③',      'POSSE③',        'POSSE③全体への連絡・イベントの案内をお届けします。',        63, REG_PERIOD, { unread:true, img:'posse3' }),
+      G('hbs',      'hbs',      'HBS',         'HBS関連',       'ビジネス・マーケティングに関する活動の情報をお届けします。', 31, REG_PERIOD),
+      G('sabari3',  'sabari',   '③サバリ',     '③サバリ',       '③のサバリ（運営メンバー）向けの連絡・共有の場です。',       9,  REG_PERIOD),
+      G('culture3', 'sabari',   '③カルチャー局','③カルチャー局', '③カルチャー局の企画・活動の連絡をまとめています。',         7,  REG_PERIOD, { img:'culture3' })
+    ]),
+    sec('s-tmp', '臨時イベント', D_TMP, [
+      G('natsuha',     'tmpHq',     '夏ハッカソン', '夏ハッカソン',       'チームでプロダクトを作る5日間！初心者も大歓迎です。',       45, ['2026/08/25','2026/10/31'], { img:'natsuha' }),
+      G('natsuha-ops', 'tmpHq',     '夏ハッカソン', '夏ハ運営',           '夏ハッカソンの運営メンバー向け連絡・タスク共有の場です。',   12, ['2026/08/01','2026/10/31'], { img:'natsuha-ops' }),
+      G('natsuha-c',   'tmpHq',     '夏ハッカソン', '夏ハッカソンチームC','チームCの進捗・成果物・メンバー連絡をまとめます。',          6,  ['2026/08/25','2026/10/31'], { img:'natsuha-c' }),
+      G('event-dx',    'tmpSabari', '夏のDX',       '夏のDX',             'DX推進をテーマにした夏の特別プログラムの案内です。',         18, ['2026/08/10','2026/10/15'], { img:'dx' }),
+      G('dojo',        'tmpHq',     'POSSE道場',    'POSSE道場',          'スキルアップのための勉強会・演習の情報をお届けします。',     52, ['2026/07/01','2026/12/31'], { img:'dojo' })
+    ])
+  ];
+
+  /* アーカイブに送られたグループ（閲覧のみ）をフォルダにまとめる */
+  const A = (id, name, desc, members, from, to, type) => G(id, 'archive', 'アーカイブ', name, desc, members, [from, to], { viewOnly:true, type: type || 'event' });
+  /* POSSE生のアーカイブは、フェーズごとのフォルダに分ける（フェーズ1・2＝1年生 ／ 3・4＝2年生 ／ 5・6＝3年生） */
+  const posseArchive = [
+    fol('ar-ph12', 'フェーズ1・2（1年生）', '1年生のときのグループ', [
+      A('ar-p12-ori',  '新入生オリエンテーション2024', '入塾直後のオリエンテーションの資料・連絡をまとめたグループです。', 52, '2024/04/01', '2024/05/31'),
+      A('ar-p12-mu',   'MU（2024年度）',              'ミートアップの情報をまとめていたグループです。',               44, '2024/04/01', '2025/03/31', 'regular')
+    ], { top:true }),
+    fol('ar-ph34', 'フェーズ3・4（2年生）', '2年生のときのグループ', [
+      A('ar-p34-team', 'チーム開発2025本戦',           'チーム開発の本戦に向けた連絡・発表資料のグループです。',       38, '2025/10/01', '2026/02/28'),
+      A('ar-p34-ws',   '春のワークショップ',           '春のワークショップの資料と成果物をまとめています。',           21, '2026/03/15', '2026/05/10'),
+      A('ar-p34-mu',   'MU（2025年度）',              'ミートアップの情報をまとめていたグループです。',               41, '2025/04/01', '2026/03/31', 'regular')
+    ], { top:true }),
+    fol('ar-ph56', 'フェーズ5・6（3年生）', '3年生のときのグループ', [
+      A('ar-p56-camp', '夏合宿2026',                   '夏合宿の資料・写真・振り返りをまとめたグループです。',         40, '2026/07/20', '2026/08/31'),
+      A('ar-p56-hack', '新人歓迎ハッカソン',           '新人向けに開催した短期ハッカソンの記録です。',                 33, '2026/06/10', '2026/07/15'),
+      A('ar-p56-int',  'サマーインターン説明会',       'インターン説明会の案内資料と質疑応答の記録です。',             27, '2026/06/01', '2026/07/05'),
+      A('ar-p56-shin', '新歓イベント運営',             '新歓イベントの運営メンバー向けグループです。',                 15, '2026/03/01', '2026/04/30')
+    ], { top:true })
+  ];
+
+  /* 本部生として：グループ（熱中 or 結束 → 熱中なら ①②③ ／ 結束ならフェーズ5・6 or 7・8 → グループ） */
+  const hqClass = (id, name, groups) => fol(id, name, '定例グループ・臨時イベント', groups);
+  const hqGroups = [
+    fol('hq-necchu', '熱中ターム', '① ② ③ のグループ', [
+      hqClass('hn1', '①', [
+        sec('hn1-reg', '定例グループ', D_REG, [
+          G('hn1-mu',  'mu',       'MU',     'MU',      'ミートアップ（月曜開催）の情報や参加申し込みはこちら。',   36, REG_PERIOD),
+          G('hn1-yk',  'yokomoku', '横もく', '横もく',  '同期チームでのカリキュラムの情報をまとめています。',       20, REG_PERIOD),
+          G('hn1-hbs', 'hbs',      'HBS',    'HBS関連', 'ビジネス・マーケティングに関する活動の情報をお届けします。', 25, REG_PERIOD)
+        ]),
+        sec('hn1-tmp', '臨時イベント', D_TMP, [
+          G('hn1-dojo','tmpHq',    'POSSE道場','POSSE道場','スキルアップのための勉強会・演習の情報をお届けします。', 41, ['2026/07/01','2026/12/31'], { img:'dojo' })
+        ])
+      ]),
+      hqClass('hn2', '②', [
+        sec('hn2-reg', '定例グループ', D_REG, [
+          G('hn2-mu',  'mu',       'MU',     'MU',      'ミートアップ（月曜開催）の情報や参加申し込みはこちら。',   42, REG_PERIOD),
+          G('hn2-hbs', 'hbs',      'HBS',    'HBS関連', 'ビジネス・マーケティングに関する活動の情報をお届けします。', 28, REG_PERIOD)
+        ]),
+        sec('hn2-tmp', '臨時イベント', D_TMP, [
+          G('hn2-hack','tmpHq',    '新歓ハッカソン','新歓ハッカソン','新入生向けに開催する短期ハッカソンの情報です。', 30, ['2026/09/01','2026/11/30'])
+        ])
+      ]),
+      hqClass('hn3', '③', posseGroups.map(s => Object.assign({}, s, { id:'hn3-' + s.id })))
+    ], { top:true, termChips:true }),
+    fol('hq-kessoku', '結束ターム', 'フェーズ5・6 ／ フェーズ7・8 のグループ', [
+      hqClass('hk56', 'フェーズ5・6', [
+        sec('hk56-reg', '定例グループ', D_REG, [
+          G('hk56-mu',  'mu',       'MU',     'MU',      'ミートアップ（月曜開催）の情報や参加申し込みはこちら。',   38, REG_PERIOD),
+          G('hk56-yk',  'yokomoku', '横もく', '横もく',  '同期チームでのカリキュラムの情報をまとめています。',       19, REG_PERIOD)
+        ]),
+        sec('hk56-tmp', '臨時イベント', D_TMP, [
+          G('hk56-camp','tmpHq',    '結束合宿','結束合宿', '結束タームの合宿の案内・しおり・持ち物をまとめています。', 34, ['2026/10/10','2026/11/20'])
+        ])
+      ]),
+      hqClass('hk78', 'フェーズ7・8', [
+        sec('hk78-reg', '定例グループ', D_REG, [
+          G('hk78-mu',  'mu',       'MU',     'MU',      'ミートアップ（月曜開催）の情報や参加申し込みはこちら。',   33, REG_PERIOD),
+          G('hk78-hbs', 'hbs',      'HBS',    'HBS関連', 'ビジネス・マーケティングに関する活動の情報をお届けします。', 22, REG_PERIOD)
+        ]),
+        sec('hk78-tmp', '臨時イベント', D_TMP, [
+          G('hk78-job', 'tmpSabari','JOB交流会','JOB交流会','企業の方との交流会の日程・参加方法をお知らせします。',   29, ['2026/11/01','2027/01/31'])
+        ])
+      ])
+    ], { top:true })
+  ];
+
+  /* 本部生として：アーカイブ（熱中ターム／結束ターム → フェーズ → カテゴリ → グループ） */
+  function archiveCategories(prefix, label) {
     return [
-      { id: prefix+'-summer', kind:'folder', name:'2026年 夏のイベント', children:[
-          { id: prefix+'-summer-1', kind:'group', name: prefix+' 夏合宿2026', viewOnly:true, href:'#' },
-          { id: prefix+'-summer-2', kind:'group', name: prefix+' 新人歓迎ハッカソン', viewOnly:true, href:'#' }
-      ]},
-      { id: prefix+'-spring', kind:'folder', name:'2026年 春のイベント', children:[
-          { id: prefix+'-spring-1', kind:'group', name: prefix+' 新歓イベント運営', viewOnly:true, href:'#' }
-      ]}
+      fol(prefix + '-summer', '2026年 夏のイベント', label + ' の夏のイベント', [
+        A(prefix + '-g1', label + ' 夏合宿2026',     '夏合宿の資料・写真・振り返りをまとめたグループです。', 40, '2026/07/20', '2026/08/31'),
+        A(prefix + '-g2', label + ' 新人歓迎ハッカソン', '新人向けに開催した短期ハッカソンの記録です。',       33, '2026/06/10', '2026/07/15')
+      ]),
+      fol(prefix + '-spring', '2026年 春のイベント', label + ' の春のイベント', [
+        A(prefix + '-g3', label + ' 新歓イベント運営', '新歓イベントの運営メンバー向けグループです。',        15, '2026/03/01', '2026/04/30')
+      ]),
+      fol(prefix + '-regular', '2025年度 定例グループ', label + ' の定例グループ', [
+        A(prefix + '-g4', label + ' MU',     'ミートアップの情報をまとめていたグループです。',            36, '2025/04/01', '2026/03/31', 'regular'),
+        A(prefix + '-g5', label + ' 横もく', 'カリキュラムの情報をまとめていたグループです。',            20, '2025/04/01', '2026/03/31', 'regular')
+      ])
     ];
   }
- 
-  const hqTrees = {
-    groups: [
-      { id:'p1', kind:'folder', name:'POSSE①', color:'hq', meta:'2日前更新', children:[
-          { id:'p1-regular', kind:'section', name:'定例グループ', desc:'毎週・継続的に活動するグループ', children:[
-              { id:'p1-mu', kind:'group', name:'MU', color:'mu', meta:'2日前', href:'#' },
-              { id:'p1-yokomoku', kind:'group', name:'横もく', color:'yokomoku', meta:'4日前', href:'#' },
-              { id:'p1-hbs', kind:'group', name:'HBS関連', color:'hbs', meta:'1週間前', href:'#' }
-          ]},
-          { id:'p1-temp', kind:'section', name:'臨時イベント', desc:'期間限定で開催され、終了後はアーカイブされます', children:[
-              { id:'p1-dojo', kind:'group', name:'POSSE道場', color:'neutral', meta:'1週間前', href:'#' }
-          ]}
-      ]},
-      { id:'p2', kind:'folder', name:'POSSE②', color:'hq', meta:'本日更新', children:[
-          { id:'p2-regular', kind:'section', name:'定例グループ', desc:'毎週・継続的に活動するグループ', children:[
-              { id:'p2-mu', kind:'group', name:'MU', color:'mu', meta:'本日更新', href:'#' },
-              { id:'p2-hbs', kind:'group', name:'HBS関連', color:'hbs', meta:'3日前', href:'#' }
-          ]},
-          { id:'p2-temp', kind:'section', name:'臨時イベント', desc:'期間限定で開催され、終了後はアーカイブされます', children:[
-              { id:'p2-hack', kind:'group', name:'新歓ハッカソン', color:'neutral', meta:'5日前', href:'#' }
-          ]}
-      ]},
-      { id:'p3', kind:'folder', name:'POSSE③（自分の所属）', color:'hq', meta:'本日更新', children:[
-          { id:'p3-regular', kind:'section', name:'定例グループ', desc:'毎週・継続的に活動するグループ', children:[
-              { id:'p3-mu', kind:'group', name:'MU', color:'mu', meta:'本日更新', unread:true, href:'../GroupDetail/index.html' },
-              { id:'p3-yokomoku', kind:'group', name:'横もく', color:'yokomoku', meta:'2日前', href:'#' },
-              { id:'p3-tatemoku', kind:'group', name:'縦もく', color:'neutral', meta:'3日前', href:'#' },
-              { id:'p3-hbs', kind:'group', name:'HBS関連', color:'hbs', meta:'5日前', href:'#' }
-          ]},
-          { id:'p3-temp', kind:'section', name:'臨時イベント', desc:'期間限定で開催され、終了後はアーカイブされます', children:[
-              { id:'p3-hackathon', kind:'folder', name:'夏ハッカソン', color:'neutral', children:[
-                  { id:'p3-hackathon-all', kind:'group', name:'夏ハッカソン全体', color:'neutral', meta:'本日更新', href:'#' },
-                  { id:'p3-hackathon-ops', kind:'group', name:'夏ハ運営', color:'neutral', meta:'2日前', href:'#' },
-                  { id:'p3-hackathon-c', kind:'group', name:'夏ハッカソンチームC', color:'neutral', meta:'3日前', href:'#' }
-              ]},
-              { id:'p3-dx', kind:'group', name:'夏のDX', color:'neutral', meta:'1週間前', href:'#' },
-              { id:'p3-dojo', kind:'group', name:'POSSE道場', color:'neutral', meta:'4日前', href:'#' }
-          ]}
-      ]}
-    ],
-    archive: [
-      { id:'necchu', kind:'folder', name:'熱中ターム', color:'hq', children:[
-          { id:'necchu-1', kind:'folder', name:'①', color:'neutral', children: makeArchiveCategories('熱中①') },
-          { id:'necchu-2', kind:'folder', name:'②', color:'neutral', children: makeArchiveCategories('熱中②') },
-          { id:'necchu-3', kind:'folder', name:'③', color:'neutral', children: makeArchiveCategories('熱中③') }
-      ]},
-      { id:'kessoku', kind:'folder', name:'結束ターム', color:'hq', children:[
-          { id:'kessoku-56', kind:'folder', name:'フェーズ5・6', color:'neutral', children: makeArchiveCategories('結束フェーズ5・6') },
-          { id:'kessoku-78', kind:'folder', name:'フェーズ7・8', color:'neutral', children: makeArchiveCategories('結束フェーズ7・8') }
-      ]}
-    ]
+  const phaseFolder = (id, name, label) => fol(id, name, label + ' のアーカイブ', archiveCategories(id, label));
+  const hqArchive = [
+    fol('ar-necchu', '熱中ターム', '①〜③ のアーカイブ', [
+      phaseFolder('ne1', '①', '熱中①'), phaseFolder('ne2', '②', '熱中②'), phaseFolder('ne3', '③', '熱中③')
+    ], { top:true, termChips:true }),
+    fol('ar-kessoku', '結束ターム', 'フェーズ5〜8 のアーカイブ', [
+      phaseFolder('ke56', 'フェーズ5・6', '結束フェーズ5・6'), phaseFolder('ke78', 'フェーズ7・8', '結束フェーズ7・8')
+    ], { top:true })
+  ];
+
+  const TREES = {
+    posse: { groups: posseGroups, archive: posseArchive },
+    hq:    { groups: hqGroups,    archive: hqArchive }
   };
- 
-  let hqCurrentTab = 'groups';
-  let hqPathNodes = []; // 現在たどっているフォルダのノード配列（パンくず用）
- 
-  function setHqTab(tab){
-    hqCurrentTab = tab;
-    hqPathNodes = [];
-    document.querySelectorAll('#mode-hq .tab-btn').forEach(b=>b.classList.remove('active'));
-    document.querySelector(`#mode-hq .tab-btn[data-tab="hq-${tab}"]`).classList.add('active');
-    document.getElementById('tab-hq-groups').classList.toggle('active', tab==='groups');
-    document.getElementById('tab-hq-archive').classList.toggle('active', tab==='archive');
-    updateDesc();
-    hqRender();
+  const HERO_DESC = {
+    'posse-groups':  '自分に閲覧権限があるグループです。アーカイブされていないグループが 1 つずつ表示されます。',
+    'posse-archive': '期間を終えてアーカイブされたグループです。フォルダにまとめられ、閲覧のみできます。',
+    'hq-groups':     '本部生として、熱中ターム・結束タームのオープンなグループをすべて閲覧できます。',
+    'hq-archive':    '本部生として、熱中ターム・結束タームの過去のグループをすべて閲覧できます。'
+  };
+
+  /* ---------- ツリーのユーティリティ ---------- */
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const NODE = new Map();
+  (function index(list) { list.forEach(n => { NODE.set(n.id, n); if (n.children) index(n.children); }); })(
+    [].concat(...Object.values(TREES).map(t => [].concat(t.groups, t.archive)))
+  );
+  function leaves(nodes, trail, ids) {                  // 配下のグループをすべて集める（ids = 通ってきたフォルダの id）
+    return nodes.flatMap(n => n.kind === 'group'
+      ? [{ node:n, trail, ids }]
+      : leaves(n.children, trail.concat(n.name), n.kind === 'folder' ? ids.concat(n.id) : ids));
   }
- 
-  // 現在の階層内から id でノードを探す（section の中身も再帰的に見る）
-  function findNodeById(nodeList, id){
-    for (const node of nodeList){
-      if (node.id === id) return node;
-      if (node.kind === 'section' && node.children){
-        const found = findNodeById(node.children, id);
-        if (found) return found;
-      }
+  const countGroups = nodes => leaves(nodes, [], []).length;
+  const fmtDate = d => d.replace(/-/g, '/');
+
+  /* ---------- 状態 ---------- */
+  const state = { mode:'posse', tab:'groups', path:[], applied:null };   // path = いま開いているフォルダの id 配列
+  const key = () => state.mode + '-' + state.tab;
+  const searchable = () => !(state.mode === 'posse' && state.tab === 'groups');
+  const rootNodes = () => TREES[state.mode][state.tab];
+  function currentNodes() {
+    return state.path.length ? NODE.get(state.path[state.path.length - 1]).children : rootNodes();
+  }
+
+  /* ---------- 検索条件（お知らせ一覧と同じ：複数の条件を組み合わせる） ----------
+     POSSE生のアーカイブ … フリーワード／グループの期間
+     本部生（グループ・アーカイブ共通）… フリーワード／ターム（熱中・結束）／種別（定例・イベント）／グループの期間 */
+  const TYPE_LABEL = { regular:'定例グループ', event:'臨時イベント' };
+  const chip = (name, value, label) => `<label class="chip-check"><input type="checkbox" name="${name}" value="${esc(value)}"><span>${esc(label)}</span></label>`;
+  function buildFilterForm() {
+    const isHq = state.mode === 'hq';
+    // ターム欄：熱中ターム／熱中ターム①②③／結束ターム
+    const termChips = rootNodes().filter(n => n.kind === 'folder').flatMap(f =>
+      [chip('top', f.id, f.name)].concat(f.termChips ? f.children.filter(c => c.kind === 'folder').map(c => chip('top', c.id, f.name + c.name)) : []));
+    document.getElementById('filter-form').innerHTML = `
+      <div class="filter-row">
+        <label class="filter-label" for="f-keyword">フリーワード</label>
+        <div class="filter-control">
+          <input type="text" class="text-input" id="f-keyword" placeholder="グループ名・説明・フォルダ名から検索（スペースで複数指定）">
+        </div>
+      </div>
+      ${isHq ? `<div class="filter-row">
+        <div class="filter-label">ターム</div>
+        <div class="filter-control"><div class="chip-group">${termChips.join('')}</div></div>
+      </div>
+      <div class="filter-row">
+        <div class="filter-label">種別</div>
+        <div class="filter-control"><div class="chip-group">${Object.entries(TYPE_LABEL).map(([v, l]) => chip('type', v, l)).join('')}</div></div>
+      </div>` : ''}
+      <div class="filter-row">
+        <div class="filter-label">グループの期間</div>
+        <div class="filter-control">
+          <div class="date-range">
+            <input type="date" class="text-input" id="f-from" aria-label="期間（開始）">
+            <span>〜</span>
+            <input type="date" class="text-input" id="f-to" aria-label="期間（終了）">
+          </div>
+          <p class="filter-hint">指定した期間と重なっているグループを表示します。</p>
+        </div>
+      </div>
+      <div class="filter-actions">
+        <button type="button" class="btn-clear" id="btn-clear">条件をクリア</button>
+        <button type="submit" class="btn-search">検索する</button>
+      </div>`;
+    document.getElementById('btn-clear').addEventListener('click', clearFilters);
+  }
+  function readForm() {
+    const form = document.getElementById('filter-form');
+    let from = form.querySelector('#f-from').value, to = form.querySelector('#f-to').value;
+    if (from && to && from > to) { [from, to] = [to, from]; form.querySelector('#f-from').value = from; form.querySelector('#f-to').value = to; }
+    const checked = n => new Set([...form.querySelectorAll(`input[name="${n}"]:checked`)].map(i => i.value));
+    state.applied = {
+      terms: form.querySelector('#f-keyword').value.trim().toLowerCase().split(/\s+/).filter(Boolean),
+      tops: checked('top'), types: checked('type'),
+      from: from.replace(/-/g, '/'), to: to.replace(/-/g, '/')
+    };
+  }
+  function conditionCount() {
+    const a = state.applied;
+    if (!a) return 0;
+    return (a.terms.length ? 1 : 0) + (a.tops.size ? 1 : 0) + (a.types.size ? 1 : 0) + ((a.from || a.to) ? 1 : 0);
+  }
+  function matches({ node, trail, ids }) {
+    const a = state.applied;
+    if (a.tops.size && ![...a.tops].some(id => ids.includes(id))) return false;
+    if (a.types.size && !a.types.has(node.type)) return false;
+    if (a.from && node.to < a.from) return false;        // 期間が重なるものだけ
+    if (a.to && node.from > a.to) return false;
+    if (a.terms.length) {
+      const hay = (node.name + ' ' + node.desc + ' ' + node.tag + ' ' + trail.join(' ')).toLowerCase();
+      if (!a.terms.every(t => hay.includes(t))) return false;
     }
-    return null;
+    return true;
   }
- 
-  function hqCurrentChildren(){
-    const rootArray = hqTrees[hqCurrentTab];
-    if (hqPathNodes.length === 0) return rootArray;
-    return hqPathNodes[hqPathNodes.length - 1].children || [];
+  function applyFilters() { readForm(); state.path = []; render(); }
+  function clearFilters() { document.getElementById('filter-form').reset(); state.applied = null; render(); }
+  function setFilterOpen(open) {
+    document.getElementById('filter-collapse').classList.toggle('open', open);
+    document.getElementById('filter-toggle').setAttribute('aria-expanded', String(open));
+    document.getElementById('ft-state-text').textContent = open ? '閉じる' : '開く';
   }
- 
-  function hqDrill(id){
-    const node = findNodeById(hqCurrentChildren(), id);
-    if (!node) return;
-    hqPathNodes.push(node);
-    hqRender();
-    window.scrollTo(0,0);
-  }
- 
-  function hqBreadcrumbClick(index){
-    // index === -1 でルートに戻る
-    hqPathNodes = index < 0 ? [] : hqPathNodes.slice(0, index + 1);
-    hqRender();
-    window.scrollTo(0,0);
-  }
- 
-  function hqCardHTML(node){
-    if (node.kind === 'folder'){
-      return `
-        <div class="folder-card" onclick="hqDrill('${node.id}')">
-          <div class="folder-icon ${node.color||'neutral'}"></div>
-          <div class="folder-name">${node.name}</div>
-          <div class="folder-meta">${node.meta ? node.meta : '<span class="folder-count">中を見る →</span>'}</div>
-        </div>`;
-    }
-    // kind === 'group'
+
+  /* ---------- カード ---------- */
+  function groupCard(n, trail) {
+    const st = STYLE[n.style] || STYLE.archive;
+    const img = `../image/group/${n.img || n.style}.jpg`;
     return `
-      <a class="folder-card" href="${node.href || '#'}">
-        ${node.unread ? '<span class="unread-dot"></span>' : ''}
-        <div class="folder-icon ${node.color||'neutral'}"></div>
-        <div class="folder-name">${node.name}</div>
-        ${node.viewOnly ? '<span class="view-only-badge">閲覧のみ</span>' : `<div class="folder-meta">${node.meta||''}</div>`}
+      <a class="gcard group" href="${esc(n.href)}">
+        <div class="gthumb img-slot" style="--tint:${st.tint}">
+          <img src="${img}" alt="">
+          <span class="hashtag" style="color:${st.fg}">#${esc(n.tag)}</span>
+          <span class="gthumb-right">${n.viewOnly ? '<span class="view-only">閲覧のみ</span>' : ''}${n.unread ? '<span class="unread-dot" title="未読のお知らせがあります"></span>' : ''}</span>
+        </div>
+        <div class="gbody">
+          <div class="gtitle" title="${esc(n.name)}">${esc(n.name)}</div>
+          <div class="gdesc">${esc(n.desc)}</div>
+          ${trail && trail.length ? `<span class="gpath" title="${esc(trail.join(' › '))}">${esc(trail.join(' › '))}</span>` : ''}
+          <div class="gmeta">
+            <span>${ICON.users}${n.members}人が閲覧できます</span>
+            <span>${ICON.cal}<span class="period-label">期間</span>${fmtDate(n.from)} 〜 ${fmtDate(n.to)}</span>
+          </div>
+        </div>
+        <div class="gfoot"><span class="go-mark" aria-hidden="true">${ICON.arrow}</span></div>
       </a>`;
   }
- 
-  function hqRenderLevel(children, container, gridClass){
-    const sections = children.filter(c => c.kind === 'section');
-    const flat = children.filter(c => c.kind !== 'section');
- 
-    let html = '';
-    sections.forEach(sec => {
-      html += `
-        <div class="section-block">
-          <div class="section-label">
-            <h2>${sec.name}</h2>
-            <span>${sec.desc || ''}</span>
-          </div>
-          <div class="grid ${sec.children.some(c=>c.kind==='folder') ? 'small' : 'regular'}">
-            ${sec.children.map(hqCardHTML).join('')}
-          </div>
-        </div>`;
+  function folderCard(n) {
+    const cnt = countGroups(n.children);
+    return `
+      <button type="button" class="gcard folder ${n.top ? '' : 'sub'}" onclick="openFolder('${n.id}')">
+        <div class="gthumb">
+          ${ICON.folder}
+          <span class="gthumb-right"><span class="folder-count-chip">${cnt} グループ</span></span>
+        </div>
+        <div class="gbody">
+          <div class="gtitle" title="${esc(n.name)}">${esc(n.name)}</div>
+          <div class="gdesc">${esc(n.desc || '')}</div>
+        </div>
+        <div class="gfoot"><span class="go-mark" aria-hidden="true">${ICON.arrow}</span></div>
+      </button>`;
+  }
+  const cardOf = n => n.kind === 'folder' ? folderCard(n) : groupCard(n);
+
+  /* ---------- 描画 ---------- */
+  function renderNodes(nodes) {
+    if (!nodes.length) return `<div class="empty-state"><strong>表示できるグループがありません</strong>グループに参加すると、ここに表示されます。</div>`;
+    const sections = nodes.filter(n => n.kind === 'section');
+    const rest = nodes.filter(n => n.kind !== 'section');
+    let html = sections.map(s => `
+      <div class="g-section">
+        <div class="g-section-head"><h2>${esc(s.name)}</h2><span>${esc(s.desc || '')}</span></div>
+        <div class="g-grid">${s.children.map(cardOf).join('')}</div>
+      </div>`).join('');
+    if (rest.length) html += `<div class="g-section"><div class="g-grid">${rest.map(cardOf).join('')}</div></div>`;
+    return html;
+  }
+  function renderSearch() {
+    const hits = leaves(rootNodes(), [], []).filter(matches);
+    const head = `<div class="g-section-head"><h2>検索結果</h2><span><span class="n">${hits.length}</span> 件のグループが見つかりました</span></div>`;
+    if (!hits.length) return head + `<div class="empty-state"><strong>条件に一致するグループはありません</strong>キーワードや期間などの条件を変えて、もう一度お試しください。</div>`;
+    return head + `<div class="g-grid">${hits.map(h => groupCard(h.node, h.trail)).join('')}</div>`;
+  }
+  function renderBreadcrumb() {
+    const root = state.tab === 'groups' ? 'グループ' : 'アーカイブ';
+    if (!state.path.length) return '';
+    let html = `<button type="button" onclick="goPath(-1)">${root}</button>`;
+    state.path.forEach((id, i) => {
+      const n = NODE.get(id), last = i === state.path.length - 1;
+      html += `<span class="sep">›</span>` + (last ? `<span class="current">${esc(n.name)}</span>` : `<button type="button" onclick="goPath(${i})">${esc(n.name)}</button>`);
     });
- 
-    if (flat.length > 0){
-      if (sections.length > 0){
-        html += `<div class="grid ${gridClass}">${flat.map(hqCardHTML).join('')}</div>`;
-      } else {
-        container.className = 'grid ' + gridClass;
-        html = flat.map(hqCardHTML).join('');
-      }
-    }
- 
-    if (sections.length > 0){
-      container.className = '';
-      container.innerHTML = html;
-    } else {
-      container.innerHTML = html;
-    }
+    return html;
   }
- 
-  function hqRenderBreadcrumb(breadcrumbEl){
-    if (hqPathNodes.length === 0){
-      breadcrumbEl.style.display = 'none';
-      breadcrumbEl.innerHTML = '';
-      return;
-    }
-    breadcrumbEl.style.display = 'block';
-    const rootLabel = hqCurrentTab === 'groups' ? 'グループ' : 'アーカイブ';
-    let html = `<a onclick="hqBreadcrumbClick(-1)">${rootLabel}</a>`;
-    hqPathNodes.forEach((node, i) => {
-      const isLast = i === hqPathNodes.length - 1;
-      html += `<span class="sep">＞</span>`;
-      html += isLast ? `<span>${node.name}</span>` : `<a onclick="hqBreadcrumbClick(${i})">${node.name}</a>`;
-    });
-    breadcrumbEl.innerHTML = html;
+  function renderTabs() {
+    const t = TREES[state.mode];
+    const defs = [['groups', 'グループ', countGroups(t.groups)], ['archive', 'アーカイブ', countGroups(t.archive)]];
+    document.getElementById('tab-bar').innerHTML = defs.map(([k, label, n]) =>
+      `<button type="button" class="tab-btn ${state.tab === k ? 'active' : ''}" role="tab" aria-selected="${state.tab === k}" onclick="setTab('${k}')">${label}<span class="count-pill">${n}</span></button>`).join('');
   }
- 
-  function hqRender(){
-    const gridId = hqCurrentTab === 'groups' ? 'hq-groups-grid' : 'hq-archive-grid';
-    const crumbId = hqCurrentTab === 'groups' ? 'hq-groups-breadcrumb' : 'hq-archive-breadcrumb';
-    const gridClass = hqCurrentTab === 'groups' ? 'regular' : 'small';
- 
-    hqRenderBreadcrumb(document.getElementById(crumbId));
-    hqRenderLevel(hqCurrentChildren(), document.getElementById(gridId), gridClass);
+  function render() {
+    document.getElementById('mode-segment').classList.toggle('hidden', !HAS_HQ);
+    document.getElementById('mode-btn-posse').classList.toggle('active', state.mode === 'posse');
+    document.getElementById('mode-btn-hq').classList.toggle('active', state.mode === 'hq');
+    document.getElementById('mode-btn-posse').setAttribute('aria-selected', state.mode === 'posse');
+    document.getElementById('mode-btn-hq').setAttribute('aria-selected', state.mode === 'hq');
+    document.getElementById('hero-desc').textContent = HERO_DESC[key()];
+    renderTabs();
+
+    const canSearch = searchable();
+    document.getElementById('filter-panel').classList.toggle('hidden', !canSearch);
+    const cnt = canSearch ? conditionCount() : 0;
+    const badge = document.getElementById('filter-active-count');
+    badge.textContent = cnt; badge.style.display = cnt ? 'inline-block' : 'none';
+    document.getElementById('breadcrumb').innerHTML = cnt ? '' : renderBreadcrumb();
+    document.getElementById('group-content').innerHTML = cnt ? renderSearch() : renderNodes(currentNodes());
+    hydrateImages();
   }
- 
-  /* 初期描画 */
-  updateDesc();
-  hqRender();
+
+  /* ---------- 操作 ---------- */
+  /* タブ・モードを切り替えたら、検索条件は消して検索パネルも閉じた状態に戻す（検索中は自分で閉じるまで開いたまま） */
+  function resetView() { state.path = []; state.applied = null; setFilterOpen(false); if (searchable()) buildFilterForm(); }
+  function setMode(m) { if (m === 'hq' && !HAS_HQ) return; state.mode = m; state.tab = 'groups'; resetView(); render(); }
+  function setTab(t)  { state.tab = t; resetView(); render(); }
+  function openFolder(id) { state.path.push(id); render(); window.scrollTo({ top:0 }); }
+  function goPath(i) { state.path = i < 0 ? [] : state.path.slice(0, i + 1); render(); }
+  document.getElementById('filter-toggle').addEventListener('click', () => setFilterOpen(!document.getElementById('filter-collapse').classList.contains('open')));
+  document.getElementById('filter-form').addEventListener('submit', e => { e.preventDefault(); applyFilters(); });
+
+  /* ---------- 初期化 ---------- */
+  hydrateImages();
+  renderUserInfo();
+  renderSidebarGroups();
+  render();
 </script>
+
 </body>
 </html>
- 
-
-
-
-
-
-
-
-
