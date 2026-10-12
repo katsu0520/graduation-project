@@ -1,16 +1,10 @@
 "use client";
 
 // グループ一覧の本文（元HTML の #group-content / renderNodes()）。
-// 現在の階層のノード配列を受け取り、次のルールで描画する:
-//   section ノード … 見出し（.g-section-head）+ グリッド（.g-grid）
-//   それ以外（group / folder）… 見出しなしの 1 グリッドにまとめる（元HTML の rest）
+// 現在の階層のノード配列を次のルールで描画する:
+//   section ノード（POSSE 生の「定例グループ / 臨時イベント」）… 見出し + グリッド
+//   それ以外（folder / group）… 見出しなしの 1 グリッド（本部生の folders / アーカイブ）
 //
-// 元HTML renderNodes:
-//   const sections = nodes.filter(section);
-//   const rest     = nodes.filter(!section);
-//   sections をそれぞれ「見出し + グリッド」で描画、rest があれば末尾に 1 グリッド。
-//
-// G5 でフォルダカード（GroupFolderCard）と階層移動（onOpenFolder）を接続する。
 // 空状態メッセージは G8 で追加する。
 
 import GroupCard from "@/components/groupList/GroupCard";
@@ -36,7 +30,7 @@ function renderCard(node: TreeNode, onOpenFolder: (id: string) => void) {
   if (node.kind === "folder") {
     return <GroupFolderCard key={node.id} node={node} onOpen={onOpenFolder} />;
   }
-  // section は renderNodes 側で処理するためここには来ない。
+  // section はここには来ない（呼び出し側で分岐）。
   return null;
 }
 
@@ -46,9 +40,8 @@ function GroupListContent({ nodes, onOpenFolder }: GroupListContentProps) {
 
   return (
     <div>
-      {/* セクション（見出し付きグループ束） */}
+      {/* セクション（見出し付きグループ束 = POSSE 生の 定例 / 臨時） */}
       {sections.map((section) => {
-        // section ノードであることは filter 済み。
         if (section.kind !== "section") return null;
         return (
           // 元: .g-section（section 間は上マージン 26px）
@@ -60,7 +53,6 @@ function GroupListContent({ nodes, onOpenFolder }: GroupListContentProps) {
               </h2>
               <span className="text-muted text-[12.5px]">{section.desc}</span>
             </div>
-            {/* 元: .g-grid（auto-fill / minmax(236px,1fr) / gap:16px） */}
             <div className={GRID_CLASS}>
               {section.children.map((child) =>
                 renderCard(child, onOpenFolder),
@@ -70,7 +62,7 @@ function GroupListContent({ nodes, onOpenFolder }: GroupListContentProps) {
         );
       })}
 
-      {/* セクション以外（group / folder）を見出しなしの 1 グリッドで（元: rest） */}
+      {/* セクション以外（folder / group）を見出しなしの 1 グリッドで（元: rest） */}
       {rest.length > 0 && (
         <div className={sections.length > 0 ? "mt-[26px]" : undefined}>
           <div className={GRID_CLASS}>
