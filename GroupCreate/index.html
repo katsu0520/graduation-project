@@ -492,6 +492,16 @@
   #fm-root .root-fold { border:none; background:none; color: var(--brand); font:inherit; font-weight:700; font-size:13px; height:28px; padding:0 10px; border-radius:8px; cursor:pointer; margin-right:4px; }
   #fm-root .root-fold:hover { background: var(--sky); }
 
+  .sub-fold { display:inline-flex; align-items:center; gap:5px; margin-left:auto; border:none; background:none; color: var(--muted); font:inherit; font-weight:700; font-size:12.5px; height:26px; padding:0 8px; border-radius:8px; cursor:pointer; flex-shrink:0; }
+  .sub-fold:hover { background: var(--sky); color: var(--brand); }
+  .sub-fold svg { width:14px; height:14px; }
+  .tree-row .sub-fold + .tree-acts { margin-left:0 !important; }
+
+  /* 「すべてのフォルダ」の行は、ツリーをスクロールしても上に固定 */
+  #fm-root .tree-scroll { padding-top:0; }
+  #fm-root .root-ul { padding-top:8px; }
+  #fm-root .root-li > .tree-row.root-row { position:sticky; top:0; z-index:5; background: var(--bg); box-shadow: 0 8px 8px -8px rgba(23,50,77,.18); }
+
 </style>
 </head>
 <body>
@@ -1000,7 +1010,8 @@
 
   /* ---------- 格納先フォルダ ---------- */
   const open = new Set();
-  function treeHTML(nodes, q) {
+  function treeHTML(nodes, q, depth) {
+    depth = depth || 0;
     return '<ul class="tree-ul">' + nodes.map(n => {
       const has = n.children.length > 0;
       const hit = q && n.name.toLowerCase().includes(q);
@@ -1009,9 +1020,16 @@
         <div class="tree-row">
           <button type="button" class="tree-chev ${has ? '' : 'blank'}" aria-label="開閉" onclick="toggleNode('${n.id}')">${I.chev}</button>
           <button type="button" class="tree-pick ${form.folderId === n.id ? 'selected' : ''}" onclick="pickFolder('${n.id}')">${I.folderS}<span>${label}</span></button>
-        </div>${has ? treeHTML(n.children, q) : ''}</li>`;
+          ${depth === 0 && has ? subFoldBtn(n) : ''}
+        </div>${has ? treeHTML(n.children, q, 1) : ''}</li>`;
     }).join('') + '</ul>';
   }
+  const FOLD_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>';
+  const FOLD_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/></svg>';
+  const withKids = n => [n].concat(...n.children.filter(x => x.children.length).map(withKids)).filter(x => x.children.length);
+  const subAllOpen = n => withKids(n).every(x => open.has(x.id));
+  const subFoldBtn = n => `<button type="button" class="sub-fold" title="このフォルダの中をまとめて開く／閉じる" onclick="toggleSub('${n.id}')">${subAllOpen(n) ? FOLD_CLOSE : FOLD_OPEN}${subAllOpen(n) ? 'すべて閉じる' : 'すべて開く'}</button>`;
+  function toggleSub(id) { const n = T().map.get(id), all = withKids(n); if (all.every(x => open.has(x.id))) all.forEach(x => open.delete(x.id)); else all.forEach(x => open.add(x.id)); renderTree(); }
   function renderTree() {
     const q = form.treeQuery.trim().toLowerCase();
     if (q) { T().map.forEach(n => { if (n.name.toLowerCase().includes(q)) n.trail.slice(0, -1).forEach(a => open.add(a.id)); }); }
@@ -1303,7 +1321,8 @@
       <input class="input" id="fm-${kind}-name" type="text" maxlength="30" placeholder="フォルダの名前" onkeydown="if(event.key==='Enter'){event.preventDefault();fm.submit('${kind}');}if(event.key==='Escape')fm.cancelForm();">
       <button type="button" class="btn-small" onclick="fm.submit('${kind}')">${kind === 'add' ? '追加' : '作る'}</button>
       <button type="button" class="btn-small gray" onclick="fm.cancelForm()">やめる</button>${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
-  function treeHTML(nodes) {
+  function treeHTML(nodes, depth) {
+    depth = depth || 0;
     return '<ul class="tree-ul">' + nodes.map(n => {
       const has = n.children.length > 0, tot = total(n), editing = form.editing === n.id;
       const label = editing
@@ -1322,10 +1341,15 @@
         <div class="tree-row ${editing ? 'editing' : ''} ${form.flash === n.id ? 'flash' : ''}"${drag} ondragover="fm.dragOver(event,'${n.id}')" ondragleave="fm.leave(this)" ondrop="fm.dropOn(event,'${n.id}')">
           <span class="tree-grip" title="ドラッグで移動">${I.grip}</span>
           <button type="button" class="tree-chev ${has ? '' : 'blank'}" aria-label="開閉" onclick="fm.toggleNode('${n.id}')">${I.chev}</button>
-          ${label}${acts}
-        </div>${has ? treeHTML(n.children) : ''}${form.addUnder === n.id ? nameForm('add') : ''}${form.copyOf === n.id ? nameForm('copy', '中のフォルダ構成を、空のままコピーします') : ''}</li>`;
+          ${label}${depth === 0 && has && !editing ? subFoldBtn(n) : ''}${acts}
+        </div>${has ? treeHTML(n.children, 1) : ''}${form.addUnder === n.id ? nameForm('add') : ''}${form.copyOf === n.id ? nameForm('copy', '中のフォルダ構成を、空のままコピーします') : ''}</li>`;
     }).join('') + '</ul>';
   }
+  /* 最上位のフォルダごとに、中をまとめて開く／閉じる */
+  const withKids = n => [n].concat(...n.children.filter(c => c.children.length).map(withKids)).filter(x => x.children.length);
+  const subAllOpen = n => withKids(n).every(x => open.has(x.id));
+  const subFoldBtn = n => `<button type="button" class="sub-fold" title="このフォルダの中をまとめて開く／閉じる" onclick="fm.toggleSub('${n.id}')">${subAllOpen(n) ? FOLD_CLOSE : FOLD_OPEN}${subAllOpen(n) ? 'すべて閉じる' : 'すべて開く'}</button>`;
+  function toggleSub(id) { const n = tree.map.get(id), all = withKids(n); if (all.every(x => open.has(x.id))) all.forEach(x => open.delete(x.id)); else all.forEach(x => open.add(x.id)); renderTree(); }
   function renderTree() {
     const tot = tree.nodes.reduce((s, n) => s + total(n), 0);
     const head = `<div class="tree-row root-row" ondragover="fm.dragOver(event,null)" ondragleave="fm.leave(this)" ondrop="fm.dropOn(event,null)">
@@ -1474,7 +1498,7 @@
 
   return {
     buildPage, openAdd, openCopy, cancelForm, submit, startRename, cancelRename, commitRename, delFolder,
-    undo, toggleNode, toggleAll, dragStart, dragEnd, dragOver, dropOn, leave,
+    undo, toggleNode, toggleAll, toggleSub, dragStart, dragEnd, dragOver, dropOn, leave,
     tree: () => tree
   };
   })();
