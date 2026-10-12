@@ -1,8 +1,11 @@
 export type Task = {
   id: number;
   noticeId: number;
+  groupName: string;
   title: string;
   body: string;
+  authorName: string;
+  authorRoleNames: string[];
   dueAt: string;
   formUrl: string | null;
   isRequired: boolean;

@@ -1,23 +1,19 @@
 "use client";
 
-// やること（todo）詳細モーダル。元HTML の openTaskModal が組み立てる内容をそのまま再現する。
+// やること（todo）詳細モーダル。元HTML の openTaskModal が組み立てる内容を再現する。
 // 表示順（元HTML タスクモーダル #task-modal の構成）:
-//   メタ行     : Hashtag（所属グループ名） + scope（所属先ラベル）
-//   送信者行   : RoleBadge（ロール有時のみ） + 送信者名
+//   メタ行     : Hashtag（所属グループ名）
+//   送信者行   : RoleBadge（全ロール） + 送信者名
 //   本文       : タスク本文（改行保持・折返し）
-//   添付       : AttachmentList（あるときのみ）
 //   タスクカード: 提出期限（超過/本日フラグ付き） + 必須/任意チップ + 提出フォームリンク
-//   footer     : 「閉じる」 + 「提出済みにする」
+//   footer     : 「閉じる」（「提出済みにする」は提出機能の実装後に追加）
 //
-// Task 型は所属グループ名・送信者・本文を持たないため、紐づく Notice と合成した
-// TaskWithNotice を受け取る。期限アラート（超過/本日）は lib/taskStatus で算出する。
-// 「提出済みにする」押下は onSubmit で親へ委譲し、提出状態の更新・toast・閉じるは親が行う。
+// 期限アラート（超過/本日）は lib/taskStatus で算出する。
 
 import Modal from "@/components/common/Modal";
-// import Hashtag from "@/components/common/Hashtag";
-// import RoleBadge from "@/components/common/RoleBadge";
+import Hashtag from "@/components/common/Hashtag";
+import RoleBadge from "@/components/common/RoleBadge";
 import RequiredChip from "@/components/common/RequiredChip";
-// import AttachmentList from "@/components/common/AttachmentList";
 import { getTaskDueStatus, formatTaskDue } from "@/lib/taskStatus";
 import type { Task } from "@/types/task";
 
@@ -53,7 +49,7 @@ function TodoDetailModal({ todo, isOpen, onClose }: TodoDetailModalProps) {
           >
             閉じる
           </button>
-          {/* 元HTML .btn-submit-task（左に 12px マージン）
+          {/* TODO: 提出機能のバックエンド実装後に戻す。元HTML .btn-submit-task（左に 12px マージン）
           <button
             type="button"
             onClick={() => onSubmit(todo.id)}
@@ -64,25 +60,23 @@ function TodoDetailModal({ todo, isOpen, onClose }: TodoDetailModalProps) {
         </>
       }
     >
-      {/* メタ行: 所属グループ名のハッシュタグ + 所属先ラベル（元HTML .modal-meta-row）
+      {/* メタ行: 所属グループ名のハッシュタグ + 所属先ラベル（元HTML .modal-meta-row） */}
       <div className="flex flex-wrap items-center gap-[8px]">
-        <Hashtag label={notice.groupName} />
-        <span className="text-muted text-[13px]">所属先：{notice.groupName}</span>
-      </div> */}
+        <Hashtag label={todo.groupName} />
+      </div>
 
-      {/* 送信者行: ロールバッジ（ロール有時のみ） + 送信者名（元HTML .modal-sender-row）
+      {/* 送信者行: ロールバッジ（ロール有時のみ） + 送信者名（元HTML .modal-sender-row） */}
       <div className="flex flex-wrap items-center gap-[8px] text-[15px]">
-        {notice.authorRole && <RoleBadge role={notice.authorRole} />}
-        <span className="font-bold">{notice.authorName}</span>
-      </div> */}
+        {todo.authorRoleNames.map((roleName) => (
+          <RoleBadge key={roleName} role={roleName} />
+        ))}
+        <span className="font-bold">{todo.authorName}</span>
+      </div>
 
       {/* 本文（元HTML .modal-body-text 相当。改行保持・折返し） */}
       <div className="text-body-text text-[15px] leading-[1.9] break-words whitespace-pre-line">
         {todo.body}
       </div>
-
-      {/* 添付ファイル（あるときのみ。AttachmentList 側で空なら null）
-      <AttachmentList attachments={todo.attachments ?? []} /> */}
 
       {/* タスクカード（元HTML #task-modal 内の .task-card）
           提出期限（超過/本日フラグ付き）＋必須/任意チップ＋提出フォームリンク */}
