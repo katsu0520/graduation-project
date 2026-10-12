@@ -14,29 +14,25 @@
 // 「提出済みにする」押下は onSubmit で親へ委譲し、提出状態の更新・toast・閉じるは親が行う。
 
 import Modal from "@/components/common/Modal";
-import Hashtag from "@/components/common/Hashtag";
-import RoleBadge from "@/components/common/RoleBadge";
+// import Hashtag from "@/components/common/Hashtag";
+// import RoleBadge from "@/components/common/RoleBadge";
 import RequiredChip from "@/components/common/RequiredChip";
-import AttachmentList from "@/components/common/AttachmentList";
+// import AttachmentList from "@/components/common/AttachmentList";
 import { getTaskDueStatus, formatTaskDue } from "@/lib/taskStatus";
-import type { TaskWithNotice } from "@/types/task";
+import type { Task } from "@/types/task";
 
 type TodoDetailModalProps = {
   // 表示対象のやること（紐づくお知らせ込み）。null のときは何も描画しない。
-  todo: TaskWithNotice | null;
+  todo: Task | null;
   isOpen: boolean;
   onClose: () => void;
-  // 「提出済みにする」押下時に呼ばれる。対象タスク ID を渡す。
-  onSubmit: (taskId: number) => void;
 };
 
-function TodoDetailModal({ todo, isOpen, onClose, onSubmit }: TodoDetailModalProps) {
+function TodoDetailModal({ todo, isOpen, onClose }: TodoDetailModalProps) {
   // 対象が無ければ描画しない（Modal 側も isOpen=false で閉じるが二重に防ぐ）。
   if (!todo) {
     return null;
   }
-
-  const { notice } = todo;
 
   // 期限アラート（超過/本日）と期限整形は共通ユーティリティで算出する。
   const { isAlert, flagText } = getTaskDueStatus(todo.dueAt);
@@ -57,36 +53,36 @@ function TodoDetailModal({ todo, isOpen, onClose, onSubmit }: TodoDetailModalPro
           >
             閉じる
           </button>
-          {/* 元HTML .btn-submit-task（左に 12px マージン） */}
+          {/* 元HTML .btn-submit-task（左に 12px マージン）
           <button
             type="button"
             onClick={() => onSubmit(todo.id)}
             className="bg-brand ml-[12px] rounded-[6px] px-[24px] py-[10px] text-[15px] font-bold text-white"
           >
             提出済みにする
-          </button>
+          </button> */}
         </>
       }
     >
-      {/* メタ行: 所属グループ名のハッシュタグ + 所属先ラベル（元HTML .modal-meta-row） */}
+      {/* メタ行: 所属グループ名のハッシュタグ + 所属先ラベル（元HTML .modal-meta-row）
       <div className="flex flex-wrap items-center gap-[8px]">
         <Hashtag label={notice.groupName} />
         <span className="text-muted text-[13px]">所属先：{notice.groupName}</span>
-      </div>
+      </div> */}
 
-      {/* 送信者行: ロールバッジ（ロール有時のみ） + 送信者名（元HTML .modal-sender-row） */}
+      {/* 送信者行: ロールバッジ（ロール有時のみ） + 送信者名（元HTML .modal-sender-row）
       <div className="flex flex-wrap items-center gap-[8px] text-[15px]">
         {notice.authorRole && <RoleBadge role={notice.authorRole} />}
         <span className="font-bold">{notice.authorName}</span>
-      </div>
+      </div> */}
 
       {/* 本文（元HTML .modal-body-text 相当。改行保持・折返し） */}
       <div className="text-body-text text-[15px] leading-[1.9] break-words whitespace-pre-line">
-        {notice.body}
+        {todo.body}
       </div>
 
-      {/* 添付ファイル（あるときのみ。AttachmentList 側で空なら null） */}
-      <AttachmentList attachments={todo.attachments ?? []} />
+      {/* 添付ファイル（あるときのみ。AttachmentList 側で空なら null）
+      <AttachmentList attachments={todo.attachments ?? []} /> */}
 
       {/* タスクカード（元HTML #task-modal 内の .task-card）
           提出期限（超過/本日フラグ付き）＋必須/任意チップ＋提出フォームリンク */}
@@ -94,7 +90,9 @@ function TodoDetailModal({ todo, isOpen, onClose, onSubmit }: TodoDetailModalPro
         {/* 提出期限 + 必須/任意（元HTML .task-card-row）。アラート時は赤・太字で強調。 */}
         <div className="flex flex-wrap items-center gap-[8px] text-[14px] text-[#6b7280]">
           <span
-            className={isAlert ? "text-red flex items-center gap-[6px] font-bold" : ""}
+            className={
+              isAlert ? "text-red flex items-center gap-[6px] font-bold" : ""
+            }
           >
             {flagText && (
               <span className="bg-red rounded-[6px] px-[7px] py-[1px] text-[11px] font-extrabold text-white">
