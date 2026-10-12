@@ -5,10 +5,16 @@
 // バックエンド接続前の代用で、将来は repository（groups / user_groups / profiles / notices …）
 // に差し替える想定。
 //
-// このファイルは Issue D1 の範囲（ページ構成と基本情報）に必要な分だけを定義する:
-//   - グループの基本情報（名前・タグ・種別・色・サブタイトル・説明・人数・期間）
-//   - メンバーの最小情報（D2 のメンバー一覧で使う。D1 では人数表示のみで利用）
-// やること（tasks）/ お知らせ（notices）/ コメントは D3〜D5 で順次追加する。
+// このファイルは Issue D1〜 の範囲で順次拡張する:
+//   - グループの基本情報（名前・タグ・種別・色・サブタイトル・説明・人数・期間）… D1
+//   - メンバーの最小情報（D2 のメンバー一覧）… D1/D2
+//   - やること（tasks）… D3
+//   - お知らせ（notices）/ コメントは D4〜D5 で追加する。
+
+// デモ用の「現在時刻」（元HTML const NOW = new Date(2026, 8, 7, 12, 0)）。
+// やることの状態（提出済み/超過/本日/未提出）をこの時刻基準で算出し、モックと同じ見た目にする。
+// 本番では new Date() に置き換える。
+export const NOW = new Date(2026, 8, 7, 12, 0);
 
 // グループの配色（元HTML COLOR）。カードやハッシュタグ・ヒーロー背景の色面に使う。
 export type GroupColor = {
@@ -30,8 +36,30 @@ export type GroupMember = {
   canEdit?: boolean;
 };
 
+// やること 1 件（元HTML tasks[]）。お知らせに添付されたやること。
+// 期限は ISO 文字列で持ち、状態算出は lib/taskStatus（getTaskListStatus / formatTaskDue）に委ねる。
+export type GroupTask = {
+  id: string;
+  // 紐づくお知らせ ID（元HTML noticeId）。D4 で「お知らせを見る」移動に使う。
+  noticeId: string;
+  // やること名。
+  name: string;
+  // 提出期限（ISO 文字列 / JST）。
+  dueAt: string;
+  // 必須か。
+  required: boolean;
+  // 提出済みか（元HTML submitted。「提出済みにする」で true に）。
+  submitted: boolean;
+  // 発信者名（元HTML senderName）。
+  senderName: string;
+  // 本文。
+  body: string;
+  // 提出フォーム URL（無ければ空文字）。
+  formLink: string;
+};
+
 // グループ詳細 1 件（元HTML GROUP_DATA[id]）。
-// ※ D1 の範囲。tasks / notices は D3〜D5 で追加する。
+// ※ notices は D4〜D5 で追加する。
 export type GroupDetail = {
   // 表示名（例: "MU"）。
   name: string;
@@ -54,6 +82,8 @@ export type GroupDetail = {
   to: string;
   // 登録済みのメンバー（D2 で全員分に展開する。D1 では人数表示が主）。
   members: GroupMember[];
+  // やること（D3）。お知らせに添付されたやること。
+  tasks: GroupTask[];
 };
 
 // 配色（元HTML COLOR / 既存の groupList STYLE と色味をそろえる）。
@@ -86,6 +116,30 @@ export const GROUP_DETAIL: Record<string, GroupDetail> = {
       { name: "伊藤健太", posse: "③", term: "4.0期生" },
       { name: "渡辺さくら", posse: "③", term: "4.0期生" },
     ],
+    tasks: [
+      {
+        id: "t1",
+        noticeId: "n3",
+        name: "講演会感想フォーム",
+        dueAt: "2026-09-07T23:59:00+09:00",
+        required: true,
+        submitted: false,
+        senderName: "③4.0期生 佐藤大介",
+        body: "先日の講演会について、感想フォームへのご回答をお願いします。次回以降の企画の参考にさせていただきます（所要時間は3分ほどです）。",
+        formLink: "https://example.com/forms/003",
+      },
+      {
+        id: "t2",
+        noticeId: "n5",
+        name: "チェックテスト事前アンケート",
+        dueAt: "2026-09-10T23:59:00+09:00",
+        required: true,
+        submitted: false,
+        senderName: "③4.0期生 佐藤大介",
+        body: "第1回チェックテストの形式や所要時間に関するアンケートです。当日までにご回答ください。",
+        formLink: "https://example.com/forms/005",
+      },
+    ],
   },
 
   // ===== 夏のDX（臨時イベント） =====
@@ -107,6 +161,30 @@ export const GROUP_DETAIL: Record<string, GroupDetail> = {
       { name: "中村優", posse: "②", term: "3.5期生" },
       { name: "小林綾", posse: "②", term: "3.5期生" },
       { name: "石川舞", posse: "①", term: "3.0期生" },
+    ],
+    tasks: [
+      {
+        id: "t1",
+        noticeId: "n1",
+        name: "夏のDX集金の支払い",
+        dueAt: "2026-09-10T23:59:00+09:00",
+        required: true,
+        submitted: false,
+        senderName: "③4.0期生 山田花子（カルチャー局）",
+        body: "PayPayにて指定の送金先（@Kokono）へ702円をお支払いください。既にお支払い済みの方は、差額の276円をお支払いください。",
+        formLink: "",
+      },
+      {
+        id: "t2",
+        noticeId: "n3",
+        name: "夏のDX参加登録フォーム",
+        dueAt: "2026-08-18T23:59:00+09:00",
+        required: true,
+        submitted: true,
+        senderName: "③4.0期生 山田花子（カルチャー局）",
+        body: "夏のDX本番への参加可否を、期限までにフォームからご回答ください。",
+        formLink: "https://forms.gle/natsudera-example",
+      },
     ],
   },
 };
