@@ -21,6 +21,7 @@ import { useState } from "react";
 import GroupListHero from "@/components/groupList/GroupListHero";
 import GroupListToolbar from "@/components/groupList/GroupListToolbar";
 import GroupListTabs from "@/components/groupList/GroupListTabs";
+import GroupListContent from "@/components/groupList/GroupListContent";
 import GroupListPanel from "@/components/groupList/GroupListPanel";
 import { currentUser } from "@/lib/dummy/userData";
 import {
@@ -74,6 +75,11 @@ function GroupListPage() {
   // ヒーロー説明文（モード・タブに応じて切り替え）。
   const heroDescription = HERO_DESC[`${mode}-${tab}`];
 
+  // 現在の階層で表示するノード（元HTML currentNodes()）。
+  // G4 時点では階層移動（path）が無いため、タブ直下のルートノードをそのまま表示する。
+  // G5 でフォルダを開いたときの潜り込み（state.path）を接続する。
+  const currentNodes = tree[tab];
+
   return (
     // 元: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px / min-w:0 / overflow-x:hidden )
     <div className="flex min-w-0 flex-col gap-[22px] overflow-x-hidden px-[32px] pt-[22px] pb-[40px]">
@@ -93,7 +99,8 @@ function GroupListPage() {
           archiveCount={archiveCount}
           onChange={handleTabChange}
         />
-        {/* 検索（G6/G7）・パンくず（G5）・一覧（G4/G5）・検索結果/空状態（G8）は後続で詰める。 */}
+        {/* 本文（一覧）。パンくず（G5）・検索（G6/G7）・空状態（G8）は後続で詰める。 */}
+        <GroupListContent nodes={currentNodes} />
       </GroupListPanel>
     </div>
   );
