@@ -82,7 +82,7 @@ function SidebarIcon({
 }
 
 /* ========================================================================
- * ナビ定義（元: sidebarNav.config.ts）。href はページ未作成のため "#"。
+ * ナビ定義（元: sidebarNav.config.ts）。
  * ====================================================================== */
 
 type SidebarSubItem = {
@@ -119,13 +119,13 @@ const sidebarNav: SidebarNavItem[] = [
   {
     key: "home",
     label: "ホーム",
-    href: "#",
+    href: "/",
     icon: "home",
     defaultOpen: true,
     active: true,
     subItems: [
       { label: "やること一覧", href: "#", icon: "check", dot: true },
-      { label: "お知らせ一覧", href: "#", icon: "bell" },
+      { label: "お知らせ一覧", href: "/notices", icon: "bell" },
     ],
   },
   {

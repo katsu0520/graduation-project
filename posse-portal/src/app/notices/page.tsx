@@ -1,4 +1,4 @@
-// お知らせ一覧ページのルート（/notifications）。
+// お知らせ一覧ページのルート（/notices）。
 // レイアウト（Sidebar / Header）は app/layout.tsx が全ルート共通で付与するため、
 // ここでは本体の NoticeListView を描画するだけにする。
 import NoticeListView from "@/components/notifications/NoticeListView";
