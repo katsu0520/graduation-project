@@ -2,11 +2,10 @@
 
 // グループ一覧の検索フォーム本体（元HTML の #filter-form / buildFilterForm / readForm）。
 //   フリーワード（全モード共通）
-//   ターム（本部のみ・複数選択チップ） … 現在タブのルート直下フォルダ（POSSE全体 / 結束 / 熱中 / 就活 等）
+//   ターム（本部のみ・複数選択チップ） … 元HTML の 熱中ターム / 結束ターム（+ 熱中ターム①②③）を再現
 //   種別（本部のみ・複数選択チップ）   … 定例グループ / 臨時イベント
+//   グループの期間（全モード共通・date レンジ）… 指定期間と重なるグループを表示
 //   アクション … 「条件をクリア」/「検索する」
-//
-// ※ シードに期間データが無いため、元HTML の期間欄は設けない（groupList.filter.ts 参照）。
 //
 // 入力値はこのコンポーネントの下書き state で保持し、
 //   「検索する」 → onApply(applied) で確定値を親へ渡す（元HTML applyFilters）。
@@ -44,30 +43,69 @@ type DraftState = {
   keyword: string;
   tops: Set<string>;
   types: Set<GroupType>;
+  from: string; // "YYYY-MM-DD"（input[type=date] の値）
+  to: string;
 };
 
 const EMPTY_DRAFT: DraftState = {
   keyword: "",
   tops: new Set<string>(),
   types: new Set<GroupType>(),
+  from: "",
+  to: "",
 };
 
-// ルートノードからターム候補を作る（元HTML buildFilterForm の termChips）。
-// 現タブのルート直下フォルダを 1 チップに（POSSE全体 / 結束 / 熱中 / 就活 / 2026 など）。
+// ターム候補を作る（元HTML buildFilterForm の termChips をそのまま再現）。
+//   元HTML: ルート直下フォルダ「熱中ターム」「結束ターム」をチップに。
+//           熱中ターム（termChips=true）は、その配下クラスを「熱中ターム①②③」として展開。
+// 本データでは 熱中 / 結束 フォルダがこれに対応し、熱中直下の ① ② ③ を展開する。
+// id は現タブのツリー（groups は "f*"、archive は "a:f*"）に合わせて rootNodes から解決する。
 function buildTermChips(rootNodes: TreeNode[]): TermChip[] {
-  return rootNodes
-    .filter(
-      (n): n is Extract<TreeNode, { kind: "folder" }> => n.kind === "folder",
-    )
-    .map((folder) => ({ id: folder.id, label: folder.name }));
+  type FolderLike = Extract<TreeNode, { kind: "folder" }>;
+  const topFolders = rootNodes.filter(
+    (n): n is FolderLike => n.kind === "folder",
+  );
+  // アーカイブタブはトップが「年度（2026）」フォルダのため、その配下を見て 熱中/結束 を探す。
+  // グループタブは 熱中/結束 がそのままトップにある。
+  const scope: FolderLike[] = topFolders.flatMap((f) =>
+    /^\d{4}$/.test(f.name)
+      ? f.children.filter((c): c is FolderLike => c.kind === "folder")
+      : [f],
+  );
+  // 元HTML の 熱中ターム / 結束ターム に対応するフォルダ（名前で判定）。
+  const termFolders = scope.filter(
+    (f) => f.name === "熱中" || f.name === "結束",
+  );
+  const chips: TermChip[] = [];
+  for (const f of termFolders) {
+    chips.push({ id: f.id, label: `${f.name}ターム` });
+    // 熱中ターム（元HTML termChips）… 配下クラス ① ② ③ を「熱中ターム①」等で展開。
+    if (f.name === "熱中") {
+      f.children
+        .filter(
+          (c): c is FolderLike =>
+            c.kind === "folder" && /^[①②③]$/.test(c.name),
+        )
+        .forEach((c) =>
+          chips.push({ id: c.id, label: `${f.name}ターム${c.name}` }),
+        );
+    }
+  }
+  return chips;
 }
 
-// 下書き → 確定条件（元HTML readForm）。
+// 下書き → 確定条件（元HTML readForm）。from>to の逆転は入れ替え、"-" を "/" へ正規化。
 function draftToApplied(draft: DraftState): AppliedFilter {
+  let { from, to } = draft;
+  if (from && to && from > to) {
+    [from, to] = [to, from];
+  }
   return {
     terms: draft.keyword.trim().toLowerCase().split(/\s+/).filter(Boolean),
     tops: new Set(draft.tops),
     types: new Set(draft.types),
+    from: from.replace(/-/g, "/"),
+    to: to.replace(/-/g, "/"),
   };
 }
 
@@ -79,6 +117,8 @@ function GroupFilterForm({
 }: GroupFilterFormProps) {
   const [draft, setDraft] = useState<DraftState>(EMPTY_DRAFT);
   const keywordId = useId();
+  const fromId = useId();
+  const toId = useId();
 
   const termChips = buildTermChips(rootNodes);
 
@@ -112,6 +152,8 @@ function GroupFilterForm({
       keyword: "",
       tops: new Set<string>(),
       types: new Set<GroupType>(),
+      from: "",
+      to: "",
     });
     onClear();
   };
@@ -196,6 +238,43 @@ function GroupFilterForm({
           </div>
         </div>
       )}
+
+      {/* グループの期間（全モード共通） */}
+      <div className="flex items-start gap-[24px] max-[760px]:flex-col max-[760px]:gap-[6px]">
+        <div className="text-text w-[104px] shrink-0 pt-[7px] text-[14px] font-bold max-[760px]:w-auto max-[760px]:pt-0">
+          グループの期間
+        </div>
+        <div className="min-w-0 flex-1">
+          {/* 元: .date-range（flex / gap:10px / 入力 width:170px） */}
+          <div className="text-muted flex flex-wrap items-center gap-[10px]">
+            <input
+              id={fromId}
+              type="date"
+              aria-label="期間（開始）"
+              value={draft.from}
+              onChange={(e) =>
+                setDraft((prev) => ({ ...prev, from: e.target.value }))
+              }
+              className="border-border text-text focus:border-brand h-[38px] w-[170px] rounded-[10px] border bg-white px-[14px] text-[14px] focus:shadow-[0_0_0_3px_rgba(22,131,216,0.12)] focus:outline-none"
+            />
+            <span>〜</span>
+            <input
+              id={toId}
+              type="date"
+              aria-label="期間（終了）"
+              value={draft.to}
+              onChange={(e) =>
+                setDraft((prev) => ({ ...prev, to: e.target.value }))
+              }
+              className="border-border text-text focus:border-brand h-[38px] w-[170px] rounded-[10px] border bg-white px-[14px] text-[14px] focus:shadow-[0_0_0_3px_rgba(22,131,216,0.12)] focus:outline-none"
+            />
+          </div>
+          {/* 元: .filter-hint */}
+          <p className="text-muted mt-[6px] text-[12px]">
+            指定した期間と重なっているグループを表示します。
+          </p>
+        </div>
+      </div>
 
       {/* アクション（元: .filter-actions / 右寄せ / 上border / gap:10px） */}
       <div className="border-border flex justify-end gap-[10px] border-t pt-[16px]">

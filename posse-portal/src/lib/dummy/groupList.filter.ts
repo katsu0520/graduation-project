@@ -6,13 +6,11 @@
 //   フリーワード … 名前・説明・タグ・通ってきたフォルダ名のいずれかに全語が含まれる
 //   ターム       … 通ってきたフォルダ id のいずれかが選択された top id を含む（本部のみ）
 //   種別         … group.type（定例/イベント）が選択に含まれる（本部のみ）
-//
-// ※ シードのグループに期間（from/to）データが無いため、元HTML の「期間で絞り込む」条件は
-//   このダミーでは扱わない（フォームにも期間欄は出さない）。
+//   期間         … 指定した期間とグループの期間（from〜to）が重なる
 
 import type { GroupLeaf, GroupType } from "@/lib/dummy/groupList.data";
 
-// 確定した検索条件（元HTML state.applied から期間を除いたもの）。
+// 確定した検索条件（元HTML state.applied）。
 export type AppliedFilter = {
   // フリーワード（小文字・スペース区切りで分割済み）。
   terms: string[];
@@ -20,6 +18,9 @@ export type AppliedFilter = {
   tops: Set<string>;
   // 選択された種別集合（本部のみ使用）。
   types: Set<GroupType>;
+  // 期間（"YYYY/MM/DD"。空文字なら未指定）。
+  from: string;
+  to: string;
 };
 
 // 条件なし（検索解除）。
@@ -27,16 +28,19 @@ export const EMPTY_APPLIED: AppliedFilter = {
   terms: [],
   tops: new Set<string>(),
   types: new Set<GroupType>(),
+  from: "",
+  to: "",
 };
 
 // 有効な条件の数（元HTML conditionCount）。
-// フリーワード / ターム / 種別 をそれぞれ 1 条件として数える。
+// フリーワード / ターム / 種別 / 期間 をそれぞれ 1 条件として数える。
 export function conditionCount(applied: AppliedFilter | null): number {
   if (!applied) return 0;
   return (
     (applied.terms.length ? 1 : 0) +
     (applied.tops.size ? 1 : 0) +
-    (applied.types.size ? 1 : 0)
+    (applied.types.size ? 1 : 0) +
+    (applied.from || applied.to ? 1 : 0)
   );
 }
 
@@ -57,6 +61,9 @@ export function matches(leaf: GroupLeaf, applied: AppliedFilter): boolean {
   if (applied.types.size && !applied.types.has(node.type)) {
     return false;
   }
+  // 期間: 指定期間とグループ期間が重なること（"YYYY/MM/DD" は辞書順比較で日付順になる）。
+  if (applied.from && node.to < applied.from) return false;
+  if (applied.to && node.from > applied.to) return false;
   // フリーワード: 全語が 名前/説明/タグ/フォルダ名 のいずれかに含まれること。
   if (applied.terms.length) {
     const hay = (

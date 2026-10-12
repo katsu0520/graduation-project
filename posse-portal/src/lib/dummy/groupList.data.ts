@@ -53,6 +53,10 @@ export type GroupNode = {
   name: string;
   desc: string;
   members: number;
+  // 開催・活動期間（"YYYY/MM/DD"）。検索の期間絞り込み・カード表示に使う。
+  // ※ シードに期間カラムが無いため、ダミーで付与する（toGroupNode / groupPeriod 参照）。
+  from: string;
+  to: string;
   href: string;
   type: GroupType;
   // 任意: 未読ドット / 閲覧のみバッジ / 画像キー。
@@ -309,11 +313,31 @@ function isRegularGroup(name: string): boolean {
   );
 }
 
+// グループのダミー期間（"YYYY/MM/DD"）。シードに期間カラムが無いため機械的に付与する。
+//   定例（regular） … 年度通期（2026/04/01 〜 2027/03/31）
+//   臨時（event）   … グループ id から決定的に散らした短期イベント期間
+// 検索UIの動作確認用のダミー値（実データ化時は periods / 活動期間カラムから算出する想定）。
+const REG_PERIOD: [string, string] = ["2026/04/01", "2027/03/31"];
+const EVENT_PERIODS: [string, string][] = [
+  ["2026/06/10", "2026/07/15"],
+  ["2026/07/20", "2026/08/31"],
+  ["2026/08/25", "2026/10/31"],
+  ["2026/09/01", "2026/11/30"],
+  ["2026/10/10", "2026/12/20"],
+  ["2026/05/01", "2026/06/30"],
+];
+function groupPeriod(seedId: number, type: GroupType): [string, string] {
+  if (type === "regular") return REG_PERIOD;
+  return EVENT_PERIODS[seedId % EVENT_PERIODS.length];
+}
+
 // グループ 1 件を GroupNode に変換する。
 function toGroupNode(g: SeedGroup, folderPath: string[]): GroupNode {
   const style: GroupStyleKey = g.archived ? "archive" : folderStyle(folderPath);
   // タグはフォルダの最後の意味のある名前（クラス①②③など）か、グループ名の接頭辞。
   const tag = folderPath[folderPath.length - 1] ?? "グループ";
+  const type: GroupType = isRegularGroup(g.name) ? "regular" : "event";
+  const [from, to] = groupPeriod(g.id, type);
   return {
     kind: "group",
     id: "g" + g.id,
@@ -322,8 +346,10 @@ function toGroupNode(g: SeedGroup, folderPath: string[]): GroupNode {
     name: g.name,
     desc: `${folderPath.join(" › ")} のグループです。`,
     members: MEMBERS[g.id] ?? DEFAULT_MEMBERS,
+    from,
+    to,
     href: "#", // 詳細ページ未作成のためプレースホルダ
-    type: isRegularGroup(g.name) ? "regular" : "event",
+    type,
     viewOnly: g.archived,
     unread: false,
   };

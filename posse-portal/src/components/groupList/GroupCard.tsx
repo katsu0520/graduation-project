@@ -50,7 +50,25 @@ function UsersIcon() {
 }
 
 // カレンダーアイコン（元HTML ICON.cal）。
-// ※ シードに期間データが無いためグループカードでは未使用。将来期間を表示する際に使う。
+function CalIcon() {
+  return (
+    <svg
+      className="text-brand h-[14px] w-[14px] shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M8 2v4" />
+      <path d="M16 2v4" />
+      <rect width="18" height="18" x="3" y="4" rx="2" />
+      <path d="M3 10h18" />
+    </svg>
+  );
+}
 
 // 丸い矢印（元HTML ICON.arrow）。
 function ArrowIcon() {
@@ -148,11 +166,16 @@ function GroupCard({ node, trail }: GroupCardProps) {
           </span>
         )}
 
-        {/* メタ（元: .gmeta。人数）。シードに期間データが無いため人数のみ表示。 */}
+        {/* メタ（元: .gmeta。人数 / 期間） */}
         <div className="text-muted mt-[4px] flex flex-col gap-[3px] text-[12px] font-semibold">
           <span className="flex min-w-0 items-center gap-[6px] whitespace-nowrap">
             <UsersIcon />
             {node.members}人が閲覧できます
+          </span>
+          <span className="flex min-w-0 items-center gap-[6px] whitespace-nowrap">
+            <CalIcon />
+            <span className="text-disabled font-semibold">期間</span>
+            {node.from} 〜 {node.to}
           </span>
         </div>
       </div>
