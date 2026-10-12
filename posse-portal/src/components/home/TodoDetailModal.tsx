@@ -29,7 +29,13 @@ type TodoDetailModalProps = {
   isSubmitting: boolean;
 };
 
-function TodoDetailModal({ todo, isOpen, onClose, onSubmit, isSubmitting }: TodoDetailModalProps) {
+function TodoDetailModal({
+  todo,
+  isOpen,
+  onClose,
+  onSubmit,
+  isSubmitting,
+}: TodoDetailModalProps) {
   // 対象が無ければ描画しない（Modal 側も isOpen=false で閉じるが二重に防ぐ）。
   if (!todo) {
     return null;

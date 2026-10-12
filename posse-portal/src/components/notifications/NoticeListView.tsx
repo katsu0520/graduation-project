@@ -30,7 +30,9 @@ function NoticeListView() {
         className={`border-border relative z-[1] flex min-w-0 flex-col overflow-hidden rounded-[16px] border bg-white/90 p-[22px] backdrop-blur-[8px] ${SHADOW_SKY}`}
       >
         {/* issue2 で検索条件UIに差し替えるプレースホルダ */}
-        <p className="text-muted text-[14px]">（検索条件は今後ここに表示されます）</p>
+        <p className="text-muted text-[14px]">
+          （検索条件は今後ここに表示されます）
+        </p>
       </section>
 
       {/* 結果カード（元: .card-section #results-card）
@@ -39,7 +41,9 @@ function NoticeListView() {
         className={`border-border flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border bg-white p-[22px] ${SHADOW_SKY}`}
       >
         {/* issue3 で一覧テーブルに差し替えるプレースホルダ */}
-        <p className="text-muted text-[14px]">（お知らせ一覧は今後ここに表示されます）</p>
+        <p className="text-muted text-[14px]">
+          （お知らせ一覧は今後ここに表示されます）
+        </p>
       </section>
     </div>
   );
