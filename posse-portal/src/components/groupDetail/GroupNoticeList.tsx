@@ -1,0 +1,322 @@
+"use client";
+
+// グループ詳細「お知らせ」一覧（元HTML .notice-list / renderNotices()）。
+// 行をクリックして開閉するアコーディオン。開くと既読になる。
+//
+// 各行（元HTML .notice-item）:
+//   題名（未読は赤ドット + 薄い青背景）/ やることチップ / 新着コメントバッジ / 受信日時 / 開閉トグル
+//   展開時: 送信者行（RoleBadge + 送信者名 + 送信日時）/ 本文 / 添付 / 紐づくやることカード
+//   ※ コメント欄は D5 で実装（本 Issue では枠のみ）
+//
+// 件数見出し: 「N 件」＋ 未読があれば「未読 N 件」ピル。
+//
+// 「お知らせを見る →」（やること詳細モーダル）からの移動に対応するため、各行に id="notice-{id}" を付け、
+// 親から openNoticeId（開く対象）と flashNoticeId（一瞬ハイライト）を受け取る。
+
+import { useEffect, useRef } from "react";
+import RoleBadge from "@/components/common/RoleBadge";
+import AttachmentList from "@/components/common/AttachmentList";
+import {
+  formatNoticeSent,
+  formatNoticeFull,
+  NOW,
+  type GroupNotice,
+  type GroupTask,
+} from "@/lib/dummy/groupDetail.data";
+import { getTaskListStatus, formatTaskDue } from "@/lib/taskStatus";
+import RequiredChip from "@/components/common/RequiredChip";
+
+// シェブロン（開閉トグル。元HTML ICON.chevron）。
+function ChevronIcon() {
+  return (
+    <svg
+      className="h-[14px] w-[14px]"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+// ベルアイコン（見出し用。元HTML ICON.bell）。
+function BellIcon() {
+  return (
+    <svg
+      className="text-brand h-[20px] w-[20px] shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+      <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+    </svg>
+  );
+}
+
+// チェックアイコン（やることチップ用。元HTML ICON.check。12px）。
+function CheckChipIcon() {
+  return (
+    <svg
+      className="h-[12px] w-[12px]"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21.801 10A10 10 0 1 1 17 3.335" />
+      <path d="m9 11 3 3L22 4" />
+    </svg>
+  );
+}
+
+// 時計アイコン（やることカードの提出期限。14px）。
+function ClockIcon() {
+  return (
+    <svg
+      className="h-[14px] w-[14px] shrink-0 opacity-70"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  );
+}
+
+// 状態バッジの配色（やることカード内。元HTML .status-badge.*）。
+const STATUS_BADGE: Record<string, string> = {
+  overdue: "bg-[#FFF0F2] text-red",
+  dueToday: "bg-[#FFF7E5] text-[#B8860B]",
+  upcoming: "bg-sky text-brand",
+  submitted: "bg-[#EAF8F1] text-green",
+};
+
+// お知らせに紐づくやることカード（元HTML .task-info-card）。
+function NoticeTaskCard({
+  task,
+  onOpenTask,
+}: {
+  task: GroupTask;
+  onOpenTask: (taskId: string) => void;
+}) {
+  const status = getTaskListStatus(task.dueAt, task.submitted, NOW);
+  return (
+    <div className="bg-mist border-border flex flex-col gap-[10px] rounded-[12px] border px-[20px] py-[16px]">
+      <span className="text-muted text-[13px] font-bold">やること</span>
+      <div className="flex flex-wrap items-center justify-between gap-[16px]">
+        <div className="flex min-w-0 flex-col gap-[8px]">
+          <div className="flex items-center gap-[10px]">
+            <RequiredChip required={task.required} />
+            <span className="text-text text-[15.5px] font-bold">
+              {task.name}
+            </span>
+            <span
+              className={`inline-flex rounded-[12px] px-[10px] py-[4px] text-[13px] font-bold whitespace-nowrap ${STATUS_BADGE[status.key]}`}
+            >
+              {status.label}
+            </span>
+          </div>
+          <div className="text-muted flex items-center gap-[6px] text-[13.5px]">
+            <ClockIcon />
+            <span>提出期限</span>
+            <span>{formatTaskDue(task.dueAt)}</span>
+          </div>
+        </div>
+        {task.formLink && !task.submitted ? (
+          <a
+            href={task.formLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="border-border text-brand hover:bg-page ml-auto shrink-0 rounded-[8px] border bg-white px-[16px] py-[9px] text-[14px] font-bold whitespace-nowrap"
+          >
+            提出フォームを開く →
+          </a>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onOpenTask(task.id)}
+            className="border-border text-brand hover:bg-page ml-auto shrink-0 rounded-[8px] border bg-white px-[16px] py-[9px] text-[14px] font-bold whitespace-nowrap"
+          >
+            やることを開く →
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+type GroupNoticeListProps = {
+  notices: GroupNotice[];
+  // やること ID から該当やることを引く（紐づくやることカード表示用）。
+  getTask: (taskId: string) => GroupTask | undefined;
+  // 開いているお知らせ ID の集合。
+  openIds: Set<string>;
+  // 開閉トグル（開いたら既読化は親で行う）。
+  onToggle: (noticeId: string) => void;
+  // やることカードから詳細を開く。
+  onOpenTask: (taskId: string) => void;
+  // 「お知らせを見る →」で指定されたお知らせ（スクロール & フラッシュ対象）。
+  flashNoticeId?: string | null;
+};
+
+function GroupNoticeList({
+  notices,
+  getTask,
+  openIds,
+  onToggle,
+  onOpenTask,
+  flashNoticeId,
+}: GroupNoticeListProps) {
+  const unreadCount = notices.filter((n) => !n.read).length;
+
+  // フラッシュ対象の行へスクロールする（元HTML goToNotice の scrollIntoView）。
+  const containerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!flashNoticeId) return;
+    const el = containerRef.current?.querySelector(
+      `#notice-${flashNoticeId}`,
+    ) as HTMLElement | null;
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [flashNoticeId]);
+
+  return (
+    <>
+      {/* 見出し + 件数 + 未読ピル */}
+      <div className="flex flex-wrap items-center gap-[10px]">
+        <div className="text-text flex items-center gap-[8px] text-[17px] font-extrabold">
+          <BellIcon />
+          お知らせ
+        </div>
+        <span className="text-muted text-[13px] font-semibold">
+          {notices.length} 件
+        </span>
+        {unreadCount > 0 && (
+          <span className="text-red inline-flex items-center gap-[6px] rounded-[999px] bg-[#FFF0F1] px-[10px] py-[2px] text-[12px] font-bold">
+            <span className="bg-red h-[6px] w-[6px] rounded-full" />
+            未読 {unreadCount} 件
+          </span>
+        )}
+      </div>
+
+      {/* 一覧 */}
+      <div ref={containerRef} className="flex flex-col gap-[12px]">
+        {notices.map((n) => {
+          const open = openIds.has(n.id);
+          const task = n.taskId ? getTask(n.taskId) : undefined;
+          const flashing = flashNoticeId === n.id;
+          const unread = !n.read;
+          return (
+            <div
+              key={n.id}
+              id={`notice-${n.id}`}
+              className={`overflow-hidden rounded-[14px] border bg-white transition ${
+                open ? "border-brand shadow-[0_6px_22px_rgba(191,231,250,0.9)]" : "border-border"
+              } ${flashing ? "ring-brand ring-2" : ""}`}
+            >
+              {/* ヘッダー（クリックで開閉） */}
+              <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => onToggle(n.id)}
+                className={`relative flex w-full items-center gap-[14px] py-[17px] pr-[20px] pl-[46px] text-left ${
+                  open
+                    ? "bg-sky border-border border-b"
+                    : unread
+                      ? "bg-[#F4FAFF] hover:bg-[#EAF5FD]"
+                      : "hover:bg-[#fafcff]"
+                }`}
+              >
+                {/* 未読ドット */}
+                {unread && (
+                  <span className="bg-red absolute top-1/2 left-[24px] h-[8px] w-[8px] -translate-y-1/2 rounded-full shadow-[0_0_0_3px_rgba(240,91,104,0.15)]" />
+                )}
+                <span
+                  className="text-text min-w-0 flex-1 truncate text-[15px] font-bold"
+                  title={n.title}
+                >
+                  {unread && <span className="sr-only">未読：</span>}
+                  {n.title}
+                </span>
+                {/* 新着コメントバッジ（未読のお知らせで、コメントがあれば簡易表示。詳細な既読管理は D5） */}
+                {unread && n.comments.length > 0 && (
+                  <span className="text-red inline-flex shrink-0 items-center rounded-[999px] bg-[#FFF0F1] px-[9px] py-[2px] text-[11.5px] font-bold">
+                    新着コメント
+                  </span>
+                )}
+                {/* やることチップ */}
+                {n.taskId && (
+                  <span className="bg-sky text-brand inline-flex shrink-0 items-center gap-[4px] rounded-[999px] px-[9px] py-[2px] text-[11.5px] font-bold">
+                    <CheckChipIcon />
+                    やること
+                  </span>
+                )}
+                {/* 受信日時 */}
+                <span className="text-muted shrink-0 text-[13px] whitespace-nowrap">
+                  {formatNoticeSent(n.sentAt)}
+                </span>
+                {/* 開閉トグル */}
+                <span
+                  className={`border-border text-brand flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[8px] border bg-white transition ${
+                    open ? "bg-sky border-brand" : ""
+                  }`}
+                >
+                  <span className={open ? "rotate-180 transition" : "transition"}>
+                    <ChevronIcon />
+                  </span>
+                </span>
+              </button>
+
+              {/* 詳細（展開時） */}
+              {open && (
+                <div className="flex flex-col gap-[14px] px-[24px] pt-[20px] pb-[24px]">
+                  {/* 送信者行 */}
+                  <div className="text-muted flex flex-wrap items-center gap-[8px] text-[14px]">
+                    <RoleBadge role="サバリ" />
+                    <span className="text-text font-bold">{n.senderName}</span>
+                    <span className="text-[13px]">
+                      {formatNoticeFull(n.sentAt)} に送信
+                    </span>
+                  </div>
+                  {/* 本文 */}
+                  <div className="text-body-text text-[15px] leading-[1.9] break-words whitespace-pre-line">
+                    {n.body}
+                  </div>
+                  {/* 添付 */}
+                  <AttachmentList attachments={n.attachments} />
+                  {/* 紐づくやることカード */}
+                  {task && (
+                    <NoticeTaskCard task={task} onOpenTask={onOpenTask} />
+                  )}
+                  {/* コメント欄は D5 で実装 */}
+                  <div className="text-muted border-border border-t pt-[14px] text-[13px]">
+                    コメント（{n.comments.length}） ※ 表示・投稿は準備中です
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+export default GroupNoticeList;
