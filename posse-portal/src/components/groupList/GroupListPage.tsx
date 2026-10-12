@@ -6,29 +6,35 @@
 // 実装の進め方（Issue 対応）:
 //   G1: 外側レイアウト（本コンポーネント + GroupListPanel）←済
 //   G2: ヒーロー + 上部操作エリア（GroupListHero / GroupListToolbar）←済
-//   G3: タブと表示用データ（GroupListTabs / groupList.data.ts）←いまここ
-//   G4: 通常グループ一覧（GroupListContent / GroupCard）
-//   G5: フォルダ表示と階層移動（GroupFolderCard / GroupBreadcrumb）
+//   G3: タブと表示用データ（GroupListTabs / groupList.data.ts）←済
+//   G4: 通常グループ一覧（GroupListContent / GroupCard）←済
+//   G5: フォルダ表示と階層移動（GroupFolderCard / GroupBreadcrumb）←いまここ
 //   G6: 検索パネルと基本入力欄（GroupFilterPanel / GroupFilterForm）
 //   G7: 本部生用の検索条件と絞り込み（groupList.filter.ts）
 //   G8: 検索結果と空状態
 //
-// 状態（G3 時点）:
+// 状態（G5 時点）:
 //   mode : 表示モード（posse / hq）。本部権限がある人だけ切り替えられる。
-//   tab  : 現在のタブ（groups / archive）。モード切替時は groups に戻す（元HTML setMode）。
+//   tab  : 現在のタブ（groups / archive）。
+//   path : いま開いているフォルダの id 配列（元HTML state.path）。
+//
+// モード・タブを切り替えたら階層（path）はルートへ戻す（元HTML resetView 相当）。
 
 import { useState } from "react";
 import GroupListHero from "@/components/groupList/GroupListHero";
 import GroupListToolbar from "@/components/groupList/GroupListToolbar";
 import GroupListTabs from "@/components/groupList/GroupListTabs";
+import GroupBreadcrumb from "@/components/groupList/GroupBreadcrumb";
 import GroupListContent from "@/components/groupList/GroupListContent";
 import GroupListPanel from "@/components/groupList/GroupListPanel";
 import { currentUser } from "@/lib/dummy/userData";
 import {
   TREES,
+  NODE,
   countGroups,
   type GroupMode,
   type GroupTab,
+  type TreeNode,
 } from "@/lib/dummy/groupList.data";
 
 // ヒーロー説明文（元HTML HERO_DESC）。キーは `${mode}-${tab}`。
@@ -48,6 +54,8 @@ function GroupListPage() {
   const [mode, setMode] = useState<GroupMode>("posse");
   // タブ（元HTML state.tab）。
   const [tab, setTab] = useState<GroupTab>("groups");
+  // 開いているフォルダの id 配列（元HTML state.path）。
+  const [path, setPath] = useState<string[]>([]);
 
   // 本部権限の有無（元HTML HAS_HQ = roles.includes('honbu')）。
   const hasHq = currentUser.badgeRoles.includes("honbu");
@@ -59,26 +67,42 @@ function GroupListPage() {
   const archiveCount = countGroups(tree.archive);
 
   // モード切替（元HTML setMode）。本部権限が無ければ hq に切り替えない。
-  // モードを変えたらタブは groups に戻す（階層・検索のリセットは G5〜G7 で接続）。
+  // モードを変えたらタブは groups に戻し、階層もルートへ（元HTML resetView）。
   const handleModeChange = (next: GroupMode) => {
     if (next === "hq" && !hasHq) return;
     setMode(next);
     setTab("groups");
+    setPath([]);
   };
 
-  // タブ切替（元HTML setTab）。
+  // タブ切替（元HTML setTab）。階層もルートへ戻す。
   const handleTabChange = (next: GroupTab) => {
     setTab(next);
-    // 階層・検索状態のリセットは G5〜G7 で接続する。
+    setPath([]);
+    // 検索状態のリセットは G6/G7 で接続する。
+  };
+
+  // フォルダを開く（元HTML openFolder）。id を path に積み、先頭へスクロール。
+  const handleOpenFolder = (id: string) => {
+    setPath((prev) => [...prev, id]);
+    window.scrollTo({ top: 0 });
+  };
+
+  // パンくずで階層移動（元HTML goPath）。-1 でルート、i で i 番目まで。
+  const handleNavigate = (index: number) => {
+    setPath((prev) => (index < 0 ? [] : prev.slice(0, index + 1)));
   };
 
   // ヒーロー説明文（モード・タブに応じて切り替え）。
   const heroDescription = HERO_DESC[`${mode}-${tab}`];
 
   // 現在の階層で表示するノード（元HTML currentNodes()）。
-  // G4 時点では階層移動（path）が無いため、タブ直下のルートノードをそのまま表示する。
-  // G5 でフォルダを開いたときの潜り込み（state.path）を接続する。
-  const currentNodes = tree[tab];
+  // path があればその末尾フォルダの children、無ければタブ直下のルートノード。
+  const currentNodes: TreeNode[] = (() => {
+    if (path.length === 0) return tree[tab];
+    const node = NODE.get(path[path.length - 1]);
+    return node && node.kind !== "group" ? node.children : tree[tab];
+  })();
 
   return (
     // 元: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px / min-w:0 / overflow-x:hidden )
@@ -86,7 +110,7 @@ function GroupListPage() {
       {/* ヒーロー（タイトル固定 + モード/タブ連動の説明文） */}
       <GroupListHero description={heroDescription} />
 
-      {/* 白い一覧枠。上部操作エリア → タブ → （検索・一覧は後続 Issue）。 */}
+      {/* 白い一覧枠。上部操作エリア → タブ → パンくず → 本文。 */}
       <GroupListPanel>
         <GroupListToolbar
           mode={mode}
@@ -99,8 +123,11 @@ function GroupListPage() {
           archiveCount={archiveCount}
           onChange={handleTabChange}
         />
-        {/* 本文（一覧）。パンくず（G5）・検索（G6/G7）・空状態（G8）は後続で詰める。 */}
-        <GroupListContent nodes={currentNodes} />
+        {/* 検索（G6/G7）はここに入る。 */}
+        {/* パンくず（元: #breadcrumb）。ルートでは何も表示しない。 */}
+        <GroupBreadcrumb tab={tab} path={path} onNavigate={handleNavigate} />
+        {/* 本文（一覧）。空状態（G8）は後続で詰める。 */}
+        <GroupListContent nodes={currentNodes} onOpenFolder={handleOpenFolder} />
       </GroupListPanel>
     </div>
   );
