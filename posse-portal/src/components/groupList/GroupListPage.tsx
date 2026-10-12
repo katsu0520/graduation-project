@@ -9,8 +9,8 @@
 //   G3: タブと表示用データ（GroupListTabs / groupList.data.ts）←済
 //   G4: 通常グループ一覧（GroupListContent / GroupCard）←済
 //   G5: フォルダ表示と階層移動（GroupFolderCard / GroupBreadcrumb）←済
-//   G6: 検索パネルと基本入力欄（GroupFilterPanel / GroupFilterForm）←いまここ
-//   G7: 本部生用の検索条件と絞り込み（groupList.filter.ts）
+//   G6: 検索パネルと基本入力欄（GroupFilterPanel / GroupFilterForm）←済
+//   G7: 本部生用の検索条件と絞り込み（groupList.filter.ts）←いまここ
 //   G8: 検索結果と空状態
 //
 // 状態（G6 時点）:
@@ -30,16 +30,21 @@ import GroupFilterPanel from "@/components/groupList/GroupFilterPanel";
 import GroupBreadcrumb from "@/components/groupList/GroupBreadcrumb";
 import GroupListContent from "@/components/groupList/GroupListContent";
 import GroupListPanel from "@/components/groupList/GroupListPanel";
-import type { GroupFilterDraft } from "@/components/groupList/GroupFilterForm";
 import { currentUser } from "@/lib/dummy/userData";
 import {
   TREES,
   NODE,
   countGroups,
+  leaves,
   type GroupMode,
   type GroupTab,
   type TreeNode,
 } from "@/lib/dummy/groupList.data";
+import {
+  type AppliedFilter,
+  conditionCount,
+  matches,
+} from "@/lib/dummy/groupList.filter";
 
 // ヒーロー説明文（元HTML HERO_DESC）。キーは `${mode}-${tab}`。
 const HERO_DESC: Record<string, string> = {
@@ -62,16 +67,15 @@ function GroupListPage() {
   const [path, setPath] = useState<string[]>([]);
   // 検索パネルの開閉（元HTML setFilterOpen）。
   const [filterOpen, setFilterOpen] = useState(false);
-  // 確定した検索条件（G6 は基本入力のみ保持。実際の絞り込みは G7 で接続）。
-  const [appliedDraft, setAppliedDraft] = useState<GroupFilterDraft | null>(
-    null,
-  );
+  // 確定した検索条件（元HTML state.applied）。null で検索なし。
+  const [applied, setApplied] = useState<AppliedFilter | null>(null);
 
   // 本部権限の有無（元HTML HAS_HQ = roles.includes('honbu')）。
   const hasHq = currentUser.badgeRoles.includes("honbu");
 
-  // 現在モードのツリー束。
+  // 現在モードのツリー束とルートノード。
   const tree = TREES[mode];
+  const rootNodes = tree[tab];
   // タブの件数（元HTML renderTabs の countGroups）。
   const groupsCount = countGroups(tree.groups);
   const archiveCount = countGroups(tree.archive);
@@ -79,17 +83,13 @@ function GroupListPage() {
   // 検索を出せる面か（元HTML searchable）: POSSE 生の通常一覧（posse × groups）では非表示。
   const canSearch = !(mode === "posse" && tab === "groups");
 
-  // 適用中の有効条件数（元HTML conditionCount）。G6 はフリーワード / 期間 の 2 条件のみ。
-  const activeCount =
-    canSearch && appliedDraft
-      ? (appliedDraft.keyword.trim() ? 1 : 0) +
-        (appliedDraft.from || appliedDraft.to ? 1 : 0)
-      : 0;
+  // 適用中の有効条件数（元HTML conditionCount）。検索不可の面では 0。
+  const activeCount = canSearch ? conditionCount(applied) : 0;
 
   // モード・タブ変更時に検索条件・パネルをリセットする（元HTML resetView）。
   const resetView = () => {
     setPath([]);
-    setAppliedDraft(null);
+    setApplied(null);
     setFilterOpen(false);
   };
 
@@ -119,27 +119,35 @@ function GroupListPage() {
   };
 
   // 検索の確定（元HTML applyFilters）。階層はルートへ戻す。
-  // G6 では条件を保持するのみ（実際の絞り込み表示は G7 で接続する）。
-  const handleApplyFilter = (draft: GroupFilterDraft) => {
-    setAppliedDraft(draft);
+  const handleApplyFilter = (next: AppliedFilter) => {
+    setApplied(next);
     setPath([]);
   };
 
   // 検索条件のクリア（元HTML clearFilters）。
   const handleClearFilter = () => {
-    setAppliedDraft(null);
+    setApplied(null);
   };
 
   // ヒーロー説明文（モード・タブに応じて切り替え）。
   const heroDescription = HERO_DESC[`${mode}-${tab}`];
 
+  // 検索中（有効条件が 1 つ以上）かどうか。検索中は階層ではなく検索結果を表示する。
+  const isSearching = activeCount > 0 && applied !== null;
+
   // 現在の階層で表示するノード（元HTML currentNodes()）。
   // path があればその末尾フォルダの children、無ければタブ直下のルートノード。
   const currentNodes: TreeNode[] = (() => {
-    if (path.length === 0) return tree[tab];
+    if (path.length === 0) return rootNodes;
     const node = NODE.get(path[path.length - 1]);
-    return node && node.kind !== "group" ? node.children : tree[tab];
+    return node && node.kind !== "group" ? node.children : rootNodes;
   })();
+
+  // 検索結果（元HTML renderSearch の hits）。現在モード・タブ配下の葉を条件で絞り込む。
+  const searchHits =
+    isSearching && applied
+      ? leaves(rootNodes).filter((leaf) => matches(leaf, applied))
+      : [];
 
   return (
     // 元: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px / min-w:0 / overflow-x:hidden )
@@ -147,7 +155,7 @@ function GroupListPage() {
       {/* ヒーロー（タイトル固定 + モード/タブ連動の説明文） */}
       <GroupListHero description={heroDescription} />
 
-      {/* 白い一覧枠。上部操作エリア → タブ → パンくず → 本文。 */}
+      {/* 白い一覧枠。上部操作エリア → タブ → 検索 → パンくず → 本文。 */}
       <GroupListPanel>
         <GroupListToolbar
           mode={mode}
@@ -168,14 +176,24 @@ function GroupListPage() {
             isOpen={filterOpen}
             onToggle={() => setFilterOpen((v) => !v)}
             activeCount={activeCount}
+            isHq={mode === "hq"}
+            rootNodes={rootNodes}
             onApply={handleApplyFilter}
             onClear={handleClearFilter}
           />
         )}
-        {/* パンくず（元: #breadcrumb）。ルートでは何も表示しない。 */}
-        <GroupBreadcrumb tab={tab} path={path} onNavigate={handleNavigate} />
-        {/* 本文（一覧）。空状態（G8）は後続で詰める。 */}
-        <GroupListContent nodes={currentNodes} onOpenFolder={handleOpenFolder} />
+        {/* パンくず（検索中は非表示。元: #breadcrumb）。ルートでは何も表示しない。 */}
+        {!isSearching && (
+          <GroupBreadcrumb tab={tab} path={path} onNavigate={handleNavigate} />
+        )}
+        {/* 本文: 検索中は検索結果、そうでなければ現在階層のノード。
+            検索結果の見出し・件数・所属パス・空状態は G8 で仕上げる。 */}
+        <GroupListContent
+          nodes={currentNodes}
+          onOpenFolder={handleOpenFolder}
+          isSearching={isSearching}
+          searchHits={searchHits}
+        />
       </GroupListPanel>
     </div>
   );
