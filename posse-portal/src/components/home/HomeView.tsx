@@ -3,9 +3,11 @@
 // ホーム画面の全体レイアウト。
 // 元HTML（POSSE PORT ホーム）の scroll-area / equal-row / dual-row / col-stack 構成を再現する。
 //
-// やること／お知らせ／未読のお知らせの各行クリックで詳細モーダルを開く。
-// お知らせモーダルはクリック時にserver Actionで詳細を取得して表示し、タスクモーダルの中身は Issue 4 で実装予定。
-// 開閉状態は useState で管理し、DOM の直接操作（getElementById / style.display）は使わない。
+// やること／あなたへのお知らせ／未読のお知らせの各行クリックで詳細モーダルを開く。
+// お知らせモーダル・やること（todo）モーダルともに中身込みで表示する。
+// やることモーダルの「提出済みにする」は、該当タスクの submitted を true に更新して
+// 一覧（件数・リスト）へ反映し、モーダルを閉じて toast を出す（元HTML markTaskSubmitted）。
+// 開閉状態・提出状態・toast は useState で管理し、DOM の直接操作は使わない。
 //
 // 構成:
 //   scroll-area
@@ -15,7 +17,7 @@
 //          ├─ 左カラム col-stack ( 未読のお知らせ / 今週のおすすめ )
 //          └─ 右カラム col-stack ( グループ / バナー )
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useCallback } from "react";
 import HeroSection from "@/components/home/HeroSection";
 import TodoSection from "@/components/home/TodoSection";
 import UnreadNoticeSection from "@/components/home/UnreadNoticeSection";
@@ -23,9 +25,11 @@ import GroupSection from "@/components/home/GroupSection";
 import RecommendationSection from "@/components/home/RecommendationSection";
 import HomeBanner from "@/components/home/HomeBanner";
 import NoticeDetailModal from "@/components/home/NoticeDetailModal";
-import TaskDetailModal from "@/components/home/TaskDetailModal";
+import TodoDetailModal from "@/components/home/TodoDetailModal";
 import NoticeSection from "@/components/home/NoticeSection";
+import Toast from "@/components/common/Toast";
 import { getNoticeDetailAction } from "@/app/getNoticeDetailAction";
+import { submitTaskAction } from "@/app/submitTaskAction";
 import type { Task } from "@/types/task";
 import type { NoticeDetail, NoticeListItem } from "@/types/notice";
 import type { GroupListItem } from "@/types/group";
@@ -43,8 +47,15 @@ function HomeView({ tasks, notices, groups }: HomeViewProps) {
   const [noticeDetail, setNoticeDetail] = useState<NoticeDetail | null>(null);
   // 詳細の取得中かどうか。
   const [isNoticeLoading, startNoticeTransition] = useTransition();
-  // 開いているタスクのタイトル。null のときはモーダルを閉じる。
-  const [openTaskTitle, setOpenTaskTitle] = useState<string | null>(null);
+  // 開いているやることのid。nullのときは、モーダルを閉じる。
+  const [openTodoId, setOpenTodoId] = useState<number | null>(null);
+  // やることの提出処理中かどうか。
+  const [isTodoSubmitting, startTodoSubmitTransition] = useTransition();
+  // toastメッセージ。nullのときは非表示。
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // 開いているやること。 一覧(tasks)からidで探す。
+  const openTodo = tasks.find((todo) => todo.id === openTodoId) ?? null;
 
   // お知らせ行クリック: モーダルを開き、詳細をServer Actionで取得する。
   const handleNoticeClickById = (noticeId: number) => {
@@ -63,11 +74,19 @@ function HomeView({ tasks, notices, groups }: HomeViewProps) {
     setNoticeDetail(null);
   };
 
-  // タスク行クリック: id から該当タスクのタイトルを引いてモーダルを開く。
-  const handleTaskClickById = (taskId: number) => {
-    const task = tasks.find((task) => task.id === taskId);
-    if (task) setOpenTaskTitle(task.title);
+  const handleTodoSubmit = (todoId: number) => {
+    startTodoSubmitTransition(async () => {
+      const result = await submitTaskAction(todoId);
+      if (result?.error) {
+        setToastMessage(result.error);
+        return;
+      }
+      setOpenTodoId(null);
+      setToastMessage("提出済みにしました");
+    });
   };
+
+  const handleToastDismiss = useCallback(() => setToastMessage(null), []);
 
   return (
     // 元: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px / min-w:0 / overflow-x:hidden )
@@ -78,7 +97,7 @@ function HomeView({ tasks, notices, groups }: HomeViewProps) {
       {/* 元: .equal-row ( grid 1fr 1fr / gap:22px ) */}
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[22px]">
         {/* やること */}
-        <TodoSection tasks={tasks} onTaskClick={handleTaskClickById} />
+        <TodoSection tasks={tasks} onTaskClick={setOpenTodoId} />
         {/* お知らせ */}
         {/* TODO:DM機能の実装後、上段はDM（あなたへのお知らせ）に差し替え、このセクションは下段「未読のお知らせ」へ移動 */}
         <NoticeSection
@@ -119,12 +138,17 @@ function HomeView({ tasks, notices, groups }: HomeViewProps) {
         onClose={handleNoticeClose}
       />
 
-      {/* タスク詳細モーダル（中身は次 Issue。今は開閉のみ） */}
-      <TaskDetailModal
-        isOpen={openTaskTitle !== null}
-        title={openTaskTitle ?? ""}
-        onClose={() => setOpenTaskTitle(null)}
+      {/* やること詳細モーダル（中身込み。提出で submitted を更新して閉じ、toast を出す） */}
+      <TodoDetailModal
+        todo={openTodo}
+        isOpen={openTodo !== null}
+        onClose={() => setOpenTodoId(null)}
+        onSubmit={handleTodoSubmit}
+        isSubmitting={isTodoSubmitting}
       />
+
+      {/* 提出完了などの一時通知（元HTML .toast / showToast */}
+      <Toast message={toastMessage} onDismiss={handleToastDismiss} />
     </div>
   );
 }
