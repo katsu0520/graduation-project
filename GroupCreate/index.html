@@ -489,6 +489,9 @@
   #fm-root .root-li > .tree-ul > .tree-li.open > .tree-row .tree-pick, #tree-scroll > .tree-ul > .tree-li.open > .tree-row .tree-pick { color: var(--brand); }
   #tree-scroll > .tree-ul > .tree-li > .tree-row .tree-pick.selected { background: var(--sky-blue); }
 
+  #fm-root .root-fold { border:none; background:none; color: var(--brand); font:inherit; font-weight:700; font-size:13px; height:28px; padding:0 10px; border-radius:8px; cursor:pointer; margin-right:4px; }
+  #fm-root .root-fold:hover { background: var(--sky); }
+
 </style>
 </head>
 <body>
@@ -1283,10 +1286,6 @@
         <div class="section-title">${I.folder}格納先フォルダ</div>
         <div class="section-sub">グループを格納するフォルダを、作成・編集します。変更はすぐに反映されます。</div>
         <div class="tree-box" id="fm-tree-box">
-          <div class="tree-top">
-            <span class="spacer"></span>
-            <button type="button" class="btn-small fold-btn" id="fm-btn-fold" onclick="fm.toggleAll()"></button>
-          </div>
           <div class="tree-scroll" id="fm-tree-scroll"></div>
         </div>
       </section>`;
@@ -1332,7 +1331,7 @@
     const head = `<div class="tree-row root-row" ondragover="fm.dragOver(event,null)" ondragleave="fm.leave(this)" ondrop="fm.dropOn(event,null)">
         <span class="root-ico">${I.folderS}</span><span class="root-name">すべてのフォルダ</span>
         <span class="cnt ${tot ? 'has' : 'empty'}">${tot ? tot + '件' : '空'}</span>
-        <span class="tree-acts always"><button type="button" class="tree-act" title="最上位にフォルダを追加" aria-label="最上位にフォルダを追加" onclick="fm.openAdd('root')">${I.plus}</button></span>
+        <span class="tree-acts always"><button type="button" class="fold-btn root-fold" id="fm-btn-fold" onclick="fm.toggleAll()"></button><button type="button" class="tree-act" title="最上位にフォルダを追加" aria-label="最上位にフォルダを追加" onclick="fm.openAdd('root')">${I.plus}</button></span>
       </div>`;
     $('fm-tree-scroll').innerHTML = `<ul class="tree-ul root-ul"><li class="tree-li open root-li">${head}${treeHTML(tree.nodes)}${form.addUnder === 'root' ? nameForm('add') : ''}</li></ul>`;
     renderFold();
