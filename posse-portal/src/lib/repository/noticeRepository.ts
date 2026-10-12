@@ -1,5 +1,9 @@
 import { supabase } from "@/lib/supabase/server";
-import { CURRENT_USER_ID, NOTICE_ATTACHMENT_BUCKET } from "@/lib/constants";
+import {
+  CURRENT_USER_ID,
+  NOTICE_ATTACHMENT_BUCKET,
+  NOTICE_ATTACHMENT_URL_EXPIRES_IN,
+} from "@/lib/constants";
 import {
   canUserPostToGroup,
   getUserGroupIds,
@@ -10,6 +14,8 @@ import type {
   NoticeListItem,
   NoticeListItemWithAuthor,
 } from "@/types/notice";
+
+import type { Attachment } from "@/types/attachment";
 
 export async function getNotices(
   groupId?: number,
@@ -73,7 +79,7 @@ export async function getNoticeDetail(
   const { data, error } = await supabase
     .from("notices")
     .select(
-      "id, title, body, created_at, groups(name), author:profiles!author_id(name)",
+      "id, title, body, created_at, groups(name), author:profiles!author_id(name, user_roles(roles(name))), notice_attachments(path, file_name), tasks(id, title, due_at, form_url, is_required)",
     )
     .eq("id", noticeId)
     .in("group_id", groupIds)
@@ -82,13 +88,44 @@ export async function getNoticeDetail(
   if (error) throw error;
   if (!data) return null;
 
+  let attachments: Attachment[] = [];
+  if (data.notice_attachments.length > 0) {
+    const { data: signedUrls, error: urlError } = await supabase.storage
+      .from(NOTICE_ATTACHMENT_BUCKET)
+      .createSignedUrls(
+        data.notice_attachments.map((attachment) => attachment.path),
+        NOTICE_ATTACHMENT_URL_EXPIRES_IN,
+      );
+
+    if (urlError) throw urlError;
+
+    attachments = data.notice_attachments.map((attachment, index) => {
+      const signedUrl = signedUrls[index].signedUrl;
+      if (!signedUrl) {
+        throw new Error("添付ファイルのURLを発行できませんでした");
+      }
+      return { name: attachment.file_name, url: signedUrl };
+    });
+  }
+
   return {
     id: data.id,
     groupName: data.groups.name,
     title: data.title,
     body: data.body ?? "",
     authorName: data.author.name,
+    authorRoleNames: data.author.user_roles.map(
+      (userRole) => userRole.roles.name,
+    ),
+    attachments,
     publishedAt: data.created_at,
+    tasks: data.tasks.map((task) => ({
+      id: task.id,
+      title: task.title,
+      dueAt: task.due_at,
+      formUrl: task.form_url,
+      isRequired: task.is_required,
+    })),
   };
 }
 

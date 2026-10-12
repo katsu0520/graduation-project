@@ -3,7 +3,7 @@
 // 「お知らせ」セクションのお知らせ1行。
 // 左の赤い未読丸 + タイトル（1行省略）+ 受信日時。表示専用。
 // 行レイアウトは「やること」の TodoItem と揃える（丸・タイトル省略・日時折返し無し）。
-// クリックは後続 Issue（詳細モーダル）接続用に onClick で外へ委譲する。
+// クリックは noticeId を onClick で外へ委譲する（詳細モーダル接続用）。
 
 import { formatRelativeDateTime } from "@/lib/formatDate";
 import type { NoticeListItem } from "@/types/notice";
