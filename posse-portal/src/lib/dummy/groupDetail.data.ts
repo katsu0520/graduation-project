@@ -458,6 +458,31 @@ export const GROUP_DETAIL: Record<string, GroupDetail> = {
   },
 };
 
+// コメントの投稿者（現在ユーザー）。投稿・返信で使う（元HTML CURRENT_USER）。
+export const CURRENT_USER = {
+  name: "③4.0期生 佐藤大介",
+  role: SABARI,
+};
+
+// コメントの「確認済み（seen）」初期値を決める（元HTML の初期化ロジック相当）。
+//   既読お知らせのコメントは確認済み、未読お知らせのコメントは未確認（新着バッジに数える）。
+//   デモ用に、MU 第4回（n4）の返信を 1 件だけ未確認にしておく。
+Object.values(GROUP_DETAIL).forEach((group) => {
+  group.notices.forEach((notice) => {
+    notice.comments.forEach((comment) => {
+      [comment, ...comment.replies].forEach((c) => {
+        if (c.seen === undefined) c.seen = notice.read;
+      });
+    });
+  });
+});
+{
+  const demoReply = GROUP_DETAIL.mu?.notices
+    .find((n) => n.id === "n4")
+    ?.comments[0]?.replies[0];
+  if (demoReply) demoReply.seen = false;
+}
+
 // id から詳細を取得する（未定義なら undefined）。ルート/コンポーネントで not-found 判定に使う。
 export function getGroupDetail(id: string | undefined): GroupDetail | undefined {
   if (!id) return undefined;
@@ -492,6 +517,18 @@ export function formatNoticeFull(iso: string): string {
 export function unseenCommentCount(notice: GroupNotice): number {
   const all = notice.comments.flatMap((c) => [c, ...c.replies]);
   return all.filter((x) => x.seen === false).length;
+}
+
+// お知らせのコメント総数（親 + 返信。元HTML allComments().length）。
+export function commentTotalCount(notice: GroupNotice): number {
+  return notice.comments.reduce((sum, c) => sum + 1 + c.replies.length, 0);
+}
+
+// 新規コメント/返信の ID 採番（元HTML commentSeq）。クライアント側の一意性確保用。
+let commentSeq = 1000;
+export function nextCommentId(): string {
+  commentSeq += 1;
+  return `c${commentSeq}`;
 }
 
 // メンバー一覧の表示用に、登録済みメンバーへダミー名を足して memberCount 人分そろえる

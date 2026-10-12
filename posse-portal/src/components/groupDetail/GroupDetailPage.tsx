@@ -7,15 +7,14 @@
 //   D1: ページ構成と基本情報（本コンポーネント + GroupDetailAbout + groupDetail.data.ts）←済
 //   D2: メンバー一覧（ボタンからモーダル。GroupMemberModal）←済
 //   D3: やること一覧と詳細（GroupTaskList + GroupTaskModal）←済
-//   D4: お知らせ一覧と詳細（GroupNoticeList）←いまここ
-//   D5: コメント機能
+//   D4: お知らせ一覧と詳細（GroupNoticeList）←済
+//   D5: コメント機能（GroupCommentSection）←いまここ
 //
-// D4 時点の責務:
+// D5 時点の責務:
 //   - ヒーロー / グループについて（+ メンバー一覧モーダル）
 //   - やること一覧と詳細モーダル
-//   - お知らせ一覧（開閉・既読/未読・本文/送信者/添付/紐づくやること）
-//     ＋ やること詳細の「お知らせを見る →」での移動
-//   - コメント欄は D5 で実装
+//   - お知らせ一覧（開閉・既読/未読・本文/送信者/添付/紐づくやること）＋「お知らせを見る →」移動
+//   - コメント欄（開閉・投稿・返信・いいね・新着バッジ）
 //   - 不明な id のときの not-found 表示
 //
 // レイアウト（Sidebar / Header）は app/layout.tsx が全ルート共通で付与する。
@@ -30,8 +29,11 @@ import GroupTaskModal from "@/components/groupDetail/GroupTaskModal";
 import GroupNoticeList from "@/components/groupDetail/GroupNoticeList";
 import {
   getGroupDetail,
+  CURRENT_USER,
+  nextCommentId,
   type GroupTask,
   type GroupNotice,
+  type GroupComment,
 } from "@/lib/dummy/groupDetail.data";
 
 // 白いカード枠（元HTML .card-section）。説明・やること・お知らせ各セクションの共通外枠。
@@ -123,6 +125,103 @@ function GroupDetailPage({ groupId }: GroupDetailPageProps) {
     requestAnimationFrame(() => setFlashNoticeId(noticeId));
   };
 
+  // ----- コメント（D5） -----
+  // コメント欄が開いているお知らせ ID の集合。
+  const [openCommentIds, setOpenCommentIds] = useState<Set<string>>(new Set());
+
+  // 対象お知らせのコメント配列を更新する共通ヘルパ（immutable）。
+  const updateComments = (
+    noticeId: string,
+    fn: (comments: GroupComment[]) => GroupComment[],
+  ) => {
+    setNotices((list) =>
+      list.map((n) =>
+        n.id === noticeId ? { ...n, comments: fn(n.comments) } : n,
+      ),
+    );
+  };
+
+  // コメント欄の開閉。開いたら、そのお知らせの未確認コメントを seen=true にする（元HTML toggleComments）。
+  const handleToggleComments = (noticeId: string) => {
+    setOpenCommentIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(noticeId)) {
+        next.delete(noticeId);
+      } else {
+        next.add(noticeId);
+        updateComments(noticeId, (comments) =>
+          comments.map((c) => ({
+            ...c,
+            seen: true,
+            replies: c.replies.map((r) => ({ ...r, seen: true })),
+          })),
+        );
+      }
+      return next;
+    });
+  };
+
+  // いいねのトグル（親・返信どちらも対象。元HTML toggleLike）。
+  const handleLikeComment = (noticeId: string, commentId: string) => {
+    const toggle = (c: GroupComment): GroupComment =>
+      c.id === commentId
+        ? { ...c, liked: !c.liked, likes: c.likes + (c.liked ? -1 : 1) }
+        : c;
+    updateComments(noticeId, (comments) =>
+      comments.map((c) => ({
+        ...toggle(c),
+        replies: c.replies.map(toggle),
+      })),
+    );
+  };
+
+  // 返信の投稿（親コメントの replies に追加。元HTML postReply）。
+  const handleReplyComment = (
+    noticeId: string,
+    parentId: string,
+    text: string,
+  ) => {
+    updateComments(noticeId, (comments) =>
+      comments.map((c) =>
+        c.id === parentId
+          ? {
+              ...c,
+              replies: [
+                ...c.replies,
+                {
+                  id: nextCommentId(),
+                  name: CURRENT_USER.name,
+                  role: CURRENT_USER.role,
+                  text,
+                  likes: 0,
+                  liked: false,
+                  replies: [],
+                  seen: true,
+                },
+              ],
+            }
+          : c,
+      ),
+    );
+  };
+
+  // コメントの投稿（末尾に追加。元HTML postComment）。
+  const handlePostComment = (noticeId: string, text: string) => {
+    updateComments(noticeId, (comments) => [
+      ...comments,
+      {
+        id: nextCommentId(),
+        name: CURRENT_USER.name,
+        role: CURRENT_USER.role,
+        text,
+        likes: 0,
+        liked: false,
+        replies: [],
+        seen: true,
+      },
+    ]);
+  };
+
   // 不明な id（データ未用意）のとき: ヒーローは汎用タイトル、本文に not-found を出す。
   if (!group) {
     return (
@@ -176,6 +275,11 @@ function GroupDetailPage({ groupId }: GroupDetailPageProps) {
           onToggle={handleToggleNotice}
           onOpenTask={handleOpenTask}
           flashNoticeId={flashNoticeId}
+          openCommentIds={openCommentIds}
+          onToggleComments={handleToggleComments}
+          onLikeComment={handleLikeComment}
+          onReplyComment={handleReplyComment}
+          onPostComment={handlePostComment}
         />
       </CardSection>
 

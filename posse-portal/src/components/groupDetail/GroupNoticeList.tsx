@@ -19,12 +19,14 @@ import AttachmentList from "@/components/common/AttachmentList";
 import {
   formatNoticeSent,
   formatNoticeFull,
+  unseenCommentCount,
   NOW,
   type GroupNotice,
   type GroupTask,
 } from "@/lib/dummy/groupDetail.data";
 import { getTaskListStatus, formatTaskDue } from "@/lib/taskStatus";
 import RequiredChip from "@/components/common/RequiredChip";
+import GroupCommentSection from "@/components/groupDetail/GroupCommentSection";
 
 // シェブロン（開閉トグル。元HTML ICON.chevron）。
 function ChevronIcon() {
@@ -175,6 +177,16 @@ type GroupNoticeListProps = {
   onOpenTask: (taskId: string) => void;
   // 「お知らせを見る →」で指定されたお知らせ（スクロール & フラッシュ対象）。
   flashNoticeId?: string | null;
+  // コメント欄が開いているお知らせ ID の集合（D5）。
+  openCommentIds: Set<string>;
+  // コメント欄の開閉トグル（D5。開いたら親が未確認を seen=true にする）。
+  onToggleComments: (noticeId: string) => void;
+  // いいねトグル（D5）。
+  onLikeComment: (noticeId: string, commentId: string) => void;
+  // 返信投稿（D5）。
+  onReplyComment: (noticeId: string, parentId: string, text: string) => void;
+  // コメント投稿（D5）。
+  onPostComment: (noticeId: string, text: string) => void;
 };
 
 function GroupNoticeList({
@@ -184,6 +196,11 @@ function GroupNoticeList({
   onToggle,
   onOpenTask,
   flashNoticeId,
+  openCommentIds,
+  onToggleComments,
+  onLikeComment,
+  onReplyComment,
+  onPostComment,
 }: GroupNoticeListProps) {
   const unreadCount = notices.filter((n) => !n.read).length;
 
@@ -223,6 +240,7 @@ function GroupNoticeList({
           const task = n.taskId ? getTask(n.taskId) : undefined;
           const flashing = flashNoticeId === n.id;
           const unread = !n.read;
+          const unseen = unseenCommentCount(n);
           return (
             <div
               key={n.id}
@@ -255,10 +273,10 @@ function GroupNoticeList({
                   {unread && <span className="sr-only">未読：</span>}
                   {n.title}
                 </span>
-                {/* 新着コメントバッジ（未読のお知らせで、コメントがあれば簡易表示。詳細な既読管理は D5） */}
-                {unread && n.comments.length > 0 && (
+                {/* 新着コメントバッジ（未確認コメント件数。開く/コメント欄を開くと減る） */}
+                {unseen > 0 && (
                   <span className="text-red inline-flex shrink-0 items-center rounded-[999px] bg-[#FFF0F1] px-[9px] py-[2px] text-[11.5px] font-bold">
-                    新着コメント
+                    新着コメント {unseen}
                   </span>
                 )}
                 {/* やることチップ */}
@@ -305,10 +323,15 @@ function GroupNoticeList({
                   {task && (
                     <NoticeTaskCard task={task} onOpenTask={onOpenTask} />
                   )}
-                  {/* コメント欄は D5 で実装 */}
-                  <div className="text-muted border-border border-t pt-[14px] text-[13px]">
-                    コメント（{n.comments.length}） ※ 表示・投稿は準備中です
-                  </div>
+                  {/* コメント欄（D5） */}
+                  <GroupCommentSection
+                    notice={n}
+                    open={openCommentIds.has(n.id)}
+                    onToggle={onToggleComments}
+                    onLike={onLikeComment}
+                    onReply={onReplyComment}
+                    onPost={onPostComment}
+                  />
                 </div>
               )}
             </div>
