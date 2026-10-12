@@ -18,7 +18,9 @@ function TaskDetailModal({ isOpen, title, onClose }: TaskDetailModalProps) {
   return (
     <Modal isOpen={isOpen} title={title} onClose={onClose}>
       {/* 中身は次 Issue で実装する。今は空のプレースホルダのみ。 */}
-      <p className="text-muted text-[14px]">（タスクの詳細は今後ここに表示されます）</p>
+      <p className="text-muted text-[14px]">
+        （タスクの詳細は今後ここに表示されます）
+      </p>
     </Modal>
   );
 }
