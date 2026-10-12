@@ -116,3 +116,32 @@ export function getGroupDetail(id: string | undefined): GroupDetail | undefined 
   if (!id) return undefined;
   return GROUP_DETAIL[id];
 }
+
+// メンバー一覧の表示用に、登録済みメンバーへダミー名を足して memberCount 人分そろえる
+// （元HTML fullMembers()）。本番では実データを全員分渡すので、この関数は不要になる。
+const DUMMY_FAMILY = [
+  "青木", "井上", "上田", "遠藤", "大野", "岡田", "加藤", "川口", "木村", "熊谷",
+  "近藤", "斎藤", "清水", "杉山", "関", "竹内", "千葉", "堤", "内藤", "西村",
+  "野口", "橋本", "原田", "藤井", "松本", "三浦", "宮崎", "村上", "森田", "安田",
+  "山口", "横山", "吉田", "和田",
+];
+const DUMMY_GIVEN = [
+  "翔", "結衣", "蓮", "葵", "陸", "美月", "大和", "紬", "悠斗", "凛",
+  "颯", "莉子", "樹", "琴音", "拓海", "彩", "駿", "千尋", "航", "愛",
+];
+const DUMMY_POSSE = ["①", "②", "③"];
+const DUMMY_TERM = ["3.0期生", "3.5期生", "4.0期生"];
+
+export function fullMembers(group: GroupDetail): GroupMember[] {
+  const out = group.members.slice();
+  for (let i = 0; out.length < group.memberCount; i++) {
+    out.push({
+      name:
+        DUMMY_FAMILY[(i * 7) % DUMMY_FAMILY.length] +
+        DUMMY_GIVEN[(i * 3) % DUMMY_GIVEN.length],
+      posse: DUMMY_POSSE[i % DUMMY_POSSE.length],
+      term: DUMMY_TERM[i % DUMMY_TERM.length],
+    });
+  }
+  return out;
+}

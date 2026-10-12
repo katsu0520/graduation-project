@@ -4,8 +4,8 @@
 // 構成（元HTML）: page-hero → グループについて → やること → お知らせ。
 //
 // 実装の進め方（Issue 対応）:
-//   D1: ページ構成と基本情報（本コンポーネント + GroupDetailAbout + groupDetail.data.ts）←いまここ
-//   D2: メンバー一覧（ボタンからモーダル）
+//   D1: ページ構成と基本情報（本コンポーネント + GroupDetailAbout + groupDetail.data.ts）←済
+//   D2: メンバー一覧（ボタンからモーダル。GroupMemberModal）←いまここ
 //   D3: やること一覧と詳細
 //   D4: お知らせ一覧と詳細
 //   D5: コメント機能
@@ -18,8 +18,10 @@
 //
 // レイアウト（Sidebar / Header）は app/layout.tsx が全ルート共通で付与する。
 
+import { useState } from "react";
 import PageHero from "@/components/common/PageHero";
 import GroupDetailAbout from "@/components/groupDetail/GroupDetailAbout";
+import GroupMemberModal from "@/components/groupDetail/GroupMemberModal";
 import { getGroupDetail } from "@/lib/dummy/groupDetail.data";
 
 // 白いカード枠（元HTML .card-section）。説明・やること・お知らせ各セクションの共通外枠。
@@ -46,6 +48,9 @@ type GroupDetailPageProps = {
 
 function GroupDetailPage({ groupId }: GroupDetailPageProps) {
   const group = getGroupDetail(groupId);
+
+  // メンバー一覧モーダルの開閉（元HTML openMemberModal / closeMemberModal）。
+  const [memberOpen, setMemberOpen] = useState(false);
 
   // 不明な id（データ未用意）のとき: ヒーローは汎用タイトル、本文に not-found を出す。
   if (!group) {
@@ -80,7 +85,10 @@ function GroupDetailPage({ groupId }: GroupDetailPageProps) {
 
       {/* グループについて（ヒーローに重なる半透明カード） */}
       <CardSection overHero>
-        <GroupDetailAbout group={group} />
+        <GroupDetailAbout
+          group={group}
+          onOpenMembers={() => setMemberOpen(true)}
+        />
       </CardSection>
 
       {/* やること（D3 で中身を実装。D1 は見出し付きの空枠） */}
@@ -108,6 +116,13 @@ function GroupDetailPage({ groupId }: GroupDetailPageProps) {
           お知らせ一覧は準備中です
         </div>
       </CardSection>
+
+      {/* メンバー一覧モーダル（D2。ボタンから開閉） */}
+      <GroupMemberModal
+        group={group}
+        isOpen={memberOpen}
+        onClose={() => setMemberOpen(false)}
+      />
     </div>
   );
 }
