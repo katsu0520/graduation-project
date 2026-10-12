@@ -1,3 +1,5 @@
+import type { Attachment } from "@/types/attachment";
+
 export type NoticeListItem = {
   id: number;
   groupId: number;
@@ -16,7 +18,18 @@ export type NoticeDetail = {
   title: string;
   body: string;
   authorName: string;
+  authorRoleNames: string[];
+  attachments: Attachment[];
   publishedAt: string;
+  tasks: NoticeDetailTask[];
+};
+
+export type NoticeDetailTask = {
+  id: number;
+  title: string;
+  dueAt: string;
+  formUrl: string | null;
+  isRequired: boolean;
 };
 
 export type CreateNoticeInput = {

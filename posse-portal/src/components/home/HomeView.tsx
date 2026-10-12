@@ -3,8 +3,8 @@
 // ホーム画面の全体レイアウト。
 // 元HTML（POSSE PORT ホーム）の scroll-area / equal-row / dual-row / col-stack 構成を再現する。
 //
-// やること／あなたへのお知らせ／未読のお知らせの各行クリックで詳細モーダルを開く。
-// お知らせモーダルは中身込みで表示し、タスクモーダルの中身は Issue 4 で実装予定。
+// やること／お知らせ／未読のお知らせの各行クリックで詳細モーダルを開く。
+// お知らせモーダルはクリック時にserver Actionで詳細を取得して表示し、タスクモーダルの中身は Issue 4 で実装予定。
 // 開閉状態は useState で管理し、DOM の直接操作（getElementById / style.display）は使わない。
 //
 // 構成:
@@ -15,7 +15,7 @@
 //          ├─ 左カラム col-stack ( 未読のお知らせ / 今週のおすすめ )
 //          └─ 右カラム col-stack ( グループ / バナー )
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import HeroSection from "@/components/home/HeroSection";
 import TodoSection from "@/components/home/TodoSection";
 import UnreadNoticeSection from "@/components/home/UnreadNoticeSection";
@@ -25,8 +25,9 @@ import HomeBanner from "@/components/home/HomeBanner";
 import NoticeDetailModal from "@/components/home/NoticeDetailModal";
 import TaskDetailModal from "@/components/home/TaskDetailModal";
 import NoticeSection from "@/components/home/NoticeSection";
+import { getNoticeDetailAction } from "@/app/getNoticeDetailAction";
 import type { Task } from "@/types/task";
-import type { NoticeListItem } from "@/types/notice";
+import type { NoticeDetail, NoticeListItem } from "@/types/notice";
 import type { GroupListItem } from "@/types/group";
 
 type HomeViewProps = {
@@ -36,14 +37,30 @@ type HomeViewProps = {
 };
 
 function HomeView({ tasks, notices, groups }: HomeViewProps) {
-  // 開いているお知らせ／タスクのタイトル。null のときはモーダルを閉じる。
-  const [openNoticeTitle, setOpenNoticeTitle] = useState<string | null>(null);
+  // 開いているお知らせのid。nullのときは、モーダルを閉じる。
+  const [openNoticeId, setOpenNoticeId] = useState<number | null>(null);
+  // 取得したお知らせの詳細。取得中・取得失敗時はnull。
+  const [noticeDetail, setNoticeDetail] = useState<NoticeDetail | null>(null);
+  // 詳細の取得中かどうか。
+  const [isNoticeLoading, startNoticeTransition] = useTransition();
+  // 開いているタスクのタイトル。null のときはモーダルを閉じる。
   const [openTaskTitle, setOpenTaskTitle] = useState<string | null>(null);
 
-  // お知らせ行クリック: id から該当お知らせを探し、紐づくタスクを合成して開く。
+  // お知らせ行クリック: モーダルを開き、詳細をServer Actionで取得する。
   const handleNoticeClickById = (noticeId: number) => {
-    const notice = notices.find((notice) => notice.id === noticeId);
-    if (notice) setOpenNoticeTitle(notice.title);
+    setOpenNoticeId(noticeId);
+    // 前に開いたお知らせの内容が一瞬見えないように消しておく。
+    setNoticeDetail(null);
+    startNoticeTransition(async () => {
+      const detail = await getNoticeDetailAction(noticeId);
+      setNoticeDetail(detail);
+    });
+  };
+
+  // お知らせモーダルを閉じる。
+  const handleNoticeClose = () => {
+    setOpenNoticeId(null);
+    setNoticeDetail(null);
   };
 
   // タスク行クリック: id から該当タスクのタイトルを引いてモーダルを開く。
@@ -64,7 +81,10 @@ function HomeView({ tasks, notices, groups }: HomeViewProps) {
         <TodoSection tasks={tasks} onTaskClick={handleTaskClickById} />
         {/* お知らせ */}
         {/* TODO:DM機能の実装後、上段はDM（あなたへのお知らせ）に差し替え、このセクションは下段「未読のお知らせ」へ移動 */}
-        <NoticeSection notices={notices} />
+        <NoticeSection
+          notices={notices}
+          onNoticeClick={handleNoticeClickById}
+        />
       </div>
 
       {/* 元: .dual-row ( grid 2fr 1fr / gap:22px / align-items:start ) */}
@@ -93,9 +113,10 @@ function HomeView({ tasks, notices, groups }: HomeViewProps) {
 
       {/* お知らせ詳細モーダル（紐づくタスク込みで中身を表示） */}
       <NoticeDetailModal
-        isOpen={openNoticeTitle !== null}
-        title={openNoticeTitle ?? ""}
-        onClose={() => setOpenNoticeTitle(null)}
+        isOpen={openNoticeId !== null}
+        notice={noticeDetail}
+        isLoading={isNoticeLoading}
+        onClose={handleNoticeClose}
       />
 
       {/* タスク詳細モーダル（中身は次 Issue。今は開閉のみ） */}
