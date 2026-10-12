@@ -17,7 +17,7 @@
 //          ├─ 左カラム col-stack ( 未読のお知らせ / 今週のおすすめ )
 //          └─ 右カラム col-stack ( グループ / バナー )
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useCallback } from "react";
 import HeroSection from "@/components/home/HeroSection";
 import TodoSection from "@/components/home/TodoSection";
 import UnreadNoticeSection from "@/components/home/UnreadNoticeSection";
@@ -27,7 +27,9 @@ import HomeBanner from "@/components/home/HomeBanner";
 import NoticeDetailModal from "@/components/home/NoticeDetailModal";
 import TodoDetailModal from "@/components/home/TodoDetailModal";
 import NoticeSection from "@/components/home/NoticeSection";
+import Toast from "@/components/common/Toast";
 import { getNoticeDetailAction } from "@/app/getNoticeDetailAction";
+import { submitTaskAction } from "@/app/submitTaskAction";
 import type { Task } from "@/types/task";
 import type { NoticeDetail, NoticeListItem } from "@/types/notice";
 import type { GroupListItem } from "@/types/group";
@@ -47,6 +49,10 @@ function HomeView({ tasks, notices, groups }: HomeViewProps) {
   const [isNoticeLoading, startNoticeTransition] = useTransition();
   // 開いているやることのid。nullのときは、モーダルを閉じる。
   const [openTodoId, setOpenTodoId] = useState<number | null>(null);
+  // やることの提出処理中かどうか。
+  const [isTodoSubmitting, startTodoSubmitTransition] = useTransition();
+  // toastメッセージ。nullのときは非表示。
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // 開いているやること。 一覧(tasks)からidで探す。
   const openTodo = tasks.find((todo) => todo.id === openTodoId) ?? null;
@@ -67,6 +73,20 @@ function HomeView({ tasks, notices, groups }: HomeViewProps) {
     setOpenNoticeId(null);
     setNoticeDetail(null);
   };
+
+  const handleTodoSubmit = (todoId: number) => {
+    startTodoSubmitTransition(async () => {
+      const result = await submitTaskAction(todoId);
+      if (result?.error) {
+        setToastMessage(result.error);
+        return;
+      }
+      setOpenTodoId(null);
+      setToastMessage("提出済みにしました");
+    });
+  };
+
+  const handleToastDismiss = useCallback(() => setToastMessage(null), []);
 
   return (
     // 元: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px / min-w:0 / overflow-x:hidden )
@@ -123,10 +143,12 @@ function HomeView({ tasks, notices, groups }: HomeViewProps) {
         todo={openTodo}
         isOpen={openTodo !== null}
         onClose={() => setOpenTodoId(null)}
+        onSubmit={handleTodoSubmit}
+        isSubmitting={isTodoSubmitting}
       />
 
-      {/* 提出完了などの一時通知（元HTML .toast / showToast） */}
-      {/* <Toast message={toastMessage} onDismiss={() => setToastMessage(null)} /> */}
+      {/* 提出完了などの一時通知（元HTML .toast / showToast */}
+      <Toast message={toastMessage} onDismiss={handleToastDismiss} />
     </div>
   );
 }

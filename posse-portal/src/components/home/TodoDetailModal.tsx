@@ -6,9 +6,10 @@
 //   送信者行   : RoleBadge（全ロール） + 送信者名
 //   本文       : タスク本文（改行保持・折返し）
 //   タスクカード: 提出期限（超過/本日フラグ付き） + 必須/任意チップ + 提出フォームリンク
-//   footer     : 「閉じる」（「提出済みにする」は提出機能の実装後に追加）
+//   footer     : 「閉じる」+ 「提出済みにする」
 //
 // 期限アラート（超過/本日）は lib/taskStatus で算出する。
+// 「提出済みにする」押下は onSubmit で親へ委譲し、提出処理・toast・閉じるは親が行う。
 
 import Modal from "@/components/common/Modal";
 import Hashtag from "@/components/common/Hashtag";
@@ -22,9 +23,13 @@ type TodoDetailModalProps = {
   todo: Task | null;
   isOpen: boolean;
   onClose: () => void;
+  // 「提出済みにする」押下時に呼ばれる。対象のやることのidを渡す。
+  onSubmit: (todoId: number) => void;
+  // 提出処理中か(二重送信を防ぐため)
+  isSubmitting: boolean;
 };
 
-function TodoDetailModal({ todo, isOpen, onClose }: TodoDetailModalProps) {
+function TodoDetailModal({ todo, isOpen, onClose, onSubmit, isSubmitting }: TodoDetailModalProps) {
   // 対象が無ければ描画しない（Modal 側も isOpen=false で閉じるが二重に防ぐ）。
   if (!todo) {
     return null;
@@ -49,14 +54,15 @@ function TodoDetailModal({ todo, isOpen, onClose }: TodoDetailModalProps) {
           >
             閉じる
           </button>
-          {/* TODO: 提出機能のバックエンド実装後に戻す。元HTML .btn-submit-task（左に 12px マージン）
+          {/* 元HTML .btn-submit-task（左に 12px マージン） */}
           <button
             type="button"
             onClick={() => onSubmit(todo.id)}
+            disabled={isSubmitting}
             className="bg-brand ml-[12px] rounded-[6px] px-[24px] py-[10px] text-[15px] font-bold text-white"
           >
-            提出済みにする
-          </button> */}
+            {isSubmitting ? "提出中..." : "提出済みにする"}
+          </button>
         </>
       }
     >

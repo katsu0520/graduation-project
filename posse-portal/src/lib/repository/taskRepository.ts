@@ -72,3 +72,26 @@ export async function getAllTodos(): Promise<TodoListItem[]> {
 
   return [...pendingTodos, ...submittedTodos];
 }
+
+export async function submitTask(taskId: number): Promise<void> {
+  const groupIds = await getUserGroupIds();
+
+  const { data: task, error: taskError } = await supabase
+    .from("tasks")
+    .select("id, notices!inner(group_id)")
+    .eq("id", taskId)
+    .in("notices.group_id", groupIds)
+    .maybeSingle();
+
+  if (taskError) throw taskError;
+  if (!task) throw new Error("このタスクは提出できません");
+
+  const { error } = await supabase
+    .from("task_submissions")
+    .upsert(
+      { task_id: taskId, user_id: CURRENT_USER_ID },
+      { onConflict: "task_id,user_id", ignoreDuplicates: true },
+    );
+
+  if (error) throw error;
+}
