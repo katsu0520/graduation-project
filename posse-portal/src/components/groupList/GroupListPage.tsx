@@ -10,8 +10,8 @@
 //   G4: 通常グループ一覧（GroupListContent / GroupCard）←済
 //   G5: フォルダ表示と階層移動（GroupFolderCard / GroupBreadcrumb）←済
 //   G6: 検索パネルと基本入力欄（GroupFilterPanel / GroupFilterForm）←済
-//   G7: 本部生用の検索条件と絞り込み（groupList.filter.ts）←いまここ
-//   G8: 検索結果と空状態
+//   G7: 本部生用の検索条件と絞り込み（groupList.filter.ts）←済
+//   G8: 検索結果と空状態（検索結果の件数・所属パス / 通常一覧・検索0件の空状態）←いまここ
 //
 // 状態（G6 時点）:
 //   mode        : 表示モード（posse / hq）。本部権限がある人だけ切り替えられる。
