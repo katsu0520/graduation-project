@@ -274,15 +274,25 @@
   /* ===== Modals (kept from previous version, restyled) ===== */
   .modal-overlay { position: fixed; inset: 0; background: rgba(15,25,45,0.55); display: none; align-items: center; justify-content: center; z-index: 200; padding: 40px; }
   .modal-box { background: #fff; border-radius: 18px; width: calc(100vw - 520px); max-width: 980px; min-width: 480px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 24px 70px rgba(191,231,250,.65); overflow: hidden; }
-  .modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 26px 32px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
-  .modal-header-title { font-weight: 700; font-size: 21px; line-height: 1.4; }
+  /* モーダルのUIは「やること一覧」ページと共通化（タグは左上・通常サイズ／大見出し／発信者行／タスク情報カード） */
+  .modal-header { display: flex; align-items: center; justify-content: flex-end; padding: 18px 24px 0; flex-shrink: 0; }
   .modal-close-btn { background: none; border: none; font-size: 22px; color: var(--muted); cursor: pointer; line-height: 1; padding: 4px; flex-shrink: 0; }
   .modal-close-btn:hover { color: var(--text); }
-  .modal-scroll { overflow-y: auto; padding: 24px 32px 32px; display: flex; flex-direction: column; gap: 20px; }
-  .modal-meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .modal-scroll { overflow-y: auto; padding: 4px 32px 32px; display: flex; flex-direction: column; gap: 14px; }
+  .modal-scroll > .hashtag { align-self: flex-start; }
+  .modal-top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .modal-big-title { font-size: 27px; font-weight: 800; color: var(--brand-deep); line-height: 1.35; }
+  .modal-sender-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+  .modal-sender-line .sender-icon { width: 17px; height: 17px; color: var(--muted); flex-shrink: 0; }
+  .modal-sender-line .sender-icon svg { width: 100%; height: 100%; }
+  .modal-sender-line .sender-label { color: var(--muted); }
+  .modal-sender-line .sender-name, .modal-sender-line .role-text { color: var(--text); font-weight: 700; }
+  /* 役職は色付きチップ、氏名は太字テキストで明確に区別する */
+  .role-badge { display: inline-flex; padding: 2px 9px; border-radius: 6px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+  .role-badge.role-master { background: #fef3c7; color: #92400e; }
+  .role-badge.role-sabari { background: #e0f2fe; color: #075985; }
+  .modal-divider { border: none; border-top: 1px solid var(--border); margin: 2px 0; }
   .scope-label { font-size: 13px; color: var(--muted); }
-  .modal-sender-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; }
-  .modal-sender-row .sender-name { font-weight: 700; }
   .modal-time { font-size: 13px; color: var(--muted); }
   .modal-body-text { font-size: 15px; line-height: 1.9; white-space: pre-line; word-break: break-word; color: var(--body-text); }
   .modal-body-text a { color: var(--brand); text-decoration: underline; }
@@ -290,23 +300,39 @@
   .attachment-card .attach-label { font-weight: 700; font-size: 13px; color: var(--muted); }
   .attachment-row { display: flex; align-items: center; gap: 8px; }
   .attachment-row a { color: var(--brand); font-weight: 600; font-size: 15px; text-decoration: underline; }
-  .task-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
-  .task-card-header { display: flex; align-items: center; gap: 8px; }
-  .task-card-header .task-label { font-weight: 700; font-size: 13px; color: var(--muted); display:inline-flex; align-items:center; gap:6px; }
-  .task-card-name { font-weight: 700; font-size: 17px; }
-  .task-card-row { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #6b7280; flex-wrap: wrap; }
-  .required-chip { display: inline-flex; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; }
+
+  /* ===== タスクセクション：見出し＋「お知らせを見る」控えめリンク、その下にタスクのまとまり ===== */
+  .task-section { display: flex; flex-direction: column; gap: 8px; }
+  .task-section-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .task-section-title { font-weight: 700; font-size: 14px; color: var(--text); }
+  .notice-link-text { background: none; border: none; padding: 0; color: var(--brand); font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .notice-link-text:hover { text-decoration: underline; }
+
+  /* タスクカード：1行目＝必須/任意＋タスク名、2行目＝提出期限＋提出状況、3行目＝フォーム＋提出済みにする */
+  .task-info-card { background: var(--mist); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; display:flex; flex-direction:column; align-items:stretch; gap:10px; }
+  .task-info-card > .task-card-label { font-weight:700; font-size:13px; color: var(--muted); }
+  .task-info-inner { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .task-info-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .task-info-card > .task-form-link { margin-left: auto; flex-shrink: 0; }
+  .task-info-row1 { display: flex; align-items: center; gap: 10px; }
+  .task-info-name { font-weight: 700; font-size: 15.5px; color: var(--text); }
+  .task-info-row2 { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted); flex-wrap: wrap; }
+  .task-info-row2 svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .task-info-footer { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+  .task-submitted-label { display: none; margin-right: auto; color: var(--green); font-weight: 700; font-size: 13.5px; }
+  .required-chip { display: inline-flex; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; flex-shrink: 0; }
   .required-chip.required { background: #fff0f0; color: var(--red); }
   .required-chip.optional { background: #f3f4f6; color: #4b5563; }
-  .task-form-link { color: var(--brand); font-weight: 600; font-size: 14px; text-decoration: underline; cursor: pointer; width: fit-content; }
-  .task-card-footer { display: flex; justify-content: flex-end; }
-  .btn-goto-task { background: var(--brand); border: none; border-radius: 6px; padding: 8px 18px; font-weight: 700; font-size: 14px; color: #fff; cursor: pointer; }
-  .modal-footer { padding: 18px 32px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; flex-shrink: 0; }
-  .btn-modal-close { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 10px 26px; font-weight: 600; font-size: 15px; cursor: pointer; }
-  .btn-submit-task { background: var(--brand); border: none; border-radius: 6px; padding: 10px 24px; font-weight: 700; font-size: 15px; color: #fff; cursor: pointer; margin-left:12px; }
-  .role-badge { display: inline-flex; padding: 2px 8px; border-radius: 10px; font-weight: 700; font-size: 12px; white-space: nowrap; }
-  .role-master { background: #fef3c7; color: #92400e; }
-  .role-sabari { background: #e0f2fe; color: #075985; }
+  .task-form-link { background: #fff; border: 1px solid var(--border); color: var(--brand); font-weight: 700; font-size: 14px; padding: 9px 16px; border-radius: 8px; white-space: nowrap; }
+  .task-form-link:hover { background: var(--bg); }
+  .btn-submit-task { background: var(--brand); border: none; border-radius: 8px; padding: 10px 20px; font-weight: 700; font-size: 14.5px; color: #fff; cursor: pointer; white-space: nowrap; }
+  .btn-submit-task:hover { background: var(--ocean); }
+  /* 以下はお知らせモーダル用（閉じるフッター、タスクを見るボタン） */
+  /* 今どちらのモーダルかを示す小さなラベル */
+  .modal-kind-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 800; color: var(--brand); }
+  .modal-kind-badge svg { width: 18px; height: 18px; }
+  /* タスクモーダル自身のタスク情報：カードにせず、プレーンな行として表示 */
+  .task-plain-row { display: flex; flex-direction: column; gap: 10px; }
   .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); background: #1f2a37; color: #fff; padding: 12px 24px; border-radius: 8px; font-size: 15px; font-weight: 600; box-shadow: 0 6px 20px rgba(191,231,250,.6); display: none; z-index: 300; }
 </style>
 </head>
@@ -492,31 +518,38 @@
   <div class="modal-overlay" id="task-modal">
     <div class="modal-box">
       <div class="modal-header">
-        <div class="modal-header-title" id="task-modal-title"></div>
         <button class="modal-close-btn" onclick="closeTaskModal()">✕</button>
       </div>
       <div class="modal-scroll">
-        <div class="modal-meta-row">
-          <span class="hashtag" id="task-modal-tag"></span>
-          <span class="scope-label" id="task-modal-scope"></span>
+        <div class="modal-kind-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
+          <span>やること</span>
         </div>
-        <div class="modal-sender-row">
+        <div class="modal-top-row">
+          <span class="hashtag" id="task-modal-tag" style="width:auto;"></span>
+          <span id="task-modal-notice-link-wrap"></span>
+        </div>
+        <h2 class="modal-big-title" id="task-modal-title"></h2>
+        <div class="modal-sender-line">
+          <span class="sender-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M1 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"/><circle cx="19" cy="7" r="3"/></svg></span>
+          <span class="sender-label">発信者</span>
           <span class="role-badge" id="task-modal-role-badge"></span>
           <span class="sender-name" id="task-modal-sender"></span>
         </div>
+        <hr class="modal-divider">
         <div class="modal-body-text" id="task-modal-body"></div>
-        <div id="task-modal-attachment-wrap"></div>
-        <div class="task-card">
-          <div class="task-card-row">
-            <span id="task-modal-due"></span>
+
+        <div class="task-plain-row">
+          <div class="task-info-row1">
             <span class="required-chip required" id="task-modal-required">必須</span>
+            <span class="task-info-due-label">提出期限</span>
+            <span id="task-modal-due"></span>
           </div>
-          <div id="task-modal-form-link-wrap"></div>
+          <div class="task-info-footer">
+            <span class="task-submitted-label" id="task-modal-submitted-label">提出済み</span>
+            <button class="btn-submit-task" id="task-modal-submit-btn">提出済みにする</button>
+          </div>
         </div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn-modal-close" onclick="closeTaskModal()">閉じる</button>
-        <button class="btn-submit-task" id="task-modal-submit-btn">提出済みにする</button>
       </div>
     </div>
   </div>
@@ -525,25 +558,25 @@
   <div class="modal-overlay" id="notice-modal">
     <div class="modal-box">
       <div class="modal-header">
-        <div class="modal-header-title" id="modal-title"></div>
         <button class="modal-close-btn" onclick="closeNoticeModal()">✕</button>
       </div>
       <div class="modal-scroll">
-        <div class="modal-meta-row">
-          <span class="hashtag" id="modal-tag"></span>
-          <span class="scope-label" id="modal-scope"></span>
+        <div class="modal-kind-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
+          <span>お知らせ</span>
         </div>
-        <div class="modal-sender-row">
-          <span class="role-badge" id="modal-role-badge"></span>
+        <span class="hashtag" id="modal-tag" style="width:auto;"></span>
+        <h2 class="modal-big-title" id="modal-title"></h2>
+        <div class="modal-sender-line">
+          <span class="sender-label">発信者</span>
+          <span class="role-text" id="modal-role-badge"></span>
           <span class="sender-name" id="modal-sender"></span>
           <span class="modal-time" id="modal-time"></span>
         </div>
+        <hr class="modal-divider">
         <div class="modal-body-text" id="modal-body"></div>
         <div id="modal-attachment-wrap"></div>
         <div id="modal-task-wrap"></div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn-modal-close" onclick="closeNoticeModal()">閉じる</button>
       </div>
     </div>
   </div>
@@ -551,6 +584,7 @@
   <div class="toast" id="toast"></div>
 
 <script>
+  const groupHref = (id, base) => ({ mu:'Group/MU/index.html', 'event-dx':'Group/DX/index.html' }[id] ? base + { mu:'Group/MU/index.html', 'event-dx':'Group/DX/index.html' }[id] : base + 'Group/detail.html?id=' + id);
   /* ===================== Data ===================== */
   /* 表示ルール：当日中は「今日HH:MM」、前日は「昨日」、それより前は「MM/DD」 */
   function dateSortValue(label) {
@@ -610,88 +644,111 @@
     btn.setAttribute('aria-expanded', String(!collapsed));
   }
 
+  /* ===================================================================
+     仕様（重要・以前より変更）：
+     タスク付きのお知らせを発信する際は、「お知らせの題名・本文」と
+     「タスクの題名・本文・フォーム・期限」をそれぞれ別に入力する。
+     - お知らせ一覧：そのお知らせ自体の題名・本文＋添付タスクの概要を表示
+     - やること一覧／タスクのモーダル：タスク自身の題名・本文・フォームを表示
+       （お知らせの本文ではない）。あわせて「元のお知らせに飛ぶ」導線を持つ。
+     データ上は、お知らせ(noticesData)は taskId でタスク(tasksData)を参照し、
+     タスク側も noticeId で元のお知らせへ逆参照する。
+     =================================================================== */
+
   const noticesData = [
     { id:'n1', type:'notice', tag:'#全体', tagClass:'tag-all', scope:'所属先：POSSE生全体',
       title:'【大至急】夏ハッカソンの参加費の振り込みをお願いします',
       body:'夏ハッカソンの参加費（3,000円）の振り込み期限が明日までとなっています。\n\nまだお振り込みがお済みでない方は、指定口座へのお振込みをお願いします。振込確認が取れ次第、参加証をお送りします。',
       time:'今日10:24', senderName:'運営 事務局', senderRole:'マスター', senderRoleClass:'role-master',
       attachments:[], read:false, groupId:'natsuha',
-      task:{ name:'夏ハッカソン　参加費振り込み', due:'8月23日（日） 23:59', required:true, formLink:'' } },
+      taskId:'t2' },
     { id:'n2', type:'notice', tag:'#MU', tagClass:'tag-mu', scope:'所属先：熱中_③MU（グループ）',
       title:'MUの欠席回数について',
       body:'今期のMU欠席回数が規定の回数に近づいています。今後の出席状況について気になる点があれば、メンターまでご相談ください。',
       time:'昨日', senderName:'高橋 陽子', senderRole:'サバリ', senderRoleClass:'role-sabari',
-      attachments:[], read:false, groupId:'mu', task:null },
+      attachments:[], read:false, groupId:'mu', taskId:null },
     { id:'n3', type:'notice', tag:'#全体', tagClass:'tag-all', scope:'所属先：POSSE生全体',
       title:'夏ハ参加費振込依頼',
       body:'夏ハッカソンの参加費振込のご案内です。詳細は本文冒頭のお知らせと同一内容です。',
       time:'08/10', senderName:'運営 事務局', senderRole:'マスター', senderRoleClass:'role-master',
       attachments:[], read:true, groupId:'natsuha',
-      task:{ name:'夏ハッカソン　参加費振り込み', due:'8月23日（日） 23:59', required:true, formLink:'' } },
+      taskId:'t2' },
     { id:'n4', type:'notice', tag:'#締切', tagClass:'tag-deadline', scope:'所属先：POSSE生全体',
       title:'POSSEフェス 出欠フォームの回答をお願いします！🚨締切：7月19日（日）23:59🚨',
       body:'来月開催予定のPOSSEフェスについて、出欠フォームへのご回答をお願いします。\n\n未回答の方には個別にリマインドが届きます。フォームは下記URLからご回答ください。\nhttps://forms.gle/possefes-example',
       time:'07/07', senderName:'運営 事務局', senderRole:'マスター', senderRoleClass:'role-master',
       attachments:[], read:true, groupId:'event',
-      task:{ name:'POSSEフェス 出欠フォーム回答', due:'7月19日（日） 23:59', required:true, formLink:'https://forms.gle/possefes-example' } },
+      taskId:'t5' },
     { id:'n5', type:'notice', tag:'#熱中ターム', tagClass:'tag-nechu', scope:'所属先：熱中ターム',
       title:'POSSE道場からのお知らせ🥋',
       body:'今週のPOSSE道場の開催内容が決定しました。参加希望の方は当日直接会場にお越しください。',
       time:'08/10', senderName:'佐藤 大介', senderRole:'サバリ', senderRoleClass:'role-sabari',
-      attachments:[], read:true, groupId:'dojo', task:null },
+      attachments:[], read:true, groupId:'dojo', taskId:null },
     { id:'n6', type:'notice', tag:'#熱中ターム', tagClass:'tag-nechu', scope:'所属先：熱中ターム',
       title:'JOB交流会のお知らせ',
       body:'企業の方をお招きしたJOB交流会を開催します。参加を希望する方は、期限までに参加登録をお願いします。',
       time:'08/18', senderName:'佐藤 大介', senderRole:'サバリ', senderRoleClass:'role-sabari',
       attachments:[], read:false, groupId:'job',
-      task:{ name:'JOB交流会　参加登録', due:'8月25日（火） 12:00', required:true, formLink:'https://forms.gle/job-example' } },
+      taskId:'t6' },
     { id:'n7', type:'notice', tag:'#POSSE③', tagClass:'tag-class', scope:'所属先：POSSE③（クラス）',
       title:'【8/31】夏のDX　直前リマインド🌻',
       body:'8/31の夏のDXの開催が近づいてきました。持ち物・集合時間の詳細は前回のお知らせをご確認ください。',
       time:'10/22', senderName:'高橋 陽子', senderRole:'サバリ', senderRoleClass:'role-sabari',
-      attachments:[], read:true, groupId:'event', task:null },
+      attachments:[], read:true, groupId:'event', taskId:null },
     { id:'n8', type:'notice', tag:'#熱中ターム', tagClass:'tag-nechu', scope:'所属先：熱中ターム（カルチャー局）',
       title:'【夏デラ集金のお知らせ】',
       body:'@All\n\n夜分遅くに失礼します(お願いします)\n\nカルチャー局からです‼️\n先日は夏デラにご参加来ていただきありがとうございました(顔文字)\n集金に関して連絡があります！\n\n\n◾️支払い対象者：夏デラ参加者\n※参加予定で当日欠席した方は支払いしなくて大丈夫です\n\n◾️支払い方法：PayPay\n@Kokono へ送金お願いします\n※現金がいいなど相談がある方はお気軽にカルチャー局までご連絡ください\n\n◾️支払い額：702円\n既に支払い済みの人も全員見てください‼️\n\n支払い金額に訂正があります！\nこちら側で加算していない費用があったためMUで告知した時と異なります。混乱させて申し訳ないです(お願いします)\n\nMUで告知→426円\n⚠️訂正後→702円\n\n※既に支払いしてくれた方は差額の276円追加でお支払いしていただきたいです！二度手間になって申し訳ない💦',
       time:'08/28', senderName:'山田 花子（カルチャー局）', senderRole:'サバリ', senderRoleClass:'role-sabari',
       attachments:[ { name:'夏デラ参加費　支払いガイド.pdf', url:'#' } ],
       read:false, groupId:'natsuha',
-      task:{ name:'夏デラ集金の支払い', due:'08/30 23:59', required:true, formLink:'' } },
+      taskId:'t4' },
     { id:'m1', type:'mention', tag:'#MU', tagClass:'tag-mu', scope:'個人宛メッセージ',
       title:'田中さんからのメッセージ',
       body:'今週のMUについて、少しお話ししたいことがあります。お手すきの際にご連絡いただけますでしょうか。',
       time:'今日11:02', senderName:'田中 花子', senderRole:'サバリ', senderRoleClass:'role-sabari',
-      attachments:[], read:false, groupId:'mu', task:null },
+      attachments:[], read:false, groupId:'mu', taskId:null },
     { id:'m2', type:'mention', tag:'#夏ハッカソン', tagClass:'tag-hack', scope:'個人宛メッセージ',
       title:'夏ハッカソンのチーム分けについて',
       body:'チーム分け結果を発表しました！自分のチームメンバーと集合場所をご確認ください。',
       time:'今日10:02', senderName:'運営 事務局', senderRole:'マスター', senderRoleClass:'role-master',
-      attachments:[], read:false, groupId:'natsuha', task:null }
+      attachments:[], read:false, groupId:'natsuha', taskId:null }
   ];
 
   /* due は必ず「MM/DD HH:mm」の具体的な日時を設定する（「追って通知」は使わない）。
-     overdue: 必須タスクが期限超過で未提出 / dueToday: 締切が本日 → どちらもアラート表示にする。 */
+     overdue: 必須タスクが期限超過で未提出 / dueToday: 締切が本日 → どちらもアラート表示にする。
+     body: タスク自身の本文（お知らせの本文とは別。やること一覧・タスクモーダルで表示）。
+     noticeId: このタスクが添付されていた元のお知らせの id（単独のタスクは null）。 */
   const tasksData = [
     { id:'t1', name:'JOB交流会', tag:'#熱中ターム', tagClass:'tag-nechu', scope:'所属先：熱中ターム',
       senderName:'佐藤 大介', senderRole:'サバリ', senderRoleClass:'role-sabari',
       body:'JOB交流会への参加希望を、期限までにフォームからご登録ください。当日は名刺代わりの自己紹介シートを1枚ご準備いただきます。',
       due:'09/15 12:00', required:true, formLink:'https://forms.gle/job-example', overdue:false, dueToday:false,
-      attachments:[], submitted:false },
+      attachments:[], submitted:false, noticeId:null },
     { id:'t2', name:'夏ハッカソン　参加費振り込み', tag:'#全体', tagClass:'tag-all', scope:'所属先：POSSE生全体',
       senderName:'運営 事務局', senderRole:'マスター', senderRoleClass:'role-master',
       body:'夏ハッカソンの参加費（3,000円）を指定口座へお振込みください。振込確認が取れ次第、参加証をお送りします。',
-      due:'08/23 23:59', required:true, formLink:'', overdue:true, dueToday:false,
-      attachments:[], submitted:false },
+      due:'08/23 23:59', required:true, formLink:'https://forms.gle/hackathon-fee-example', overdue:true, dueToday:false,
+      attachments:[], submitted:false, noticeId:'n1' },
     { id:'t3', name:'9/7MUライトニングトーク　スライド作成', tag:'#MU', tagClass:'tag-mu', scope:'所属先：熱中_③MU（グループ）',
       senderName:'佐藤 大介', senderRole:'サバリ', senderRoleClass:'role-sabari',
       body:'ライトニングトーク発表用のスライドを期限までに作成し、指定フォルダへご提出ください。発表時間は1人5分の予定です。',
       due:'09/07 23:59', required:true, formLink:'', overdue:false, dueToday:true,
-      attachments:[], submitted:false },
+      attachments:[], submitted:false, noticeId:null },
     { id:'t4', name:'夏デラ集金の支払い', tag:'#熱中ターム', tagClass:'tag-nechu', scope:'所属先：熱中ターム（カルチャー局）',
       senderName:'山田 花子（カルチャー局）', senderRole:'サバリ', senderRoleClass:'role-sabari',
       body:'PayPayにて指定の送金先（@Kokono）へ702円をお支払いください。既にお支払い済みの方も、差額分のお支払いをお願いします。',
       due:'08/30 23:59', required:true, formLink:'', overdue:true, dueToday:false,
-      attachments:[ { name:'夏デラ参加費　支払いガイド.pdf', url:'#' } ], submitted:false }
+      attachments:[ { name:'夏デラ参加費　支払いガイド.pdf', url:'#' } ], submitted:false, noticeId:'n8' },
+    { id:'t5', name:'POSSEフェス 出欠フォーム回答', tag:'#締切', tagClass:'tag-deadline', scope:'所属先：POSSE生全体',
+      senderName:'運営 事務局', senderRole:'マスター', senderRoleClass:'role-master',
+      body:'来月開催予定のPOSSEフェスについて、出欠フォームにご回答ください。すでに出席・欠席が確定している場合も、必ずご回答をお願いします。',
+      due:'07/19 23:59', required:true, formLink:'https://forms.gle/possefes-example', overdue:true, dueToday:false,
+      attachments:[], submitted:false, noticeId:'n4' },
+    { id:'t6', name:'JOB交流会　参加登録', tag:'#熱中ターム', tagClass:'tag-nechu', scope:'所属先：熱中ターム',
+      senderName:'佐藤 大介', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      body:'JOB交流会への参加を希望する方は、期限までに参加登録フォームからお申し込みください。当日の持ち物は別途ご案内します。',
+      due:'08/25 12:00', required:true, formLink:'https://forms.gle/job-example', overdue:true, dueToday:false,
+      attachments:[], submitted:false, noticeId:'n6' }
   ];
 
   /* roles: 'sabari'（サバリ）, 'honbu'（本部）を必要なだけ配列に入れる。両方あれば両方表示。 */
@@ -717,6 +774,7 @@
     `;
   }
   function groupOf(id) { return groupsData.find(g => g.id === id); }
+  function taskOf(id) { return tasksData.find(t => t.id === id); }
 
   function excerpt(text, max) {
     const flat = text.replace(/\n+/g, ' ').trim();
@@ -726,12 +784,11 @@
   function linkify(text) {
     return text.replace(/(https?:\/\/[^\s\n]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
   }
-  function groupOf(id) { return groupsData.find(g => g.id === id); }
 
   /* ===================== Render: Sidebar groups (三角で開閉) ===================== */
   function renderSidebarGroups() {
     document.getElementById('submenu-group').innerHTML = groupsData.map(g => `
-      <a href="./Group/detail.html?id=${g.id}">
+      <a href="${groupHref(g.id, './')}">
         ${iconSlot(g.icon, 's-18', 'round', g.color)}
         <span>${g.name}</span>
       </a>
@@ -794,7 +851,7 @@
   function renderGroups() {
     document.getElementById('group-count-badge').textContent = groupsData.length + '件';
     document.getElementById('groups-grid').innerHTML = groupsData.map(g => `
-      <a class="group-tile" href="./Group/detail.html?id=${g.id}">
+      <a class="group-tile" href="${groupHref(g.id, './')}">
         ${iconSlot(g.icon, 's-25', '', g.color)}
         <span class="group-name">${g.name}</span>
       </a>
@@ -835,9 +892,8 @@
     document.getElementById('modal-title').textContent = n.title;
     document.getElementById('modal-tag').textContent = n.tag;
     document.getElementById('modal-tag').className = 'hashtag ' + n.tagClass;
-    document.getElementById('modal-scope').textContent = n.scope;
+    document.getElementById('modal-tag').style.width = 'auto';
     document.getElementById('modal-role-badge').textContent = n.senderRole;
-    document.getElementById('modal-role-badge').className = 'role-badge ' + n.senderRoleClass;
     document.getElementById('modal-sender').textContent = n.senderName;
     document.getElementById('modal-time').textContent = n.time + ' に受信';
     document.getElementById('modal-body').innerHTML = linkify(n.body);
@@ -849,17 +905,23 @@
         ${n.attachments.map(a => `<div class="attachment-row">${iconSlot(ICON.attachment, 's-16')}<a href="${a.url}" target="_blank" rel="noopener">${a.name}</a></div>`).join('')}
       </div>` : '';
 
+    /* 添付タスクの概要を表示。提出フォームがあればお知らせからそのまま開ける（タスク一覧へ飛ぶ必要はない） */
+    const task = n.taskId ? taskOf(n.taskId) : null;
+    const clockIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
     const taskWrap = document.getElementById('modal-task-wrap');
-    taskWrap.innerHTML = n.task ? `
-      <div class="task-card">
-        <div class="task-card-header"><span class="task-label">${iconSlot(ICON.task, 's-16')}添付タスク</span></div>
-        <div class="task-card-name">${n.task.name}</div>
-        <div class="task-card-row">
-          <span>提出期限: ${n.task.due}</span>
-          <span class="required-chip ${n.task.required ? 'required' : 'optional'}">${n.task.required ? '必須' : '任意'}</span>
+    taskWrap.innerHTML = task ? `
+      <div class="task-info-card">
+        <span class="task-card-label">やること</span>
+        <div class="task-info-inner">
+        <div class="task-info-main">
+          <div class="task-info-row1">
+            <span class="required-chip ${task.required ? 'required' : 'optional'}">${task.required ? '必須' : '任意'}</span>
+            <span class="task-info-name">${task.name}</span>
+          </div>
+          <div class="task-info-row2">${clockIcon}<span class="task-info-due-label">提出期限</span><span>${task.due}</span></div>
         </div>
-        ${n.task.formLink ? `<a class="task-form-link" href="${n.task.formLink}" target="_blank" rel="noopener">提出フォームを開く →</a>` : ''}
-        <div class="task-card-footer"><button class="btn-goto-task" onclick="location.href='./Task/index.html'">タスク一覧で見る</button></div>
+        ${task.formLink ? `<a class="task-form-link" href="${task.formLink}" target="_blank" rel="noopener">提出フォームを開く →</a>` : ''}
+        </div>
       </div>` : '';
 
     document.getElementById('notice-modal').style.display = 'flex';
@@ -874,35 +936,32 @@
     document.getElementById('task-modal-title').textContent = t.name;
     document.getElementById('task-modal-tag').textContent = t.tag;
     document.getElementById('task-modal-tag').className = 'hashtag ' + t.tagClass;
-    document.getElementById('task-modal-scope').textContent = t.scope;
+    document.getElementById('task-modal-tag').style.width = 'auto';
     document.getElementById('task-modal-role-badge').textContent = t.senderRole;
     document.getElementById('task-modal-role-badge').className = 'role-badge ' + t.senderRoleClass;
     document.getElementById('task-modal-sender').textContent = t.senderName;
     document.getElementById('task-modal-body').innerHTML = linkify(t.body);
     const dueEl = document.getElementById('task-modal-due');
-    const alert = t.overdue || t.dueToday;
-    const flagText = t.overdue ? '超過' : (t.dueToday ? '本日' : '');
-    dueEl.innerHTML = (flagText ? `<span class="due-flag">${flagText}</span>` : '') + '提出期限: ' + t.due;
-    dueEl.style.color = alert ? 'var(--red)' : '';
-    dueEl.style.fontWeight = alert ? '700' : '';
+    dueEl.textContent = t.due;
+    dueEl.style.color = t.overdue ? 'var(--red)' : (t.dueToday ? '#B8860B' : '');
+    dueEl.style.fontWeight = (t.overdue || t.dueToday) ? '700' : '';
 
     const requiredChip = document.getElementById('task-modal-required');
     requiredChip.textContent = t.required ? '必須' : '任意';
     requiredChip.className = 'required-chip ' + (t.required ? 'required' : 'optional');
 
-    const attachWrap = document.getElementById('task-modal-attachment-wrap');
-    attachWrap.innerHTML = (t.attachments && t.attachments.length > 0) ? `
-      <div class="attachment-card">
-        <span class="attach-label">添付ファイル</span>
-        ${t.attachments.map(a => `<div class="attachment-row">${iconSlot(ICON.attachment, 's-16')}<a href="${a.url}" target="_blank" rel="noopener">${a.name}</a></div>`).join('')}
-      </div>` : '';
+    /* 元のお知らせがあれば「お知らせを見る」を控えめなテキストリンクで表示（提出済みにするより弱く） */
+    const noticeLinkWrap = document.getElementById('task-modal-notice-link-wrap');
+    noticeLinkWrap.innerHTML = t.noticeId
+      ? `<button class="notice-link-text" onclick="closeTaskModal(); openNoticeModal('${t.noticeId}')">お知らせを見る →</button>`
+      : '';
 
-    const formLinkWrap = document.getElementById('task-modal-form-link-wrap');
-    formLinkWrap.innerHTML = t.formLink
-      ? `<a class="task-form-link" href="${t.formLink}" target="_blank" rel="noopener">提出フォームを開く →</a>`
-      : `<span class="scope-label">このタスクにはフォームリンクがありません（提出方法は本文をご確認ください）</span>`;
-
-    document.getElementById('task-modal-submit-btn').onclick = () => markTaskSubmitted(t.id);
+    /* 提出状況：提出済みならボタンの代わりにラベルを表示 */
+    const submitBtn = document.getElementById('task-modal-submit-btn');
+    const submittedLabel = document.getElementById('task-modal-submitted-label');
+    submitBtn.style.display = t.submitted ? 'none' : 'inline-flex';
+    submittedLabel.style.display = t.submitted ? 'inline' : 'none';
+    submitBtn.onclick = () => markTaskSubmitted(t.id);
     document.getElementById('task-modal').style.display = 'flex';
   }
   function closeTaskModal() { document.getElementById('task-modal').style.display = 'none'; }
