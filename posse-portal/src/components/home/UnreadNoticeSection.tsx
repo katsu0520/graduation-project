@@ -1,28 +1,22 @@
+"use client";
+
 // ホーム画面「未読のお知らせ」セクション。
 // カード構造（ヘッダー: タイトル+件数バッジ / 右:すべて見る、本文: 未読一覧）を再現。
 // 親から未読のお知らせを受け取る（getUnreadNotices）。
-// タグは最大15文字想定。見切れないよう固定幅ではなく内容幅（w-fit）で表示し、
-// min-width だけ確保してタイトル開始位置がある程度揃うようにする（省略・クリップはしない）。
-
-"use client";
 
 import Link from "next/link";
+import Hashtag from "@/components/common/Hashtag";
 import { formatRelativeDateTime } from "@/lib/formatDate";
 import type { NoticeListItem } from "@/types/notice";
 
 type UnreadNoticeSectionProps = {
-  // お知らせ行クリック時の処理（詳細モーダル接続用）。クリックされた行のタイトルを渡す。
-  onNoticeClick?: (noticeId: number) => void;
   notices: NoticeListItem[];
+  // お知らせ行クリック時の処理（詳細モーダル接続用）。
+  onNoticeClick?: (noticeId: number) => void;
 };
 
 // 「すべて見る」リンク先。お知らせ一覧ページは未作成のため既存ルーティング同様プレースホルダ。
 const NOTICE_LIST_HREF = "#";
-
-// タグ共通クラス。w-fit + min-w で「見切れず・位置はある程度揃う」を両立。
-// whitespace-nowrap で折り返さず、クリップ(overflow/ellipsis)はしないので15文字でも全表示される。
-const TAG_BASE =
-  "inline-flex w-fit min-w-[92px] shrink-0 items-center justify-center rounded-[6px] px-[8px] py-[2px] text-[11px] font-bold whitespace-nowrap";
 
 // 右向き矢印（元HTML の "›" / chevron-right 相当。プロジェクトは inline SVG 方式）。
 function ChevronRightIcon() {
@@ -79,13 +73,15 @@ function UnreadNoticeSection({
                 onClick={() => onNoticeClick?.(notice.id)}
                 className="hover:bg-mist flex w-full items-center gap-[10px] rounded-[8px] px-[6px] py-[8px] text-left transition-colors duration-150"
               >
+                {/* 左の赤い未読丸 */}
                 <span className="bg-red size-[8px] shrink-0 rounded-full" />
-                <span className={`bg-purple/15 text-purple ${TAG_BASE}`}>
-                  #{notice.groupName}
-                </span>
+                {/* グループ名のハッシュタグ */}
+                <Hashtag label={notice.groupName} />
+                {/* タイトル（1行省略） */}
                 <span className="text-text min-w-0 flex-1 overflow-hidden text-[14px] font-medium text-ellipsis whitespace-nowrap">
                   {notice.title}
                 </span>
+                {/* 受信日時（折り返さない） */}
                 <span className="text-muted shrink-0 text-[12px] whitespace-nowrap">
                   {formatRelativeDateTime(notice.publishedAt)}
                 </span>
