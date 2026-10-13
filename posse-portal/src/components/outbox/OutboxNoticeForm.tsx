@@ -1,16 +1,16 @@
 "use client";
 
 // お知らせ作成タブの本体（元HTML buildNotice の #notice-root）。
-// 構成（元HTML）: 届け先カード → お知らせの内容カード → やることカード → 今週のおすすめカード。
+// 構成（元HTML）: 届け先カード → お知らせの内容カード → やることカード → 今週のおすすめカード → 操作バー。
 //   N2: 届け先（発信者の役割 / 種類 / グループ選択）
 //   N3: 個人宛（DM）の相手選び
-//   N4: お知らせの内容（タイトル・本文・添付）/ やること / 今週のおすすめ ← いまここ
-//   N5: 確認・発信・クリア操作（後続）
+//   N4: お知らせの内容（タイトル・本文・添付）/ やること / 今週のおすすめ
+//   N5: 必須入力チェック・エラー表示・確認モーダル・発信/完了/初期化・クリア確認 ← いまここ
 //
 // 役割を切り替えると選べるグループが変わるため、権限外になった選択を落とす（元HTML setRole）。
 // 個人宛（DM）に切り替えると「今週のおすすめ」は使えないため、ON を強制 OFF にする（元HTML setMode）。
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import OutboxGroupPicker from "@/components/outbox/OutboxGroupPicker";
 import OutboxDmPicker from "@/components/outbox/OutboxDmPicker";
 import OutboxContentCard from "@/components/outbox/OutboxContentCard";
@@ -19,17 +19,43 @@ import OutboxTaskCard, {
   type TaskDraft,
 } from "@/components/outbox/OutboxTaskCard";
 import OutboxRecommendCard from "@/components/outbox/OutboxRecommendCard";
+import OutboxConfirmModal, {
+  type ConfirmOptions,
+} from "@/components/outbox/OutboxConfirmModal";
+import Toast from "@/components/common/Toast";
 import {
   ROLE_NAME,
   defaultSenderRole,
+  groupById,
   groupsForRole,
   senderRoles,
 } from "@/lib/dummy/outbox.data";
-import type { RecWeeks } from "@/lib/outboxDate";
+import {
+  NOW,
+  fmtDateTime,
+  fmtMD,
+  recLabel,
+  recUntil,
+  ymd,
+  type RecWeeks,
+} from "@/lib/outboxDate";
+import { saveOutboxRecord } from "@/lib/outboxStorage";
+import { currentUser } from "@/lib/dummy/userData";
 import type { BadgeRole } from "@/types/user";
 
 // お知らせの種類（元HTML st.mode）。
 type NoticeMode = "group" | "dm";
+
+// エラーを出す項目キー（元HTML の f-xxx の xxx）。
+type FieldKey =
+  | "group"
+  | "rcpt"
+  | "title"
+  | "body"
+  | "ttitle"
+  | "tbody"
+  | "tdue"
+  | "recdate";
 
 // 必須ラベル（元HTML .req）。
 function RequiredChip() {
@@ -81,6 +107,25 @@ function InfoIcon() {
   );
 }
 
+// 発信（紙飛行機）アイコン（元HTML I.send）。
+function SendIcon() {
+  return (
+    <svg
+      className="h-[18px] w-[18px]"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
+      <path d="m21.854 2.147-10.94 10.939" />
+    </svg>
+  );
+}
+
 function OutboxNoticeForm() {
   // 発信ロール（元HTML st.role）。本部優先の初期値。
   const [role, setRole] = useState<BadgeRole>(defaultSenderRole ?? "sabari");
@@ -105,8 +150,35 @@ function OutboxNoticeForm() {
   const [recWeeks, setRecWeeks] = useState<RecWeeks>(1);
   const [recDate, setRecDate] = useState("");
 
+  // エラー中の項目（元HTML .field.error）。
+  const [errors, setErrors] = useState<Set<FieldKey>>(new Set());
+  // 確認・案内モーダル（元HTML askConfirm）。open と内容、確定時コールバックを持つ。
+  const [confirm, setConfirm] = useState<ConfirmOptions | null>(null);
+  const confirmCb = useRef<(() => void) | null>(null);
+  // トースト（元HTML showToast）。
+  const [toast, setToast] = useState<string | null>(null);
+
+  // スクロール先の参照（最初のエラー項目へスクロールするため。元HTML scrollIntoView）。
+  const groupRef = useRef<HTMLDivElement>(null);
+  const rcptRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const taskRef = useRef<HTMLDivElement>(null);
+  const recRef = useRef<HTMLDivElement>(null);
+
   // 現在の役割で選べるグループ（元HTML groupsFor(st.role)）。
   const groups = useMemo(() => groupsForRole(role), [role]);
+
+  // エラー解除（元HTML clearErr）。入力が変わったらその項目のエラーを消す。
+  const clearErr = useCallback((key: FieldKey) => {
+    setErrors((prev) => {
+      if (!prev.has(key)) return prev;
+      const next = new Set(prev);
+      next.delete(key);
+      return next;
+    });
+  }, []);
+
+  const has = (key: FieldKey) => errors.has(key);
 
   // 役割切替（元HTML setRole）。権限外になった選択を落とす。
   const handleRoleChange = (next: BadgeRole) => {
@@ -119,7 +191,29 @@ function OutboxNoticeForm() {
   // DM にすると「今週のおすすめ」は使えないため、ON を強制 OFF にする。
   const handleModeChange = (next: NoticeMode) => {
     setMode(next);
+    clearErr("group");
+    clearErr("rcpt");
     if (next === "dm" && recOn) setRecOn(false);
+  };
+
+  // グループ・DM 選択（選択が変わったらエラー解除）。
+  const handleGroupsChange = (next: string[]) => {
+    setGroupIds(next);
+    clearErr("group");
+  };
+  const handleRcptChange = (next: string[]) => {
+    setRcptIds(next);
+    clearErr("rcpt");
+  };
+
+  // お知らせの内容（入力でエラー解除）。
+  const handleTitleChange = (v: string) => {
+    setTitle(v);
+    clearErr("title");
+  };
+  const handleBodyChange = (v: string) => {
+    setBody(v);
+    clearErr("body");
   };
 
   // 添付ファイルの追加・削除（元HTML onFiles / removeFile）。
@@ -128,8 +222,210 @@ function OutboxNoticeForm() {
   const handleRemoveFile = (index: number) =>
     setFiles((prev) => prev.filter((_, i) => i !== index));
 
+  // やること更新（タイトル・内容・期限が入ったら対応エラーを解除）。
+  const handleTaskChange = (next: TaskDraft) => {
+    if (next.title.trim()) clearErr("ttitle");
+    if (next.body.trim()) clearErr("tbody");
+    if (next.due) clearErr("tdue");
+    setTask(next);
+  };
+
   // おすすめの期間切替（元HTML setWeeks。date 以外に戻したら日付入力は温存のまま）。
-  const handleWeeksChange = (weeks: RecWeeks) => setRecWeeks(weeks);
+  const handleWeeksChange = (weeks: RecWeeks) => {
+    setRecWeeks(weeks);
+    clearErr("recdate");
+  };
+  const handleRecDateChange = (date: string) => {
+    setRecDate(date);
+    clearErr("recdate");
+  };
+
+  // 配信サマリー（元HTML renderSummary）。操作バー左の件数表示。
+  const summary = (() => {
+    if (mode === "dm") {
+      return rcptIds.length ? `個人宛・${rcptIds.length}人` : "";
+    }
+    return groupIds.length ? `${groupIds.length}グループに配信` : "";
+  })();
+
+  // 確認・案内モーダルを開く（元HTML askConfirm）。
+  const openConfirm = (options: ConfirmOptions, cb?: () => void) => {
+    confirmCb.current = cb ?? null;
+    setConfirm(options);
+  };
+  const closeConfirm = () => {
+    confirmCb.current = null;
+    setConfirm(null);
+  };
+  const confirmOk = () => {
+    const cb = confirmCb.current;
+    closeConfirm();
+    if (cb) cb();
+  };
+
+  // 必須入力チェック（元HTML validateNotice）。エラー項目キーの配列を返す。
+  const validate = (): FieldKey[] => {
+    const bad: FieldKey[] = [];
+    const nextErrors = new Set<FieldKey>();
+    const chk = (key: FieldKey, isBad: boolean) => {
+      if (isBad) {
+        nextErrors.add(key);
+        bad.push(key);
+      }
+    };
+    if (mode === "group") chk("group", groupIds.length === 0);
+    else chk("rcpt", rcptIds.length === 0);
+    chk("title", !title.trim());
+    chk("body", !body.trim());
+    if (taskOn) {
+      chk("ttitle", !task.title.trim());
+      chk("tbody", !task.body.trim());
+      chk("tdue", !task.due);
+    }
+    if (mode === "group" && recOn && recWeeks === "date") {
+      chk("recdate", !recDate || recDate < ymd(NOW));
+    }
+    setErrors(nextErrors);
+    return bad;
+  };
+
+  // エラー項目をカード単位に対応づけてスクロール（元HTML scrollIntoView）。
+  const scrollToError = (key: FieldKey) => {
+    const target =
+      key === "group"
+        ? groupRef.current
+        : key === "rcpt"
+          ? rcptRef.current
+          : key === "title" || key === "body"
+            ? contentRef.current
+            : key === "ttitle" || key === "tbody" || key === "tdue"
+              ? taskRef.current
+              : recRef.current;
+    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  // 発信ボタン（元HTML sendNotice）。検証 → 確認モーダル → doSend。
+  const handleSend = () => {
+    const bad = validate();
+    if (bad.length) {
+      scrollToError(bad[0]);
+      setToast("入力が足りない項目があります");
+      return;
+    }
+    const dm = mode === "dm";
+    const gs = groupIds
+      .map((id) => groupById(id))
+      .filter((g): g is NonNullable<typeof g> => Boolean(g));
+    const until = recUntil(recWeeks, recDate);
+
+    // 確認モーダルの定義リスト（元HTML rows）。
+    const rows: [string, string][] = [
+      ["発信者", `${currentUser.name}（${ROLE_NAME[role]}）`],
+      [
+        "届け先",
+        dm
+          ? `個人宛（DM）・${rcptIds.length}人`
+          : `${gs.map((g) => g.name).join("、")}（${gs.length}グループ）のメンバー全員`,
+      ],
+      ["タイトル", title.trim()],
+    ];
+    if (files.length) rows.push(["添付", `${files.length}件`]);
+    if (taskOn) {
+      rows.push([
+        "やること",
+        `${task.title.trim()}（期限${fmtDateTime(task.due)}）`,
+      ]);
+    }
+    if (recOn && !dm && until) {
+      rows.push(["おすすめ", `${recLabel(recWeeks)}（${fmtMD(until)} まで）`]);
+    }
+
+    openConfirm(
+      {
+        title: "本当に発信しますか？",
+        message: "発信すると、届け先の人に通知されます。",
+        rows,
+        ok: "発信する",
+        cancel: "戻る",
+      },
+      () => doSend(dm, gs.map((g) => g.id), gs.map((g) => g.name)),
+    );
+  };
+
+  // 実発信（元HTML doSend）。localStorage に積んでトースト → 初期化。
+  const doSend = (dm: boolean, gIds: string[], gNames: string[]) => {
+    const until = recUntil(recWeeks, recDate);
+    const saved = saveOutboxRecord({
+      mode,
+      groupId: dm ? null : gIds[0],
+      groupName: dm ? null : (groupById(gIds[0])?.tag ?? null),
+      groupIds: dm ? null : gIds,
+      groupNames: dm ? null : gNames,
+      asRole: role,
+      sender: currentUser.name,
+      title: title.trim(),
+      body: body.trim(),
+      files: files.slice(),
+      task: taskOn
+        ? {
+            title: task.title.trim(),
+            body: task.body.trim(),
+            due: task.due,
+            form: task.form.trim(),
+            required: task.required,
+          }
+        : null,
+      recipients: dm ? rcptIds.slice() : null,
+      featuredUntil: recOn && !dm && until ? until.toISOString() : null,
+    });
+    setToast(
+      saved
+        ? "発信しました"
+        : "発信しました（このブラウザには保存できませんでした）",
+    );
+    resetAll();
+    window.scrollTo({ top: 0 });
+  };
+
+  // すべて初期化（元HTML resetNotice / cancelNotice の確定処理）。
+  const resetAll = () => {
+    setMode("group");
+    setGroupIds([]);
+    setRcptIds([]);
+    setTitle("");
+    setBody("");
+    setFiles([]);
+    setTaskOn(false);
+    setTask(EMPTY_TASK);
+    setRecOn(false);
+    setRecWeeks(1);
+    setRecDate("");
+    setErrors(new Set());
+  };
+
+  // 内容をクリア（元HTML cancelNotice）。入力があれば確認、無ければトーストのみ。
+  const handleClear = () => {
+    const dirty =
+      title.trim() ||
+      body.trim() ||
+      groupIds.length ||
+      rcptIds.length ||
+      files.length ||
+      taskOn;
+    if (!dirty) {
+      setToast("入力されている内容はありません");
+      return;
+    }
+    openConfirm(
+      {
+        title: "入力した内容をクリアしますか？",
+        message: "入力した内容はすべて消えます。",
+        ok: "クリアする",
+        danger: true,
+      },
+      resetAll,
+    );
+  };
 
   // 発信者の役割ブロック（元HTML roleBlock）。
   const renderRoleBlock = () => {
@@ -227,7 +523,7 @@ function OutboxNoticeForm() {
 
       {/* グループに配信（元: #mode-group） */}
       {mode === "group" && (
-        <div className="flex flex-col gap-[7px]">
+        <div ref={groupRef} className="flex flex-col gap-[7px]">
           <div className="text-text flex flex-wrap items-center gap-[8px] text-[14.5px] font-bold">
             配信するグループ
             <RequiredChip />
@@ -239,8 +535,14 @@ function OutboxNoticeForm() {
             role={role}
             groups={groups}
             selected={groupIds}
-            onChange={setGroupIds}
+            onChange={handleGroupsChange}
+            hasError={has("group")}
           />
+          {has("group") && (
+            <div className="text-red text-[12.5px] font-bold">
+              配信するグループを選んでください
+            </div>
+          )}
         </div>
       )}
 
@@ -255,46 +557,101 @@ function OutboxNoticeForm() {
             </span>
           </div>
           {/* 送る相手（元: #f-rcpt） */}
-          <div className="flex flex-col gap-[7px]">
+          <div ref={rcptRef} className="flex flex-col gap-[7px]">
             <div className="text-text flex items-center gap-[8px] text-[14.5px] font-bold">
               送る相手
               <RequiredChip />
             </div>
-            <OutboxDmPicker selectedIds={rcptIds} onChange={setRcptIds} />
+            <OutboxDmPicker
+              selectedIds={rcptIds}
+              onChange={handleRcptChange}
+              hasError={has("rcpt")}
+            />
+            {has("rcpt") && (
+              <div className="text-red text-[12.5px] font-bold">
+                送る相手を1人以上選んでください
+              </div>
+            )}
           </div>
         </div>
       )}
       </section>
 
       {/* お知らせの内容（元: 2枚目の .card-section） */}
-      <OutboxContentCard
-        title={title}
-        body={body}
-        files={files}
-        onTitleChange={setTitle}
-        onBodyChange={setBody}
-        onAddFiles={handleAddFiles}
-        onRemoveFile={handleRemoveFile}
-      />
+      <div ref={contentRef}>
+        <OutboxContentCard
+          title={title}
+          body={body}
+          files={files}
+          onTitleChange={handleTitleChange}
+          onBodyChange={handleBodyChange}
+          onAddFiles={handleAddFiles}
+          onRemoveFile={handleRemoveFile}
+          titleError={has("title")}
+          bodyError={has("body")}
+        />
+      </div>
 
       {/* やること（元: 3枚目の .card-section） */}
-      <OutboxTaskCard
-        enabled={taskOn}
-        task={task}
-        onToggle={setTaskOn}
-        onChange={setTask}
-      />
+      <div ref={taskRef}>
+        <OutboxTaskCard
+          enabled={taskOn}
+          task={task}
+          onToggle={setTaskOn}
+          onChange={handleTaskChange}
+          titleError={has("ttitle")}
+          bodyError={has("tbody")}
+          dueError={has("tdue")}
+        />
+      </div>
 
       {/* 今週のおすすめ（元: #rec-section）。DM では無効化。 */}
-      <OutboxRecommendCard
-        isDm={mode === "dm"}
-        enabled={recOn}
-        weeks={recWeeks}
-        date={recDate}
-        onToggle={setRecOn}
-        onWeeksChange={handleWeeksChange}
-        onDateChange={setRecDate}
+      <div ref={recRef}>
+        <OutboxRecommendCard
+          isDm={mode === "dm"}
+          enabled={recOn}
+          weeks={recWeeks}
+          date={recDate}
+          onToggle={setRecOn}
+          onWeeksChange={handleWeeksChange}
+          onDateChange={handleRecDateChange}
+          dateError={has("recdate")}
+        />
+      </div>
+
+      {/* 操作バー（元: .form-actions.bottom-bar） */}
+      <div className="flex flex-wrap items-center justify-end gap-[12px] px-[4px] pt-[4px] pb-[24px]">
+        {/* 配信サマリー（元: #summary-line） */}
+        <span className="text-muted mr-auto self-center text-[13.5px] font-semibold">
+          {summary}
+        </span>
+        <button
+          type="button"
+          onClick={handleClear}
+          className="border-border text-body-text hover:bg-page h-[46px] rounded-[12px] border bg-white px-[24px] text-[15px] font-bold"
+        >
+          内容をクリア
+        </button>
+        <button
+          type="button"
+          onClick={handleSend}
+          className="bg-brand hover:bg-ocean inline-flex h-[46px] items-center gap-[8px] rounded-[12px] px-[28px] text-[15px] font-bold text-white shadow-[0_4px_14px_rgba(22,131,216,0.25)]"
+        >
+          <SendIcon />
+          発信する
+        </button>
+      </div>
+
+      {/* 確認・案内モーダル（元: #ask-modal） */}
+      <OutboxConfirmModal
+        open={confirm !== null}
+        options={confirm}
+        onConfirm={confirmOk}
+        onClose={closeConfirm}
       />
+
+      {/* トースト（元: #toast） */}
+      <Toast message={toast} onDismiss={() => setToast(null)} />
     </>
   );
 }
