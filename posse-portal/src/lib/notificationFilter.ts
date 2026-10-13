@@ -5,7 +5,7 @@
 // Notice には favorite が無いため、お気に入り絞り込み（favoriteOnly）は
 // 「お気に入りID集合」を外から受け取って判定する（お気に入りの保持・操作は issue4）。
 
-import type { Notice } from "@/types/notice";
+import type { NoticeTableItem } from "@/types/notice";
 import type { NoticeFilterCriteria } from "@/types/noticeFilter";
 
 // "YYYY-MM-DD"（ローカル日付キー）。発信日レンジ比較に使う。
@@ -17,22 +17,23 @@ function toDateKey(date: Date): string {
 }
 
 // お知らせ1件が検索条件に合致するか（元HTML matches 相当）。
-// favoriteIds: お気に入り登録済みのお知らせ ID 集合（favoriteOnly 判定用）。
 export function matchesNoticeFilter(
-  notice: Notice,
+  notice: NoticeTableItem,
   criteria: NoticeFilterCriteria,
-  favoriteIds: ReadonlySet<number>,
 ): boolean {
   // グループ指定（空なら全対象）
-  if (criteria.groupIds.length > 0 && !criteria.groupIds.includes(notice.groupId)) {
+  if (
+    criteria.groupIds.length > 0 &&
+    !criteria.groupIds.includes(notice.groupId)
+  ) {
     return false;
   }
   // お気に入りのみ
-  if (criteria.favoriteOnly && !favoriteIds.has(notice.id)) {
+  if (criteria.favoriteOnly && !notice.isFavorite) {
     return false;
   }
   // 未読のみ
-  if (criteria.unreadOnly && notice.read) {
+  if (criteria.unreadOnly && notice.isRead) {
     return false;
   }
   // 発信日レンジ（publishedAt のローカル日付で比較）
@@ -47,7 +48,8 @@ export function matchesNoticeFilter(
   const keyword = criteria.keyword.trim().toLowerCase();
   if (keyword.length > 0) {
     const terms = keyword.split(/\s+/).filter(Boolean);
-    const haystack = `${notice.title} ${notice.body} ${notice.authorName} ${notice.groupName}`.toLowerCase();
+    const haystack =
+      `${notice.title} ${notice.body} ${notice.authorName} ${notice.groupName}`.toLowerCase();
     if (!terms.every((term) => haystack.includes(term))) {
       return false;
     }
@@ -57,7 +59,10 @@ export function matchesNoticeFilter(
 
 // 受信日時の一覧表示（元HTML formatSent: 今日HH:MM / 昨日HH:MM / MM/DD HH:MM）。
 // now は差し替え可能（既定は現在時刻）。
-export function formatNoticeSent(publishedAt: string, now: Date = new Date()): string {
+export function formatNoticeSent(
+  publishedAt: string,
+  now: Date = new Date(),
+): string {
   const date = new Date(publishedAt);
   const pad = (n: number) => String(n).padStart(2, "0");
   const dayStart = (d: Date) =>
@@ -82,7 +87,6 @@ const TAG_PALETTES = [
 export function noticeTagClass(groupId: number): string {
   return TAG_PALETTES[groupId % TAG_PALETTES.length];
 }
-
 
 // ページネーションの表示要素を生成する（元HTML pageItems）。
 // 総ページが 7 以下なら全ページ番号、超える場合は現在ページ周辺＋先頭/末尾を出し、

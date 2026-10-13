@@ -1,18 +1,19 @@
 "use client";
 
-// 「あなたへのお知らせ」セクションのメンション1行。
+// 「お知らせ」セクションのお知らせ1行。
 // 左の赤い未読丸 + タイトル（1行省略）+ 受信日時。表示専用。
 // 行レイアウトは「やること」の TodoItem と揃える（丸・タイトル省略・日時折返し無し）。
 // クリックは noticeId を onClick で外へ委譲する（詳細モーダル接続用）。
 
-import type { Notice } from "@/types/notice";
+import { formatRelativeDateTime } from "@/lib/formatDate";
+import type { NoticeListItem } from "@/types/notice";
 
-type MentionItemProps = {
-  notice: Notice;
+type NoticeItemProps = {
+  notice: NoticeListItem;
   onClick?: (noticeId: number) => void;
 };
 
-function MentionItem({ notice, onClick }: MentionItemProps) {
+function NoticeItem({ notice, onClick }: NoticeItemProps) {
   return (
     <button
       type="button"
@@ -27,12 +28,12 @@ function MentionItem({ notice, onClick }: MentionItemProps) {
         {notice.title}
       </span>
 
-      {/* 受信日時（折り返さない）。ダミーデータの表示文字列をそのまま使用。 */}
+      {/* 投稿日時（折り返さない）。ダミーデータの表示文字列をそのまま使用。 */}
       <span className="text-muted shrink-0 text-[12px] whitespace-nowrap">
-        {notice.displayTime}
+        {formatRelativeDateTime(notice.publishedAt)}
       </span>
     </button>
   );
 }
 
-export default MentionItem;
+export default NoticeItem;

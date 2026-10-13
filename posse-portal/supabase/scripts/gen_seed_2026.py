@@ -311,15 +311,105 @@ def write_folders():
     lines.append("select setval(pg_get_serial_sequence('public.folders', 'id'), (select max(id) from public.folders));")
     (SEEDS / "07_folders.sql").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
+# グループの説明（groups.description は not null）。key は G() の第1引数。
+GROUP_DESCRIPTIONS = {
+    "posse_fes": "POSSEフェスに関する連絡を行うグループです",
+    "posse_dojo": "POSSE道場に関する連絡を行うグループです",
+    "harbors": "HarborSに関する連絡を行うグループです",
+    "natsuha_zentai": "夏ハ全体に向けた連絡を行うグループです",
+    "chikai_gasshuku": "チー開合宿に関する連絡を行うグループです",
+    "commune": "commune養成の募集に関する連絡を行うグループです",
+    "job_yousei": "Job養成の募集に関する連絡を行うグループです",
+    "kessoku_zentai": "結束ターム生全体に向けた連絡を行うグループです",
+    "kessoku_mu_zen": "結束タームのMU（前半）に関する連絡を行うグループです",
+    "kessoku_mu_kou": "結束タームのMU（後半）に関する連絡を行うグループです",
+    "kessoku_fuyu": "結束タームの冬バケに関する連絡を行うグループです",
+    "kessoku_haru": "結束タームの春バケに関する連絡を行うグループです",
+    "kessoku_welpa": "結束タームのウェルパに関する連絡を行うグループです",
+    "kessoku_natsu": "結束タームの夏バケに関する連絡を行うグループです",
+    "product_biz": "プロダクトビジネスカリキュラムに関する連絡を行うグループです",
+    "select_curri": "選択カリキュラムに関する連絡を行うグループです",
+    "sotsusei": "卒業制作に関する連絡を行うグループです",
+    "kessoku_sabari_honbu": "結束タームのサバリと本部の連絡を行うグループです",
+    "yokomoku": "横もくに関する連絡を行うグループです",
+    "nyugaku70": "入学式7.0に関する連絡を行うグループです",
+    "nyugaku75": "入学式7.5に関する連絡を行うグループです",
+    "act_niha70_zentai": "新ハ7.0の参加者全体に向けた連絡を行うグループです",
+    "act_niha70_c1_A": "新ハ7.0①Aチームの連絡を行うグループです",
+    "act_niha70_c1_B": "新ハ7.0①Bチームの連絡を行うグループです",
+    "act_niha70_c1_C": "新ハ7.0①Cチームの連絡を行うグループです",
+    "act_niha70_c2_A": "新ハ7.0②Aチームの連絡を行うグループです",
+    "act_niha70_c2_B": "新ハ7.0②Bチームの連絡を行うグループです",
+    "act_niha70_c2_C": "新ハ7.0②Cチームの連絡を行うグループです",
+    "act_niha70_c3_A": "新ハ7.0③Aチームの連絡を行うグループです",
+    "act_niha70_c3_B": "新ハ7.0③Bチームの連絡を行うグループです",
+    "act_niha70_c3_C": "新ハ7.0③Cチームの連絡を行うグループです",
+    "act_niha75_zentai": "新ハ7.5の参加者全体に向けた連絡を行うグループです",
+    "act_niha75_c1_A": "新ハ7.5①Aチームの連絡を行うグループです",
+    "act_niha75_c1_B": "新ハ7.5①Bチームの連絡を行うグループです",
+    "act_niha75_c1_C": "新ハ7.5①Cチームの連絡を行うグループです",
+    "act_niha75_c2_A": "新ハ7.5②Aチームの連絡を行うグループです",
+    "act_niha75_c2_B": "新ハ7.5②Bチームの連絡を行うグループです",
+    "act_niha75_c2_C": "新ハ7.5②Cチームの連絡を行うグループです",
+    "act_niha75_c3_A": "新ハ7.5③Aチームの連絡を行うグループです",
+    "act_niha75_c3_B": "新ハ7.5③Bチームの連絡を行うグループです",
+    "act_niha75_c3_C": "新ハ7.5③Cチームの連絡を行うグループです",
+    "act_natsuha_zentai": "夏ハに参加する熱中ターム生全体に向けた連絡を行うグループです",
+    "act_natsuha_c1_A": "夏ハ①Aチームの連絡を行うグループです",
+    "act_natsuha_c1_B": "夏ハ①Bチームの連絡を行うグループです",
+    "act_natsuha_c1_C": "夏ハ①Cチームの連絡を行うグループです",
+    "act_natsuha_c2_A": "夏ハ②Aチームの連絡を行うグループです",
+    "act_natsuha_c2_B": "夏ハ②Bチームの連絡を行うグループです",
+    "act_natsuha_c2_C": "夏ハ②Cチームの連絡を行うグループです",
+    "act_natsuha_c3_A": "夏ハ③Aチームの連絡を行うグループです",
+    "act_natsuha_c3_B": "夏ハ③Bチームの連絡を行うグループです",
+    "act_natsuha_c3_C": "夏ハ③Cチームの連絡を行うグループです",
+    "act_chikai_zentai": "チー開の参加者全体に向けた連絡を行うグループです",
+    "act_chikai_c1_A": "チー開①Aチームの連絡を行うグループです",
+    "act_chikai_c1_B": "チー開①Bチームの連絡を行うグループです",
+    "act_chikai_c1_C": "チー開①Cチームの連絡を行うグループです",
+    "act_chikai_c2_A": "チー開②Aチームの連絡を行うグループです",
+    "act_chikai_c2_B": "チー開②Bチームの連絡を行うグループです",
+    "act_chikai_c2_C": "チー開②Cチームの連絡を行うグループです",
+    "act_chikai_c3_A": "チー開③Aチームの連絡を行うグループです",
+    "act_chikai_c3_B": "チー開③Bチームの連絡を行うグループです",
+    "act_chikai_c3_C": "チー開③Cチームの連絡を行うグループです",
+    "posse1": "POSSE①の熱中ターム生に向けた連絡を行うグループです",
+    "necchu1_mu": "熱中①のMUに関する連絡を行うグループです",
+    "kadai_support1": "熱中①の課題サポートに関する連絡を行うグループです",
+    "welpa70_1": "熱中①のウェルパ7.0に関する連絡を行うグループです",
+    "harbors_week1": "熱中①のHarborSウィークに関する連絡を行うグループです",
+    "natsu_dx1": "熱中①の夏のDXに関する連絡を行うグループです",
+    "posse2": "POSSE②の熱中ターム生に向けた連絡を行うグループです",
+    "necchu2_mu": "熱中②のMUに関する連絡を行うグループです",
+    "kadai_support2": "熱中②の課題サポートに関する連絡を行うグループです",
+    "welpa70_2": "熱中②のウェルパ7.0に関する連絡を行うグループです",
+    "harbors_week2": "熱中②のHarborSウィークに関する連絡を行うグループです",
+    "natsu_dx2": "熱中②の夏のDXに関する連絡を行うグループです",
+    "posse3": "POSSE③の熱中ターム生に向けた連絡を行うグループです",
+    "necchu3_mu": "熱中③のMUに関する連絡を行うグループです",
+    "kadai_support3": "熱中③の課題サポートに関する連絡を行うグループです",
+    "welpa70_3": "熱中③のウェルパ7.0に関する連絡を行うグループです",
+    "harbors_week3": "熱中③のHarborSウィークに関する連絡を行うグループです",
+    "natsu_dx3": "熱中③の夏のDXに関する連絡を行うグループです",
+    "necchu_sabari_zentai": "熱中タームのサバリ全体に向けた連絡を行うグループです",
+    "necchu1_sabari_honbu": "熱中①のサバリと本部の連絡を行うグループです",
+    "necchu2_sabari_honbu": "熱中②のサバリと本部の連絡を行うグループです",
+    "necchu3_sabari_honbu": "熱中③のサバリと本部の連絡を行うグループです",
+    "necchu_honbu_rep": "熱中タームの本部と代表の連絡を行うグループです",
+    "posse_shukatsu": "POSSE生の就活に関する連絡を行うグループです",
+}
+
 def write_groups():
     lines = []
     lines.append("-- 自動生成: supabase/scripts/gen_seed_2026.py")
     lines.append("-- 2026年度 グループ（folder_id は 07_folders.sql / created_by は本部代表）。")
-    lines.append("insert into public.groups (id, name, archived, folder_id, created_by) values")
+    lines.append("insert into public.groups (id, name, description, archived, folder_id, created_by) values")
     rows = []
     for g in groups:
+        description = GROUP_DESCRIPTIONS[g["key"]]
         rows.append((
-            f"    ({group_id[g['key']]}, '{g['name']}', {str(g['archived']).lower()}, "
+            f"    ({group_id[g['key']]}, '{g['name']}', '{description}', {str(g['archived']).lower()}, "
             f"{folder_id[g['folder']]}, '{CREATED_BY}')", g["key"]
         ))
     for i, (sql, key) in enumerate(rows):
