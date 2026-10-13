@@ -30,10 +30,14 @@ type OutboxGroupPickerProps = {
   role: BadgeRole;
   // 選べるグループ候補（役割で絞った後のもの。元HTML groupsFor(st.role)）。
   groups: OutboxGroup[];
-  // 選択中のグループ id 配列（元HTML st.groupIds）。
+  // 選択中のグループ id 配列（元HTML st.groupIds）。単一選択時は 0〜1 件。
   selected: string[];
   // 選択変更（次の選択 id 配列を返す）。
   onChange: (next: string[]) => void;
+  // 複数選択か（元HTML gMulti。お知らせ=true / バナー=false）。既定 true。
+  //   true  : checkbox。一括選択バー・チップの×・「配信するグループ」ラベル。
+  //   false : radio。選ぶと置き換え。一括選択なし・チップ×なし・「選んだグループ」ラベル。
+  multi?: boolean;
   // エラー枠表示（元HTML .field.error の赤枠相当）。
   hasError?: boolean;
 };
@@ -159,6 +163,7 @@ function OutboxGroupPicker({
   groups,
   selected,
   onChange,
+  multi = true,
   hasError = false,
 }: OutboxGroupPickerProps) {
   // 絞り込み状態（元HTML gf.n）。
@@ -203,8 +208,13 @@ function OutboxGroupPicker({
   const allSelected = shown.length > 0 && shown.every((g) => selected.includes(g.id));
   const someSelected = shown.some((g) => selected.includes(g.id));
 
-  // 個別トグル（元HTML gPick('n', id, on)）。
+  // 個別トグル（元HTML gPick）。単一選択は置き換え、複数選択は集合に追加／削除。
   const toggleGroup = (id: string, on: boolean) => {
+    if (!multi) {
+      // ラジオ: 選んだ 1 件だけにする（元HTML bn.groupId = id）。
+      onChange(on ? [id] : []);
+      return;
+    }
     const set = new Set(selected);
     if (on) set.add(id);
     else set.delete(id);
@@ -359,26 +369,28 @@ function OutboxGroupPicker({
 
       {/* 本体（元: .gp-body） */}
       <div className="pt-[6px]">
-        {/* 一括選択（元: .gp-all） */}
-        <label className="text-body-text border-border flex cursor-pointer items-center gap-[10px] border-b px-[16px] py-[8px] text-[13.5px] font-bold">
-          <input
-            type="checkbox"
-            className="accent-brand h-[17px] w-[17px]"
-            checked={allSelected}
-            ref={(el) => {
-              if (el) el.indeterminate = !allSelected && someSelected;
-            }}
-            onChange={(e) => toggleAll(e.target.checked)}
-          />
-          <span>絞り込み結果のすべてを選ぶ（{shown.length}件）</span>
-        </label>
+        {/* 一括選択（元: .gp-all）。複数選択のときだけ表示。 */}
+        {multi && (
+          <label className="text-body-text border-border flex cursor-pointer items-center gap-[10px] border-b px-[16px] py-[8px] text-[13.5px] font-bold">
+            <input
+              type="checkbox"
+              className="accent-brand h-[17px] w-[17px]"
+              checked={allSelected}
+              ref={(el) => {
+                if (el) el.indeterminate = !allSelected && someSelected;
+              }}
+              onChange={(e) => toggleAll(e.target.checked)}
+            />
+            <span>絞り込み結果のすべてを選ぶ（{shown.length}件）</span>
+          </label>
+        )}
 
         {/* グループ一覧（元: .gp-list。auto-fill grid） */}
         <div
           className={`grid grid-cols-[repeat(auto-fill,minmax(340px,1fr))] ${
             filter.more ? "max-h-[440px] overflow-auto" : "overflow-hidden"
           } ${hasError ? "outline-red rounded-[10px] outline outline-[1.5px] outline-offset-[6px]" : ""}`}
-          role="group"
+          role={multi ? "group" : "radiogroup"}
         >
           {shown.length ? (
             visible.map((g) => {
@@ -394,18 +406,27 @@ function OutboxGroupPicker({
                   }`}
                 >
                   <input
-                    type="checkbox"
-                    name="n-group"
+                    type={multi ? "checkbox" : "radio"}
+                    name="outbox-group"
                     value={g.id}
                     checked={checked}
                     onChange={(e) => toggleGroup(g.id, e.target.checked)}
                     className="peer absolute h-0 w-0 opacity-0"
                   />
-                  {/* チェックボックスの箱（元: .gopt .box） */}
-                  <span className="flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-[6px] border-2 border-[#C5D3E0] bg-white transition-all peer-checked:border-[var(--f)] peer-checked:bg-[var(--f)] peer-focus-visible:outline-brand peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
-                    {checked && (
-                      <span className="h-[10px] w-[5px] translate-x-[-1px] translate-y-[-1px] rotate-45 border-r-[2.5px] border-b-[2.5px] border-white" />
-                    )}
+                  {/* 選択の箱（元: .gopt .box。ラジオは丸、チェックは四角） */}
+                  <span
+                    className={`flex h-[20px] w-[20px] shrink-0 items-center justify-center border-2 border-[#C5D3E0] bg-white transition-all peer-checked:border-[var(--f)] peer-checked:bg-[var(--f)] peer-focus-visible:outline-brand peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 ${
+                      multi ? "rounded-[6px]" : "rounded-full"
+                    }`}
+                  >
+                    {checked &&
+                      (multi ? (
+                        // チェックマーク
+                        <span className="h-[10px] w-[5px] translate-x-[-1px] translate-y-[-1px] rotate-45 border-r-[2.5px] border-b-[2.5px] border-white" />
+                      ) : (
+                        // ラジオの白丸
+                        <span className="h-[7px] w-[7px] rounded-full bg-white" />
+                      ))}
                   </span>
                   {/* グループ名（元: .gname） */}
                   <span className="text-text min-w-0 flex-1 overflow-hidden text-[14px] font-bold text-ellipsis whitespace-nowrap">
@@ -450,7 +471,7 @@ function OutboxGroupPicker({
       {/* 選んだグループ（元: .gp-sel + sel-chip） */}
       <div className="flex flex-wrap items-start gap-[12px] bg-[#FBFDFF] px-[16px] py-[12px]">
         <span className="text-brand-deep pt-[5px] text-[13px] font-extrabold whitespace-nowrap">
-          配信するグループ（{selected.length}件）
+          {multi ? `配信するグループ（${selected.length}件）` : "選んだグループ"}
         </span>
         <div className="flex min-w-0 flex-1 flex-wrap gap-[6px]">
           {selected.length ? (
@@ -467,14 +488,17 @@ function OutboxGroupPicker({
                   <span className="inline-flex h-[20px] items-center rounded-[6px] bg-white/70 px-[8px] text-[11.5px] font-bold text-[var(--f)]">
                     #{g.tag}
                   </span>
-                  <button
-                    type="button"
-                    aria-label="外す"
-                    onClick={() => toggleGroup(id, false)}
-                    className="border-border text-muted hover:bg-red flex h-[20px] w-[20px] items-center justify-center rounded-full border-none bg-[var(--color-border)] hover:text-white"
-                  >
-                    <CloseIcon className="h-[12px] w-[12px]" />
-                  </button>
+                  {/* ×（複数選択のときだけ。単一はラジオで入れ替えるため不要） */}
+                  {multi && (
+                    <button
+                      type="button"
+                      aria-label="外す"
+                      onClick={() => toggleGroup(id, false)}
+                      className="border-border text-muted hover:bg-red flex h-[20px] w-[20px] items-center justify-center rounded-full border-none bg-[var(--color-border)] hover:text-white"
+                    >
+                      <CloseIcon className="h-[12px] w-[12px]" />
+                    </button>
+                  )}
                 </span>
               );
             })

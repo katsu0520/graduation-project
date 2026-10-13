@@ -18,6 +18,7 @@ import { useEffect, useState } from "react";
 import PageHero from "@/components/common/PageHero";
 import OutboxTabs, { type OutboxTab } from "@/components/outbox/OutboxTabs";
 import OutboxNoticeForm from "@/components/outbox/OutboxNoticeForm";
+import OutboxBannerTab from "@/components/outbox/OutboxBannerTab";
 
 // ヒーローのタイトル・説明文（元HTML HERO）。キーはタブ名。
 const HERO: Record<OutboxTab, { title: string; description: string }> = {
@@ -74,17 +75,8 @@ function OutboxPage() {
           </div>
         )}
 
-        {/* 元: #banner-root（広告バナータブ。中身は N6〜N7 で詰める空カード枠） */}
-        {tab === "banner" && (
-          <div className="flex flex-col gap-[22px]">
-            {/* 元: .card-section.over-hero */}
-            <section className="border-border relative z-[1] flex min-w-0 flex-col gap-[20px] overflow-hidden rounded-[16px] border bg-white/90 p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)] backdrop-blur-[8px]">
-              <p className="text-muted text-[13.5px]">
-                広告バナーの作成・一覧はこの先の Issue（N6〜N7）で追加します。
-              </p>
-            </section>
-          </div>
-        )}
+        {/* 元: #banner-root（広告バナータブ）。N6 で作成フォーム、N7 で一覧・削除。 */}
+        {tab === "banner" && <OutboxBannerTab />}
       </div>
     </div>
   );
