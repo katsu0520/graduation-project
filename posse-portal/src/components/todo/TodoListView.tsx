@@ -22,35 +22,22 @@ import { useState } from "react";
 import PageHero from "@/components/common/PageHero";
 import TodoTabBar, { type TodoTabKey } from "@/components/todo/TodoTabBar";
 import TaskResultsTable from "@/components/todo/TaskResultsTable";
-import { tasks } from "@/lib/dummy/taskData";
-import { notices } from "@/lib/dummy/noticeData";
-import type { TaskWithNotice } from "@/types/task";
-import type { Notice } from "@/types/notice";
+import type { TodoListItem } from "@/types/task";
 
-// タスクに紐づくお知らせを合成する（グループ名・発信者などの表示に使う）。
-// 紐づくお知らせが見つからないタスクは一覧から除外する。
-function buildTasksWithNotice(): TaskWithNotice[] {
-  const noticeById = new Map<number, Notice>(notices.map((n) => [n.id, n]));
-  return tasks.flatMap((task) => {
-    const notice = noticeById.get(task.noticeId);
-    return notice ? [{ ...task, notice }] : [];
-  });
-}
+type TodoListViewProps = {
+  todos: TodoListItem[];
+};
 
-function TodoListView() {
+function TodoListView({ todos }: TodoListViewProps) {
   const [currentTab, setCurrentTab] = useState<TodoTabKey>("not-submitted");
 
-  const tasksWithNotice = buildTasksWithNotice();
-
   // タブのピル件数。
-  const notSubmittedCount = tasksWithNotice.filter((t) => !t.submitted).length;
-  const allCount = tasksWithNotice.length;
+  const notSubmittedCount = todos.filter((todo) => !todo.submittedAt).length;
+  const allCount = todos.length;
 
   // 現在タブの表示対象。
   const visibleTasks =
-    currentTab === "all"
-      ? tasksWithNotice
-      : tasksWithNotice.filter((t) => !t.submitted);
+    currentTab === "all" ? todos : todos.filter((todo) => !todo.submittedAt);
 
   const title = currentTab === "all" ? "すべてのタスク" : "未提出タスク";
   const total = visibleTasks.length;
@@ -90,9 +77,7 @@ function TodoListView() {
         {/* 表示範囲（元: .pagination-row / .pagination-count。ページングは無く全件表示） */}
         <div className="flex w-full items-center justify-between pt-[4px]">
           <span className="text-muted text-[13.5px]">
-            {total > 0
-              ? `1 - ${total} 件目を表示中 (全 ${total} 件)`
-              : "0 件"}
+            {total > 0 ? `1 - ${total} 件目を表示中 (全 ${total} 件)` : "0 件"}
           </span>
         </div>
       </section>
