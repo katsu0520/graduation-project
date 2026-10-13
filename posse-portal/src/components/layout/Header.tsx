@@ -3,7 +3,7 @@
 import { getHeaderProfile } from "@/lib/repository/profileRepository";
 
 const ROLE_BADGES: Record<string, { label: string; color: string }> = {
-  サーバントリーダー: { label: "サバリ", color: "bg-purple" },
+  サバリ: { label: "サバリ", color: "bg-purple" },
   本部: { label: "本部", color: "bg-ocean" },
 };
 

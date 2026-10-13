@@ -12,26 +12,24 @@ import type {
   CreateNoticeInput,
   NoticeDetail,
   NoticeListItem,
-  NoticeListItemWithAuthor,
+  NoticeTableItem,
 } from "@/types/notice";
 
 import type { Attachment } from "@/types/attachment";
 
-export async function getNotices(
-  groupId?: number,
-): Promise<NoticeListItemWithAuthor[]> {
+export async function getNotices(): Promise<NoticeTableItem[]> {
   const groupIds = await getUserGroupIds();
-  const targetGroupIds =
-    groupId === undefined ? groupIds : groupIds.filter((id) => id === groupId);
-  if (targetGroupIds.length === 0) return [];
+  if (groupIds.length === 0) return [];
 
   const { data, error } = await supabase
     .from("notices")
     .select(
-      "id, group_id, title, created_at, groups!inner(name), author:profiles!author_id(name)",
+      "id, group_id, title, body,created_at, groups!inner(name), author:profiles!author_id(name, user_roles(roles(name))), notice_reads(user_id), notice_favorites(user_id)",
     )
-    .in("group_id", targetGroupIds)
+    .in("group_id", groupIds)
     .eq("groups.archived", false)
+    .eq("notice_reads.user_id", CURRENT_USER_ID)
+    .eq("notice_favorites.user_id", CURRENT_USER_ID)
     .order("created_at", { ascending: false });
 
   if (error) throw error;
@@ -41,8 +39,14 @@ export async function getNotices(
     groupId: notice.group_id,
     groupName: notice.groups.name,
     title: notice.title,
+    body: notice.body ?? "",
     authorName: notice.author.name,
+    authorRoleNames: notice.author.user_roles.map(
+      (userRole) => userRole.roles.name,
+    ),
+    isRead: notice.notice_reads.length > 0,
     publishedAt: notice.created_at,
+    isFavorite: notice.notice_favorites.length > 0,
   }));
 }
 
@@ -211,4 +215,46 @@ export async function createNotice(
     await supabase.from("notices").delete().eq("id", notice.id);
     throw error;
   }
+}
+
+export async function addNoticeFavorite(noticeId: number): Promise<void> {
+  if (!(await canUserViewNotice(noticeId))) {
+    throw new Error("このお知らせはお気に入りにできません");
+  }
+
+  const { error } = await supabase
+    .from("notice_favorites")
+    .upsert(
+      { notice_id: noticeId, user_id: CURRENT_USER_ID },
+      { onConflict: "notice_id,user_id", ignoreDuplicates: true },
+    );
+
+  if (error) throw error;
+}
+
+export async function removeNoticeFavorite(noticeId: number): Promise<void> {
+  const { error } = await supabase
+    .from("notice_favorites")
+    .delete()
+    .eq("notice_id", noticeId)
+    .eq("user_id", CURRENT_USER_ID);
+
+  if (error) throw error;
+}
+
+export async function canUserViewNotice(noticeId: number): Promise<boolean> {
+  const groupIds = await getUserGroupIds();
+  if (groupIds.length === 0) return false;
+
+  const { data, error } = await supabase
+    .from("notices")
+    .select("id, groups!inner(archived)")
+    .eq("id", noticeId)
+    .in("group_id", groupIds)
+    .eq("groups.archived", false)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data !== null;
 }

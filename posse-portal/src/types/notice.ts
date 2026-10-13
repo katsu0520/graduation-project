@@ -8,8 +8,12 @@ export type NoticeListItem = {
   publishedAt: string;
 };
 
-export type NoticeListItemWithAuthor = NoticeListItem & {
+export type NoticeTableItem = NoticeListItem & {
   authorName: string;
+  authorRoleNames: string[];
+  body: string;
+  isRead: boolean;
+  isFavorite: boolean;
 };
 
 export type NoticeDetail = {
