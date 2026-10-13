@@ -15,10 +15,10 @@
 import TaskStatusBadge from "@/components/todo/TaskStatusBadge";
 import { getTaskListStatus, formatTaskDue } from "@/lib/taskStatus";
 import { noticeTagClass } from "@/lib/notificationFilter";
-import type { TaskWithNotice } from "@/types/task";
+import type { TodoListItem } from "@/types/task";
 
 type TaskTableRowProps = {
-  task: TaskWithNotice;
+  task: TodoListItem;
   // 行クリックで詳細を開く（issue4）。
   onOpen?: (taskId: number) => void;
 };
@@ -45,7 +45,7 @@ function ClockIcon() {
 function TaskTableRow({ task, onOpen }: TaskTableRowProps) {
   const { key: statusKey, label: statusLabel } = getTaskListStatus(
     task.dueAt,
-    task.submitted,
+    task.submittedAt !== null,
   );
 
   // 行の背景・左ボーダー（元HTML .is-overdue / .is-due-today）。
@@ -89,11 +89,11 @@ function TaskTableRow({ task, onOpen }: TaskTableRowProps) {
       <div className="w-[96px] shrink-0">
         <span
           className={`inline-flex w-[90px] items-center justify-center overflow-hidden rounded-[6px] px-[6px] py-[2px] text-[12px] font-semibold text-ellipsis whitespace-nowrap ${noticeTagClass(
-            task.notice.groupId,
+            task.groupId,
           )} ${tagFaded}`}
-          title={task.notice.groupName}
+          title={task.groupName}
         >
-          #{task.notice.groupName}
+          #{task.groupName}
         </span>
       </div>
 

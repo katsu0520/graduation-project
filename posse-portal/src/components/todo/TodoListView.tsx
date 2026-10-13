@@ -13,24 +13,13 @@
 
 import PageHero from "@/components/common/PageHero";
 import TaskResultsTable from "@/components/todo/TaskResultsTable";
-import { tasks } from "@/lib/dummy/taskData";
-import { notices } from "@/lib/dummy/noticeData";
-import type { TaskWithNotice } from "@/types/task";
-import type { Notice } from "@/types/notice";
+import type { TodoListItem } from "@/types/task";
 
-// タスクに紐づくお知らせを合成する（グループ名・発信者などの表示に使う）。
-// 紐づくお知らせが見つからないタスクは一覧から除外する。
-function buildTasksWithNotice(): TaskWithNotice[] {
-  const noticeById = new Map<number, Notice>(notices.map((n) => [n.id, n]));
-  return tasks.flatMap((task) => {
-    const notice = noticeById.get(task.noticeId);
-    return notice ? [{ ...task, notice }] : [];
-  });
-}
+type TodoListViewProps = {
+  todos: TodoListItem[];
+};
 
-function TodoListView() {
-  const tasksWithNotice = buildTasksWithNotice();
-
+function TodoListView({ todos }: TodoListViewProps) {
   return (
     // 元: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px / min-w:0 / overflow-x:hidden )
     <div className="flex min-w-0 flex-col gap-[22px] overflow-x-hidden px-[32px] pt-[22px] pb-[40px]">
@@ -43,7 +32,7 @@ function TodoListView() {
       {/* 白いボックス（元: .card-section.over-hero）
           タブ・結果ヘッダー・件数は issue3、行クリックのモーダルは issue4 で接続する。 */}
       <section className="border-border relative z-[1] flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border bg-white/90 p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)] backdrop-blur-[8px]">
-        <TaskResultsTable tasks={tasksWithNotice} />
+        <TaskResultsTable tasks={todos} />
       </section>
     </div>
   );

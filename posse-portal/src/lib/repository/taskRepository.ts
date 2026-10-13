@@ -46,7 +46,7 @@ export async function getAllTodos(): Promise<TodoListItem[]> {
   const { data, error } = await supabase
     .from("tasks")
     .select(
-      "id, title, due_at, task_submissions(submitted_at), notices!inner(groups(name))",
+      "id, title, due_at, task_submissions(submitted_at), notices!inner(group_id, groups(name))",
     )
     .in("notices.group_id", groupIds)
     .eq("task_submissions.user_id", CURRENT_USER_ID)
@@ -56,6 +56,7 @@ export async function getAllTodos(): Promise<TodoListItem[]> {
 
   const todos: TodoListItem[] = data.map((todo) => ({
     id: todo.id,
+    groupId: todo.notices.group_id,
     groupName: todo.notices.groups.name,
     title: todo.title,
     dueAt: todo.due_at,

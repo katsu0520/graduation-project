@@ -59,10 +59,7 @@ export function formatTaskDue(dueAt: string): string {
 //   それ以外で dueToday → "dueToday"（本日締め切り / 黄）
 //   いずれでもない → "upcoming"（未提出 / 青）
 export type TaskListStatusKey =
-  | "submitted"
-  | "overdue"
-  | "dueToday"
-  | "upcoming";
+  "submitted" | "overdue" | "dueToday" | "upcoming";
 
 export type TaskListStatus = {
   key: TaskListStatusKey;
