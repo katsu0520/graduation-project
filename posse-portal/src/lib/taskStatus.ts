@@ -52,3 +52,39 @@ export function formatTaskDue(dueAt: string): string {
   const mi = String(date.getMinutes()).padStart(2, "0");
   return `${mm}/${dd} ${hh}:${mi}`;
 }
+
+// やること一覧テーブル用の 4 段階ステータス（元HTML renderTable のステータス分岐）。
+//   submitted → "submitted"（提出済み / 緑）
+//   それ以外で overdue → "overdue"（期限超過 / 赤）
+//   それ以外で dueToday → "dueToday"（本日締め切り / 黄）
+//   いずれでもない → "upcoming"（未提出 / 青）
+export type TaskListStatusKey =
+  "submitted" | "overdue" | "dueToday" | "upcoming";
+
+export type TaskListStatus = {
+  key: TaskListStatusKey;
+  // バッジの表示ラベル。
+  label: string;
+};
+
+const TASK_STATUS_LABEL: Record<TaskListStatusKey, string> = {
+  submitted: "提出済み",
+  overdue: "期限超過",
+  dueToday: "本日締め切り",
+  upcoming: "未提出",
+};
+
+// 提出状態と期限から 4 段階ステータスを求める。
+export function getTaskListStatus(
+  dueAt: string,
+  submitted: boolean,
+  now: Date = new Date(),
+): TaskListStatus {
+  if (submitted) {
+    return { key: "submitted", label: TASK_STATUS_LABEL.submitted };
+  }
+  const { overdue, dueToday } = getTaskDueStatus(dueAt, now);
+  if (overdue) return { key: "overdue", label: TASK_STATUS_LABEL.overdue };
+  if (dueToday) return { key: "dueToday", label: TASK_STATUS_LABEL.dueToday };
+  return { key: "upcoming", label: TASK_STATUS_LABEL.upcoming };
+}

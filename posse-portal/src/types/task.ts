@@ -14,6 +14,7 @@ export type Task = {
 
 export type TodoListItem = {
   id: number;
+  groupId: number;
   groupName: string;
   title: string;
   dueAt: string;
