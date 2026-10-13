@@ -11,7 +11,6 @@
 // 状態（issue4）:
 //   appliedFilter : 確定した検索条件（検索/クリアで更新。更新時はページを1へ戻す）
 //   favoriteIds   : お気に入り登録済みお知らせ ID 集合（星トグル）
-//   readIds       : このセッションで開いて既読化した ID 集合（ダミーデータは直接書き換えない）
 //   page          : 現在ページ
 //   openNotice    : 開いているお知らせ（紐づくタスク込み）。null で閉じる
 //
@@ -35,17 +34,12 @@ type NoticeListViewProps = {
   notices: NoticeTableItem[];
 };
 
-// 元HTML .shadow-sky（0 6px 22px rgba(191,231,250,.9)）。
-const SHADOW_SKY = "shadow-[0_6px_22px_rgba(191,231,250,0.9)]";
-
 function NoticeListView({ groups, notices }: NoticeListViewProps) {
   // 「検索する」／「条件をクリア」で確定した検索条件。issue3 の一覧描画で使用する。
   const [appliedFilter, setAppliedFilter] =
     useState<NoticeFilterCriteria>(EMPTY_NOTICE_FILTER);
   // お気に入り ID 集合。
   const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set());
-  // このセッションで既読化した ID 集合。
-  const [readIds, setReadIds] = useState<Set<number>>(new Set());
   // 現在ページ（1 始まり）。
   const [page, setPage] = useState(1);
   // 開いているお知らせのid。nullのときは、モーダルを閉じる。
@@ -103,7 +97,6 @@ function NoticeListView({ groups, notices }: NoticeListViewProps) {
         notices={notices}
         filter={appliedFilter}
         favoriteIds={favoriteIds}
-        readIds={readIds}
         currentPage={page}
         onPageChange={setPage}
         onToggleFavorite={handleToggleFavorite}

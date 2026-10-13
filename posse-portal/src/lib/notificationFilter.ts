@@ -5,7 +5,7 @@
 // Notice には favorite が無いため、お気に入り絞り込み（favoriteOnly）は
 // 「お気に入りID集合」を外から受け取って判定する（お気に入りの保持・操作は issue4）。
 
-import type { Notice } from "@/types/notice";
+import type { NoticeTableItem } from "@/types/notice";
 import type { NoticeFilterCriteria } from "@/types/noticeFilter";
 
 // "YYYY-MM-DD"（ローカル日付キー）。発信日レンジ比較に使う。
@@ -19,7 +19,7 @@ function toDateKey(date: Date): string {
 // お知らせ1件が検索条件に合致するか（元HTML matches 相当）。
 // favoriteIds: お気に入り登録済みのお知らせ ID 集合（favoriteOnly 判定用）。
 export function matchesNoticeFilter(
-  notice: Notice,
+  notice: NoticeTableItem,
   criteria: NoticeFilterCriteria,
   favoriteIds: ReadonlySet<number>,
 ): boolean {
@@ -35,7 +35,7 @@ export function matchesNoticeFilter(
     return false;
   }
   // 未読のみ
-  if (criteria.unreadOnly && notice.read) {
+  if (criteria.unreadOnly && notice.isRead) {
     return false;
   }
   // 発信日レンジ（publishedAt のローカル日付で比較）

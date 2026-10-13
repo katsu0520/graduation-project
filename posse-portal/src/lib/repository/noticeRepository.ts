@@ -17,7 +17,7 @@ import type {
 
 import type { Attachment } from "@/types/attachment";
 
-export async function getNotices(groupId?: number): Promise<NoticeTableItem[]> {
+export async function getNotices(): Promise<NoticeTableItem[]> {
   const groupIds = await getUserGroupIds();
   if (groupIds.length === 0) return [];
 
