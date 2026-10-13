@@ -13,6 +13,7 @@ export type NoticeTableItem = NoticeListItem & {
   authorRoleNames: string[];
   body: string;
   isRead: boolean;
+  isFavorite: boolean;
 };
 
 export type NoticeDetail = {

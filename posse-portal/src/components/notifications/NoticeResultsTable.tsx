@@ -22,8 +22,6 @@ type NoticeResultsTableProps = {
   notices: NoticeTableItem[];
   // 適用中の検索条件。
   filter: NoticeFilterCriteria;
-  // お気に入り ID 集合。
-  favoriteIds: ReadonlySet<number>;
   // 現在ページ（1 始まり）とページ変更ハンドラ。
   currentPage: number;
   onPageChange: (page: number) => void;
@@ -47,7 +45,6 @@ function HeadCell({ className, label }: { className: string; label?: string }) {
 function NoticeResultsTable({
   notices,
   filter,
-  favoriteIds,
   currentPage,
   onPageChange,
   onToggleFavorite,
@@ -55,7 +52,7 @@ function NoticeResultsTable({
 }: NoticeResultsTableProps) {
   // 検索条件で絞り込む(並びはgetNoticesで受信日時の降順に取得済み)。
   const results = notices.filter((notice) =>
-    matchesNoticeFilter(notice, filter, favoriteIds),
+    matchesNoticeFilter(notice, filter),
   );
 
   const total = results.length;
@@ -108,7 +105,7 @@ function NoticeResultsTable({
             <NoticeTableRow
               key={notice.id}
               notice={notice}
-              isFavorite={favoriteIds.has(notice.id)}
+              isFavorite={notice.isFavorite}
               onToggleFavorite={onToggleFavorite}
               onOpen={onOpen}
             />

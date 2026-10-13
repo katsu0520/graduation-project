@@ -17,11 +17,9 @@ function toDateKey(date: Date): string {
 }
 
 // お知らせ1件が検索条件に合致するか（元HTML matches 相当）。
-// favoriteIds: お気に入り登録済みのお知らせ ID 集合（favoriteOnly 判定用）。
 export function matchesNoticeFilter(
   notice: NoticeTableItem,
   criteria: NoticeFilterCriteria,
-  favoriteIds: ReadonlySet<number>,
 ): boolean {
   // グループ指定（空なら全対象）
   if (
@@ -31,7 +29,7 @@ export function matchesNoticeFilter(
     return false;
   }
   // お気に入りのみ
-  if (criteria.favoriteOnly && !favoriteIds.has(notice.id)) {
+  if (criteria.favoriteOnly && !notice.isFavorite) {
     return false;
   }
   // 未読のみ

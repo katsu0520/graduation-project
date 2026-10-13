@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5";
+    PostgrestVersion: "14.17";
   };
   graphql_public: {
     Tables: {
@@ -211,6 +211,39 @@ export type Database = {
             columns: ["notice_id"];
             isOneToOne: false;
             referencedRelation: "notices";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      notice_favorites: {
+        Row: {
+          created_at: string;
+          notice_id: number;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          notice_id: number;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          notice_id?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notice_favorites_notice_id_fkey";
+            columns: ["notice_id"];
+            isOneToOne: false;
+            referencedRelation: "notices";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "notice_favorites_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
