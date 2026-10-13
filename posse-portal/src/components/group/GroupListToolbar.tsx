@@ -27,7 +27,7 @@ type GroupListToolbarProps = {
   // 現在の表示モード。
   mode: GroupMode;
   // 本部権限の有無。false のときモード切替セグメントを隠す（元HTML .mode-segment.hidden）。
-  hasHq: boolean;
+  hasHonbuRole: boolean;
   // モード切替。
   onModeChange: (mode: GroupMode) => void;
 };
@@ -40,12 +40,12 @@ const MODE_TABS: { key: GroupMode; label: string }[] = [
   { key: "hq", label: "本部生として" },
 ];
 
-function GroupListToolbar({ mode, hasHq, onModeChange }: GroupListToolbarProps) {
+function GroupListToolbar({ mode, hasHonbuRole, onModeChange }: GroupListToolbarProps) {
   return (
     // 元: .card-top（flex / 両端寄せ / gap:16px / wrap）
     <div className="flex flex-wrap items-center justify-between gap-[16px]">
       {/* 表示モード切替（本部権限がある人だけに表示） */}
-      {hasHq && (
+      {hasHonbuRole && (
         // 元: .mode-segment（inline-flex / self-start / mist / radius:12px / padding:4px / gap:4px）
         <div
           className="bg-mist inline-flex self-start gap-[4px] rounded-[12px] p-[4px]"

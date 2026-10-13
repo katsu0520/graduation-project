@@ -18,12 +18,16 @@
 //   tab  : 現在のタブ（G3 で接続）。G2 では既定の "groups" を使い、ヒーロー説明文の算出に使う。
 
 import { useState } from "react";
-import GroupListHero from "@/components/groupList/GroupListHero";
+import GroupListHero from "@/components/group/GroupListHero";
 import GroupListToolbar, {
   type GroupMode,
-} from "@/components/groupList/GroupListToolbar";
-import GroupListPanel from "@/components/groupList/GroupListPanel";
-import { currentUser } from "@/lib/dummy/userData";
+} from "@/components/group/GroupListToolbar";
+import GroupListPanel from "@/components/group/GroupListPanel";
+
+type GroupListPageProps = {
+  hasHonbuRole: boolean;
+}
+
 
 // タブ種別（G3 で GroupListTabs に接続）。
 type GroupTab = "groups" | "archive";
@@ -40,19 +44,15 @@ const HERO_DESC: Record<string, string> = {
     "本部生として、熱中ターム・結束タームの過去のグループをすべて閲覧できます。",
 };
 
-function GroupListPage() {
+function GroupListPage({ hasHonbuRole }: GroupListPageProps) {
   // 表示モード（元HTML state.mode）。
   const [mode, setMode] = useState<GroupMode>("posse");
   // タブ（元HTML state.tab）。G3 で切り替えを接続する。
   const [tab] = useState<GroupTab>("groups");
 
-  // 本部権限の有無（元HTML HAS_HQ = roles.includes('honbu')）。
-  // ダミーの現在ユーザーに honbu ロールがあればモード切替を表示する。
-  const hasHq = currentUser.badgeRoles.includes("honbu");
-
   // モード切替（元HTML setMode）。本部権限が無ければ hq に切り替えない。
   const handleModeChange = (next: GroupMode) => {
-    if (next === "hq" && !hasHq) return;
+    if (next === "hq" && !hasHonbuRole) return;
     setMode(next);
     // タブ・検索状態のリセットは G3 以降で接続する。
   };
@@ -70,7 +70,7 @@ function GroupListPage() {
       <GroupListPanel>
         <GroupListToolbar
           mode={mode}
-          hasHq={hasHq}
+          hasHonbuRole={hasHonbuRole}
           onModeChange={handleModeChange}
         />
         {/* タブ・検索・一覧は後続 Issue（G3〜G8）で詰める。 */}
