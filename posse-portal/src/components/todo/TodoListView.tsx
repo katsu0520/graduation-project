@@ -35,14 +35,13 @@ type TodoListViewProps = {
 
 function TodoListView({ todos }: TodoListViewProps) {
   const [currentTab, setCurrentTab] = useState<TodoTabKey>("not-submitted");
-  const router =useRouter();
+  const router = useRouter();
   // 開いているやることのid。nullのときは、モーダルを閉じる。
-  const [openTaskId, setOpenTaskId ] = useState<number | null>(null);
+  const [openTaskId, setOpenTaskId] = useState<number | null>(null);
   // 提出処理中かどうか。
   const [isSubmitting, startSubmitTransition] = useTransition();
   // toastメッセージ。nullのときは非表示。
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-
 
   // タブのピル件数。
   const notSubmittedCount = todos.filter((todo) => !todo.submitted).length;
@@ -69,7 +68,7 @@ function TodoListView({ todos }: TodoListViewProps) {
       }
       setOpenTaskId(null);
       setToastMessage("提出済みにしました");
-    })
+    });
   };
   // 「お知らせを見る」: 紐づくお知らせのページへ遷移する。
   const handleViewNotice = (noticeId: number) => {

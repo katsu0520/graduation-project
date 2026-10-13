@@ -30,12 +30,12 @@ import NoticeSection from "@/components/home/NoticeSection";
 import Toast from "@/components/common/Toast";
 import { getNoticeDetailAction } from "@/app/getNoticeDetailAction";
 import { submitTaskAction } from "@/app/submitTaskAction";
-import type { Task } from "@/types/task";
+import type { Todo } from "@/types/task";
 import type { NoticeDetail, NoticeListItem } from "@/types/notice";
 import type { GroupListItem } from "@/types/group";
 
 type HomeViewProps = {
-  tasks: Task[];
+  tasks: Todo[];
   notices: NoticeListItem[];
   groups: GroupListItem[];
 };

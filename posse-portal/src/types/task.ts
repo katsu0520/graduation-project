@@ -1,6 +1,7 @@
-export type Task = {
+export type Todo = {
   id: number;
   noticeId: number;
+  groupId: number;
   groupName: string;
   title: string;
   body: string;
@@ -10,13 +11,4 @@ export type Task = {
   formUrl: string | null;
   isRequired: boolean;
   submitted: boolean;
-};
-
-export type TodoListItem = {
-  id: number;
-  groupId: number;
-  groupName: string;
-  title: string;
-  dueAt: string;
-  submittedAt: string | null;
 };

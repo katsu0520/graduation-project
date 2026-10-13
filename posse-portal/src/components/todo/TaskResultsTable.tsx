@@ -11,11 +11,11 @@
 // タブ切り替え・件数・ページネーションは issue3、行クリックのモーダルは issue4 で接続する。
 
 import TaskTableRow from "@/components/todo/TaskTableRow";
-import type { TodoListItem } from "@/types/task";
+import type { Todo } from "@/types/task";
 
 type TaskResultsTableProps = {
   // 表示対象のタスク（親で絞り込み済み）。
-  tasks: TodoListItem[];
+  todos: Todo[];
   onOpen?: (taskId: number) => void;
 };
 
@@ -26,7 +26,7 @@ function HeadCell({ className, label }: { className: string; label: string }) {
   );
 }
 
-function TaskResultsTable({ tasks, onOpen }: TaskResultsTableProps) {
+function TaskResultsTable({ todos, onOpen }: TaskResultsTableProps) {
   return (
     // 元: .results-table（枠 + 角丸12 + overflow hidden）
     <div className="border-border w-full overflow-hidden rounded-[12px] border">
@@ -39,9 +39,9 @@ function TaskResultsTable({ tasks, onOpen }: TaskResultsTableProps) {
       </div>
 
       {/* 本文（0件時は空表示） */}
-      {tasks.length > 0 ? (
-        tasks.map((task) => (
-          <TaskTableRow key={task.id} task={task} onOpen={onOpen} />
+      {todos.length > 0 ? (
+        todos.map((todo) => (
+          <TaskTableRow key={todo.id} todo={todo} onOpen={onOpen} />
         ))
       ) : (
         <div className="text-muted px-[24px] py-[36px] text-center text-[14px]">
