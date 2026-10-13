@@ -13,10 +13,10 @@
 
 import RoleBadge from "@/components/common/RoleBadge";
 import { formatNoticeSent, noticeTagClass } from "@/lib/notificationFilter";
-import type { Notice } from "@/types/notice";
+import type { NoticeTableItem } from "@/types/notice";
 
 type NoticeTableRowProps = {
-  notice: Notice;
+  notice: NoticeTableItem;
   // お気に入り登録済みか（issue4 で state 管理。issue3 では既定 false）。
   isFavorite?: boolean;
   // お気に入りの切替（issue4）。
@@ -45,7 +45,7 @@ function NoticeTableRow({
   onToggleFavorite,
   onOpen,
 }: NoticeTableRowProps) {
-  const isUnread = !notice.read;
+  const isUnread = !notice.isRead;
 
   // 既読時のトーン（元HTML .notice-row.read ...）。
   const titleClass = isUnread
@@ -121,7 +121,9 @@ function NoticeTableRow({
       <span
         className={`flex w-[132px] shrink-0 overflow-hidden [&>span]:max-w-full [&>span]:truncate ${fadedWhenRead}`}
       >
-        {notice.authorRole && <RoleBadge role={notice.authorRole} />}
+        {notice.authorRoleNames.map((role) => (
+          <RoleBadge key={role} role={role} />
+        ))}
       </span>
 
       {/* 列: 発信者（短めに。1行省略で列内に収める） */}
