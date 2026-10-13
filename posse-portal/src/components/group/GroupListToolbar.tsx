@@ -18,10 +18,10 @@
 //   .btn-create:hover{ ocean 背景 / translateY(-1px) }
 
 import Link from "next/link";
+import type { GroupMode } from "@/lib/dummy/groupList.data";
 
-// 表示モード（POSSE 生として / 本部生として）。
-// 後続 Issue でタブ/データと共有するため、まずはここで定義して export する。
-export type GroupMode = "posse" | "hq";
+// 表示モード型は data 側（groupList.data）を単一の情報源とする。再エクスポートして従来の import も維持。
+export type { GroupMode };
 
 type GroupListToolbarProps = {
   // 現在の表示モード。

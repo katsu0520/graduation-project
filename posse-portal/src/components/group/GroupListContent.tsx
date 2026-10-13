@@ -1,0 +1,86 @@
+"use client";
+
+// グループ一覧の本文（元HTML の #group-content / renderNodes()）。
+// 現在の階層のノード配列を受け取り、次のルールで描画する:
+//   section ノード … 見出し（.g-section-head）+ グリッド（.g-grid）
+//   それ以外（group / folder）… 見出しなしの 1 グリッドにまとめる（元HTML の rest）
+//
+// 元HTML renderNodes:
+//   const sections = nodes.filter(section);
+//   const rest     = nodes.filter(!section);
+//   sections をそれぞれ「見出し + グリッド」で描画、rest があれば末尾に 1 グリッド。
+//
+// G4 ではグループカード（GroupCard）とセクション見出しを実装する。
+// フォルダカード（GroupFolderCard）と階層移動は G5 で追加する。
+// 空状態メッセージは G8 で追加する。
+
+import GroupCard from "@/components/group/GroupCard";
+import type { TreeNode } from "@/lib/dummy/groupList.data";
+
+type GroupListContentProps = {
+  // 現在の階層で表示するノード配列（元HTML currentNodes()）。
+  nodes: TreeNode[];
+};
+
+// グリッド共通クラス（元: .g-grid）。
+const GRID_CLASS =
+  "grid grid-cols-[repeat(auto-fill,minmax(236px,1fr))] gap-[16px]";
+
+// 1 枚のカード（元HTML cardOf）。G4 では group のみ実装。
+// folder は G5 で GroupFolderCard に差し替える（それまでは暫定カードで件数の存在だけ示す）。
+function renderCard(node: TreeNode) {
+  if (node.kind === "group") {
+    return <GroupCard key={node.id} node={node} />;
+  }
+  if (node.kind === "folder") {
+    // G5 で GroupFolderCard に置き換える暫定表示（枠だけ）。
+    return (
+      <div
+        key={node.id}
+        className="border-border text-text flex min-h-[200px] flex-col justify-center rounded-[14px] border bg-white p-[14px] text-[15.5px] font-extrabold"
+      >
+        {node.name}
+      </div>
+    );
+  }
+  // section は renderNodes 側で処理するためここには来ない。
+  return null;
+}
+
+function GroupListContent({ nodes }: GroupListContentProps) {
+  const sections = nodes.filter((n) => n.kind === "section");
+  const rest = nodes.filter((n) => n.kind !== "section");
+
+  return (
+    <div>
+      {/* セクション（見出し付きグループ束） */}
+      {sections.map((section) => {
+        // section ノードであることは filter 済み。
+        if (section.kind !== "section") return null;
+        return (
+          // 元: .g-section（section 間は上マージン 26px）
+          <div key={section.id} className="[&+&]:mt-[26px]">
+            {/* 元: .g-section-head（見出し + 補足） */}
+            <div className="mb-[14px] flex flex-wrap items-baseline gap-[10px]">
+              <h2 className="text-text text-[17px] font-extrabold">
+                {section.name}
+              </h2>
+              <span className="text-muted text-[12.5px]">{section.desc}</span>
+            </div>
+            {/* 元: .g-grid（auto-fill / minmax(236px,1fr) / gap:16px） */}
+            <div className={GRID_CLASS}>{section.children.map(renderCard)}</div>
+          </div>
+        );
+      })}
+
+      {/* セクション以外（group / folder）を見出しなしの 1 グリッドで（元: rest） */}
+      {rest.length > 0 && (
+        <div className={sections.length > 0 ? "mt-[26px]" : undefined}>
+          <div className={GRID_CLASS}>{rest.map(renderCard)}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default GroupListContent;

@@ -1,35 +1,38 @@
 "use client";
 
-// グループ一覧画面の全体レイアウト（元HTML の .scroll-area 配下）。
-// 構成（元HTML）: page-hero（ヒーロー）→ card-section.over-hero（白い一覧枠）。
+// グループ一覧画面の全体レイアウト（元HTML の .scroll-area 配下 + <script> の state/描画）。
+// 構成（元HTML）: page-hero → card-section.over-hero（上部操作 → タブ → 検索 → パンくず → 一覧）。
 //
 // 実装の進め方（Issue 対応）:
-//   G1: 外側レイアウト（本コンポーネント + GroupListPanel。背景・余白・スクロール領域・白い一覧枠）←済
-//   G2: ヒーロー + 上部操作エリア（GroupListHero / GroupListToolbar）←いまここ
-//   G3: タブと表示用データ（GroupListTabs / groupList.data.ts）
+//   G1: 外側レイアウト（本コンポーネント + GroupListPanel）←済
+//   G2: ヒーロー + 上部操作エリア（GroupListHero / GroupListToolbar）←済
+//   G3: タブと表示用データ（GroupListTabs / groupList.data.ts）←いまここ
 //   G4: 通常グループ一覧（GroupListContent / GroupCard）
 //   G5: フォルダ表示と階層移動（GroupFolderCard / GroupBreadcrumb）
 //   G6: 検索パネルと基本入力欄（GroupFilterPanel / GroupFilterForm）
 //   G7: 本部生用の検索条件と絞り込み（groupList.filter.ts）
 //   G8: 検索結果と空状態
 //
-// 状態（G2 時点）:
+// 状態（G3 時点）:
 //   mode : 表示モード（posse / hq）。本部権限がある人だけ切り替えられる。
-//   tab  : 現在のタブ（G3 で接続）。G2 では既定の "groups" を使い、ヒーロー説明文の算出に使う。
+//   tab  : 現在のタブ（groups / archive）。モード切替時は groups に戻す（元HTML setMode）。
 
 import { useState } from "react";
 import GroupListHero from "@/components/group/GroupListHero";
-import GroupListToolbar, {
-  type GroupMode,
-} from "@/components/group/GroupListToolbar";
+import GroupListToolbar from "@/components/group/GroupListToolbar";
+import GroupListTabs from "@/components/group/GroupListTabs";
 import GroupListPanel from "@/components/group/GroupListPanel";
+import GroupListContent from "@/components/group/GroupListContent";
+import {
+  TREES,
+  countGroups,
+  type GroupMode,
+  type GroupTab,
+} from "@/lib/dummy/groupList.data";
 
 type GroupListViewProps = {
   hasHonbuRole: boolean;
 };
-
-// タブ種別（G3 で GroupListTabs に接続）。
-type GroupTab = "groups" | "archive";
 
 // ヒーロー説明文（元HTML HERO_DESC）。キーは `${mode}-${tab}`。
 const HERO_DESC: Record<string, string> = {
@@ -46,18 +49,36 @@ const HERO_DESC: Record<string, string> = {
 function GroupListView({ hasHonbuRole }: GroupListViewProps) {
   // 表示モード（元HTML state.mode）。
   const [mode, setMode] = useState<GroupMode>("posse");
-  // タブ（元HTML state.tab）。G3 で切り替えを接続する。
-  const [tab] = useState<GroupTab>("groups");
+  // タブ（元HTML state.tab）。
+  const [tab, setTab] = useState<GroupTab>("groups");
+
+  // 現在モードのツリー束。
+  const tree = TREES[mode];
+  // タブの件数（元HTML renderTabs の countGroups）。
+  const groupsCount = countGroups(tree.groups);
+  const archiveCount = countGroups(tree.archive);
 
   // モード切替（元HTML setMode）。本部権限が無ければ hq に切り替えない。
+  // モードを変えたらタブは groups に戻す（階層・検索のリセットは G5〜G7 で接続）。
   const handleModeChange = (next: GroupMode) => {
     if (next === "hq" && !hasHonbuRole) return;
     setMode(next);
-    // タブ・検索状態のリセットは G3 以降で接続する。
+    setTab("groups");
+  };
+
+  // タブ切替（元HTML setTab）。
+  const handleTabChange = (next: GroupTab) => {
+    setTab(next);
+    // 階層・検索状態のリセットは G5〜G7 で接続する。
   };
 
   // ヒーロー説明文（モード・タブに応じて切り替え）。
   const heroDescription = HERO_DESC[`${mode}-${tab}`];
+
+  // 現在の階層で表示するノード（元HTML currentNodes()）。
+  // G4 時点では階層移動（path）が無いため、タブ直下のルートノードをそのまま表示する。
+  // G5 でフォルダを開いたときの潜り込み（state.path）を接続する。
+  const currentNodes = tree[tab];
 
   return (
     // 元: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px / min-w:0 / overflow-x:hidden )
@@ -65,14 +86,21 @@ function GroupListView({ hasHonbuRole }: GroupListViewProps) {
       {/* ヒーロー（タイトル固定 + モード/タブ連動の説明文） */}
       <GroupListHero description={heroDescription} />
 
-      {/* 白い一覧枠。上部操作エリア（モード切替・新規作成）を内包。 */}
+      {/* 白い一覧枠。上部操作エリア → タブ → （検索・一覧は後続 Issue）。 */}
       <GroupListPanel>
         <GroupListToolbar
           mode={mode}
           hasHonbuRole={hasHonbuRole}
           onModeChange={handleModeChange}
         />
-        {/* タブ・検索・一覧は後続 Issue（G3〜G8）で詰める。 */}
+        <GroupListTabs
+          activeTab={tab}
+          groupsCount={groupsCount}
+          archiveCount={archiveCount}
+          onChange={handleTabChange}
+        />
+        {/* 本文（一覧）。パンくず（G5）・検索（G6/G7）・空状態（G8）は後続で詰める。 */}
+        <GroupListContent nodes={currentNodes} />
       </GroupListPanel>
     </div>
   );
