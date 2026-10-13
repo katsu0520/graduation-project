@@ -16,11 +16,11 @@ import Hashtag from "@/components/common/Hashtag";
 import RoleBadge from "@/components/common/RoleBadge";
 import RequiredChip from "@/components/common/RequiredChip";
 import { getTaskDueStatus, formatTaskDue } from "@/lib/taskStatus";
-import type { Task } from "@/types/task";
+import type { Todo } from "@/types/task";
 
 type TodoDetailModalProps = {
   // 表示対象のやること（紐づくお知らせ込み）。null のときは何も描画しない。
-  todo: Task | null;
+  todo: Todo | null;
   isOpen: boolean;
   onClose: () => void;
   // 「提出済みにする」押下時に呼ばれる。対象のやることのidを渡す。

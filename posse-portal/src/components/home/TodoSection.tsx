@@ -11,10 +11,10 @@
 
 import Link from "next/link";
 import TodoItem from "@/components/home/TodoItem";
-import type { Task } from "@/types/task";
+import type { Todo } from "@/types/task";
 
 type TodoSectionProps = {
-  tasks: Task[];
+  tasks: Todo[];
   // タスククリック時の処理（後続 Issue の詳細モーダル接続用）。
   onTaskClick?: (taskId: number) => void;
 };

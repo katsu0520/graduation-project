@@ -1,9 +1,9 @@
 import { supabase } from "@/lib/supabase/server";
 import { CURRENT_USER_ID } from "@/lib/constants";
 import { getUserGroupIds } from "./groupRepository";
-import type { Task, TodoListItem } from "@/types/task";
+import type { Todo } from "@/types/task";
 
-export async function getPendingTasks(groupId?: number): Promise<Task[]> {
+export async function getPendingTasks(groupId?: number): Promise<Todo[]> {
   const groupIds = await getUserGroupIds();
   const targetGroupIds =
     groupId === undefined ? groupIds : groupIds.filter((id) => id === groupId);
@@ -12,7 +12,7 @@ export async function getPendingTasks(groupId?: number): Promise<Task[]> {
   const { data, error } = await supabase
     .from("tasks")
     .select(
-      "id, notice_id, title, body, due_at, form_url, is_required, task_submissions(user_id), notices!inner(groups(name), author:profiles!author_id(name, user_roles(roles(name))))",
+      "id, notice_id, title, body, due_at, form_url, is_required, task_submissions(user_id), notices!inner(group_id, groups(name), author:profiles!author_id(name, user_roles(roles(name))))",
     )
     .in("notices.group_id", targetGroupIds)
     .eq("task_submissions.user_id", CURRENT_USER_ID)
@@ -25,6 +25,7 @@ export async function getPendingTasks(groupId?: number): Promise<Task[]> {
     .map((task) => ({
       id: task.id,
       noticeId: task.notice_id,
+      groupId: task.notices.group_id,
       groupName: task.notices.groups.name,
       title: task.title,
       body: task.body ?? "",
@@ -39,14 +40,14 @@ export async function getPendingTasks(groupId?: number): Promise<Task[]> {
     }));
 }
 
-export async function getAllTodos(): Promise<TodoListItem[]> {
+export async function getAllTodos(): Promise<Todo[]> {
   const groupIds = await getUserGroupIds();
   if (groupIds.length === 0) return [];
 
   const { data, error } = await supabase
     .from("tasks")
     .select(
-      "id, title, due_at, task_submissions(submitted_at), notices!inner(group_id, groups(name))",
+      "id, notice_id,title, body, due_at, form_url, is_required, task_submissions(submitted_at), notices!inner(group_id, groups(name), author:profiles!author_id(name, user_roles(roles(name))))",
     )
     .in("notices.group_id", groupIds)
     .eq("task_submissions.user_id", CURRENT_USER_ID)
@@ -54,12 +55,20 @@ export async function getAllTodos(): Promise<TodoListItem[]> {
 
   if (error) throw error;
 
-  const todos: TodoListItem[] = data.map((todo) => ({
+  const todos = data.map((todo) => ({
     id: todo.id,
+    noticeId: todo.notice_id,
     groupId: todo.notices.group_id,
     groupName: todo.notices.groups.name,
     title: todo.title,
+    body: todo.body ?? "",
+    authorName: todo.notices.author.name,
+    authorRoleNames: todo.notices.author.user_roles.map(
+      (userRole) => userRole.roles.name,
+    ),
     dueAt: todo.due_at,
+    formUrl: todo.form_url,
+    isRequired: todo.is_required,
     submittedAt: todo.task_submissions[0]?.submitted_at ?? null,
   }));
 
@@ -71,7 +80,13 @@ export async function getAllTodos(): Promise<TodoListItem[]> {
         new Date(b.submittedAt!).getTime() - new Date(a.submittedAt!).getTime(),
     );
 
-  return [...pendingTodos, ...submittedTodos];
+  // 並び替えに使ったsubmittedAtを提出済みかどうか(submitted)に変換して返す
+  return [...pendingTodos, ...submittedTodos].map(
+    ({ submittedAt, ...todo }) => ({
+      ...todo,
+      submitted: submittedAt !== null,
+    }),
+  );
 }
 
 export async function submitTask(taskId: number): Promise<void> {

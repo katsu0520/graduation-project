@@ -15,12 +15,12 @@
 import TaskStatusBadge from "@/components/todo/TaskStatusBadge";
 import { getTaskListStatus, formatTaskDue } from "@/lib/taskStatus";
 import { noticeTagClass } from "@/lib/notificationFilter";
-import type { TodoListItem } from "@/types/task";
+import type { Todo } from "@/types/task";
 
 type TaskTableRowProps = {
-  task: TodoListItem;
+  todo: Todo;
   // 行クリックで詳細を開く（issue4）。
-  onOpen?: (taskId: number) => void;
+  onOpen?: (todoId: number) => void;
 };
 
 // 時計アイコン（元HTML col-due の時計 SVG）。
@@ -42,10 +42,10 @@ function ClockIcon() {
   );
 }
 
-function TaskTableRow({ task, onOpen }: TaskTableRowProps) {
+function TaskTableRow({ todo, onOpen }: TaskTableRowProps) {
   const { key: statusKey, label: statusLabel } = getTaskListStatus(
-    task.dueAt,
-    task.submittedAt !== null,
+    todo.dueAt,
+    todo.submitted,
   );
 
   // 行の背景・左ボーダー（元HTML .is-overdue / .is-due-today）。
@@ -83,17 +83,17 @@ function TaskTableRow({ task, onOpen }: TaskTableRowProps) {
     // 元: .task-row（relative / flex / padding:16px 24px / gap:24px / border-bottom）
     <div
       className={`border-border relative flex cursor-pointer items-center gap-[24px] border-b px-[24px] py-[16px] transition-colors last:border-b-0 hover:bg-[#fafcff] ${rowAccent}`}
-      onClick={() => onOpen?.(task.id)}
+      onClick={() => onOpen?.(todo.id)}
     >
       {/* 列: グループ（元: .col-tag 96px / hashtag 90px） */}
       <div className="w-[96px] shrink-0">
         <span
           className={`inline-flex w-[90px] items-center justify-center overflow-hidden rounded-[6px] px-[6px] py-[2px] text-[12px] font-semibold text-ellipsis whitespace-nowrap ${noticeTagClass(
-            task.groupId,
+            todo.groupId,
           )} ${tagFaded}`}
-          title={task.groupName}
+          title={todo.groupName}
         >
-          #{task.groupName}
+          #{todo.groupName}
         </span>
       </div>
 
@@ -101,9 +101,9 @@ function TaskTableRow({ task, onOpen }: TaskTableRowProps) {
       <div className="ml-[10px] min-w-0 flex-1">
         <span
           className={`block overflow-hidden text-[15px] text-ellipsis whitespace-nowrap ${nameClass}`}
-          title={task.title}
+          title={todo.title}
         >
-          {task.title}
+          {todo.title}
         </span>
       </div>
 
@@ -117,7 +117,7 @@ function TaskTableRow({ task, onOpen }: TaskTableRowProps) {
         className={`inline-flex w-[150px] shrink-0 items-center justify-start gap-[5px] overflow-hidden text-[13.5px] text-ellipsis whitespace-nowrap ${dueClass}`}
       >
         <ClockIcon />
-        {formatTaskDue(task.dueAt)}
+        {formatTaskDue(todo.dueAt)}
       </div>
     </div>
   );
