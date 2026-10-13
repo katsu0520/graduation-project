@@ -12,7 +12,7 @@
 // 本 issue では onToggleFavorite / onOpen は任意で受け取り、未指定なら操作は無効のまま表示する。
 
 import RoleBadge from "@/components/common/RoleBadge";
-import { formatNoticeSent, noticeTagClass } from "@/lib/notificationFilter";
+import { formatNoticeSent, noticeTagClass } from "@/lib/noticeFilter";
 import type { NoticeTableItem } from "@/types/notice";
 
 type NoticeTableRowProps = {

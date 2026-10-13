@@ -16,7 +16,7 @@
 // 背景色（--bg #F5FAFE）は、お知らせ一覧など他ページと同様 body/レイアウト側の既定に委ねる。
 // ここでは元HTML の .scroll-area と同じ余白・間隔・スクロール挙動を再現する。
 
-import GroupListPanel from "@/components/groupList/GroupListPanel";
+import GroupListPanel from "@/components/group/GroupListPanel";
 
 function GroupListPage() {
   return (

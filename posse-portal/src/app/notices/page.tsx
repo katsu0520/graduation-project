@@ -1,6 +1,6 @@
 "use server";
 
-import NoticeListView from "@/components/notifications/NoticeListView";
+import NoticeListView from "@/components/notices/NoticeListView";
 import { getGroups } from "@/lib/repository/groupRepository";
 import { getNotices } from "@/lib/repository/noticeRepository";
 

@@ -6,11 +6,11 @@
 // issue3: 絞り込み・件数・未読ピル・表頭・0件表示
 // issue4: お気に入り切替・ページネーション（1ページ 10件）・行クリックでモーダル
 //
-// 絞り込みは lib/notificationFilter の matchesNoticeFilter、並びは受信日時の降順。
+// 絞り込みは lib/noticeFilter の matchesNoticeFilter、並びは受信日時の降順。
 
-import NoticeTableRow from "@/components/notifications/NoticeTableRow";
-import NoticePagination from "@/components/notifications/NoticePagination";
-import { matchesNoticeFilter } from "@/lib/notificationFilter";
+import NoticeTableRow from "@/components/notices/NoticeTableRow";
+import NoticePagination from "@/components/notices/NoticePagination";
+import { matchesNoticeFilter } from "@/lib/noticeFilter";
 import {
   type NoticeFilterCriteria,
   countActiveConditions,

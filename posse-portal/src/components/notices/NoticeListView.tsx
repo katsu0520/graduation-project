@@ -18,10 +18,10 @@
 
 import { useState, useTransition, useCallback } from "react";
 import Toast from "@/components/common/Toast";
-import NoticeListHero from "@/components/notifications/NoticeListHero";
-import NoticeResultsTable from "@/components/notifications/NoticeResultsTable";
+import NoticeListHero from "@/components/notices/NoticeListHero";
+import NoticeResultsTable from "@/components/notices/NoticeResultsTable";
 import NoticeDetailModal from "@/components/home/NoticeDetailModal";
-import NoticeSearchConditions from "@/components/notifications/NoticeSearchConditions";
+import NoticeSearchConditions from "@/components/notices/NoticeSearchConditions";
 import {
   type NoticeFilterCriteria,
   EMPTY_NOTICE_FILTER,
