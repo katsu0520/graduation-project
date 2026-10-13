@@ -17,20 +17,18 @@
 // 配色・余白・角丸は元HTML の値をそのまま使う。
 
 import { useId, useState } from "react";
-import { groups } from "@/lib/dummy/groupData";
 import {
   type NoticeFilterCriteria,
   EMPTY_NOTICE_FILTER,
   countActiveConditions,
 } from "@/types/noticeFilter";
+import { GroupListItem } from "@/types/group";
 
-type NoticeFilterPanelProps = {
+type NoticeSearchConditionsProps = {
+  groups: GroupListItem[];
   // 「検索する」／「条件をクリア」で確定した条件を親へ通知する。
   onApply: (criteria: NoticeFilterCriteria) => void;
 };
-
-// 検索対象にできるグループ（アーカイブ済みは候補から除外。お知らせ自体は一覧に残る）。
-const SELECTABLE_GROUPS = groups.filter((g) => !g.archived);
 
 // 下書きフォームの状態（UI の生の入力値）。
 type DraftState = {
@@ -68,7 +66,10 @@ function draftToCriteria(draft: DraftState): NoticeFilterCriteria {
   };
 }
 
-function NoticeFilterPanel({ onApply }: NoticeFilterPanelProps) {
+function NoticeSearchConditions({
+  groups,
+  onApply,
+}: NoticeSearchConditionsProps) {
   // 折りたたみの開閉（元HTML は既定で閉じている）。
   const [isOpen, setIsOpen] = useState(false);
   // 下書き入力（確定は onApply のタイミング）。
@@ -175,7 +176,7 @@ function NoticeFilterPanel({ onApply }: NoticeFilterPanelProps) {
       {/* 開閉領域（元: .filter-collapse grid-rows 0fr→1fr のアニメーション） */}
       <div
         id={collapseId}
-        className="grid transition-[grid-template-rows] duration-[250ms] ease"
+        className="ease grid transition-[grid-template-rows] duration-[250ms]"
         style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
       >
         {/* 元: .filter-collapse-inner（overflow:hidden / visibility 切替） */}
@@ -184,7 +185,10 @@ function NoticeFilterPanel({ onApply }: NoticeFilterPanelProps) {
           style={{ visibility: isOpen ? "visible" : "hidden" }}
         >
           {/* 元: .filter-body（flex-col / gap:18px / padding-top:20px） */}
-          <form className="flex flex-col gap-[18px] pt-[20px]" onSubmit={handleSubmit}>
+          <form
+            className="flex flex-col gap-[18px] pt-[20px]"
+            onSubmit={handleSubmit}
+          >
             {/* 行: グループ（chips） */}
             <div className="flex items-start gap-[24px]">
               <div className="text-text w-[104px] shrink-0 pt-[7px] text-[14px] font-bold">
@@ -193,7 +197,7 @@ function NoticeFilterPanel({ onApply }: NoticeFilterPanelProps) {
               <div className="min-w-0 flex-1">
                 {/* 元: .chip-group（flex-wrap / gap:8px） */}
                 <div className="flex flex-wrap gap-[8px]">
-                  {SELECTABLE_GROUPS.map((group) => {
+                  {groups.map((group) => {
                     const checked = draft.groupIds.has(group.id);
                     return (
                       // 元: .chip-check（label 内に隠しチェックボックス + span pill）
@@ -359,4 +363,4 @@ function NoticeFilterPanel({ onApply }: NoticeFilterPanelProps) {
   );
 }
 
-export default NoticeFilterPanel;
+export default NoticeSearchConditions;

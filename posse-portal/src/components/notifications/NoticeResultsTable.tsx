@@ -95,7 +95,7 @@ function NoticeResultsTable({
             {total} 件が該当しました
             {unreadCount > 0 && (
               // 未読ピル（元: .unread-pill 赤系ピル + 先頭に赤丸）
-              <span className="bg-[#FFF0F1] text-red ml-[10px] inline-flex items-center gap-[6px] rounded-full px-[10px] py-[2px] text-[12px] font-bold">
+              <span className="text-red ml-[10px] inline-flex items-center gap-[6px] rounded-full bg-[#FFF0F1] px-[10px] py-[2px] text-[12px] font-bold">
                 <span className="bg-red h-[6px] w-[6px] rounded-full" />
                 未読 {unreadCount} 件
               </span>

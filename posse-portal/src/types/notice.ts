@@ -1,29 +1,52 @@
-import type { Task } from "./task";
-import type { Attachment } from "./attachment";
+import type { Attachment } from "@/types/attachment";
 
-export type Notice = {
+export type NoticeListItem = {
   id: number;
   groupId: number;
   groupName: string;
   title: string;
-  body: string;
-  authorName: string;
-  authorRole: string;
   publishedAt: string;
-  read: boolean;
-  taskId: number | null;
-  // お知らせ種別。"mention" は自分宛メンション。未指定は通常のお知らせ扱い。
-  type?: "notice" | "mention";
-  // メンション宛先のユーザーID一覧（誰宛てか）。
-  // ※ メンション機能のDBは未整備のため暫定フィールド。将来 notice_mentions 等に対応予定。
-  //   基本は現在ユーザー自身を宛先に設定する。
-  mentionedUserIds?: string[];
-  // 一覧表示用の受信日時テキスト（例: "今日11:02"）。表示専用で日時計算はしない。
-  displayTime?: string;
-  // 添付ファイル。未指定／空なら添付欄を表示しない（DB: notice_attachments に対応）。
-  attachments?: Attachment[];
 };
 
-export type NoticeWithTask = Notice & {
-  task: Task | null;
+export type NoticeTableItem = NoticeListItem & {
+  authorName: string;
+  authorRoleNames: string[];
+  body: string;
+  isRead: boolean;
+};
+
+export type NoticeDetail = {
+  id: number;
+  groupName: string;
+  title: string;
+  body: string;
+  authorName: string;
+  authorRoleNames: string[];
+  attachments: Attachment[];
+  publishedAt: string;
+  tasks: NoticeDetailTask[];
+};
+
+export type NoticeDetailTask = {
+  id: number;
+  title: string;
+  dueAt: string;
+  formUrl: string | null;
+  isRequired: boolean;
+};
+
+export type CreateNoticeInput = {
+  groupId: number;
+  title: string;
+  body: string;
+  attachments: File[];
+  tasks: CreateTaskInput[];
+};
+
+export type CreateTaskInput = {
+  title: string;
+  body: string | null;
+  dueAt: string;
+  formUrl: string | null;
+  isRequired: boolean;
 };

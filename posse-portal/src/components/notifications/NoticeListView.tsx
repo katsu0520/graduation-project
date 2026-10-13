@@ -17,21 +17,29 @@
 //
 // 詳細モーダルはホームと共通の NoticeDetailModal を再利用する。
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import NoticeListHero from "@/components/notifications/NoticeListHero";
-import NoticeFilterPanel from "@/components/notifications/NoticeFilterPanel";
 import NoticeResultsTable from "@/components/notifications/NoticeResultsTable";
 import NoticeDetailModal from "@/components/home/NoticeDetailModal";
-import { notices } from "@/lib/dummy/noticeData";
-import { tasks } from "@/lib/dummy/taskData";
+import NoticeSearchConditions from "@/components/notifications/NoticeSearchConditions";
 import {
   type NoticeFilterCriteria,
   EMPTY_NOTICE_FILTER,
 } from "@/types/noticeFilter";
-import type { NoticeWithTask } from "@/types/notice";
+import { getNoticeDetailAction } from "@/app/getNoticeDetailAction";
+import type { GroupListItem } from "@/types/group";
+import type { NoticeDetail, NoticeTableItem } from "@/types/notice";
 
-function NoticeListView() {
-  // 「検索する」／「条件をクリア」で確定した検索条件。
+type NoticeListViewProps = {
+  groups: GroupListItem[];
+  notices: NoticeTableItem[];
+};
+
+// 元HTML .shadow-sky（0 6px 22px rgba(191,231,250,.9)）。
+const SHADOW_SKY = "shadow-[0_6px_22px_rgba(191,231,250,0.9)]";
+
+function NoticeListView({ groups, notices }: NoticeListViewProps) {
+  // 「検索する」／「条件をクリア」で確定した検索条件。issue3 の一覧描画で使用する。
   const [appliedFilter, setAppliedFilter] =
     useState<NoticeFilterCriteria>(EMPTY_NOTICE_FILTER);
   // お気に入り ID 集合。
@@ -40,8 +48,12 @@ function NoticeListView() {
   const [readIds, setReadIds] = useState<Set<number>>(new Set());
   // 現在ページ（1 始まり）。
   const [page, setPage] = useState(1);
-  // 開いているお知らせ（紐づくタスク込み）。
-  const [openNotice, setOpenNotice] = useState<NoticeWithTask | null>(null);
+  // 開いているお知らせのid。nullのときは、モーダルを閉じる。
+  const [openNoticeId, setOpenNoticeId] = useState<number | null>(null);
+  // 取得したお知らせの詳細。取得中・失敗時はnull。
+  const [noticeDetail, setNoticeDetail] = useState<NoticeDetail | null>(null);
+  // 詳細の取得中かどうか。
+  const [isNoticeLoading, startNoticeTransition] = useTransition();
 
   // 検索条件の確定：条件を更新し、ページを先頭へ戻す（元HTML applyFilters の page=1）。
   const handleApplyFilter = (criteria: NoticeFilterCriteria) => {
@@ -62,15 +74,19 @@ function NoticeListView() {
     });
   };
 
-  // 行クリック：未読なら既読化し、紐づくタスクを合成して詳細モーダルを開く（元HTML openNotice）。
+  // 行クリック：詳細をServer Actionで取得してモーダルを開く。
   const handleOpenNotice = (noticeId: number) => {
-    const notice = notices.find((n) => n.id === noticeId);
-    if (!notice) return;
-    if (!notice.read && !readIds.has(noticeId)) {
-      setReadIds((prev) => new Set(prev).add(noticeId));
-    }
-    const task = tasks.find((t) => t.id === notice.taskId) ?? null;
-    setOpenNotice({ ...notice, task });
+    setOpenNoticeId(noticeId);
+    setNoticeDetail(null);
+    startNoticeTransition(async () => {
+      const detail = await getNoticeDetailAction(noticeId);
+      setNoticeDetail(detail);
+    });
+  };
+
+  const handleNoticeClose = () => {
+    setOpenNoticeId(null);
+    setNoticeDetail(null);
   };
 
   return (
@@ -80,7 +96,7 @@ function NoticeListView() {
       <NoticeListHero />
 
       {/* 検索条件カード（issue2）。確定時にページを 1 へ戻す。 */}
-      <NoticeFilterPanel onApply={handleApplyFilter} />
+      <NoticeSearchConditions groups={groups} onApply={handleApplyFilter} />
 
       {/* 結果テーブル（issue3 + issue4）。 */}
       <NoticeResultsTable
@@ -96,9 +112,10 @@ function NoticeListView() {
 
       {/* お知らせ詳細モーダル（ホームと共通の NoticeDetailModal を再利用） */}
       <NoticeDetailModal
-        notice={openNotice}
-        isOpen={openNotice !== null}
-        onClose={() => setOpenNotice(null)}
+        notice={noticeDetail}
+        isOpen={openNoticeId !== null}
+        isLoading={isNoticeLoading}
+        onClose={handleNoticeClose}
       />
     </div>
   );
