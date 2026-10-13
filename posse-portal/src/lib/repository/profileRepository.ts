@@ -52,3 +52,15 @@ export async function isAllUsersActive(userIds: string[]): Promise<boolean> {
 
   return data.length === userIds.length;
 }
+
+export async function hasUserHonbuRole(): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("user_roles")
+    .select("roles!inner(name)")
+    .eq("user_id", CURRENT_USER_ID)
+    .eq("roles.name", "本部");
+
+  if (error) throw error;
+
+  return data.length > 0;
+}

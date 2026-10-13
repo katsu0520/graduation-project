@@ -24,10 +24,9 @@ import GroupListToolbar, {
 } from "@/components/group/GroupListToolbar";
 import GroupListPanel from "@/components/group/GroupListPanel";
 
-type GroupListPageProps = {
+type GroupListViewProps = {
   hasHonbuRole: boolean;
-}
-
+};
 
 // タブ種別（G3 で GroupListTabs に接続）。
 type GroupTab = "groups" | "archive";
@@ -44,7 +43,7 @@ const HERO_DESC: Record<string, string> = {
     "本部生として、熱中ターム・結束タームの過去のグループをすべて閲覧できます。",
 };
 
-function GroupListPage({ hasHonbuRole }: GroupListPageProps) {
+function GroupListView({ hasHonbuRole }: GroupListViewProps) {
   // 表示モード（元HTML state.mode）。
   const [mode, setMode] = useState<GroupMode>("posse");
   // タブ（元HTML state.tab）。G3 で切り替えを接続する。
@@ -79,4 +78,4 @@ function GroupListPage({ hasHonbuRole }: GroupListPageProps) {
   );
 }
 
-export default GroupListPage;
+export default GroupListView;

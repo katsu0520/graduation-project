@@ -40,7 +40,11 @@ const MODE_TABS: { key: GroupMode; label: string }[] = [
   { key: "hq", label: "本部生として" },
 ];
 
-function GroupListToolbar({ mode, hasHonbuRole, onModeChange }: GroupListToolbarProps) {
+function GroupListToolbar({
+  mode,
+  hasHonbuRole,
+  onModeChange,
+}: GroupListToolbarProps) {
   return (
     // 元: .card-top（flex / 両端寄せ / gap:16px / wrap）
     <div className="flex flex-wrap items-center justify-between gap-[16px]">
@@ -48,7 +52,7 @@ function GroupListToolbar({ mode, hasHonbuRole, onModeChange }: GroupListToolbar
       {hasHonbuRole && (
         // 元: .mode-segment（inline-flex / self-start / mist / radius:12px / padding:4px / gap:4px）
         <div
-          className="bg-mist inline-flex self-start gap-[4px] rounded-[12px] p-[4px]"
+          className="bg-mist inline-flex gap-[4px] self-start rounded-[12px] p-[4px]"
           role="tablist"
           aria-label="表示の切り替え"
         >
