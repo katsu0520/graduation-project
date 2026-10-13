@@ -11,37 +11,47 @@
 // 状態（issue4）:
 //   appliedFilter : 確定した検索条件（検索/クリアで更新。更新時はページを1へ戻す）
 //   favoriteIds   : お気に入り登録済みお知らせ ID 集合（星トグル）
-//   readIds       : このセッションで開いて既読化した ID 集合（ダミーデータは直接書き換えない）
 //   page          : 現在ページ
 //   openNotice    : 開いているお知らせ（紐づくタスク込み）。null で閉じる
 //
 // 詳細モーダルはホームと共通の NoticeDetailModal を再利用する。
 
-import { useState } from "react";
+import { useState, useTransition, useCallback } from "react";
+import Toast from "@/components/common/Toast";
 import NoticeListHero from "@/components/notifications/NoticeListHero";
-import NoticeFilterPanel from "@/components/notifications/NoticeFilterPanel";
 import NoticeResultsTable from "@/components/notifications/NoticeResultsTable";
 import NoticeDetailModal from "@/components/home/NoticeDetailModal";
-import { notices } from "@/lib/dummy/noticeData";
-import { tasks } from "@/lib/dummy/taskData";
+import NoticeSearchConditions from "@/components/notifications/NoticeSearchConditions";
 import {
   type NoticeFilterCriteria,
   EMPTY_NOTICE_FILTER,
 } from "@/types/noticeFilter";
-import type { NoticeWithTask } from "@/types/notice";
+import { getNoticeDetailAction } from "@/app/getNoticeDetailAction";
+import { toggleNoticeFavoriteAction } from "@/app/toggleNoticeFavoriteAction";
+import type { GroupListItem } from "@/types/group";
+import type { NoticeDetail, NoticeTableItem } from "@/types/notice";
 
-function NoticeListView() {
-  // 「検索する」／「条件をクリア」で確定した検索条件。
+type NoticeListViewProps = {
+  groups: GroupListItem[];
+  notices: NoticeTableItem[];
+};
+
+function NoticeListView({ groups, notices }: NoticeListViewProps) {
+  // 「検索する」／「条件をクリア」で確定した検索条件。issue3 の一覧描画で使用する。
   const [appliedFilter, setAppliedFilter] =
     useState<NoticeFilterCriteria>(EMPTY_NOTICE_FILTER);
-  // お気に入り ID 集合。
-  const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set());
-  // このセッションで既読化した ID 集合。
-  const [readIds, setReadIds] = useState<Set<number>>(new Set());
+  // お気に入りの更新中かどうか。
+  const [, startFavoriteTransition] = useTransition();
+  // toastメッセージ。nullのときは非表示。
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
   // 現在ページ（1 始まり）。
   const [page, setPage] = useState(1);
-  // 開いているお知らせ（紐づくタスク込み）。
-  const [openNotice, setOpenNotice] = useState<NoticeWithTask | null>(null);
+  // 開いているお知らせのid。nullのときは、モーダルを閉じる。
+  const [openNoticeId, setOpenNoticeId] = useState<number | null>(null);
+  // 取得したお知らせの詳細。取得中・失敗時はnull。
+  const [noticeDetail, setNoticeDetail] = useState<NoticeDetail | null>(null);
+  // 詳細の取得中かどうか。
+  const [isNoticeLoading, startNoticeTransition] = useTransition();
 
   // 検索条件の確定：条件を更新し、ページを先頭へ戻す（元HTML applyFilters の page=1）。
   const handleApplyFilter = (criteria: NoticeFilterCriteria) => {
@@ -49,28 +59,36 @@ function NoticeListView() {
     setPage(1);
   };
 
-  // お気に入りの切替（元HTML toggleFav）。
+  // お気に入りの切替：今の状態を見て、登録か解除をServer Actionで行う。
   const handleToggleFavorite = (noticeId: number) => {
-    setFavoriteIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(noticeId)) {
-        next.delete(noticeId);
-      } else {
-        next.add(noticeId);
+    const notice = notices.find((notice) => notice.id === noticeId);
+    if (!notice) return;
+    startFavoriteTransition(async () => {
+      const result = await toggleNoticeFavoriteAction(
+        noticeId,
+        notice.isFavorite,
+      );
+      if (result?.error) {
+        setToastMessage(result.error);
       }
-      return next;
     });
   };
 
-  // 行クリック：未読なら既読化し、紐づくタスクを合成して詳細モーダルを開く（元HTML openNotice）。
+  const handleToastDismiss = useCallback(() => setToastMessage(null), []);
+
+  // 行クリック：詳細をServer Actionで取得してモーダルを開く。
   const handleOpenNotice = (noticeId: number) => {
-    const notice = notices.find((n) => n.id === noticeId);
-    if (!notice) return;
-    if (!notice.read && !readIds.has(noticeId)) {
-      setReadIds((prev) => new Set(prev).add(noticeId));
-    }
-    const task = tasks.find((t) => t.id === notice.taskId) ?? null;
-    setOpenNotice({ ...notice, task });
+    setOpenNoticeId(noticeId);
+    setNoticeDetail(null);
+    startNoticeTransition(async () => {
+      const detail = await getNoticeDetailAction(noticeId);
+      setNoticeDetail(detail);
+    });
+  };
+
+  const handleNoticeClose = () => {
+    setOpenNoticeId(null);
+    setNoticeDetail(null);
   };
 
   return (
@@ -80,14 +98,12 @@ function NoticeListView() {
       <NoticeListHero />
 
       {/* 検索条件カード（issue2）。確定時にページを 1 へ戻す。 */}
-      <NoticeFilterPanel onApply={handleApplyFilter} />
+      <NoticeSearchConditions groups={groups} onApply={handleApplyFilter} />
 
       {/* 結果テーブル（issue3 + issue4）。 */}
       <NoticeResultsTable
         notices={notices}
         filter={appliedFilter}
-        favoriteIds={favoriteIds}
-        readIds={readIds}
         currentPage={page}
         onPageChange={setPage}
         onToggleFavorite={handleToggleFavorite}
@@ -96,10 +112,13 @@ function NoticeListView() {
 
       {/* お知らせ詳細モーダル（ホームと共通の NoticeDetailModal を再利用） */}
       <NoticeDetailModal
-        notice={openNotice}
-        isOpen={openNotice !== null}
-        onClose={() => setOpenNotice(null)}
+        notice={noticeDetail}
+        isOpen={openNoticeId !== null}
+        isLoading={isNoticeLoading}
+        onClose={handleNoticeClose}
       />
+
+      <Toast message={toastMessage} onDismiss={handleToastDismiss} />
     </div>
   );
 }
