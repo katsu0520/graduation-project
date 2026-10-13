@@ -6,28 +6,22 @@
 // issue3: 絞り込み・件数・未読ピル・表頭・0件表示
 // issue4: お気に入り切替・ページネーション（1ページ 10件）・行クリックでモーダル
 //
-// 絞り込みは lib/notificationFilter の matchesNoticeFilter、並びは受信日時の降順。
-// 既読は「元データの read」または「このセッションで開いて既読化した readIds」で判定する
-// （元データ（ダミー）を直接書き換えないため、readIds を外から受け取る）。
+// 絞り込みは lib/noticeFilter の matchesNoticeFilter、並びは受信日時の降順。
 
-import NoticeTableRow from "@/components/notifications/NoticeTableRow";
-import NoticePagination from "@/components/notifications/NoticePagination";
-import { matchesNoticeFilter } from "@/lib/notificationFilter";
+import NoticeTableRow from "@/components/notices/NoticeTableRow";
+import NoticePagination from "@/components/notices/NoticePagination";
+import { matchesNoticeFilter } from "@/lib/noticeFilter";
 import {
   type NoticeFilterCriteria,
   countActiveConditions,
 } from "@/types/noticeFilter";
-import type { Notice } from "@/types/notice";
+import type { NoticeTableItem } from "@/types/notice";
 
 type NoticeResultsTableProps = {
   // 全お知らせ（絞り込み前）。
-  notices: Notice[];
+  notices: NoticeTableItem[];
   // 適用中の検索条件。
   filter: NoticeFilterCriteria;
-  // お気に入り ID 集合。
-  favoriteIds: ReadonlySet<number>;
-  // このセッションで開いて既読化したお知らせ ID 集合。
-  readIds: ReadonlySet<number>;
   // 現在ページ（1 始まり）とページ変更ハンドラ。
   currentPage: number;
   onPageChange: (page: number) => void;
@@ -51,29 +45,18 @@ function HeadCell({ className, label }: { className: string; label?: string }) {
 function NoticeResultsTable({
   notices,
   filter,
-  favoriteIds,
-  readIds,
   currentPage,
   onPageChange,
   onToggleFavorite,
   onOpen,
 }: NoticeResultsTableProps) {
-  // 既読の実効判定（元データ read か、セッション内で既読化したか）。
-  const isRead = (notice: Notice) => notice.read || readIds.has(notice.id);
-
-  // 絞り込み → 受信日時の降順（新しい順）。
-  // 未読のみ絞り込みは実効既読で評価するため、matchesNoticeFilter には
-  // read を実効値へ差し替えたオブジェクトを渡す。
-  const results = notices
-    .map((n) => ({ ...n, read: isRead(n) }))
-    .filter((n) => matchesNoticeFilter(n, filter, favoriteIds))
-    .sort(
-      (a, b) =>
-        new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
-    );
+  // 検索条件で絞り込む(並びはgetNoticesで受信日時の降順に取得済み)。
+  const results = notices.filter((notice) =>
+    matchesNoticeFilter(notice, filter),
+  );
 
   const total = results.length;
-  const unreadCount = results.filter((n) => !n.read).length;
+  const unreadCount = results.filter((notice) => !notice.isRead).length;
   const hasActiveCondition = countActiveConditions(filter) > 0;
 
   // 現在ページ分だけスライス（ページ範囲外に出た場合は末尾ページへ丸める）。
@@ -95,7 +78,7 @@ function NoticeResultsTable({
             {total} 件が該当しました
             {unreadCount > 0 && (
               // 未読ピル（元: .unread-pill 赤系ピル + 先頭に赤丸）
-              <span className="bg-[#FFF0F1] text-red ml-[10px] inline-flex items-center gap-[6px] rounded-full px-[10px] py-[2px] text-[12px] font-bold">
+              <span className="text-red ml-[10px] inline-flex items-center gap-[6px] rounded-full bg-[#FFF0F1] px-[10px] py-[2px] text-[12px] font-bold">
                 <span className="bg-red h-[6px] w-[6px] rounded-full" />
                 未読 {unreadCount} 件
               </span>
@@ -122,7 +105,7 @@ function NoticeResultsTable({
             <NoticeTableRow
               key={notice.id}
               notice={notice}
-              isFavorite={favoriteIds.has(notice.id)}
+              isFavorite={notice.isFavorite}
               onToggleFavorite={onToggleFavorite}
               onOpen={onOpen}
             />

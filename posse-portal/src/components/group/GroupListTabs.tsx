@@ -36,7 +36,10 @@ function GroupListTabs({
 
   return (
     // 元: .tab-bar（flex / gap:4px / 下border / 全幅）
-    <div className="border-border flex w-full gap-[4px] border-b" role="tablist">
+    <div
+      className="border-border flex w-full gap-[4px] border-b"
+      role="tablist"
+    >
       {tabs.map((tab) => {
         const isActive = tab.key === activeTab;
         return (

@@ -7,9 +7,9 @@
 //   .pagination-controls : ‹ + ページ番号（省略記号あり） + ›
 // 総ページが 1 以下のときはコントロールを出さない（件数テキストのみ）。
 //
-// ページ番号の並びは lib/notificationFilter の buildPageItems で生成する。
+// ページ番号の並びは lib/noticeFilter の buildPageItems で生成する。
 
-import { buildPageItems } from "@/lib/notificationFilter";
+import { buildPageItems } from "@/lib/noticeFilter";
 
 type NoticePaginationProps = {
   // 現在ページ（1 始まり）。

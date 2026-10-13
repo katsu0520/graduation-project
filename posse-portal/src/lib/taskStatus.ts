@@ -31,7 +31,10 @@ function isSameDay(a: Date, b: Date): boolean {
 
 // dueAt（ISO 文字列）から期限アラート状態を算出する。
 // now は差し替え可能（既定は現在時刻）。テスト容易性のため引数化。
-export function getTaskDueStatus(dueAt: string, now: Date = new Date()): TaskDueStatus {
+export function getTaskDueStatus(
+  dueAt: string,
+  now: Date = new Date(),
+): TaskDueStatus {
   const due = new Date(dueAt);
   const dueToday = isSameDay(due, now);
   const overdue = due.getTime() < now.getTime() && !dueToday;
@@ -56,10 +59,7 @@ export function formatTaskDue(dueAt: string): string {
 //   それ以外で dueToday → "dueToday"（本日締め切り / 黄）
 //   いずれでもない → "upcoming"（未提出 / 青）
 export type TaskListStatusKey =
-  | "submitted"
-  | "overdue"
-  | "dueToday"
-  | "upcoming";
+  "submitted" | "overdue" | "dueToday" | "upcoming";
 
 export type TaskListStatus = {
   key: TaskListStatusKey;

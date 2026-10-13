@@ -18,17 +18,20 @@
 //   tab  : 現在のタブ（groups / archive）。モード切替時は groups に戻す（元HTML setMode）。
 
 import { useState } from "react";
-import GroupListHero from "@/components/groupList/GroupListHero";
-import GroupListToolbar from "@/components/groupList/GroupListToolbar";
-import GroupListTabs from "@/components/groupList/GroupListTabs";
-import GroupListPanel from "@/components/groupList/GroupListPanel";
-import { currentUser } from "@/lib/dummy/userData";
+import GroupListHero from "@/components/group/GroupListHero";
+import GroupListToolbar from "@/components/group/GroupListToolbar";
+import GroupListTabs from "@/components/group/GroupListTabs";
+import GroupListPanel from "@/components/group/GroupListPanel";
 import {
   TREES,
   countGroups,
   type GroupMode,
   type GroupTab,
 } from "@/lib/dummy/groupList.data";
+
+type GroupListViewProps = {
+  hasHonbuRole: boolean;
+};
 
 // ヒーロー説明文（元HTML HERO_DESC）。キーは `${mode}-${tab}`。
 const HERO_DESC: Record<string, string> = {
@@ -42,14 +45,11 @@ const HERO_DESC: Record<string, string> = {
     "本部生として、熱中ターム・結束タームの過去のグループをすべて閲覧できます。",
 };
 
-function GroupListPage() {
+function GroupListView({ hasHonbuRole }: GroupListViewProps) {
   // 表示モード（元HTML state.mode）。
   const [mode, setMode] = useState<GroupMode>("posse");
   // タブ（元HTML state.tab）。
   const [tab, setTab] = useState<GroupTab>("groups");
-
-  // 本部権限の有無（元HTML HAS_HQ = roles.includes('honbu')）。
-  const hasHq = currentUser.badgeRoles.includes("honbu");
 
   // 現在モードのツリー束。
   const tree = TREES[mode];
@@ -60,7 +60,7 @@ function GroupListPage() {
   // モード切替（元HTML setMode）。本部権限が無ければ hq に切り替えない。
   // モードを変えたらタブは groups に戻す（階層・検索のリセットは G5〜G7 で接続）。
   const handleModeChange = (next: GroupMode) => {
-    if (next === "hq" && !hasHq) return;
+    if (next === "hq" && !hasHonbuRole) return;
     setMode(next);
     setTab("groups");
   };
@@ -84,7 +84,7 @@ function GroupListPage() {
       <GroupListPanel>
         <GroupListToolbar
           mode={mode}
-          hasHq={hasHq}
+          hasHonbuRole={hasHonbuRole}
           onModeChange={handleModeChange}
         />
         <GroupListTabs
@@ -99,4 +99,4 @@ function GroupListPage() {
   );
 }
 
-export default GroupListPage;
+export default GroupListView;
