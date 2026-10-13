@@ -49,3 +49,16 @@ export const recUntil = (weeks: RecWeeks, recDate: string): Date | null => {
 // 掲載期間ラベル（元HTML recLabel）。
 export const recLabel = (weeks: RecWeeks): string =>
   weeks === "date" ? "日付を指定" : `${weeks}週間`;
+
+// バナーの掲載状態（元HTML bnStatus）。from/to は YYYY-MM-DD。
+//   end  : 期限切れ（to < 今日）
+//   plan : 掲載予定（from > 今日）
+//   live : 掲載中（それ以外）
+export type BannerStatus = "live" | "plan" | "end";
+
+export const bannerStatus = (from: string, to: string): BannerStatus => {
+  const t = ymd(NOW);
+  if (to < t) return "end";
+  if (from > t) return "plan";
+  return "live";
+};

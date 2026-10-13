@@ -9,22 +9,34 @@
 
 import { useState } from "react";
 import OutboxBannerForm from "@/components/outbox/OutboxBannerForm";
+import OutboxBannerList from "@/components/outbox/OutboxBannerList";
 import Toast from "@/components/common/Toast";
+import { getBanners, type BannerRecord } from "@/lib/outboxStorage";
 
 function OutboxBannerTab() {
-  // 一覧の再読込トリガー（N7 で使用）。
-  const [, setRefreshKey] = useState(0);
+  // バナー一覧（localStorage が真実のソース）。初回はクライアントで遅延読込。
+  const [banners, setBanners] = useState<BannerRecord[]>(() =>
+    typeof window === "undefined" ? [] : getBanners(),
+  );
   const [toast, setToast] = useState<string | null>(null);
+
+  // 追加・削除のあとに localStorage から読み直す（イベント起点なので副作用は effect 不要）。
+  const reload = () => setBanners(getBanners());
 
   return (
     <div className="flex flex-col gap-[22px]">
-      {/* 新しいバナーを作る（N6） */}
+      {/* 新しいバナーを作る（N6）。追加できたら一覧を読み直す。 */}
       <OutboxBannerForm
-        onAdded={() => setRefreshKey((k) => k + 1)}
+        onAdded={reload}
         onToast={setToast}
       />
 
-      {/* 作成したバナー一覧・削除は N7 で追加。 */}
+      {/* 作成したバナー一覧・削除（N7）。削除後の一覧を受け取る。 */}
+      <OutboxBannerList
+        banners={banners}
+        onChange={setBanners}
+        onToast={setToast}
+      />
 
       <Toast message={toast} onDismiss={() => setToast(null)} />
     </div>
