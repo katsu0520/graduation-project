@@ -14,7 +14,7 @@
 
 import TaskStatusBadge from "@/components/todo/TaskStatusBadge";
 import { getTaskListStatus, formatTaskDue } from "@/lib/taskStatus";
-import { noticeTagClass } from "@/lib/notificationFilter";
+import { noticeTagClass } from "@/lib/noticeFilter";
 import type { Todo } from "@/types/task";
 
 type TaskTableRowProps = {

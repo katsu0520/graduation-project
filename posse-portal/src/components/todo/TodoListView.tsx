@@ -15,7 +15,7 @@
 //   toastMessage: 一時通知（null で非表示）
 //
 // 「提出済みにする」で submitted を true に更新 → 一覧へ反映 → モーダルを閉じて toast。
-// 「お知らせを見る」は /notifications?id=<noticeId> へ遷移する。
+// 「お知らせを見る」は /notices?id=<noticeId> へ遷移する。
 //
 // ヘッダー・サイドバーは app/layout.tsx が全ルート共通で付与するため、ここでは本体のみ。
 

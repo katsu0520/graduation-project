@@ -131,7 +131,7 @@ const sidebarNav: SidebarNavItem[] = [
   {
     key: "group",
     label: "グループ",
-    href: "#",
+    href: "/group",
     icon: "folder",
     subItems: myGroupItems,
   },
