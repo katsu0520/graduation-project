@@ -7,15 +7,15 @@
 //   task-row ×N: TaskTableRow（ステータスのバッジと行の色分け）
 //   0件        : 「条件に一致するタスクはありません」
 //
-// 並びは提出期限の昇順（締切が近い順。元HTML dueSortValue）。
+// 並びはgetAllTodosの順(未提出を期限の近い順 → 提出済みを提出の新しい順)。
 // タブ切り替え・件数・ページネーションは issue3、行クリックのモーダルは issue4 で接続する。
 
 import TaskTableRow from "@/components/todo/TaskTableRow";
-import type { TaskWithNotice } from "@/types/task";
+import type { TodoListItem } from "@/types/task";
 
 type TaskResultsTableProps = {
   // 表示対象のタスク（親で絞り込み済み）。
-  tasks: TaskWithNotice[];
+  tasks: TodoListItem[];
   onOpen?: (taskId: number) => void;
 };
 
@@ -27,11 +27,6 @@ function HeadCell({ className, label }: { className: string; label: string }) {
 }
 
 function TaskResultsTable({ tasks, onOpen }: TaskResultsTableProps) {
-  // 提出期限の昇順（締切が近い順）。
-  const sorted = [...tasks].sort(
-    (a, b) => new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime(),
-  );
-
   return (
     // 元: .results-table（枠 + 角丸12 + overflow hidden）
     <div className="border-border w-full overflow-hidden rounded-[12px] border">
@@ -44,8 +39,8 @@ function TaskResultsTable({ tasks, onOpen }: TaskResultsTableProps) {
       </div>
 
       {/* 本文（0件時は空表示） */}
-      {sorted.length > 0 ? (
-        sorted.map((task) => (
+      {tasks.length > 0 ? (
+        tasks.map((task) => (
           <TaskTableRow key={task.id} task={task} onOpen={onOpen} />
         ))
       ) : (
