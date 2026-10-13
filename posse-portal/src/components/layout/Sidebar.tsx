@@ -124,7 +124,7 @@ const sidebarNav: SidebarNavItem[] = [
     defaultOpen: true,
     active: true,
     subItems: [
-      { label: "やること一覧", href: "#", icon: "check", dot: true },
+      { label: "やること一覧", href: "/todo", icon: "check", dot: true },
       { label: "お知らせ一覧", href: "/notices", icon: "bell" },
     ],
   },
