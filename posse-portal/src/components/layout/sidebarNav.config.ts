@@ -55,7 +55,7 @@ export const sidebarNav: SidebarNavItem[] = [
   {
     key: "outbox",
     label: "情報発信",
-    href: "#",
+    href: "/outbox",
     icon: "pen",
   },
   {
