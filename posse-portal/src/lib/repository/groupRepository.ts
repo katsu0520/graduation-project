@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase/server";
 import { CURRENT_USER_ID, GROUP_CREATER_ROLE_NAMES } from "@/lib/constants";
 import type {
+  FolderItem,
   GroupCardItem,
   GroupListItem,
   GroupWithNotices,
@@ -44,7 +45,7 @@ export async function getMyGroupCards(
 
   const { data, error } = await supabase
     .from("groups")
-    .select("id, name, description, user_groups(user_id, can_post)")
+    .select("id, name, description, folder_id, user_groups(user_id, can_post)")
     .in("id", groupIds)
     .eq("archived", archived)
     .order("id", { ascending: true });
@@ -60,6 +61,7 @@ export async function getMyGroupCards(
       group.user_groups.find(
         (userGroup) => userGroup.user_id === CURRENT_USER_ID,
       )?.can_post ?? false,
+    folderId: group.folder_id,
   }));
 }
 
@@ -68,7 +70,7 @@ export async function getAllGroupCards(
 ): Promise<GroupCardItem[]> {
   const { data, error } = await supabase
     .from("groups")
-    .select("id, name, description, user_groups(user_id, can_post)")
+    .select("id, name, description, folder_id,user_groups(user_id, can_post)")
     .eq("archived", archived)
     .order("id", { ascending: true });
 
@@ -83,6 +85,22 @@ export async function getAllGroupCards(
       group.user_groups.find(
         (userGroup) => userGroup.user_id === CURRENT_USER_ID,
       )?.can_post ?? false,
+    folderId: group.folder_id,
+  }));
+}
+
+export async function getFolders(): Promise<FolderItem[]> {
+  const { data, error } = await supabase
+    .from("folders")
+    .select("id, name, parent_id")
+    .order("id", { ascending: true });
+
+  if (error) throw error;
+
+  return data.map((folder) => ({
+    id: folder.id,
+    name: folder.name,
+    parentId: folder.parent_id,
   }));
 }
 
