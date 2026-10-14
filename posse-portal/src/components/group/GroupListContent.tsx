@@ -6,10 +6,10 @@
 //   通常（isSearching=false）… 現在階層のノードを描画（元HTML renderNodes）
 //       section ノード（POSSE 生の 定例 / 臨時）… 見出し + グリッド
 //       それ以外（folder / group）… 見出しなしの 1 グリッド
+//       ノードが空           … 空状態メッセージ（元HTML empty-state）
 //   検索（isSearching=true） … 検索結果を描画（元HTML renderSearch）
-//       グリッドに所属フォルダのパス（trail）付きでグループカードを並べる。
-//
-// 見出し・件数・空状態の仕上げは G8 で行う（G7 は絞り込み結果の反映まで）。
+//       見出し「検索結果 / N 件」 + 所属フォルダのパス（trail）付きグループカード
+//       0 件                 … 0 件メッセージ（元HTML empty-state）
 
 import GroupCard from "@/components/group/GroupCard";
 import GroupFolderCard from "@/components/group/GroupFolderCard";
@@ -30,6 +30,18 @@ type GroupListContentProps = {
 // グリッド共通クラス（元: .g-grid）。
 const GRID_CLASS =
   "grid grid-cols-[repeat(auto-fill,minmax(236px,1fr))] gap-[16px]";
+
+// 空状態メッセージ（元HTML .empty-state）。
+function EmptyState({ title, body }: { title: string; body: string }) {
+  return (
+    <div className="text-muted px-[12px] py-[44px] text-center text-[14px] leading-[1.8]">
+      <strong className="text-body-text mb-[2px] block text-[15px]">
+        {title}
+      </strong>
+      {body}
+    </div>
+  );
+}
 
 // 1 枚のカード（元HTML cardOf）。folder は GroupFolderCard、group は GroupCard。
 function renderCard(node: TreeNode, onOpenFolder: (id: string) => void) {
@@ -52,7 +64,7 @@ function GroupListContent({
   if (isSearching) {
     return (
       <div>
-        {/* 見出し（件数つき）。詳細な空状態の作り込みは G8。 */}
+        {/* 見出し（件数つき。元: .g-section-head） */}
         <div className="mb-[14px] flex flex-wrap items-baseline gap-[10px]">
           <h2 className="text-text text-[17px] font-extrabold">検索結果</h2>
           <span className="text-muted text-[12.5px]">
@@ -60,16 +72,34 @@ function GroupListContent({
             件のグループが見つかりました
           </span>
         </div>
-        <div className={GRID_CLASS}>
-          {searchHits.map((hit) => (
-            <GroupCard key={hit.node.id} node={hit.node} trail={hit.trail} />
-          ))}
-        </div>
+        {searchHits.length === 0 ? (
+          // 0 件（元HTML empty-state）
+          <EmptyState
+            title="条件に一致するグループはありません"
+            body="キーワードや期間などの条件を変えて、もう一度お試しください。"
+          />
+        ) : (
+          <div className={GRID_CLASS}>
+            {searchHits.map((hit) => (
+              <GroupCard key={hit.node.id} node={hit.node} trail={hit.trail} />
+            ))}
+          </div>
+        )}
       </div>
     );
   }
 
   // ===== 通常表示（元HTML renderNodes）=====
+  // ノードが空なら空状態（元HTML empty-state）。
+  if (nodes.length === 0) {
+    return (
+      <EmptyState
+        title="表示できるグループがありません"
+        body="グループに参加すると、ここに表示されます。"
+      />
+    );
+  }
+
   const sections = nodes.filter((n) => n.kind === "section");
   const rest = nodes.filter((n) => n.kind !== "section");
 
