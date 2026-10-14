@@ -10,9 +10,9 @@
 // 非表示時はこのコンポーネントを描画しない。
 
 import { useId } from "react";
-import GroupFilterForm, {
-  type GroupFilterDraft,
-} from "@/components/group/GroupFilterForm";
+import GroupFilterForm from "@/components/group/GroupFilterForm";
+import type { TreeNode } from "@/types/group";
+import type { AppliedFilter } from "@/lib/dummy/groupList.filter";
 
 type GroupFilterPanelProps = {
   // 開閉状態（親が管理）。
@@ -20,8 +20,11 @@ type GroupFilterPanelProps = {
   onToggle: () => void;
   // 適用中の有効条件数（バッジ表示。0 なら非表示）。
   activeCount: number;
+  // フォームへ渡す値。
+  isHq: boolean;
+  rootNodes: TreeNode[];
   // フォームの確定・クリア。
-  onApply: (draft: GroupFilterDraft) => void;
+  onApply: (applied: AppliedFilter) => void;
   onClear: () => void;
 };
 
@@ -29,6 +32,8 @@ function GroupFilterPanel({
   isOpen,
   onToggle,
   activeCount,
+  isHq,
+  rootNodes,
   onApply,
   onClear,
 }: GroupFilterPanelProps) {
@@ -100,7 +105,7 @@ function GroupFilterPanel({
       {/* 開閉領域（元: .filter-collapse grid-rows 0fr→1fr のアニメーション） */}
       <div
         id={collapseId}
-        className="grid transition-[grid-template-rows] duration-[250ms] ease"
+        className="ease grid transition-[grid-template-rows] duration-[250ms]"
         style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
       >
         {/* 元: .filter-collapse-inner（overflow:hidden / visibility 切替） */}
@@ -108,7 +113,12 @@ function GroupFilterPanel({
           className="min-h-0 overflow-hidden"
           style={{ visibility: isOpen ? "visible" : "hidden" }}
         >
-          <GroupFilterForm onApply={onApply} onClear={onClear} />
+          <GroupFilterForm
+            isHq={isHq}
+            rootNodes={rootNodes}
+            onApply={onApply}
+            onClear={onClear}
+          />
         </div>
       </div>
     </div>

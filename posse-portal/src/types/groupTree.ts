@@ -50,3 +50,17 @@ export function buildFolderTree(
 
   return [...childFolders, ...childGroups];
 }
+
+export type GroupLeaf = { node: GroupNode; trail: string[]; ids: string[] };
+
+export function leaves(
+  nodes: TreeNode[],
+  trail: string[] = [],
+  ids: string[] = [],
+): GroupLeaf[] {
+  return nodes.flatMap((node) => {
+    if (node.kind === "group") return [{ node: node, trail, ids }];
+    if (node.kind === "section") return leaves(node.children, trail, ids);
+    return leaves(node.children, trail.concat(node.name), ids.concat(node.id));
+  });
+}
