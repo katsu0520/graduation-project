@@ -27,6 +27,13 @@ export type GroupCardItem = {
   description: string;
   memberCount: number;
   canPost: boolean;
+  folderId: number | null;
+};
+
+export type FolderItem = {
+  id: number;
+  name: string;
+  parentId: number | null;
 };
 
 // グループ一覧の表示モード（POSSE 生として / 本部生として）。

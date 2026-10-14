@@ -27,9 +27,10 @@ import GroupListTabs from "@/components/group/GroupListTabs";
 import GroupListPanel from "@/components/group/GroupListPanel";
 import GroupBreadcrumb from "@/components/group/GroupBreadcrumb";
 import GroupListContent from "@/components/group/GroupListContent";
-import { findNode } from "@/types/groupTree";
+import { findNode, buildFolderTree, countGroups } from "@/types/groupTree";
 import type {
   GroupCardItem,
+  FolderItem,
   GroupNode,
   GroupTab,
   GroupMode,
@@ -43,6 +44,7 @@ type GroupListViewProps = {
   myArchivedGroups: GroupCardItem[];
   allGroups: GroupCardItem[];
   allArchivedGroups: GroupCardItem[];
+  folders: FolderItem[];
 };
 
 // ヒーロー説明文（元HTML HERO_DESC）。キーは `${mode}-${tab}`。
@@ -98,6 +100,7 @@ function GroupListView({
   myArchivedGroups,
   allGroups,
   allArchivedGroups,
+  folders,
 }: GroupListViewProps) {
   // 表示モード（元HTML state.mode）。
   const [mode, setMode] = useState<GroupMode>("posse");
@@ -106,20 +109,32 @@ function GroupListView({
   // 開いているフォルダの id 配列（元HTML state.path）。
   const [path, setPath] = useState<string[]>([]);
 
+  // 最上位（年度）フォルダは飛ばし、その直下から表示する。
+  const rootFolderIds = folders
+    .filter((folder) => folder.parentId === null)
+    .map((folder) => folder.id);
+  const toFolderTree = (
+    groups: GroupCardItem[],
+    toNode: (group: GroupCardItem) => GroupNode,
+  ): TreeNode[] =>
+    rootFolderIds.flatMap((rootId) =>
+      buildFolderTree(folders, groups, toNode, rootId, true),
+    );
+
   // 現在モードのツリー束。
   const tree =
     mode === "posse"
       ? {
           groups: myGroups.map(toGroupNode),
-          archive: myArchivedGroups.map(toArchiveGroupNode),
+          archive: toFolderTree(myArchivedGroups, toArchiveGroupNode),
         }
       : {
-          groups: allGroups.map(toGroupNode),
-          archive: allArchivedGroups.map(toArchiveGroupNode),
+          groups: toFolderTree(allGroups, toGroupNode),
+          archive: toFolderTree(allArchivedGroups, toArchiveGroupNode),
         };
   // タブの件数（元HTML renderTabs の countGroups）。
-  const groupsCount = tree.groups.length;
-  const archiveCount = tree.archive.length;
+  const groupsCount = countGroups(tree.groups);
+  const archiveCount = countGroups(tree.archive);
 
   // モード切替（元HTML setMode）。本部権限が無ければ hq に切り替えない。
   // モードを変えたらタブは groups に戻し、階層もルートへ（元HTML resetView）。
