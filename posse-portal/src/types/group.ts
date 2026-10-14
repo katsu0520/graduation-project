@@ -1,28 +1,106 @@
-// グループ関連の型。Supabase の groups / user_groups テーブル（supabase/migrations）に対応。
-// バックエンド接続前はダミーデータ（src/lib/dummy/groupData.ts）で代用する。
+import type { CreateNoticeInput, NoticeListItem } from "@/types/notice";
 
-// public.groups テーブル
-export type Group = {
+export type GroupListItem = {
   id: number;
   name: string;
-  archived: boolean;
-  folderId: number | null;
 };
 
-// public.user_groups テーブル（ユーザーとグループの所属関係）
-export type UserGroup = {
+export type GroupWithNotices = GroupListItem & {
+  notices: Pick<NoticeListItem, "id" | "title" | "publishedAt">[];
+};
+
+export type GroupMemberInput = {
   userId: string;
-  groupId: number;
-  // そのグループに投稿できる権限
   canPost: boolean;
 };
 
-// サイドバーのグループ一覧に表示する最小限の形
-export type SidebarGroup = {
+export type CreateGroupInput = {
+  name: string;
+  description: string;
+  members: GroupMemberInput[];
+  notice: Omit<CreateNoticeInput, "groupId"> | null;
+};
+
+export type GroupCardItem = {
   id: number;
   name: string;
-  // 丸アイコンの色。groups テーブルに色カラムが無いため、
-  // 後から色マップ（src/lib/dummy/groupData.ts の groupColorMap）で割り当てる。
-  // 未指定の場合は UI 側でデフォルト色を使う。
-  color?: string;
+  description: string;
+  memberCount: number;
+  canPost: boolean;
+};
+
+// グループ一覧の表示モード（POSSE 生として / 本部生として）。
+export type GroupMode = "posse" | "hq";
+
+// グループ一覧のタブ（通常グループ / アーカイブ）。
+export type GroupTab = "groups" | "archive";
+
+// グループの種別（定例グループ系 / 臨時イベント系）。
+export type GroupType = "regular" | "event";
+
+// カードの配色キー（GROUP_STYLE のキー）。
+export type GroupStyleKey =
+  | "mu"
+  | "yokomoku"
+  | "hbs"
+  | "sabari"
+  | "posse"
+  | "tmpHq"
+  | "tmpSabari"
+  | "archive";
+
+// グループカードの配色（fg = 文字色 / tint = サムネイルの背景色）。
+export const GROUP_STYLE: Record<GroupStyleKey, { fg: string; tint: string }> =
+  {
+    // 定例グループ：MU / 横もく / HBS / サバリ系 / POSSE … 5 色
+    mu: { fg: "#0F5FA8", tint: "#BFE7FA" }, // 水色
+    yokomoku: { fg: "#1F7A56", tint: "#CDEFDD" }, // 緑
+    hbs: { fg: "#5B6B7C", tint: "#DEE4EB" }, // 灰色
+    sabari: { fg: "#5F45B8", tint: "#DDD3FA" }, // 紫
+    posse: { fg: "#A8452A", tint: "#F4B7A5" }, // オレンジ
+    // 臨時グループ：本部系 / サバリ系 … 2 色
+    tmpHq: { fg: "#A8336A", tint: "#F8CFE0" }, // ピンク
+    tmpSabari: { fg: "#8A6500", tint: "#FFE6A8" }, // 黄色
+    // アーカイブ（閲覧のみ）は淡いグレー
+    archive: { fg: "#5B6B7C", tint: "#E4ECF3" },
+  };
+
+// グループカード 1 件の表示用データ。
+export type GroupNode = {
+  kind: "group";
+  id: string;
+  style: GroupStyleKey;
+  tag: string;
+  name: string;
+  desc: string;
+  members: number;
+  from?: string; // "YYYY/MM/DD"
+  to?: string; // "YYYY/MM/DD"
+  href: string;
+  type: GroupType;
+  unread?: boolean;
+  viewOnly?: boolean;
+  img?: string;
+};
+
+export type TreeNode = GroupNode | FolderNode | SectionNode;
+
+// 見出し付きのグループのまとまり。
+export type SectionNode = {
+  kind: "section";
+  id: string;
+  name: string;
+  desc: string;
+  children: TreeNode[];
+};
+
+// フォルダ。開くと children へ潜る。
+export type FolderNode = {
+  kind: "folder";
+  id: string;
+  name: string;
+  desc: string;
+  children: TreeNode[];
+  top?: boolean;
+  termChips?: boolean;
 };
