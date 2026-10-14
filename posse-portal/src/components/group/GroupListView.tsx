@@ -8,17 +8,19 @@
 //   G2: ヒーロー + 上部操作エリア（GroupListHero / GroupListToolbar）←済
 //   G3: タブと表示用データ（GroupListTabs）←済
 //   G4: 通常グループ一覧（GroupListContent / GroupCard）←済
-//   G5: フォルダ表示と階層移動（GroupFolderCard / GroupBreadcrumb）←いまここ
-//   G6: 検索パネルと基本入力欄（GroupFilterPanel / GroupFilterForm）
+//   G5: フォルダ表示と階層移動（GroupFolderCard / GroupBreadcrumb）←済
+//   G6: 検索パネルと基本入力欄（GroupFilterPanel / GroupFilterForm）←いまここ
 //   G7: 本部生用の検索条件と絞り込み（groupList.filter.ts）
 //   G8: 検索結果と空状態
 //
-// 状態（G5 時点）:
-//   mode : 表示モード（posse / hq）。本部権限がある人だけ切り替えられる。
-//   tab  : 現在のタブ（groups / archive）。
-//   path : いま開いているフォルダの id 配列（元HTML state.path）。
+// 状態（G6 時点）:
+//   mode        : 表示モード（posse / hq）。本部権限がある人だけ切り替えられる。
+//   tab         : 現在のタブ（groups / archive）。
+//   path        : いま開いているフォルダの id 配列（元HTML state.path）。
+//   filterOpen  : 検索パネルの開閉。
+//   appliedDraft: 確定した検索条件（G6 は保持のみ。絞り込み表示は G7）。
 //
-// モード・タブを切り替えたら階層（path）はルートへ戻す（元HTML resetView 相当）。
+// 検索は POSSE 生の通常一覧では出さない（searchable）。モード・タブ変更で検索状態はリセット。
 
 import { useState } from "react";
 import GroupListHero from "@/components/group/GroupListHero";
@@ -27,6 +29,8 @@ import GroupListTabs from "@/components/group/GroupListTabs";
 import GroupListPanel from "@/components/group/GroupListPanel";
 import GroupBreadcrumb from "@/components/group/GroupBreadcrumb";
 import GroupListContent from "@/components/group/GroupListContent";
+import GroupFilterPanel from "@/components/group/GroupFilterPanel";
+import type { GroupFilterDraft } from "@/components/group/GroupFilterForm";
 import { findNode, buildFolderTree, countGroups } from "@/types/groupTree";
 import type {
   GroupCardItem,
@@ -50,13 +54,13 @@ type GroupListViewProps = {
 // ヒーロー説明文（元HTML HERO_DESC）。キーは `${mode}-${tab}`。
 const HERO_DESC: Record<string, string> = {
   "posse-groups":
-    "自分に閲覧権限があるグループです。アーカイブされていないグループが 1 つずつ表示されます。",
+    "自分に閲覧権限があるグループです。定例グループと臨時イベントに分けて表示します。",
   "posse-archive":
     "期間を終えてアーカイブされたグループです。フォルダにまとめられ、閲覧のみできます。",
   "hq-groups":
-    "本部生として、熱中ターム・結束タームのオープンなグループをすべて閲覧できます。",
+    "本部生として、フォルダ階層をたどってすべてのグループを閲覧できます。",
   "hq-archive":
-    "本部生として、熱中ターム・結束タームの過去のグループをすべて閲覧できます。",
+    "本部生として、過去のグループをフォルダ階層からすべて閲覧できます。",
 };
 
 // カードの配色。groups テーブルに色が無いため、グループ id から決める。
@@ -108,6 +112,12 @@ function GroupListView({
   const [tab, setTab] = useState<GroupTab>("groups");
   // 開いているフォルダの id 配列（元HTML state.path）。
   const [path, setPath] = useState<string[]>([]);
+  // 検索パネルの開閉（元HTML setFilterOpen）。
+  const [filterOpen, setFilterOpen] = useState(false);
+  // 確定した検索条件（G6 は基本入力のみ保持。実際の絞り込みは G7 で接続）。
+  const [appliedDraft, setAppliedDraft] = useState<GroupFilterDraft | null>(
+    null,
+  );
 
   // 最上位（年度）フォルダは飛ばし、その直下から表示する。
   const rootFolderIds = folders
@@ -136,20 +146,35 @@ function GroupListView({
   const groupsCount = countGroups(tree.groups);
   const archiveCount = countGroups(tree.archive);
 
+  // 検索を出せる面か（元HTML searchable）: POSSE 生の通常一覧（posse × groups）では非表示。
+  const canSearch = !(mode === "posse" && tab === "groups");
+
+  // 適用中の有効条件数（元HTML conditionCount）。G6 はフリーワード / 期間 の 2 条件のみ。
+  const activeCount =
+    canSearch && appliedDraft
+      ? (appliedDraft.keyword.trim() ? 1 : 0) +
+        (appliedDraft.from || appliedDraft.to ? 1 : 0)
+      : 0;
+
+  // モード・タブ変更時に検索条件・パネルをリセットする（元HTML resetView）。
+  const resetView = () => {
+    setPath([]);
+    setAppliedDraft(null);
+    setFilterOpen(false);
+  };
+
   // モード切替（元HTML setMode）。本部権限が無ければ hq に切り替えない。
-  // モードを変えたらタブは groups に戻し、階層もルートへ（元HTML resetView）。
   const handleModeChange = (next: GroupMode) => {
     if (next === "hq" && !hasHonbuRole) return;
     setMode(next);
     setTab("groups");
-    setPath([]);
+    resetView();
   };
 
-  // タブ切替（元HTML setTab）。階層もルートへ戻す。
+  // タブ切替（元HTML setTab）。
   const handleTabChange = (next: GroupTab) => {
     setTab(next);
-    setPath([]);
-    // 検索状態のリセットは G6/G7 で接続する。
+    resetView();
   };
 
   // フォルダを開く（元HTML openFolder）。id を path に積み、先頭へスクロール。
@@ -161,6 +186,18 @@ function GroupListView({
   // パンくずで階層移動（元HTML goPath）。-1 でルート、i で i 番目まで。
   const handleNavigate = (index: number) => {
     setPath((prev) => (index < 0 ? [] : prev.slice(0, index + 1)));
+  };
+
+  // 検索の確定（元HTML applyFilters）。階層はルートへ戻す。
+  // G6 では条件を保持するのみ（実際の絞り込み表示は G7 で接続する）。
+  const handleApplyFilter = (draft: GroupFilterDraft) => {
+    setAppliedDraft(draft);
+    setPath([]);
+  };
+
+  // 検索条件のクリア（元HTML clearFilters）。
+  const handleClearFilter = () => {
+    setAppliedDraft(null);
   };
 
   // ヒーロー説明文（モード・タブに応じて切り替え）。
@@ -193,7 +230,18 @@ function GroupListView({
           archiveCount={archiveCount}
           onChange={handleTabChange}
         />
-        {/* 検索（G6/G7）はここに入る。 */}
+        {/* 検索条件パネル（POSSE 生の通常一覧では非表示 = canSearch）。
+            key でモード/タブ変更時にフォーム下書きを初期化する。 */}
+        {canSearch && (
+          <GroupFilterPanel
+            key={`${mode}-${tab}`}
+            isOpen={filterOpen}
+            onToggle={() => setFilterOpen((v) => !v)}
+            activeCount={activeCount}
+            onApply={handleApplyFilter}
+            onClear={handleClearFilter}
+          />
+        )}
         {/* パンくず（元: #breadcrumb）。ルートでは何も表示しない。 */}
         <GroupBreadcrumb
           tab={tab}
