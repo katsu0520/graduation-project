@@ -25,13 +25,17 @@ import GroupListPanel from "@/components/group/GroupListPanel";
 import GroupListContent from "@/components/group/GroupListContent";
 import {
   TREES,
+  type GroupNode,
   countGroups,
+  GroupStyleKey,
   type GroupMode,
   type GroupTab,
 } from "@/lib/dummy/groupList.data";
+import type { GroupCardItem } from "@/types/group";
 
 type GroupListViewProps = {
   hasHonbuRole: boolean;
+  myGroups: GroupCardItem[];
 };
 
 // ヒーロー説明文（元HTML HERO_DESC）。キーは `${mode}-${tab}`。
@@ -46,14 +50,43 @@ const HERO_DESC: Record<string, string> = {
     "本部生として、熱中ターム・結束タームの過去のグループをすべて閲覧できます。",
 };
 
-function GroupListView({ hasHonbuRole }: GroupListViewProps) {
+// カードの配色。groups テーブルに色が無いため、グループ id から決める。
+const STYLE_KEYS: GroupStyleKey[] = [
+  "mu",
+  "yokomoku",
+  "hbs",
+  "sabari",
+  "posse",
+  "tmpHq",
+  "tmpSabari",
+];
+
+function toGroupNode(group: GroupCardItem): GroupNode {
+  return {
+    kind: "group",
+    id: String(group.id),
+    style: STYLE_KEYS[group.id % STYLE_KEYS.length],
+    tag: group.name,
+    name: group.name,
+    desc: group.description,
+    members: group.memberCount,
+    href: `/group/${group.id}`,
+    type: "regular",
+    viewOnly: !group.canPost,
+  };
+}
+
+function GroupListView({ hasHonbuRole, myGroups }: GroupListViewProps) {
   // 表示モード（元HTML state.mode）。
   const [mode, setMode] = useState<GroupMode>("posse");
   // タブ（元HTML state.tab）。
   const [tab, setTab] = useState<GroupTab>("groups");
 
   // 現在モードのツリー束。
-  const tree = TREES[mode];
+  const tree =
+    mode === "posse"
+      ? { ...TREES.posse, groups: myGroups.map(toGroupNode) }
+      : TREES[mode];
   // タブの件数（元HTML renderTabs の countGroups）。
   const groupsCount = countGroups(tree.groups);
   const archiveCount = countGroups(tree.archive);

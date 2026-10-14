@@ -20,3 +20,11 @@ export type CreateGroupInput = {
   members: GroupMemberInput[];
   notice: Omit<CreateNoticeInput, "groupId"> | null;
 };
+
+export type GroupCardItem = {
+  id: number;
+  name: string;
+  description: string;
+  memberCount: number;
+  canPost: boolean;
+};

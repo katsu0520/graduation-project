@@ -45,8 +45,8 @@ export type GroupNode = {
   name: string;
   desc: string;
   members: number;
-  from: string; // "YYYY/MM/DD"
-  to: string; // "YYYY/MM/DD"
+  from?: string; // "YYYY/MM/DD"
+  to?: string; // "YYYY/MM/DD"
   href: string;
   type: GroupType;
   // 任意: 未読ドット / 閲覧のみバッジ / 画像キー（STYLE 名以外の画像を使うとき）。
