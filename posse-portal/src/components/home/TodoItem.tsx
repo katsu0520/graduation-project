@@ -4,14 +4,14 @@
 // 元HTML .todo-item（左の丸 + タスク名 + 期限）を再現する表示専用コンポーネント。
 // 期限が超過/本日締切のときは赤系で強調し、期限の前に「超過」「本日」ラベルを出す。
 //
-// Task 型は overdue/dueToday を持たないため、dueAt から算出する（lib/taskStatus に共通化）。
+// Todo 型は overdue/dueToday を持たないため、dueAt から算出する（lib/taskStatus に共通化）。
 // クリックは後続 Issue（詳細モーダル）接続用に onClick で外へ委譲する。
 
-import type { Task } from "@/types/task";
+import type { Todo } from "@/types/task";
 import { getTaskDueStatus, formatTaskDue } from "@/lib/taskStatus";
 
 type TodoItemProps = {
-  task: Task;
+  task: Todo;
   onClick?: (taskId: number) => void;
 };
 
