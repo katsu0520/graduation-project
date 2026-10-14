@@ -104,6 +104,8 @@
     font-size: 14px; font-weight: 500; color: var(--muted);
   }
   .submenu a:hover { background:var(--mist); color: var(--brand); }
+  .submenu a.sub-admin { margin-bottom:6px; padding-bottom:10px; border-bottom:1px solid var(--border); border-radius:10px 10px 0 0; font-weight:700; color: var(--brand); }
+  .submenu a.sub-admin svg { flex-shrink:0; }
   .submenu a.active { background: var(--sky); color: var(--brand); font-weight: 700; }
   .submenu a .nav-dot { margin-left: 4px; }
 
@@ -193,6 +195,7 @@
   .btn-create svg { width:16px; height:16px; }
 
   .group-card-section { gap:18px; }
+  .btn-create.hide { display:none; }
   .card-top { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
 
   /* POSSE生として／本部生として */
@@ -395,9 +398,9 @@
             <button type="button" class="mode-btn active" id="mode-btn-posse" role="tab" onclick="setMode('posse')">POSSE生として</button>
             <button type="button" class="mode-btn" id="mode-btn-hq" role="tab" onclick="setMode('hq')">本部生として</button>
           </div>
-          <a class="btn-create" href="../GroupCreate/index.html">
+          <a class="btn-create" id="btn-admin" href="../GroupCreate/index.html">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-            新規グループ作成
+            グループ作成・フォルダ管理
           </a>
         </div>
 
@@ -427,6 +430,7 @@
   </div>
 
 <script>
+  const groupHref = (id, base) => ({ mu:'Group/MU/index.html', 'event-dx':'Group/DX/index.html' }[id] ? base + { mu:'Group/MU/index.html', 'event-dx':'Group/DX/index.html' }[id] : base + 'Group/detail.html?id=' + id);
   /* ===== ユーザー情報（ホームと同じデータ構造） ===== */
   const currentUser = { name: '佐藤 大介', roles: ['sabari', 'honbu'], term: '熱中ターム', phase: 'Phase5', posseClass: 'POSSE③' };
   const ROLE_LABEL = { sabari: 'サバリ', honbu: '本部' };
@@ -473,12 +477,18 @@
     { id:'natsuha', name:'夏ハッカソン', icon:'../icon/group/natsuha.png', color:'#F8CFE0' },
     { id:'natsuha-ops', name:'夏ハ運営', icon:'../icon/group/natsuha-ops.png', color:'#F8CFE0' },
     { id:'natsuha-c', name:'夏ハッカソンチームC', icon:'../icon/group/natsuha-c.png', color:'#F8CFE0' },
-    { id:'event-dx', name:'夏のDX', icon:'../icon/group/dx.png', color:'#FFE6A8' },
+    { id:'event-dx', name:'夏のDX', icon:'../icon/group/dx.png', color:'#F4B7A5' },
     { id:'dojo', name:'POSSE道場', icon:'../icon/group/dojo.png', color:'#F8CFE0' }
   ];
+  /* 本部生だけ、グループ一覧の上に「グループ作成・フォルダ管理」を表示 */
+  function adminLink(base) {
+    if (!(currentUser.roles || []).includes('honbu')) return '';
+    const on = location.pathname.includes('/GroupCreate/') ? ' active' : '';
+    return `<a class="sub-admin${on}" href="${base}GroupCreate/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>作成・フォルダ管理</span></a>`;
+  }
   function renderSidebarGroups() {
-    document.getElementById('submenu-group').innerHTML = groupsData.map(g => `
-      <a href="../Group/detail.html?id=${g.id}">${iconSlot(g.icon, 's-18', 'round', g.color)}<span>${g.name}</span></a>
+    document.getElementById('submenu-group').innerHTML = adminLink('../') + groupsData.map(g => `
+      <a href="${groupHref(g.id, '../')}">${iconSlot(g.icon, 's-18', 'round', g.color)}<span>${g.name}</span></a>
     `).join('');
   }
 
@@ -510,7 +520,7 @@
     posse:     { fg:'#A8452A', tint:'#F4B7A5' },   // オレンジ（POSSE①〜③共通）
     /* 臨時グループ：本部系（夏ハッカソン・夏ハ運営・チームC・POSSE道場）／サバリ系（夏のDX）… 2色 */
     tmpHq:     { fg:'#A8336A', tint:'#F8CFE0' },   // ピンク
-    tmpSabari: { fg:'#8A6500', tint:'#FFE6A8' },   // 黄色
+    tmpSabari: { fg:'#A8452A', tint:'#F4B7A5' },   // オレンジ（POSSEと同じ）
     /* アーカイブ（閲覧のみ）は色分けせず淡いグレー */
     archive:   { fg:'#5B6B7C', tint:'#E4ECF3' }
   };
@@ -519,7 +529,7 @@
   /* グループ 1 件分 */
   function G(id, style, tag, name, desc, members, period, opt) {
     return Object.assign({ kind:'group', id, style, tag, name, desc, members, from: period[0], to: period[1],
-      href: '../Group/detail.html?id=' + id }, opt || {});
+      href: groupHref(id, '../') }, opt || {});
   }
   const sec = (id, name, desc, children) => {
     const type = name === '定例グループ' ? 'regular' : 'event';      // 種別（定例系／イベント系）
@@ -618,31 +628,86 @@
     ], { top:true })
   ];
 
-  /* 本部生として：アーカイブ（熱中ターム／結束ターム → フェーズ → カテゴリ → グループ） */
-  function archiveCategories(prefix, label) {
-    return [
-      fol(prefix + '-summer', '2026年 夏のイベント', label + ' の夏のイベント', [
-        A(prefix + '-g1', label + ' 夏合宿2026',     '夏合宿の資料・写真・振り返りをまとめたグループです。', 40, '2026/07/20', '2026/08/31'),
-        A(prefix + '-g2', label + ' 新人歓迎ハッカソン', '新人向けに開催した短期ハッカソンの記録です。',       33, '2026/06/10', '2026/07/15')
+  /* ===================================================================
+     フォルダのデータ（フォルダ管理・グループ作成・グループ一覧で共通）
+     ・ブラウザの localStorage に保存（本番ではサーバー側のデータになります）
+     =================================================================== */
+  const FOLDER_KEY = 'posse-port:folders';
+  const N = (name, children) => ({ name, children: children || [] });
+  const EVENTS_COMMON = () => [N('課題サポート会'), N('.0期生 ウェルカムパーティー'), N('HarborSウィーク'), N('夏のDX')];
+  const TEAM = t => N(t, [N('team' + t + 'A'), N('team' + t + 'B')]);
+  const makeTree = () => [
+    N('POSSE全体', [ N('POSSEフェス'), N('合宿', [N('夏ハッカソン'), N('チーム開発合宿')]), N('HarborS') ]),
+    N('結束', [
+      N('結束ターム全体'), N('MU'),
+      N('イベント', [N('冬バケ'), N('春バケ'), N('ウェルカムパーティー'), N('夏バケ')]),
+      N('ph5.6', [N('プロダクトビジネス'), N('選択カリキュラム')]),
+      N('ph7', [N('卒業制作')]),
+      N('結束サバリ', [N('結束サバリ&本部')])
+    ]),
+    N('熱中', [
+      N('POSSE共通', [
+        N('横もく'),
+        N('イベント', [N('.0入学式')]),
+        N('ハッカソン', [
+          N('.0期生 新人ハッカソン'),
+          N('夏ハッカソン', [ N('夏ハッカソン全体'), N('①', [N('team1A'), N('team1B')]), N('②', [N('team2A'), N('team2B')]), N('③', [N('team3A'), N('team3B')]) ]),
+          N('.5期生 新人ハッカソン'),
+          N('チーム開発')
+        ])
       ]),
-      fol(prefix + '-spring', '2026年 春のイベント', label + ' の春のイベント', [
-        A(prefix + '-g3', label + ' 新歓イベント運営', '新歓イベントの運営メンバー向けグループです。',        15, '2026/03/01', '2026/04/30')
-      ]),
-      fol(prefix + '-regular', '2025年度 定例グループ', label + ' の定例グループ', [
-        A(prefix + '-g4', label + ' MU',     'ミートアップの情報をまとめていたグループです。',            36, '2025/04/01', '2026/03/31', 'regular'),
-        A(prefix + '-g5', label + ' 横もく', 'カリキュラムの情報をまとめていたグループです。',            20, '2025/04/01', '2026/03/31', 'regular')
-      ])
-    ];
-  }
-  const phaseFolder = (id, name, label) => fol(id, name, label + ' のアーカイブ', archiveCategories(id, label));
-  const hqArchive = [
-    fol('ar-necchu', '熱中ターム', '①〜③ のアーカイブ', [
-      phaseFolder('ne1', '①', '熱中①'), phaseFolder('ne2', '②', '熱中②'), phaseFolder('ne3', '③', '熱中③')
-    ], { top:true, termChips:true }),
-    fol('ar-kessoku', '結束ターム', 'フェーズ5〜8 のアーカイブ', [
-      phaseFolder('ke56', 'フェーズ5・6', '結束フェーズ5・6'), phaseFolder('ke78', 'フェーズ7・8', '結束フェーズ7・8')
-    ], { top:true })
+      N('①', [N('POSSE①'), N('MU'), N('イベント', EVENTS_COMMON())]),
+      N('②', [N('POSSE②'), N('MU'), N('イベント', EVENTS_COMMON())]),
+      N('③', [N('POSSE③'), N('MU'), N('イベント', EVENTS_COMMON()), N('就活', [N('POSSE就活')])])
+    ])
   ];
+  const FStore = (function () {
+    /* デモ：各年度フォルダの中で、フォルダごとに格納されているグループ数（パス → 件数） */
+    const GROUPS_AT = {
+      2026: { 'POSSE全体/POSSEフェス':1, '結束/MU':1, '熱中/①/イベント/夏のDX':1 },
+      2025: { 'POSSE全体/POSSEフェス':1, 'POSSE全体/合宿/夏ハッカソン':1, '結束/MU':2, '結束/イベント/冬バケ':1, '結束/ph7/卒業制作':1, '熱中/POSSE共通/横もく':2, '熱中/①/MU':3, '熱中/①/イベント/夏のDX':1, '熱中/②/POSSE②':1, '熱中/③/就活/POSSE就活':1 },
+      2024: { 'POSSE全体/POSSEフェス':1, '結束/MU':1, '熱中/POSSE共通/横もく':1, '熱中/①/MU':2, '熱中/②/MU':1 },
+      2023: { '熱中/POSSE共通/横もく':1, '熱中/①/MU':1 }
+    };
+    function defaultState() {
+      const nodes = Object.keys(GROUPS_AT).sort((a, b) => b - a).map(y => N(y + '年度', makeTree())).concat([N('POSSE共通資料', [N('規約・ガイド'), N('テンプレート')])]);
+      let seq = 0; const byPath = {};
+      (function walk(ns, path) { ns.forEach(n => { n.id = 'f' + (++seq); const p = path.concat([n.name]); byPath[p.join('/')] = n.id; walk(n.children, p); }); })(nodes, []);
+      const placements = []; let gi = 0;
+      Object.keys(GROUPS_AT).forEach(y => Object.keys(GROUPS_AT[y]).forEach(path => {
+        const segs = path.split('/'), leaf = segs[segs.length - 1], cnt = GROUPS_AT[y][path];
+        for (let i = 0; i < cnt; i++) {
+          gi++;
+          placements.push({
+            id: 'arf-' + gi, folderId: byPath[y + '年度/' + path],
+            name: (segs.length > 1 ? segs.slice(1).join(' ') : leaf) + '（' + y + '年度）' + (cnt > 1 ? ' ' + (i + 1) : ''),
+            desc: y + '年度の「' + segs.join(' › ') + '」のグループです。',
+            members: 12 + (gi * 7) % 40, from: y + '/04/01', to: (+y + 1) + '/03/31',
+            type: /^(MU|横もく)$/.test(leaf) ? 'regular' : 'event'
+          });
+        }
+      }));
+      return { nodes, seq, placements };
+    }
+    function load() {
+      try { const s = JSON.parse(localStorage.getItem(FOLDER_KEY)); if (s && s.nodes && s.placements) return s; } catch (e) {}
+      return defaultState();
+    }
+    function save(s) { try { localStorage.setItem(FOLDER_KEY, JSON.stringify(s)); } catch (e) {} }
+    return { load, save };
+  })();
+
+  /* 本部生として：アーカイブ … 「フォルダ管理」で作ったフォルダ構成のまま表示する（空のフォルダも表示） */
+  const hqArchive = (function () {
+    const st = FStore.load(), by = {};
+    st.placements.forEach(pl => (by[pl.folderId] = by[pl.folderId] || []).push(A('arf-' + pl.id, pl.name, pl.desc, pl.members, pl.from, pl.to, pl.type)));
+    const conv = (n, top) => {
+      const subs = n.children.map(c => conv(c, false)), gs = by[n.id] || [];
+      const desc = subs.length ? 'フォルダ ' + subs.length + ' 個' : gs.length ? '' : '空のフォルダ';
+      return fol('fx-' + n.id, n.name, desc, subs.concat(gs), top ? { top:true } : {});
+    };
+    return st.nodes.map(n => conv(n, true));
+  })();
 
   const TREES = {
     posse: { groups: posseGroups, archive: posseArchive },
@@ -696,7 +761,7 @@
         </div>
       </div>
       ${isHq ? `<div class="filter-row">
-        <div class="filter-label">ターム</div>
+        <div class="filter-label">${state.tab === 'archive' ? 'フォルダ' : 'ターム'}</div>
         <div class="filter-control"><div class="chip-group">${termChips.join('')}</div></div>
       </div>
       <div class="filter-row">
@@ -798,7 +863,9 @@
 
   /* ---------- 描画 ---------- */
   function renderNodes(nodes) {
-    if (!nodes.length) return `<div class="empty-state"><strong>表示できるグループがありません</strong>グループに参加すると、ここに表示されます。</div>`;
+    if (!nodes.length) return state.mode === 'hq' && state.tab === 'archive'
+      ? `<div class="empty-state"><strong>このフォルダは空です</strong>グループがアーカイブされると、ここに格納されます。</div>`
+      : `<div class="empty-state"><strong>表示できるグループがありません</strong>グループに参加すると、ここに表示されます。</div>`;
     const sections = nodes.filter(n => n.kind === 'section');
     const rest = nodes.filter(n => n.kind !== 'section');
     let html = sections.map(s => `
@@ -833,6 +900,7 @@
   }
   function render() {
     document.getElementById('mode-segment').classList.toggle('hidden', !HAS_HQ);
+    document.getElementById('btn-admin').classList.toggle('hide', !(HAS_HQ && state.mode === 'hq'));
     document.getElementById('mode-btn-posse').classList.toggle('active', state.mode === 'posse');
     document.getElementById('mode-btn-hq').classList.toggle('active', state.mode === 'hq');
     document.getElementById('mode-btn-posse').setAttribute('aria-selected', state.mode === 'posse');
