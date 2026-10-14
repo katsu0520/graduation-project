@@ -15,7 +15,9 @@ export default async function GroupPage() {
     getMyGroupCards(true),
   ]);
 
-  const allGroups = hasHonbuRole ? await getAllGroupCards() : [];
+  const [allGroups, allArchivedGroups] = hasHonbuRole
+    ? await Promise.all([getAllGroupCards(false), getAllGroupCards(true)])
+    : [[], []];
 
   return (
     <GroupListView
@@ -23,6 +25,7 @@ export default async function GroupPage() {
       myGroups={myGroups}
       myArchivedGroups={myArchivedGroups}
       allGroups={allGroups}
+      allArchivedGroups={allArchivedGroups}
     />
   );
 }

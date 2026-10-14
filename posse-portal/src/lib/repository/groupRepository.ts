@@ -63,11 +63,13 @@ export async function getMyGroupCards(
   }));
 }
 
-export async function getAllGroupCards(): Promise<GroupCardItem[]> {
+export async function getAllGroupCards(
+  archived: boolean,
+): Promise<GroupCardItem[]> {
   const { data, error } = await supabase
     .from("groups")
     .select("id, name, description, user_groups(user_id, can_post)")
-    .eq("archived", false)
+    .eq("archived", archived)
     .order("id", { ascending: true });
 
   if (error) throw error;

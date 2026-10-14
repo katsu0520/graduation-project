@@ -6,7 +6,7 @@
 // 実装の進め方（Issue 対応）:
 //   G1: 外側レイアウト（本コンポーネント + GroupListPanel）←済
 //   G2: ヒーロー + 上部操作エリア（GroupListHero / GroupListToolbar）←済
-//   G3: タブと表示用データ（GroupListTabs / groupList.data.ts）←いまここ
+//   G3: タブと表示用データ（GroupListTabs）←いまここ
 //   G4: 通常グループ一覧（GroupListContent / GroupCard）
 //   G5: フォルダ表示と階層移動（GroupFolderCard / GroupBreadcrumb）
 //   G6: 検索パネルと基本入力欄（GroupFilterPanel / GroupFilterForm）
@@ -23,21 +23,20 @@ import GroupListToolbar from "@/components/group/GroupListToolbar";
 import GroupListTabs from "@/components/group/GroupListTabs";
 import GroupListPanel from "@/components/group/GroupListPanel";
 import GroupListContent from "@/components/group/GroupListContent";
-import {
-  TREES,
-  type GroupNode,
-  countGroups,
-  GroupStyleKey,
-  type GroupMode,
-  type GroupTab,
-} from "@/lib/dummy/groupList.data";
-import type { GroupCardItem } from "@/types/group";
+import type {
+  GroupCardItem,
+  GroupNode,
+  GroupTab,
+  GroupMode,
+} from "@/types/group";
+import { GroupStyleKey } from "@/types/group";
 
 type GroupListViewProps = {
   hasHonbuRole: boolean;
   myGroups: GroupCardItem[];
   myArchivedGroups: GroupCardItem[];
   allGroups: GroupCardItem[];
+  allArchivedGroups: GroupCardItem[];
 };
 
 // ヒーロー説明文（元HTML HERO_DESC）。キーは `${mode}-${tab}`。
@@ -92,6 +91,7 @@ function GroupListView({
   myGroups,
   myArchivedGroups,
   allGroups,
+  allArchivedGroups,
 }: GroupListViewProps) {
   // 表示モード（元HTML state.mode）。
   const [mode, setMode] = useState<GroupMode>("posse");
@@ -105,10 +105,13 @@ function GroupListView({
           groups: myGroups.map(toGroupNode),
           archive: myArchivedGroups.map(toArchiveGroupNode),
         }
-      : { ...TREES.hq, groups: allGroups.map(toGroupNode) };
+      : {
+          groups: allGroups.map(toGroupNode),
+          archive: allArchivedGroups.map(toArchiveGroupNode),
+        };
   // タブの件数（元HTML renderTabs の countGroups）。
-  const groupsCount = countGroups(tree.groups);
-  const archiveCount = countGroups(tree.archive);
+  const groupsCount = tree.groups.length;
+  const archiveCount = tree.archive.length;
 
   // モード切替（元HTML setMode）。本部権限が無ければ hq に切り替えない。
   // モードを変えたらタブは groups に戻す（階層・検索のリセットは G5〜G7 で接続）。

@@ -12,7 +12,7 @@
 //   .count-pill      { 12px / 700 / mist 背景 / muted / padding:1px 9px / radius:999 }
 //   .tab-btn.active .count-pill { sky 背景 / brand }
 
-import type { GroupTab } from "@/lib/dummy/groupList.data";
+import type { GroupTab } from "@/types/group";
 
 type GroupListTabsProps = {
   activeTab: GroupTab;
