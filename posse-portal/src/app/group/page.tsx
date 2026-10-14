@@ -6,9 +6,16 @@ import { getMyGroupCards } from "@/lib/repository/groupRepository";
 import { hasUserHonbuRole } from "@/lib/repository/profileRepository";
 
 export default async function GroupPage() {
-  const [hasHonbuRole, myGroups] = await Promise.all([
+  const [hasHonbuRole, myGroups, myArchivedGroups] = await Promise.all([
     hasUserHonbuRole(),
-    getMyGroupCards(),
+    getMyGroupCards(false),
+    getMyGroupCards(true),
   ]);
-  return <GroupListView hasHonbuRole={hasHonbuRole} myGroups={myGroups} />;
+  return (
+    <GroupListView
+      hasHonbuRole={hasHonbuRole}
+      myGroups={myGroups}
+      myArchivedGroups={myArchivedGroups}
+    />
+  );
 }

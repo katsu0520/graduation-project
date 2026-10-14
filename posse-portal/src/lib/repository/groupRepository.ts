@@ -36,7 +36,9 @@ export async function getGroups(): Promise<GroupListItem[]> {
   return data;
 }
 
-export async function getMyGroupCards(): Promise<GroupCardItem[]> {
+export async function getMyGroupCards(
+  archived: boolean,
+): Promise<GroupCardItem[]> {
   const groupIds = await getUserGroupIds();
   if (groupIds.length === 0) return [];
 
@@ -44,7 +46,7 @@ export async function getMyGroupCards(): Promise<GroupCardItem[]> {
     .from("groups")
     .select("id, name, description, user_groups(user_id, can_post)")
     .in("id", groupIds)
-    .eq("archived", false)
+    .eq("archived", archived)
     .order("id", { ascending: true });
 
   if (error) throw error;
