@@ -20,7 +20,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { STYLE, type GroupNode } from "@/lib/dummy/groupList.data";
+import { GROUP_STYLE, type GroupNode } from "@/types/group";
 
 type GroupCardProps = {
   node: GroupNode;
@@ -87,7 +87,7 @@ function ArrowIcon() {
 }
 
 function GroupCard({ node, trail }: GroupCardProps) {
-  const style = STYLE[node.style] ?? STYLE.archive;
+  const style = GROUP_STYLE[node.style] ?? GROUP_STYLE.archive;
   // 画像パス（元HTML: /image/group/<img||style>.jpg → public 配下 /group/<img||style>.jpg）。
   const imageSrc = `/group/${node.img ?? node.style}.jpg`;
   // 画像読み込み失敗時は tint 色面にフォールバックする。

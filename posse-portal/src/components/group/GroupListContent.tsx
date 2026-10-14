@@ -15,7 +15,7 @@
 // 空状態メッセージは G8 で追加する。
 
 import GroupCard from "@/components/group/GroupCard";
-import type { TreeNode } from "@/lib/dummy/groupList.data";
+import type { TreeNode } from "@/types/group";
 
 type GroupListContentProps = {
   // 現在の階層で表示するノード配列（元HTML currentNodes()）。
