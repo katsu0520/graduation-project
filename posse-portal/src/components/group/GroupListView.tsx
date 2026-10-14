@@ -37,6 +37,7 @@ type GroupListViewProps = {
   hasHonbuRole: boolean;
   myGroups: GroupCardItem[];
   myArchivedGroups: GroupCardItem[];
+  allGroups: GroupCardItem[];
 };
 
 // ヒーロー説明文（元HTML HERO_DESC）。キーは `${mode}-${tab}`。
@@ -90,6 +91,7 @@ function GroupListView({
   hasHonbuRole,
   myGroups,
   myArchivedGroups,
+  allGroups,
 }: GroupListViewProps) {
   // 表示モード（元HTML state.mode）。
   const [mode, setMode] = useState<GroupMode>("posse");
@@ -103,7 +105,7 @@ function GroupListView({
           groups: myGroups.map(toGroupNode),
           archive: myArchivedGroups.map(toArchiveGroupNode),
         }
-      : TREES[mode];
+      : { ...TREES.hq, groups: allGroups.map(toGroupNode) };
   // タブの件数（元HTML renderTabs の countGroups）。
   const groupsCount = countGroups(tree.groups);
   const archiveCount = countGroups(tree.archive);

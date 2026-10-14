@@ -63,6 +63,27 @@ export async function getMyGroupCards(
   }));
 }
 
+export async function getAllGroupCards(): Promise<GroupCardItem[]> {
+  const { data, error } = await supabase
+    .from("groups")
+    .select("id, name, description, user_groups(user_id, can_post)")
+    .eq("archived", false)
+    .order("id", { ascending: true });
+
+  if (error) throw error;
+
+  return data.map((group) => ({
+    id: group.id,
+    name: group.name,
+    description: group.description,
+    memberCount: group.user_groups.length,
+    canPost:
+      group.user_groups.find(
+        (userGroup) => userGroup.user_id === CURRENT_USER_ID,
+      )?.can_post ?? false,
+  }));
+}
+
 export async function getGroupWithNotices(
   groupId: number,
 ): Promise<GroupWithNotices | null> {

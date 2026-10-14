@@ -2,7 +2,10 @@
 // レイアウト（Sidebar / Header）は app/layout.tsx が全ルート共通で付与するため、
 // ここでは本体の GroupListPage を描画するだけにする。
 import GroupListView from "@/components/group/GroupListView";
-import { getMyGroupCards } from "@/lib/repository/groupRepository";
+import {
+  getMyGroupCards,
+  getAllGroupCards,
+} from "@/lib/repository/groupRepository";
 import { hasUserHonbuRole } from "@/lib/repository/profileRepository";
 
 export default async function GroupPage() {
@@ -11,11 +14,15 @@ export default async function GroupPage() {
     getMyGroupCards(false),
     getMyGroupCards(true),
   ]);
+
+  const allGroups = hasHonbuRole ? await getAllGroupCards() : [];
+
   return (
     <GroupListView
       hasHonbuRole={hasHonbuRole}
       myGroups={myGroups}
       myArchivedGroups={myArchivedGroups}
+      allGroups={allGroups}
     />
   );
 }
