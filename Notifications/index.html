@@ -1,3 +1,6 @@
+
+
+Index · HTML
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -37,7 +40,7 @@
   }
   a { text-decoration: none; color: inherit; }
   button { font-family: inherit; }
-
+ 
   /* ===================== Icon / image slots ===================== */
   .icon-slot {
     --s: 22px;
@@ -56,7 +59,7 @@
   .img-slot { position: relative; overflow: hidden; }
   .img-slot > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   .img-slot.has-img .slot-hint { display: none; }
-
+ 
   /* ===================== Sidebar (ホームと共通) ===================== */
   .sidebar {
     width: 250px; background: #fff; border-right: 1px solid var(--border);
@@ -73,7 +76,7 @@
   .logo-text { display:flex; flex-direction:column; line-height:1; }
   .logo-text .p1 { font-weight: 800; font-size: 17px; color: var(--brand-deep); letter-spacing: .5px; }
   .logo-text .p2 { font-weight: 600; font-size: 10px; color: var(--brand); letter-spacing: 3px; }
-
+ 
   .nav-menu { display: flex; flex-direction: column; gap: 3px; }
   .menu-group { display: flex; flex-direction: column; }
   .menu-item {
@@ -86,7 +89,7 @@
   .menu-link { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; color: inherit; }
   .menu-item .label { flex: 1; white-space: nowrap; }
   .nav-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
-
+ 
   .toggle-arrow {
     font-size: inherit; width: 1em; height: 1em; padding: 4px; box-sizing: content-box;
     flex-shrink: 0; background: none; border: none; border-radius: 6px;
@@ -96,7 +99,7 @@
   .menu-item.active .toggle-arrow { color: var(--brand); }
   .toggle-arrow svg { width: 100%; height: 100%; fill: currentColor; transition: transform .15s ease; }
   .toggle-arrow[aria-expanded="true"] svg { transform: rotate(90deg); }
-
+ 
   .submenu { display:flex; flex-direction:column; gap:2px; margin: 2px 0 6px 20px; padding-left: 12px; border-left: 2px solid var(--sky); }
   .submenu.collapsed { display: none; }
   .submenu a {
@@ -104,14 +107,16 @@
     font-size: 14px; font-weight: 500; color: var(--muted);
   }
   .submenu a:hover { background:var(--mist); color: var(--brand); }
+  .submenu a.sub-admin { margin-bottom:6px; padding-bottom:10px; border-bottom:1px solid var(--border); border-radius:10px 10px 0 0; font-weight:700; color: var(--brand); }
+  .submenu a.sub-admin svg { flex-shrink:0; }
   .submenu a.active { background: var(--sky); color: var(--brand); font-weight: 700; }
   .submenu a .nav-dot { margin-left: 4px; }
-
+ 
   .sidebar-footer { padding: 10px 8px 4px; }
   .sidebar-tagline { font-family: 'Brush Script MT','Segoe Script', cursive; color: var(--brand); font-size: 20px; line-height:1.2; opacity:.85; }
   .sidebar-copyright { margin-top: 14px; font-size: 11px; color: var(--muted); }
   .sidebar-copyright .brand { font-weight:800; color: var(--brand-deep); letter-spacing:1px; display:block; margin-bottom:2px; }
-
+ 
   /* ===================== Main / Header (ホームと共通) ===================== */
   .main-container { flex: 1; display: flex; flex-direction: column; min-width: 0; }
   .header {
@@ -133,9 +138,9 @@
   .user-term, .user-phase, .user-class { font-size:13.5px; font-weight:600; color: var(--muted); }
   .user-name { font-weight:700; font-size:15px; color: var(--text); }
   .search-box .icon-slot, .bell-btn .icon-slot { --tint: var(--sky); }
-
+ 
   .scroll-area { display: flex; flex-direction: column; gap: 22px; padding: 22px 32px 40px; min-width:0; overflow-x:hidden; }
-
+ 
   /* ===== ページ上部：ヒーロー画像の上にタイトルと説明文を重ねる =====
      画像は枠線のあるカードにせず、マスクでぼかして背景になじませる。
      ・左端は透明（タイトルが終わるあたりから徐々に画像が見え始める）
@@ -160,7 +165,7 @@
   .page-hero-text { position: relative; display: flex; flex-direction: column; gap: 6px; }
   .page-hero-text h1 { font-size: 26px; font-weight: 800; color: var(--brand-deep); line-height: 1.4; }
   .page-hero-text p { font-size: 14.5px; color: var(--body-text); }
-
+ 
   /* ===== Card (ホームと共通トーン) ===== */
   .card-section {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
@@ -168,7 +173,121 @@
     min-width: 0; overflow: hidden;
   }
   .card-section.over-hero { position: relative; z-index: 1; background: rgba(255,255,255,.9); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-
+ 
+  /* ===== Tabs ===== */
+  .tab-bar { display: flex; gap: 4px; border-bottom: 1px solid var(--border); width: 100%; }
+  .tab-btn {
+    background: none; border: none; font-family: inherit; font-weight: 600; font-size: 15px;
+    color: var(--muted); padding: 11px 18px; cursor: pointer; border-bottom: 2px solid transparent;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tab-btn .count-pill {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
+    background: var(--mist); color: var(--muted); font-size: 12.5px; font-weight: 700;
+  }
+  .tab-btn.active { color: var(--brand); border-bottom-color: var(--brand); }
+  .tab-btn.active .count-pill { background: var(--sky); color: var(--brand); }
+ 
+  /* ===== Results header ===== */
+  .results-header { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 10px; }
+  .results-header-left { display: flex; gap: 8px; align-items: baseline; }
+  .results-header-left .title { font-weight: 700; font-size: 17px; }
+  .results-header-left .count { font-weight: 400; font-size: 14px; color: var(--muted); }
+ 
+  /* ===== Table =====
+     左右の余白（枠とタグ／枠と提出期限）と、列同士の間隔をすべて揃える。
+     未読ドットはレイアウト幅を持たせず絶対配置にして、タグの開始位置をずらさないようにする。 */
+  .results-table { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; width: 100%; }
+  .table-head { background: var(--mist); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 12px 24px; gap: 24px; }
+  .table-head p { font-weight: 700; font-size: 13px; color: var(--muted); }
+  .table-head .col-tag, .task-row .col-tag { width: 96px; flex-shrink: 0; }
+  .table-head .col-name, .task-row .col-name { flex: 1; min-width: 0; margin-left: 10px; }
+  .table-head .col-status, .task-row .col-status { width: 108px; flex-shrink: 0; }
+  .table-head .col-due, .task-row .col-due { width: 150px; flex-shrink: 0; text-align: left; }
+ 
+  .task-row { position: relative; display: flex; align-items: center; padding: 16px 24px; border-bottom: 1px solid var(--border); gap: 24px; cursor: pointer; }
+  .task-row:last-child { border-bottom: none; }
+  .task-row:hover { background: #fafcff; }
+  .task-row .col-name .name-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .task-row .col-name .task-name { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .task-row .col-name .task-name.bold { font-weight: 700; }
+  .task-row .col-name .task-name.regular { font-weight: 400; color: var(--muted); }
+ 
+  .task-row .col-due { display:inline-flex; align-items:center; justify-content:flex-start; gap:5px; font-weight: 700; font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .task-row .col-due svg { width:14px; height:14px; flex-shrink:0; opacity:.7; }
+  .task-row .col-due.due-red { color: var(--red); }
+  .task-row .col-due.due-amber { color: #B8860B; }
+  .task-row .col-due.due-done { color: var(--muted); font-weight: 400; }
+ 
+  /* ステータス：超過=赤 / 本日締切=黄 / まだ提出期間=青 / 提出済み=緑 */
+  .status-badge { display: inline-flex; padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 13px; white-space: nowrap; }
+  .status-badge.overdue { background: #FFF0F2; color: var(--red); }
+  .status-badge.due-today { background: #FFF7E5; color: #B8860B; }
+  .status-badge.upcoming { background: var(--sky); color: var(--brand); }
+  .status-badge.submitted { background: #EAF8F1; color: var(--green); }
+ 
+  .hashtag { display: inline-flex; align-items:center; justify-content:center; width: 90px; padding: 2px 6px; border-radius: 6px; font-weight: 600; font-size: 12px; white-space: nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tag-mu { background:#EAF6FF; color:#0878BE; }
+  .tag-nechu { background:#EAF8F1; color:#1f7a56; }
+  .tag-all { background:#EAF6FF; color:#0f5fa8; }
+  .tag-deadline { background:#FFF0F2; color:#c73646; }
+  .tag-class { background:#F1EDFF; color:#5f45b8; }
+ 
+  .required-chip { display: inline-flex; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 11px; flex-shrink:0; }
+  .required-chip.required { background: #FFF0F2; color: var(--red); }
+  .required-chip.optional { background: var(--mist); color: var(--muted); }
+ 
+  /* 期限超過は赤、本日締切は黄色で行を強調 */
+  .task-row.is-overdue { background: #FFF7F7; border-left: 3px solid var(--red); }
+  .task-row.is-overdue .task-name { color: var(--red); }
+  .task-row.is-due-today { background: #FFFDF4; border-left: 3px solid var(--amber); }
+  .task-row.is-due-today .task-name { color: #8a6500; }
+ 
+  .task-row.is-submitted .task-name { color: var(--muted); }
+  .task-row.is-submitted .hashtag { opacity: .7; }
+ 
+  .pagination-row { display: flex; align-items: center; justify-content: space-between; padding-top: 4px; width: 100%; }
+  .pagination-count { font-weight: 400; font-size: 13.5px; color: var(--muted); }
+ 
+  /* ===== Task Detail Modal (ホームと共通) ===== */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(15,25,45,0.55); display: none; align-items: center; justify-content: center; z-index: 200; padding: 40px; }
+  .modal-box { background: #fff; border-radius: 18px; width: calc(100vw - 520px); max-width: 980px; min-width: 480px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 24px 70px rgba(191,231,250,.65); overflow: hidden; }
+  .modal-header { display: flex; align-items: center; justify-content: flex-end; padding: 18px 24px 0; flex-shrink: 0; }
+  .modal-close-btn { background: none; border: none; font-size: 22px; color: var(--muted); cursor: pointer; line-height: 1; padding: 4px; flex-shrink: 0; }
+  .modal-close-btn:hover { color: var(--text); }
+  .modal-scroll { overflow-y: auto; padding: 4px 32px 32px; display: flex; flex-direction: column; gap: 14px; }
+  .modal-scroll > .hashtag { align-self: flex-start; }
+  .modal-top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .modal-big-title { font-size: 27px; font-weight: 800; color: var(--brand-deep); line-height: 1.35; }
+  .modal-sender-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+  .modal-sender-line .sender-icon { width: 17px; height: 17px; color: var(--muted); flex-shrink: 0; }
+  .modal-sender-line .sender-icon svg { width: 100%; height: 100%; }
+  .modal-sender-line .sender-label { color: var(--muted); }
+  .modal-sender-line .sender-name { color: var(--text); font-weight: 700; }
+  .modal-divider { border: none; border-top: 1px solid var(--border); margin: 2px 0; }
+  .scope-label { font-size: 13px; color: var(--muted); }
+  .modal-body-text { font-size: 15px; line-height: 1.9; white-space: pre-line; word-break: break-word; color: var(--body-text); }
+ 
+  /* 今どちらのモーダルかを示す小さなラベル */
+  .modal-kind-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 800; color: var(--brand); }
+  .modal-kind-badge svg { width: 18px; height: 18px; }
+  .task-plain-row { display: flex; flex-direction: column; gap: 10px; }
+ 
+  .notice-link-text { background: none; border: none; padding: 0; color: var(--brand); font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .notice-link-text:hover { text-decoration: underline; }
+ 
+  /* タスクカード：必須/任意＋提出期限のみのシンプルな構成 */
+  .task-info-row1 { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); flex-wrap: wrap; }
+  .task-info-footer { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+  .task-submitted-label { display: none; margin-right: auto; color: var(--green); font-weight: 700; font-size: 13.5px; }
+  .btn-submit-task { background: var(--brand); border: none; border-radius: 8px; padding: 10px 20px; font-weight: 700; font-size: 14.5px; color: #fff; cursor: pointer; white-space: nowrap; }
+  .btn-submit-task:hover { background: var(--ocean); }
+  .role-badge { display: inline-flex; padding: 2px 9px; border-radius: 6px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+  .role-badge.role-master { background: #fef3c7; color: #92400e; }
+  .role-badge.role-sabari { background: #e0f2fe; color: #075985; }
+  .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); background: #1f2a37; color: #fff; padding: 12px 24px; border-radius: 8px; font-size: 15px; font-weight: 600; box-shadow: 0 6px 20px rgba(191,231,250,.6); display: none; z-index: 300; }
+ 
   /* ===== タグ（グループ名） ===== */
   .hashtag { display:inline-flex; align-items:center; justify-content:center; width:96px; padding:2px 6px; border-radius:6px; font-weight:600; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex-shrink:0; }
   .tag-blue   { background:#EAF6FF; color:#0f5fa8; }
@@ -176,11 +295,11 @@
   .tag-purple { background:#F1EDFF; color:#5f45b8; }
   .tag-amber  { background:#FFF7E5; color:#8a6500; }
   .tag-gray   { background:#F1F4F7; color:#5b6b7c; }
-
+ 
   .role-badge { display: inline-flex; padding: 2px 9px; border-radius: 6px; font-weight: 700; font-size: 12px; white-space: nowrap; }
   .role-badge.role-master { background: #fef3c7; color: #92400e; }
   .role-badge.role-sabari { background: #e0f2fe; color: #075985; }
-
+ 
   /* ===== 検索条件（開閉式） ===== */
   .filter-card { gap: 0; }
   .filter-toggle { display:flex; align-items:center; gap:10px; width:100%; background:none; border:none; padding:0; cursor:pointer; text-align:left; color: var(--text); }
@@ -216,13 +335,13 @@
   .btn-clear:hover { background: var(--mist); }
   .btn-search { background: var(--brand); border:none; border-radius:8px; padding:9px 26px; font-weight:700; font-size:14px; color:#fff; cursor:pointer; }
   .btn-search:hover { background: var(--ocean); }
-
+ 
   /* ===== 結果 ===== */
   .results-header { display:flex; align-items:center; justify-content:space-between; width:100%; }
   .results-header-left { display:flex; gap:8px; align-items:baseline; }
   .results-header-left .title { font-weight:700; font-size:17px; }
   .results-header-left .count { font-weight:400; font-size:14px; color: var(--muted); }
-
+ 
   /* 表：星／グループ／題名／ロール／発信者／受信日時（見出しも値もすべて左揃え） */
   .results-table { border:1px solid var(--border); border-radius:12px; overflow:hidden; width:100%; }
   .table-head { background: var(--mist); border-bottom:1px solid var(--border); display:flex; align-items:center; padding:12px 24px 12px 46px; gap:24px; }
@@ -249,13 +368,13 @@
   .notice-row .col-sender { font-size:14px; font-weight:600; color: var(--body-text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .notice-row .col-time { font-size:13px; color: var(--muted); white-space:nowrap; }
   .empty-row { padding:36px 24px; text-align:center; color: var(--muted); font-size:14px; }
-
+ 
   .star-btn { width:28px; height:28px; border:none; background:none; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; color:#B9CBDD; cursor:pointer; flex-shrink:0; }
   .star-btn:hover { background: var(--sky); color: var(--brand); }
   .star-btn svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; }
   .star-btn.active { color: var(--brand); }
   .star-btn.active svg { fill: currentColor; }
-
+ 
   .pagination-row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
   .pagination-count { font-size:13.5px; color: var(--muted); }
   .pagination-controls { display:flex; align-items:center; gap:6px; }
@@ -264,7 +383,7 @@
   .page-btn.active { background: var(--brand); border-color: var(--brand); color:#fff; }
   .page-btn:disabled { opacity:.4; cursor:default; }
   .page-ellipsis { padding:0 4px; color: var(--muted); }
-
+ 
   /* ===== お知らせ詳細モーダル（ホームと共通） ===== */
   .modal-overlay { position:fixed; inset:0; background: rgba(15,25,45,0.55); display:none; align-items:center; justify-content:center; z-index:200; padding:40px; }
   .modal-box { background:#fff; border-radius:18px; width: calc(100vw - 520px); max-width:980px; min-width:480px; max-height:85vh; display:flex; flex-direction:column; box-shadow: 0 24px 70px rgba(191,231,250,.65); overflow:hidden; }
@@ -301,6 +420,145 @@
   .task-info-card > .task-form-link { margin-left:auto; flex-shrink:0; }
   .task-form-link { background:#fff; border:1px solid var(--border); color: var(--brand); font-weight:700; font-size:14px; padding:9px 16px; border-radius:8px; white-space:nowrap; }
   .task-form-link:hover { background: var(--bg); }
+ 
+  /* ===== お知らせ一覧：発信したお知らせ・タブ・各種ダイアログ ===== */
+  .seg { display:inline-flex; align-self:flex-start; background:var(--mist); border-radius:12px; padding:4px; gap:2px; position:relative; z-index:1; }
+  .seg button { border:none; background:transparent; cursor:pointer; padding:9px 18px; border-radius:9px; font:inherit; font-size:14.5px; font-weight:700; color:var(--muted); display:inline-flex; align-items:center; gap:8px; }
+  .seg button:hover { color:var(--brand); }
+  .seg button.active { background:#fff; color:var(--brand); box-shadow:0 2px 8px rgba(191,231,250,.9); }
+  .seg .cnt { display:inline-flex; align-items:center; justify-content:center; min-width:20px; height:20px; padding:0 6px; border-radius:10px; background:rgba(113,128,150,.14); font-size:12px; }
+  .seg button.active .cnt { background:var(--sky); }
+  [hidden] { display:none !important; }
+  .task-info-card { flex-direction:column; align-items:stretch; gap:10px; }
+  .task-info-card > .task-card-label { font-weight:700; font-size:13px; color:var(--muted); }
+  .task-info-inner { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .chk-line { display:flex; flex-wrap:wrap; gap:8px; }
+  /* 一覧の列（発信したお知らせ） */
+  .col-stat { width:112px; flex-shrink:0; }
+  .notice-row.sent .col-title { display:flex; align-items:center; gap:8px; }
+  .notice-row.sent .col-title .tt { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+  .to-name { flex-shrink:0; font-size:13px; font-weight:700; color:var(--brand); background:var(--sky); border-radius:6px; padding:2px 8px; }
+  .mini-chip { display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:6px; font-size:11.5px; font-weight:700; flex-shrink:0; white-space:nowrap; }
+  .mini-chip.task { background:var(--sky); color:var(--brand); }
+  .mini-chip.rec { background:#F8CFE0; color:#A8336A; }
+  .hashtag.dm { background:#FFF7E5; color:#8a6500; }
+  .hashtag.more { width:auto; margin-left:4px; background:var(--mist); color:var(--muted); }
+  .read-stat { display:flex; flex-direction:column; gap:5px; font-size:13px; font-weight:700; color:var(--body-text); }
+  .read-stat .bar { height:5px; border-radius:3px; background:var(--mist); overflow:hidden; }
+  .read-stat .bar i { display:block; height:100%; background:var(--brand); }
+  .mine-badge { font-size:11px; font-weight:800; color:var(--brand); border:1px solid var(--sky-blue); border-radius:6px; padding:0 6px; margin-left:6px; }
+  /* 発信したお知らせの詳細 */
+  .modal-scroll > * { flex-shrink:0; }
+  .meta-box { border:1px solid var(--border); border-radius:12px; padding:16px 20px; display:flex; flex-direction:column; gap:12px; background:#fff; }
+  .meta-box h3 { font-size:14px; font-weight:800; color:var(--brand-deep); display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .meta-row { display:flex; gap:12px; font-size:14px; line-height:1.7; color:var(--body-text); }
+  .meta-row .k { width:76px; flex-shrink:0; color:var(--muted); font-weight:700; }
+  .prog { display:flex; align-items:center; gap:12px; }
+  .prog .bar { flex:1; height:8px; border-radius:4px; background:var(--mist); overflow:hidden; }
+  .prog .bar i { display:block; height:100%; background:var(--brand); }
+  .prog b { font-size:14px; white-space:nowrap; }
+  .mseg { display:inline-grid; grid-template-columns:repeat(3,112px); background:var(--mist); border-radius:10px; padding:3px; flex-shrink:0; }
+  .mseg button { text-align:center; white-space:nowrap; border:none; background:transparent; cursor:pointer; padding:6px 14px; border-radius:8px; font:inherit; font-size:13px; font-weight:700; color:var(--muted); }
+  .mseg button.active { background:#fff; color:var(--brand); box-shadow:0 2px 8px rgba(191,231,250,.9); }
+  /* メンバー一覧（名前・所属・状態） */
+  .mtable { border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  .mt-head, .mt-row { display:grid; grid-template-columns:minmax(120px,1.4fr) 64px 90px 72px 90px; gap:10px; align-items:center; padding:9px 16px; }
+  .mt-head { background:var(--mist); font-size:12px; font-weight:800; color:var(--muted); }
+  .mt-body { max-height:268px; overflow:auto; }
+  .mt-row { border-top:1px solid var(--border); font-size:13.5px; color:var(--body-text); }
+  .mt-row .nm { font-weight:700; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mt-row .dim { color:var(--muted); }
+  .mt-empty { padding:22px; text-align:center; color:var(--muted); font-size:13.5px; border-top:1px solid var(--border); }
+  .rtag { display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:6px; font-size:11.5px; font-weight:700; background:var(--mist); color:var(--muted); }
+  .rtag.honbu { background:#fef3c7; color:#92400e; } .rtag.sabari { background:#e0f2fe; color:#075985; }
+  .stp { display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:800; }
+  .stp::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
+  .stp.ok { color:var(--green); } .stp.no { color:var(--red); }
+  .act-row { display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; padding-top:4px; }
+  .btn-line { border:1px solid var(--border); background:#fff; border-radius:10px; height:42px; padding:0 18px; font:inherit; font-size:14px; font-weight:700; color:var(--body-text); cursor:pointer; }
+  .btn-line:hover { background:var(--bg); }
+  .btn-line.danger { color:var(--red); } .btn-line.danger:hover { background:#FFF0F2; border-color:#F7C3C9; }
+  .btn-line.primary { background:var(--brand); color:#fff; border-color:var(--brand); } .btn-line.primary:hover { background:var(--ocean); }
+  .dlg-box { background:#fff; border-radius:18px; width:560px; max-width:100%; max-height:88vh; overflow:auto; padding:28px 30px; display:flex; flex-direction:column; gap:14px; box-shadow:0 24px 70px rgba(191,231,250,.65); }
+  .dlg-box h2 { font-size:19px; font-weight:800; color:var(--brand-deep); }
+  .dlg-box p { font-size:14.5px; line-height:1.8; color:var(--body-text); white-space:pre-line; }
+  .dlg-box .lbl { font-size:13px; font-weight:800; color:var(--muted); }
+  .dlg-box textarea { width:100%; min-height:170px; border:1px solid var(--border); border-radius:12px; padding:12px 14px; font:inherit; font-size:14.5px; line-height:1.8; color:var(--text); resize:vertical; }
+  .dlg-box textarea:focus { outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(22,131,216,.12); }
+  .rcp-chips { display:flex; flex-wrap:wrap; gap:6px; max-height:96px; overflow:auto; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:var(--bg); }
+  .rcp-chips span { display:inline-flex; align-items:center; height:26px; padding:0 10px; border-radius:999px; background:#fff; border:1px solid var(--border); font-size:13px; font-weight:600; color:var(--body-text); }
+  .dlg-note { font-size:12.5px; color:var(--muted); line-height:1.7; }
+  .dlg-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:4px; }
+  .toast { display:none; }
+ 
+  /* 既読・提出の欄：開閉 */
+  .mb-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .mb-toggle { display:inline-flex; align-items:center; gap:8px; border:none; background:transparent; cursor:pointer; font:inherit; font-size:14px; font-weight:800; color:var(--brand-deep); padding:2px 4px; margin:-2px -4px; border-radius:8px; }
+  .mb-toggle:hover { background:var(--mist); }
+  .mb-toggle small { font-size:12.5px; font-weight:700; color:var(--muted); }
+  .mb-toggle .chev { width:18px; height:18px; transition:transform .2s; flex-shrink:0; }
+  .meta-box.closed .mb-toggle .chev { transform:rotate(-90deg); }
+  .mb-body { display:flex; flex-direction:column; gap:12px; }
+  .meta-box.closed .mb-body { display:none; }
+  /* ロールの色：グループ色と混ざらないよう、紺ひと色だけ（本部＝塗り、サバリ＝枠線） */
+  .user-role-badge.badge-honbu, .role-badge.role-master, .rtag.honbu { background:#173B63; color:#fff; border:1px solid #173B63; }
+  .user-role-badge.badge-sabari, .role-badge.role-sabari, .rtag.sabari { background:#fff; color:#173B63; border:1px solid #173B63; }
+  .user-role-badge, .role-badge { box-sizing:border-box; }
+  /* 上部の検索バー */
+  .search-box input { flex:1; min-width:0; border:none; background:transparent; outline:none; font:inherit; font-size:14px; color:var(--text); }
+  .search-box input::placeholder { color:var(--muted); }
+  .search-box:focus-within { box-shadow:0 0 0 2px var(--sky); }
+ 
+  /* ===== コメント ===== */
+  .notice-row .col-title { display:flex; align-items:center; gap:8px; }
+  .notice-row .col-title .tt { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+  .cmt-chip { display:inline-flex; align-items:center; gap:4px; height:22px; padding:0 8px; border-radius:11px; background:var(--mist); color:var(--muted); font-size:12px; font-weight:700; flex-shrink:0; }
+  .cmt-chip svg { width:13px; height:13px; }
+  .cm-box { border-top:1px solid var(--border); padding-top:22px; margin-top:6px; display:flex; flex-direction:column; gap:14px; }
+  .cm-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .cm-head h3 { display:flex; align-items:center; gap:8px; font-size:16px; font-weight:800; color:var(--brand-deep); }
+  .cm-head h3 svg { width:22px; height:22px; color:var(--brand); filter:drop-shadow(0 3px 5px rgba(191,231,250,.9)); }
+  .cm-count { min-width:22px; height:22px; padding:0 7px; border-radius:11px; background:var(--sky); color:var(--brand); font-size:12.5px; display:inline-flex; align-items:center; justify-content:center; }
+  .cm-scope { font-size:12.5px; color:var(--muted); font-weight:600; }
+  .cm-list { display:flex; flex-direction:column; gap:14px; }
+  .cm { display:flex; gap:12px; align-items:flex-start; }
+  .cm.reply { margin-left:52px; padding-left:14px; border-left:2px solid var(--sky-blue); }
+  .cm .av { width:38px; height:38px; font-size:14px; }
+  .cm.reply .av { width:32px; height:32px; font-size:13px; }
+  .cm-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+  .cm-top { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .cm-top b { font-size:14px; font-weight:800; color:var(--text); }
+  .cm-top time { font-size:12px; color:var(--muted); font-weight:600; }
+  .cm-me { font-size:11px; font-weight:800; padding:1px 7px; border-radius:6px; background:var(--sky); color:var(--brand); }
+  .cm-text { font-size:14.5px; line-height:1.7; color:var(--body-text); white-space:pre-wrap; word-break:break-word; }
+  .cm-act { display:flex; gap:14px; }
+  .cm-act button { border:none; background:transparent; cursor:pointer; font:inherit; font-size:12.5px; font-weight:700; color:var(--muted); padding:2px 0; }
+  .cm-act button:hover { color:var(--brand); } .cm-act button.del:hover { color:var(--red); }
+  .cm-replyform { margin-left:52px; }
+  .cm-form { display:flex; flex-direction:column; gap:8px; }
+  .cm-form textarea { width:100%; resize:none; border:1px solid var(--border); border-radius:12px; padding:10px 14px; font:inherit; font-size:14.5px; line-height:1.6; color:var(--text); background:var(--bg); outline:none; max-height:160px; }
+  .cm-form textarea:focus { border-color:var(--brand); background:#fff; box-shadow:0 0 0 3px var(--sky); }
+  .cm-form-row { display:flex; align-items:center; justify-content:flex-end; gap:10px; }
+  .cm-form-row .btn-line svg { width:16px; height:16px; margin-right:6px; vertical-align:-3px; }
+  .cm-hint { margin-right:auto; font-size:12px; color:var(--muted); }
+  .cm-empty { padding:18px; text-align:center; color:var(--muted); font-size:13.5px; background:var(--bg); border-radius:12px; }
+  .av { width:40px; height:40px; border-radius:50%; background:var(--sky); color:var(--brand-deep); font-weight:800; font-size:15px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .av.honbu { background:#173B63; color:#fff; } .av.sabari { background:#fff; color:#173B63; box-shadow:inset 0 0 0 1.5px #173B63; }
+ 
+  /* モーダルのタグ行（ハッシュタグ＋正式なグループ名） */
+  .tag-line { display:flex; align-items:center; gap:10px; flex-wrap:wrap; align-self:flex-start; }
+  .tag-line .hashtag { width:auto; padding:3px 10px; }
+  .tag-full { font-size:13.5px; font-weight:700; color:var(--muted); }
+  .cmt-chip.new { background:#FFF0F1; color:var(--red); }
+  .cm.is-new .cm-text { background:#FFF8E8; border-radius:8px; padding:6px 10px; margin-left:-10px; }
+  .cm-new { font-size:11px; font-weight:800; padding:1px 7px; border-radius:6px; background:#FFF0F1; color:var(--red); }
+ 
+  /* 届け先（グループ）列：受信・発信で同じ。複数グループは「+N」を横に添える */
+  .col-group { display:flex; align-items:center; gap:4px; }
+  .col-group .hashtag { min-width:0; flex:1 1 auto; }
+  .col-group .hashtag.more { flex:0 0 auto; margin-left:0; padding:2px 6px; width:auto; }
+  .col-group .hashtag.dm { flex:1 1 auto; }
+  .col-group .hashtag:not(.more):not(:only-child) { justify-content:flex-start; padding:2px 6px; }
 </style>
 </head>
 <body>
@@ -311,7 +569,7 @@
         <div class="logo-icon"></div>
         <div class="logo-text"><span class="p1">POSSE</span><span class="p2">PORT</span></div>
       </div>
-
+ 
       <nav class="nav-menu">
         <div class="menu-group" id="menu-home">
           <div class="menu-item">
@@ -324,7 +582,7 @@
           <div class="submenu" id="submenu-home">
             <a href="../Task/index.html">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
-              <span>やること一覧</span><span class="nav-dot"></span>
+              <span>やること一覧</span><span class="nav-dot" id="sidebar-todo-dot"></span>
             </a>
             <a class="active" href="../Notifications/index.html">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
@@ -332,7 +590,7 @@
             </a>
           </div>
         </div>
-
+ 
         <div class="menu-group" id="menu-group">
           <div class="menu-item">
             <a class="menu-link" href="../Group/honbu.html">
@@ -343,10 +601,10 @@
           </div>
           <div class="submenu collapsed" id="submenu-group"></div>
         </div>
-
+ 
         <a class="menu-item" href="../Outbox/index.html">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>
-          <span class="label">情報発信</span>
+          <span class="label">お知らせ作成</span>
         </a>
         <a class="menu-item" href="../User management/index.html">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-1a2 2 0 00-2-2H9a2 2 0 00-2 2v1"/><path d="M19 10h1a2 2 0 012 2v1"/><path d="M5 10H4a2 2 0 00-2 2v1"/><circle cx="12" cy="11" r="3"/><circle cx="18" cy="4" r="2"/><circle cx="6" cy="4" r="2"/></svg>
@@ -354,35 +612,41 @@
         </a>
       </nav>
     </div>
-
+ 
     <div class="sidebar-footer">
       <div class="sidebar-tagline">Find your<br>next experience.</div>
       <div class="sidebar-copyright"><span class="brand">POSSE PORT</span>© 2025 POSSE. All rights reserved.</div>
     </div>
   </aside>
-
+ 
   <!-- ===== Main ===== -->
   <div class="main-container">
     <header class="header">
       <div class="search-box">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="preview-icon"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
-        <span>グループ・お知らせ・キーワードで検索</span></div>
+        <input type="search" id="global-q" placeholder="グループ・お知らせ・キーワードで検索" aria-label="キーワードで検索" autocomplete="off"></div>
       <div class="header-right">
         <div class="user-info" id="user-info"></div>
       </div>
     </header>
     <div class="scroll-area">
-
+ 
       <div class="page-hero">
         <div class="page-hero-bg img-slot"><img src="../image/hero.jpg" alt=""></div>
         <div class="page-hero-text">
           <h1>お知らせ一覧</h1>
-          <p>これまでに届いたお知らせを、検索・確認できます。届いたお知らせは削除されません。</p>
+          <p id="hero-desc">これまでに届いたお知らせを、検索・確認できます。届いたお知らせは削除されません。</p>
+        
         </div>
       </div>
-
+ 
+      <div class="seg" id="view-tabs" role="tablist" aria-label="表示の切り替え">
+        <button type="button" class="active" data-view="recv" role="tab" aria-selected="true">受信したお知らせ <span class="cnt" id="cnt-recv">0</span></button>
+        <button type="button" data-view="sent" role="tab" aria-selected="false" id="tab-sent">発信したお知らせ <span class="cnt" id="cnt-sent">0</span></button>
+      </div>
+ 
       <!-- 検索条件（開閉式） -->
-      <section class="card-section over-hero filter-card">
+      <section class="card-section over-hero filter-card" id="filter-card">
         <button class="filter-toggle" id="filter-toggle" type="button" aria-expanded="false" aria-controls="filter-collapse">
           <svg class="ft-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
           <span class="ft-title">検索条件</span>
@@ -422,10 +686,47 @@
                 <button type="submit" class="btn-search">検索する</button>
               </div>
             </form>
+            <form class="filter-body" id="filter-form-sent" hidden>
+              <div class="filter-row">
+                <div class="filter-label">種類</div>
+                <div class="filter-control"><div class="chip-group">
+                  <label class="chip-check"><input type="checkbox" name="skind" value="group"><span>グループ宛</span></label>
+                  <label class="chip-check"><input type="checkbox" name="skind" value="dm"><span>個人宛</span></label>
+                </div></div>
+              </div>
+              <div class="filter-row">
+                <label class="filter-label" for="s-keyword">フリーワード</label>
+                <div class="filter-control"><input type="text" class="text-input" id="s-keyword" placeholder="題名・本文・発信者名・宛先から検索（スペースで複数指定）"></div>
+              </div>
+              <div class="filter-row">
+                <div class="filter-label">発信日</div>
+                <div class="filter-control"><div class="date-range">
+                  <input type="date" class="text-input" id="s-from" aria-label="発信日（開始）"><span>〜</span><input type="date" class="text-input" id="s-to" aria-label="発信日（終了）">
+                </div></div>
+              </div>
+              <div class="filter-row">
+                <div class="filter-label">発信者</div>
+                <div class="filter-control"><div class="chip-group">
+                  <label class="chip-check"><input type="checkbox" id="s-mine"><span>自分が発信したものだけ</span></label>
+                </div>
+                <div class="dlg-note" style="margin-top:8px">同じ役割（本部・サバリ）の人が発信したお知らせも、ここに表示されます。</div></div>
+              </div>
+              <div class="filter-row">
+                <div class="filter-label">その他</div>
+                <div class="filter-control">
+                  <label class="chip-check"><input type="checkbox" id="s-unread"><span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>未確認のみ</span></label>
+                  <label class="chip-check"><input type="checkbox" id="s-fav"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3 6.2 20.4l1.1-6.5L2.6 9.3l6.5-.9z"/></svg>お気に入りのみ</span></label>
+                </div>
+              </div>
+              <div class="filter-actions">
+                <button type="button" class="btn-clear" id="btn-clear-sent">条件をクリア</button>
+                <button type="submit" class="btn-search">検索する</button>
+              </div>
+            </form>
           </div>
         </div>
       </section>
-
+ 
       <!-- 結果 -->
       <section class="card-section" id="results-card">
         <div class="results-header">
@@ -434,28 +735,21 @@
             <span class="count" id="results-count"></span>
           </div>
         </div>
-
+ 
         <div class="results-table">
-          <div class="table-head">
-            <span class="col-fav hd" aria-label="お気に入り"></span>
-            <p class="col-group">グループ</p>
-            <p class="col-title">題名</p>
-            <p class="col-role">ロール</p>
-            <p class="col-sender">発信者</p>
-            <p class="col-time">受信日時</p>
-          </div>
+          <div class="table-head" id="table-head"></div>
           <div id="notice-table-body"></div>
         </div>
-
+ 
         <div class="pagination-row">
           <span class="pagination-count" id="pagination-count"></span>
           <div class="pagination-controls" id="pagination-controls"></div>
         </div>
       </section>
-
+ 
     </div>
   </div>
-
+ 
   <!-- ===== お知らせ詳細モーダル ===== -->
   <div class="modal-overlay" id="notice-modal">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -465,9 +759,9 @@
       <div class="modal-scroll">
         <div class="modal-kind-badge">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
-          <span>お知らせ</span>
+          <span id="modal-kind">お知らせ</span>
         </div>
-        <span class="hashtag" id="modal-tag"></span>
+        <div class="tag-line"><span class="hashtag" id="modal-tag"></span><span class="tag-full" id="modal-tag-full"></span></div>
         <h2 class="modal-big-title" id="modal-title"></h2>
         <div class="modal-sender-line">
           <span class="sender-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M1 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"/><circle cx="19" cy="7" r="3"/></svg></span>
@@ -480,13 +774,41 @@
         <div class="modal-body-text" id="modal-body"></div>
         <div id="modal-attachment-wrap"></div>
         <div id="modal-task-wrap"></div>
+        <div id="modal-extra"></div>
+        <div id="modal-comments"></div>
       </div>
     </div>
   </div>
-
+ 
+  <!-- ===== リマインド送信の最終確認 ===== -->
+  <div class="modal-overlay" id="remind-modal" style="z-index:300">
+    <div class="dlg-box" role="dialog" aria-modal="true" aria-labelledby="rm-title">
+      <h2 id="rm-title">リマインドを送信しますか？</h2>
+      <div class="lbl" id="rm-to-label"></div>
+      <div class="rcp-chips" id="rm-to"></div>
+      <div class="lbl">送る内容（編集できます）</div>
+      <textarea id="rm-text" aria-label="リマインドの文面"></textarea>
+      <div class="dlg-note">未提出の人だけに届きます。送信前に、宛先と文面をご確認ください。</div>
+      <div class="dlg-actions">
+        <button type="button" class="btn-line" onclick="closeRemind()">キャンセル</button>
+        <button type="button" class="btn-line primary" onclick="sendRemind()">この内容で送信する</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="ask-modal" style="z-index:300" onclick="if(event.target===this)askClose()">
+    <div class="dlg-box" role="dialog" aria-modal="true" aria-labelledby="ask-title" style="width:480px">
+      <h2 id="ask-title"></h2>
+      <p id="ask-msg"></p>
+      <div class="dlg-actions" id="ask-actions"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+ 
+ 
 <script>
+  const groupHref = (id, base) => ({ mu:'Group/MU/index.html', 'event-dx':'Group/DX/index.html' }[id] ? base + { mu:'Group/MU/index.html', 'event-dx':'Group/DX/index.html' }[id] : base + 'Group/detail.html?id=' + id);
   /* ===== ユーザー情報（ホームと同じデータ構造） ===== */
-  const currentUser = { name: '佐藤 大介', roles: ['sabari'], term: '熱中ターム', phase: 'Phase5', posseClass: 'POSSE③' };
+  const currentUser = { name: '佐藤 大介', roles: ['sabari', 'honbu'], term: '熱中ターム', phase: 'Phase5', posseClass: 'POSSE③' };
   const ROLE_LABEL = { sabari: 'サバリ', honbu: '本部' };
   function renderUserInfo() {
     const badges = (currentUser.roles || []).map(r => `<span class="user-role-badge badge-${r}">${ROLE_LABEL[r] || r}</span>`).join('');
@@ -499,7 +821,7 @@
       <span class="user-name">${currentUser.name}</span>
     `;
   }
-
+ 
   function iconSlot(src, size, extra, tint) {
     return `<span class="icon-slot ${size || 's-16'} ${extra || ''}"${tint ? ` style="--tint:${tint}"` : ''}><img src="${src}" alt=""></span>`;
   }
@@ -513,14 +835,14 @@
     });
   }
   new MutationObserver(hydrateImages).observe(document.body, { childList: true, subtree: true });
-
+ 
   function toggleSubmenu(key) {
     const sub = document.getElementById('submenu-' + key);
     const btn = document.querySelector('#menu-' + key + ' .toggle-arrow');
     const collapsed = sub.classList.toggle('collapsed');
     btn.setAttribute('aria-expanded', String(!collapsed));
   }
-
+ 
   const groupsData = [
     { id:'mu', name:'MU', icon:'../icon/group/mu.png', color:'#BFE7FA' },
     { id:'yokomoku', name:'横もく', icon:'../icon/group/yokomoku.png', color:'#DFF3FF' },
@@ -532,23 +854,68 @@
     { id:'event', name:'イベント', icon:'../icon/group/event.png', color:'#F4B7A5' },
     { id:'archive', name:'アーカイブ', icon:'../icon/group/archive.png', color:'#EAF5FB' }
   ];
+  /* 本部生だけ、グループ一覧の上に「グループ作成・フォルダ管理」を表示 */
+  function adminLink(base) {
+    if (!(currentUser.roles || []).includes('honbu')) return '';
+    const on = location.pathname.includes('/GroupCreate/') ? ' active' : '';
+    return `<a class="sub-admin${on}" href="${base}GroupCreate/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>作成・フォルダ管理</span></a>`;
+  }
   function renderSidebarGroups() {
-    document.getElementById('submenu-group').innerHTML = groupsData.map(g => `
-      <a href="../Group/detail.html?id=${g.id}">${iconSlot(g.icon, 's-18', 'round', g.color)}<span>${g.name}</span></a>
+    document.getElementById('submenu-group').innerHTML = adminLink('../') + groupsData.map(g => `
+      <a href="${groupHref(g.id, '../')}">${iconSlot(g.icon, 's-18', 'round', g.color)}<span>${g.name}</span></a>
     `).join('');
   }
-
+ 
+  /* ===== タスクデータ（ホームと同じ構造。due は必ず MM/DD HH:mm。「追って通知」は使わない） ===== */
+  const tasksData = [
+    { id:'t1', name:'JOB交流会', tag:'#熱中ターム', tagClass:'tag-nechu', scope:'所属先：熱中ターム',
+      senderName:'佐藤 大介', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      body:'JOB交流会への参加希望を、期限までにフォームからご登録ください。当日は名刺代わりの自己紹介シートを1枚ご準備いただきます。',
+      due:'09/15 12:00', required:true, formLink:'https://forms.gle/job-example', overdue:false, dueToday:false,
+      attachments:[], submitted:false, noticeId:null },
+    { id:'t2', name:'夏ハッカソン　参加費振り込み', tag:'#全体', tagClass:'tag-all', scope:'所属先：POSSE生全体',
+      senderName:'運営 事務局', senderRole:'マスター', senderRoleClass:'role-master',
+      body:'夏ハッカソンの参加費（3,000円）を指定口座へお振込みください。振込確認が取れ次第、参加証をお送りします。',
+      due:'08/23 23:59', required:true, formLink:'https://forms.gle/hackathon-fee-example', overdue:true, dueToday:false,
+      attachments:[], submitted:false, noticeId:'n1' },
+    { id:'t3', name:'9/7MUライトニングトーク　スライド作成', tag:'#MU', tagClass:'tag-mu', scope:'所属先：熱中_③MU（グループ）',
+      senderName:'佐藤 大介', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      body:'ライトニングトーク発表用のスライドを期限までに作成し、指定フォルダへご提出ください。発表時間は1人5分の予定です。',
+      due:'09/07 23:59', required:true, formLink:'', overdue:false, dueToday:true,
+      attachments:[], submitted:false, noticeId:null },
+    { id:'t4', name:'夏デラ集金の支払い', tag:'#熱中ターム', tagClass:'tag-nechu', scope:'所属先：熱中ターム（カルチャー局）',
+      senderName:'山田 花子（カルチャー局）', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      body:'PayPayにて指定の送金先（@Kokono）へ702円をお支払いください。既にお支払い済みの方も、差額分のお支払いをお願いします。',
+      due:'08/30 23:59', required:true, formLink:'', overdue:true, dueToday:false,
+      attachments:[ { name:'夏デラ参加費　支払いガイド.pdf', url:'#' } ], submitted:false, noticeId:'n8' },
+    { id:'t5', name:'今週の事前課題振り返り', tag:'#MU', tagClass:'tag-mu', scope:'所属先：熱中_③MU（グループ）',
+      senderName:'佐藤 大介', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      body:'今週の事前課題について、振り返りフォームへの回答をお願いしました。ご提出ありがとうございました。',
+      due:'08/20 23:59', required:true, formLink:'', overdue:false, dueToday:false,
+      attachments:[], submitted:true },
+    { id:'t6', name:'キックオフ自己紹介シート', tag:'#全体', tagClass:'tag-all', scope:'所属先：POSSE生全体',
+      senderName:'運営 事務局', senderRole:'マスター', senderRoleClass:'role-master',
+      body:'キックオフ当日に使用する自己紹介シートのご提出、ありがとうございました。',
+      due:'07/13 23:59', required:false, formLink:'', overdue:false, dueToday:false,
+      attachments:[], submitted:true }
+  ];
+ 
+  let currentTab = 'not-submitted';
+ 
+  /* due「MM/DD HH:mm」を締切が近い順（昇順）に並べるための比較値 */
+  const $ = id => document.getElementById(id);
+  const RECV_HEAD = '<span class="col-fav hd" aria-label="お気に入り"></span><p class="col-group">グループ</p><p class="col-title">題名</p><p class="col-role">ロール</p><p class="col-sender">発信者</p><p class="col-time">受信日時</p>';
   /* ===================================================================
      お知らせ一覧：検索（グループ／フリーワード／発信日／お気に入り）・お気に入り・ページネーション
      - 届いたお知らせは削除しない（全件を保持し、ページ分割して表示）
      - グループ検索の選択肢は「アーカイブされていないグループ」のみ
        （アーカイブ済みグループのお知らせも一覧には残り、フリーワード・発信日では検索できる）
      =================================================================== */
-
+ 
   /* デモ用の「現在日時」。本番では new Date() に置き換える。 */
   const NOW = new Date(2026, 8, 7, 12, 0);
   const PAGE_SIZE = 10;
-
+ 
   const GROUPS = [
     { id:'all',      name:'全体',         cls:'tag-blue' },
     { id:'nechu',    name:'熱中ターム',   cls:'tag-green' },
@@ -564,7 +931,7 @@
     { id:'natsudera',name:'夏デラ',       cls:'tag-gray', archived:true }
   ];
   const groupOf = id => GROUPS.find(g => g.id === id);
-
+ 
   const ROLE = { master:['マスター','role-master'], sabari:['サバリ','role-sabari'] };
   function mk(id, groupId, title, role, name, sentAt, body, extra) {
     return Object.assign({
@@ -572,7 +939,7 @@
       sentAt: new Date(sentAt.replace(' ', 'T')), body, favorite: false, read: false, attachments: [], task: null
     }, extra || {});
   }
-
+ 
   const NOTICES = [
     mk('n1','all','【大至急】夏ハッカソンの参加費の振り込みをお願いします','master','運営 事務局','2026-09-07 10:24',
        '夏ハッカソンの参加費（3,000円）の振り込み期限が明日までとなっています。\n\nまだお振り込みがお済みでない方は、指定口座へのお振込みをお願いします。振込確認が取れ次第、参加証をお送りします。',
@@ -634,7 +1001,7 @@
   ];
   /* デモ用：9/4より前に届いたお知らせは既読、それ以降は未読にしておく */
   NOTICES.forEach(n => { n.read = n.sentAt < new Date(2026, 8, 4); });
-
+ 
   /* ---------- 日時の表示：今日HH:MM／昨日HH:MM／MM/DD HH:MM ---------- */
   const pad = n => String(n).padStart(2, '0');
   const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -651,17 +1018,17 @@
   }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   const linkify = t => esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
-
+ 
   /* ---------- 検索条件 ---------- */
   let applied = { groups: new Set(), terms: [], from: '', to: '', favOnly: false, unreadOnly: false };
   let page = 1;
-
+ 
   function renderGroupChips() {
     document.getElementById('group-chips').innerHTML = GROUPS.filter(g => !g.archived).map(g =>
       `<label class="chip-check"><input type="checkbox" name="group" value="${g.id}"><span>#${esc(g.name)}</span></label>`
     ).join('');
   }
-
+ 
   function readForm() {
     let from = document.getElementById('f-from').value;
     let to = document.getElementById('f-to').value;
@@ -690,9 +1057,9 @@
     }
     return true;
   }
-  function applyFilters() { readForm(); page = 1; render(); }
+  function applyFilters() { readForm(); page = 1; renderAll(); }
   function clearFilters() { document.getElementById('filter-form').reset(); applyFilters(); }
-
+ 
   /* ---------- 検索パネルの開閉 ---------- */
   function setFilterOpen(open) {
     document.getElementById('filter-collapse').classList.toggle('open', open);
@@ -700,16 +1067,16 @@
     btn.setAttribute('aria-expanded', String(open));
     document.getElementById('ft-state-text').textContent = open ? '閉じる' : '開く';
   }
-
+ 
   /* ---------- お気に入り ---------- */
   function toggleFav(id) {
     const n = NOTICES.find(x => x.id === id);
-    if (n) { n.favorite = !n.favorite; render(); }
+    if (n) { n.favorite = !n.favorite; renderAll(); }
   }
-
+ 
   /* ---------- 一覧の描画 ---------- */
   const STAR = '<svg viewBox="0 0 24 24" stroke-linejoin="round"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3 6.2 20.4l1.1-6.5L2.6 9.3l6.5-.9z"/></svg>';
-
+ 
   function pageItems(cur, pages) {
     if (pages <= 7) return Array.from({ length: pages }, (_, i) => i + 1);
     const items = [1];
@@ -720,15 +1087,16 @@
     items.push(pages);
     return items;
   }
-
-  function render() {
+ 
+  function renderRecv() {
+    $('table-head').innerHTML = RECV_HEAD;
     const list = NOTICES.filter(matches).sort((a, b) => b.sentAt - a.sentAt);
     const total = list.length;
     const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
     if (page > pages) page = pages;
     const start = (page - 1) * PAGE_SIZE;
     const slice = list.slice(start, start + PAGE_SIZE);
-
+ 
     const cnt = activeConditionCount();
     const badge = document.getElementById('filter-active-count');
     badge.textContent = cnt;
@@ -736,23 +1104,23 @@
     document.getElementById('results-title').textContent = cnt ? '検索結果' : 'すべてのお知らせ';
     const unreadN = list.filter(n => !n.read).length;
     document.getElementById('results-count').innerHTML = total + ' 件が該当しました' + (unreadN ? `<span class="unread-pill">未読 ${unreadN} 件</span>` : '');
-
+ 
     document.getElementById('notice-table-body').innerHTML = slice.length ? slice.map(n => {
       const g = groupOf(n.groupId);
       return `
         <div class="notice-row ${n.read ? 'read' : 'unread'}" onclick="openNotice('${n.id}')">
           <span class="col-fav"><button type="button" class="star-btn ${n.favorite ? 'active' : ''}" aria-label="${n.favorite ? 'お気に入りを解除' : 'お気に入りに登録'}" aria-pressed="${n.favorite}" onclick="event.stopPropagation(); toggleFav('${n.id}')">${STAR}</button></span>
-          <span class="col-group"><span class="hashtag ${g.cls}">#${esc(g.name)}</span></span>
-          <span class="col-title" title="${esc(n.title)}">${n.read ? '' : '<span class="sr-only">未読：</span>'}${esc(n.title)}</span>
+          <span class="col-group"><span class="hashtag" style="${tagCss(GCOL[g.id])}">#${esc(g.name)}</span></span>
+          <span class="col-title" title="${esc(n.title)}">${n.read ? '' : '<span class="sr-only">未読：</span>'}<span class="tt">${esc(n.title)}</span>${cmtChip(n.id)}</span>
           <span class="col-role"><span class="role-badge ${n.senderRoleClass}">${esc(n.senderRole)}</span></span>
           <span class="col-sender" title="${esc(n.senderName)}">${esc(n.senderName)}</span>
           <span class="col-time">${formatSent(n.sentAt)}</span>
         </div>`;
     }).join('') : '<div class="empty-row">条件に一致するお知らせはありません</div>';
-
+ 
     document.getElementById('pagination-count').textContent =
       total ? `${start + 1} - ${start + slice.length} 件目を表示中 (全 ${total} 件)` : '0 件';
-
+ 
     const ctr = document.getElementById('pagination-controls');
     if (pages <= 1) { ctr.innerHTML = ''; return; }
     ctr.innerHTML =
@@ -763,22 +1131,23 @@
       `<button type="button" class="page-btn" aria-label="次のページ" ${page === pages ? 'disabled' : ''} onclick="goPage(${page + 1})">›</button>`;
   }
   function goPage(p) {
-    page = p; render();
+    page = p; renderAll();
     document.getElementById('results-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-
+ 
   /* ---------- お知らせ詳細モーダル ---------- */
   const CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
   const CLIP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
-
+ 
   function openNotice(id) {
     const n = NOTICES.find(x => x.id === id);
     if (!n) return;
-    if (!n.read) { n.read = true; render(); }
+    if (!n.read) { n.read = true; renderAll(); }
     const g = groupOf(n.groupId);
+    $('modal-kind').textContent = 'お知らせ'; $('modal-extra').innerHTML = '';
     const tag = document.getElementById('modal-tag');
     tag.textContent = '#' + g.name;
-    tag.className = 'hashtag ' + g.cls;
+    tag.className = 'hashtag'; tag.style.cssText = tagCss(GCOL[g.id]); $('modal-tag-full').textContent = GFULL[g.id] || '';
     document.getElementById('modal-title').textContent = n.title;
     const role = document.getElementById('modal-role');
     role.textContent = n.senderRole;
@@ -786,16 +1155,18 @@
     document.getElementById('modal-sender').textContent = n.senderName;
     document.getElementById('modal-time').textContent = formatSentFull(n.sentAt) + ' に受信';
     document.getElementById('modal-body').innerHTML = linkify(n.body);
-
+ 
     document.getElementById('modal-attachment-wrap').innerHTML = n.attachments.length ? `
       <div class="attachment-card">
         <span class="attach-label">添付ファイル</span>
         ${n.attachments.map(a => `<div class="attachment-row">${CLIP}<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a></div>`).join('')}
       </div>` : '';
-
+ 
     const t = n.task;
     document.getElementById('modal-task-wrap').innerHTML = t ? `
       <div class="task-info-card">
+        <span class="task-card-label">やること</span>
+        <div class="task-info-inner">
         <div class="task-info-main">
           <div class="task-info-row1">
             <span class="required-chip ${t.required ? 'required' : 'optional'}">${t.required ? '必須' : '任意'}</span>
@@ -804,31 +1175,381 @@
           <div class="task-info-row2">${CLOCK}<span>提出期限</span><span>${esc(t.due)}</span></div>
         </div>
         ${t.formLink ? `<a class="task-form-link" href="${esc(t.formLink)}" target="_blank" rel="noopener">提出フォームを開く →</a>` : ''}
+        </div>
       </div>` : '';
-
+ 
+    openComments(n.id, 'このお知らせを受け取ったグループの人が見られます');
     document.getElementById('notice-modal').style.display = 'flex';
   }
-  function closeNotice() { document.getElementById('notice-modal').style.display = 'none'; }
+  function closeNotice() { document.getElementById('notice-modal').style.display = 'none'; openRowId = null; cmtKey = null; cmtReply = null; }
   document.getElementById('notice-modal').addEventListener('click', e => { if (e.target.id === 'notice-modal') closeNotice(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNotice(); });
-
-  /* ---------- 初期化 ---------- */
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('ask-modal').style.display !== 'flex' && $('remind-modal').style.display !== 'flex') closeNotice(); });
+ 
+ 
+  /* ===================================================================
+     発信したお知らせ
+     ・「お知らせ作成」で発信したもの（このブラウザに保存）＋デモ
+     ・自分と同じ役割（本部・サバリ）の人が発信したものも見られる
+     ・個人宛は、送った人数ぶんの行（1人＝1通）として並ぶ
+     ・削除したお知らせは表示しない
+     =================================================================== */
+  const KEY_OUT = 'posse-port:outbox', KEY_DEL = 'posse-port:outbox-deleted';
+  const ls = {
+    get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : []; } catch (e) { return []; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  };
+  const canSend = (currentUser.roles || []).some(r => r === 'sabari' || r === 'honbu');
+  const FG = { '#BFE7FA':'#0F5FA8', '#CDEFDD':'#1F7A56', '#F4B7A5':'#A8452A', '#DEE4EB':'#5B6B7C', '#DDD3FA':'#5F45B8', '#F8CFE0':'#A8336A' };
+  /* グループごとの色（グループ作成で決めたカラー）。グループ→色 */
+  const GCOL = { all:'#F4B7A5', nechu:'#F4B7A5', posse3:'#F4B7A5', mu:'#BFE7FA', yokomoku:'#CDEFDD', tatemoku:'#CDEFDD', natsuha:'#F8CFE0', hbs:'#DEE4EB', dojo:'#F8CFE0', job:'#F8CFE0', event:'#F8CFE0', natsudera:'#DEE4EB' };
+  /* グループの正式名（重複不可）。ハッシュタグ（短い名前）の隣に書く */
+  const GFULL = { all:'2026年 POSSE全体', nechu:'2026年前期 熱中ターム', posse3:'2026年前期 POSSE③', mu:'2026年前期③MU', yokomoku:'2026年前期 横もく', tatemoku:'2026年前期 縦もく', natsuha:'2026年 夏ハッカソン', hbs:'2026年 HBS関連', dojo:'2026年 POSSE道場', job:'2026年 JOB交流会', event:'2026年 イベント', natsudera:'2025年 夏デラ' };
+  const KEY_SEEN = 'posse-port:sent-seen';
+  const KEY_SFAV = 'posse-port:sent-fav';
+  const sentFavs = () => ls.get(KEY_SFAV);
+  function toggleSentFav(id) { const f = sentFavs(), i = f.indexOf(id); if (i < 0) f.push(id); else f.splice(i, 1); ls.set(KEY_SFAV, f); renderAll(); }
+  const sentUnread = r => !r.mine && !ls.get(KEY_SEEN).includes(r.rowId);
+  const tagCss = c => `background:color-mix(in srgb, ${c} 42%, #fff);color:${FG[c] || '#0F5FA8'}`;
+ 
+  /* デモの名簿（名前・所属POSSE・期生・フェーズ・ロール） */
+  const ROSTER = [
+    ['m01','井上 大和','①','3.0期生','phase1','メンバー'], ['m02','斎藤 陽菜','①','3.0期生','phase2','サバリ'], ['m03','松本 悠斗','①','3.0期生','結束5,6','メンバー'],
+    ['m04','中村 優','②','3.5期生','phase3','メンバー'], ['m05','小林 綾','②','3.5期生','phase3','サバリ'], ['m06','清水 美月','②','3.5期生','結束5,6','メンバー'],
+    ['m07','山田 蒼','②','3.5期生','結束7,8','メンバー'], ['m08','森 優花','②','3.5期生','結束7,8','メンバー'], ['m09','佐藤 大介','③','4.0期生','phase4','サバリ'],
+    ['m10','高橋 陽子','③','4.0期生','phase4','サバリ'], ['m11','田中 美咲','③','4.0期生','phase4','メンバー'], ['m12','鈴木 一郎','③','4.0期生','phase3','メンバー'],
+    ['m13','伊藤 健太','③','4.0期生','phase3','メンバー'], ['m14','渡辺 さくら','③','4.0期生','phase2','メンバー'], ['m15','山田 花子','③','4.0期生','phase4','本部'],
+    ['m16','岡田 陸','③','4.0期生','結束7,8','メンバー'], ['m17','福田 咲良','③','4.0期生','結束7,8','メンバー'], ['m18','橋本 蒼太','③','4.0期生','結束5,6','本部']
+  ].map(r => ({ id:r[0], name:r[1], posse:r[2], term:r[3], phase:r[4], role:r[5] }));
+  const MEMBER = id => ROSTER.find(m => m.id === id);
+  const hash = s => Array.from(String(s)).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const roleCls = r => r === '本部' ? 'honbu' : (r === 'サバリ' ? 'sabari' : '');
+ 
+  const D = (m, d, h, mi) => new Date(2026, m - 1, d, h, mi).toISOString();
+  const sentSeed = [
+    { id:'n5', mode:'group', groupIds:['dojo'], groupNames:['2026年 POSSE道場'], groupTags:['POSSE道場'], groupColors:['#F8CFE0'], title:'POSSE道場からのお知らせ🥋', body:'今週のPOSSE道場の開催内容が決定しました。参加希望の方は当日直接会場にお越しください。', files:[], task:null, sentAt:D(8,10,9,30), asRole:'sabari', sender:'佐藤 大介' },
+    { id:'n6', mode:'group', groupIds:['job'], groupNames:['2026年 JOB交流会'], groupTags:['JOB交流会'], groupColors:['#F8CFE0'], title:'JOB交流会のお知らせ', body:'企業の方をお招きしたJOB交流会を開催します。参加を希望する方は、期限までに参加登録をお願いします。', files:[], task:{ title:'JOB交流会　参加登録', body:'参加登録フォームからお申し込みください。', due:'2026-08-25T12:00', form:'https://forms.gle/job-example', required:true }, sentAt:D(8,18,20,30), asRole:'sabari', sender:'佐藤 大介' },
+    { id:'n9', mode:'dm', recipients:['m03','m11'], title:'MUライトニングトークの件', body:'来週のライトニングトークの順番について、少し相談させてください。', files:[], task:null, sentAt:D(9,6,19,40), asRole:'sabari', sender:'佐藤 大介' },
+    { id:'n2', mode:'group', groupIds:['mu'], groupNames:['2026年前期③MU'], groupTags:['MU'], groupColors:['#BFE7FA'], title:'MUの欠席回数について', body:'今期のMU欠席回数が規定の回数に近づいています。今後の出席状況について気になる点があれば、メンターまでご相談ください。', files:[], task:null, sentAt:D(9,6,18,30), asRole:'sabari', sender:'高橋 陽子' },
+    { id:'n8', mode:'group', groupIds:['natsuha'], groupNames:['2026年 夏ハッカソン'], groupTags:['夏ハッカソン'], groupColors:['#F8CFE0'], title:'【夏デラ集金のお知らせ】', body:'カルチャー局からです。夏デラ集金についてご連絡します。支払い方法・金額は添付のガイドをご確認ください。', files:['夏デラ参加費　支払いガイド.pdf'], task:{ title:'夏デラ集金の支払い', body:'PayPayにて702円をお支払いください。', due:'2026-08-30T23:59', form:'', required:true }, sentAt:D(8,28,22,10), asRole:'sabari', sender:'山田 花子（カルチャー局）' },
+    { id:'n3', mode:'group', groupIds:['natsuha','hbs'], groupNames:['2026年 夏ハッカソン','2026年 HBS関連'], groupTags:['夏ハッカソン','HBS関連'], groupColors:['#F8CFE0','#DEE4EB'], title:'夏ハ参加費振込依頼', body:'夏ハッカソンの参加費振込のご案内です。詳細は直近のお知らせと同一内容です。', files:[], task:{ title:'夏ハッカソン　参加費振り込み', body:'参加費（3,000円）を指定口座へお振込みください。', due:'2026-08-23T23:59', form:'https://forms.gle/hackathon-fee-example', required:true }, sentAt:D(8,10,11,0), asRole:'honbu', sender:'運営 事務局' }
+  ];
+ 
+  /* 一覧に出す行へ展開する（個人宛は 1人＝1行）。同じ役割の人が送ったものも含める */
+  function sentRows() {
+    const del = ls.get(KEY_DEL), out = [];
+    ls.get(KEY_OUT).concat(sentSeed).forEach(o => {
+      if (!(currentUser.roles || []).includes(o.asRole)) return;
+      if (o.mode === 'dm') (o.recipients || []).forEach(mid => { const rid = o.id + '__' + mid; if (!del.includes(rid) && MEMBER(mid)) out.push(Object.assign({}, o, { rowId:rid, to:mid })); });
+      else if (!del.includes(o.id)) out.push(Object.assign({}, o, { rowId:o.id }));
+    });
+    return out.map(r => Object.assign(r, { sentDate:new Date(r.sentAt), mine:r.sender === currentUser.name })).sort((a, b) => b.sentDate - a.sentDate);
+  }
+  /* 届け先の人たち（デモ：グループのメンバーを名簿から決める）。自分自身は含めない */
+  function peopleOf(r) {
+    if (r.mode === 'dm') return [MEMBER(r.to)];
+    const n = 9 + hash(r.id) % 8;
+    return ROSTER.filter(m => m.name !== currentUser.name).sort((a, b) => hash(r.id + a.id) - hash(r.id + b.id)).slice(0, n)
+      .sort((a, b) => a.posse.localeCompare(b.posse) || a.id.localeCompare(b.id));
+  }
+  function statusOf(r) {
+    const people = peopleOf(r), isRead = m => hash(r.rowId + m.id + 'r') % 4 !== 0, isSub = m => hash(r.rowId + m.id + 't') % 2 === 0;
+    return { people, read:people.filter(isRead), unread:people.filter(m => !isRead(m)), isRead, isSub,
+      sub:r.task ? people.filter(isSub) : [], unsub:r.task ? people.filter(m => !isSub(m)) : [] };
+  }
+ 
+  /* ---------- 発信したお知らせの検索 ---------- */
+  let sApplied = { kinds:new Set(), terms:[], from:'', to:'', mine:false, unread:false, fav:false };
+  let sPage = 1;
+  function sRead() {
+    let from = $('s-from').value, to = $('s-to').value;
+    if (from && to && from > to) { [from, to] = [to, from]; $('s-from').value = from; $('s-to').value = to; }
+    sApplied = { kinds:new Set([...document.querySelectorAll('input[name="skind"]:checked')].map(i => i.value)),
+      terms:$('s-keyword').value.trim().toLowerCase().split(/\s+/).filter(Boolean), from, to, mine:$('s-mine').checked, unread:$('s-unread').checked, fav:$('s-fav').checked };
+  }
+  const sCount = () => (sApplied.kinds.size ? 1 : 0) + (sApplied.terms.length ? 1 : 0) + ((sApplied.from || sApplied.to) ? 1 : 0) + (sApplied.mine ? 1 : 0) + (sApplied.unread ? 1 : 0) + (sApplied.fav ? 1 : 0);
+  function sMatch(r) {
+    if (sApplied.mine && !r.mine) return false;
+    if (sApplied.unread && !sentUnread(r)) return false;
+    if (sApplied.fav && !sentFavs().includes(r.rowId)) return false;
+    if (sApplied.kinds.size && !sApplied.kinds.has(r.mode)) return false;
+    const k = dayKey(r.sentDate);
+    if (sApplied.from && k < sApplied.from) return false;
+    if (sApplied.to && k > sApplied.to) return false;
+    if (sApplied.terms.length) {
+      const hay = (r.title + ' ' + r.body + ' ' + r.sender + ' ' + (r.mode === 'dm' ? MEMBER(r.to).name : (r.groupNames || []).join(' ') + ' ' + (r.groupTags || []).join(' '))).toLowerCase();
+      if (!sApplied.terms.every(t => hay.includes(t))) return false;
+    }
+    return true;
+  }
+  const SENT_HEAD = '<span class="col-fav hd" aria-label="お気に入り"></span><p class="col-group">グループ</p><p class="col-title">題名</p><p class="col-role">ロール</p><p class="col-sender">発信者</p><p class="col-stat">既読</p><p class="col-time">発信日時</p>';
+  function pagerHTML(cur, pages, fn) {
+    if (pages <= 1) return '';
+    return `<button type="button" class="page-btn" aria-label="前のページ" ${cur === 1 ? 'disabled' : ''} onclick="${fn}(${cur - 1})">‹</button>` +
+      pageItems(cur, pages).map(p => p === '…' ? '<span class="page-ellipsis">…</span>' : `<button type="button" class="page-btn ${p === cur ? 'active' : ''}" onclick="${fn}(${p})">${p}</button>`).join('') +
+      `<button type="button" class="page-btn" aria-label="次のページ" ${cur === pages ? 'disabled' : ''} onclick="${fn}(${cur + 1})">›</button>`;
+  }
+  function renderSent() {
+    $('table-head').innerHTML = SENT_HEAD; $('table-head').classList.add('sent');
+    const all = sentRows(), list = all.filter(sMatch), total = list.length, pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (sPage > pages) sPage = pages;
+    const start = (sPage - 1) * PAGE_SIZE, slice = list.slice(start, start + PAGE_SIZE), cnt = sCount();
+    const badge = $('filter-active-count'); badge.textContent = cnt; badge.style.display = cnt ? 'inline-block' : 'none';
+    $('results-title').textContent = cnt ? '検索結果' : '発信したお知らせ';
+    { const un = list.filter(sentUnread).length; $('results-count').innerHTML = total + ' 件が該当しました' + (un ? `<span class="unread-pill">他の人の発信・未確認 ${un} 件</span>` : ''); }
+    $('notice-table-body').innerHTML = slice.length ? slice.map(r => {
+      const s = statusOf(r), pct = Math.round(s.read.length / s.people.length * 100), dm = r.mode === 'dm';
+      const to = dm ? '<span class="hashtag dm">個人宛</span>' : `<span class="hashtag" style="${tagCss(r.groupColors[0])}">#${esc(r.groupTags[0])}</span>${r.groupIds.length > 1 ? `<span class="hashtag more">+${r.groupIds.length - 1}</span>` : ''}`;
+      const stat = dm ? `<span class="stp ${s.read.length ? 'ok' : 'no'}">${s.read.length ? '既読' : '未読'}</span>` : `<div class="read-stat"><span>${s.read.length} / ${s.people.length}人</span><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+      return `<div class="notice-row sent ${sentUnread(r) ? 'unread' : 'read'}" onclick="openSent('${r.rowId}')">
+        <span class="col-fav"><button type="button" class="star-btn ${sentFavs().includes(r.rowId) ? 'active' : ''}" aria-label="${sentFavs().includes(r.rowId) ? 'お気に入りを解除' : 'お気に入りに登録'}" aria-pressed="${sentFavs().includes(r.rowId)}" onclick="event.stopPropagation(); toggleSentFav('${r.rowId}')">${STAR}</button></span>
+        <span class="col-group">${to}</span>
+        <span class="col-title" title="${esc(r.title)}">${sentUnread(r) ? '<span class="sr-only">未確認：</span>' : ''}${dm ? `<span class="to-name">${esc(MEMBER(r.to).name)} 宛</span>` : ''}<span class="tt">${esc(r.title)}</span>${r.task ? '<span class="mini-chip task">やること</span>' : ''}${cmtChip(dm ? r.rowId : r.id)}${r.featuredUntil && new Date(r.featuredUntil) > NOW ? '<span class="mini-chip rec">おすすめ掲載中</span>' : ''}</span>
+        <span class="col-role"><span class="role-badge ${r.asRole === 'honbu' ? 'role-master' : 'role-sabari'}">${r.asRole === 'honbu' ? '本部' : 'サバリ'}</span></span>
+        <span class="col-sender" title="${esc(r.sender)}">${esc(r.sender)}${r.mine ? '<span class="mine-badge">自分</span>' : ''}</span>
+        <span class="col-stat">${stat}</span>
+        <span class="col-time">${formatSent(r.sentDate)}</span></div>`;
+    }).join('') : '<div class="empty-row">条件に一致する、発信したお知らせはありません</div>';
+    $('pagination-count').textContent = total ? `${start + 1} - ${start + slice.length} 件目を表示中 (全 ${total} 件)` : '0 件';
+    $('pagination-controls').innerHTML = pagerHTML(sPage, pages, 'goSentPage');
+    $('cnt-sent').textContent = all.length;
+  }
+  function goSentPage(p) { sPage = p; renderAll(); $('results-card').scrollIntoView({ behavior:'smooth', block:'start' }); }
+  function applySent() { sRead(); sPage = 1; renderAll(); }
+  function clearSent() { $('filter-form-sent').reset(); applySent(); }
+ 
+  /* ---------- 共通：確認ダイアログ・トースト（window.confirm は使わない） ---------- */
+  let askCb = null;
+  function askConfirm(o, cb) {
+    askCb = cb || null; $('ask-title').textContent = o.title; $('ask-msg').textContent = o.msg || '';
+    $('ask-actions').innerHTML = `<button type="button" class="btn-line" onclick="askClose()">やめる</button><button type="button" class="btn-line ${o.danger ? 'danger' : 'primary'}" onclick="askOk()">${esc(o.ok || 'OK')}</button>`;
+    $('ask-modal').style.display = 'flex';
+  }
+  function askClose() { askCb = null; $('ask-modal').style.display = 'none'; }
+  function askOk() { const f = askCb; askClose(); if (f) f(); }
+  function showToast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window.__tt); window.__tt = setTimeout(() => { t.style.display = 'none'; }, 2800); }
+ 
+  /* ---------- 発信したお知らせの詳細 ---------- */
+  let openRowId = null, memFilter = 'unread', subFilter = 'unsub', boxClosed = { read:true, sub:true };
+  function toggleBox(k) { boxClosed[k] = !boxClosed[k]; renderSentModal(); }
+  const CHEV = '<svg class="chev" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+  const boxHead = (k, title, seg) => `<div class="mb-head"><button type="button" class="mb-toggle" aria-expanded="${!boxClosed[k]}" onclick="toggleBox('${k}')">${CHEV}<span>${title}</span></button>${boxClosed[k] ? '' : (seg || '')}</div>`;
+  const dueText = iso => { const d = new Date(iso); return pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+  const sentFind = id => sentRows().find(r => r.rowId === id);
+  function memberTable(people, stateOf, okLabel, noLabel, filter, setFn) {
+    const rows = people.filter(m => filter === 'all' || (filter === 'ok') === stateOf(m));
+    return `<div class="mtable"><div class="mt-head"><span>名前</span><span>POSSE</span><span>期生</span><span>ロール</span><span>状態</span></div>
+      <div class="mt-body">${rows.length ? rows.map(m => `<div class="mt-row"><span class="nm">${esc(m.name)}</span><span>${m.posse}</span><span class="dim">${esc(m.term)}</span><span>${m.role === 'メンバー' ? '' : `<span class="rtag ${roleCls(m.role)}">${m.role}</span>`}</span><span><span class="stp ${stateOf(m) ? 'ok' : 'no'}">${stateOf(m) ? okLabel : noLabel}</span></span></div>`).join('') : '<div class="mt-empty">該当する人はいません</div>'}</div></div>`;
+  }
+  function segHTML(cur, items, fn) { return `<div class="mseg">${items.map(i => `<button type="button" class="${cur === i[0] ? 'active' : ''}" onclick="${fn}('${i[0]}')">${i[1]}</button>`).join('')}</div>`; }
+  function openSent(id) { { const sn = ls.get(KEY_SEEN); if (!sn.includes(id)) { sn.push(id); ls.set(KEY_SEEN, sn); renderAll(); } } openRowId = id; memFilter = 'unread'; subFilter = 'unsub'; boxClosed = { read:true, sub:true }; renderSentModal(); { const r = sentFind(id); openComments(r.mode === 'dm' ? r.rowId : r.id, r.mode === 'dm' ? MEMBER(r.to).name + ' さんと、あなたのあいだだけで見られます' : 'このお知らせを受け取ったグループの人が見られます'); } $('notice-modal').style.display = 'flex'; }
+  function setMemFilter(v) { memFilter = v; renderSentModal(); }
+  function setSubFilter(v) { subFilter = v; renderSentModal(); }
+  function renderSentModal() {
+    const r = sentFind(openRowId); if (!r) return;
+    const s = statusOf(r), dm = r.mode === 'dm', p = s.people;
+    const featured = r.featuredUntil && new Date(r.featuredUntil) > NOW;
+    const send = (dm || featured) ? `<div class="meta-box"><h3>届け先</h3>
+      ${dm ? `<div class="meta-row"><span class="k">個人宛</span><span><b>${esc(MEMBER(r.to).name)}</b>　${MEMBER(r.to).posse} ${esc(MEMBER(r.to).term)}</span></div>
+             <div class="meta-row"><span class="k"></span><span class="dlg-note">同じ内容を複数人に送った場合も、1人ずつ別のお知らせとして届きます。受け取った人には、ほかの宛先は表示されません。</span></div>`
+          : ''}
+      ${featured ? `<div class="meta-row"><span class="k">おすすめ</span><span>ホームの「今週のおすすめ」に ${dueText(r.featuredUntil).slice(0, 5)} まで掲載中</span></div>` : ''}</div>` : '';
+    const readBox = dm ? `<div class="meta-box"><h3>読まれた状況</h3><div class="meta-row"><span class="k">状態</span><span class="stp ${s.read.length ? 'ok' : 'no'}">${s.read.length ? '既読' : '未読'}</span></div></div>`
+      : `<div class="meta-box ${boxClosed.read ? 'closed' : ''}">${boxHead('read', '読まれた状況　<small>既読 ' + s.read.length + ' / ' + p.length + '人</small>', segHTML(memFilter, [['unread', '未読（' + s.unread.length + '）'], ['read', '既読（' + s.read.length + '）'], ['all', 'すべて（' + p.length + '）']], 'setMemFilter'))}
+         <div class="mb-body"><div class="prog"><div class="bar"><i style="width:${Math.round(s.read.length / p.length * 100)}%"></i></div><b>既読 ${s.read.length} / ${p.length}人</b></div>
+         ${memberTable(p, s.isRead, '既読', '未読', memFilter === 'read' ? 'ok' : (memFilter === 'unread' ? 'no' : 'all'))}</div></div>`;
+    const subBox = r.task ? (dm ? `<div class="meta-box"><h3>「やること」の提出状況</h3><div class="meta-row"><span class="k">状態</span><span class="stp ${s.sub.length ? 'ok' : 'no'}">${s.sub.length ? '提出済み' : '未提出'}</span></div></div>`
+      : `<div class="meta-box ${boxClosed.sub ? 'closed' : ''}">${boxHead('sub', '「やること」の提出状況　<small>提出済み ' + s.sub.length + ' / ' + p.length + '人</small>', segHTML(subFilter, [['unsub', '未提出（' + s.unsub.length + '）'], ['sub', '提出済み（' + s.sub.length + '）'], ['all', 'すべて（' + p.length + '）']], 'setSubFilter'))}
+         <div class="mb-body"><div class="prog"><div class="bar"><i style="width:${Math.round(s.sub.length / p.length * 100)}%"></i></div><b>提出済み ${s.sub.length} / ${p.length}人</b></div>
+         ${memberTable(p, s.isSub, '提出済み', '未提出', subFilter === 'sub' ? 'ok' : (subFilter === 'unsub' ? 'no' : 'all'))}</div></div>`) : '';
+    const task = r.task ? `<div class="task-info-card"><span class="task-card-label">やること</span><div class="task-info-inner"><div class="task-info-main">
+        <div class="task-info-row1"><span class="required-chip ${r.task.required ? 'required' : 'optional'}">${r.task.required ? '必須' : '任意'}</span><span class="task-info-name">${esc(r.task.title)}</span></div>
+        <div class="task-info-row2">${CLOCK}<span>提出期限</span><span>${dueText(r.task.due)}</span></div></div>
+        ${r.task.form ? `<a class="task-form-link" href="${esc(r.task.form)}" target="_blank" rel="noopener">提出フォームを開く →</a>` : ''}</div></div>` : '';
+    const acts = `<div class="act-row">${r.task && s.unsub.length ? `<button type="button" class="btn-line primary" onclick="openRemind()">未提出の ${s.unsub.length} 人へリマインドする</button>` : ''}<button type="button" class="btn-line danger" onclick="deleteSent()">このお知らせを削除する</button></div>`;
+ 
+    $('modal-kind').textContent = '発信したお知らせ';
+    const tag = $('modal-tag'); tag.textContent = dm ? '個人宛' : '#' + r.groupTags[0] + (r.groupTags.length > 1 ? '　他' + (r.groupTags.length - 1) : ''); tag.className = 'hashtag' + (dm ? ' dm' : '');
+    tag.style.cssText = 'width:auto;' + (dm ? '' : tagCss(r.groupColors[0])); $('modal-tag-full').textContent = dm ? '' : r.groupNames.join('、');
+    $('modal-title').textContent = r.title;
+    const role = $('modal-role'); role.textContent = r.asRole === 'honbu' ? '本部' : 'サバリ'; role.className = 'role-badge ' + (r.asRole === 'honbu' ? 'role-master' : 'role-sabari');
+    $('modal-sender').textContent = r.sender; $('modal-time').textContent = formatSentFull(r.sentDate) + ' に発信';
+    $('modal-body').innerHTML = linkify(r.body);
+    $('modal-attachment-wrap').innerHTML = r.files && r.files.length ? `<div class="attachment-card"><span class="attach-label">添付ファイル</span>${r.files.map(f => `<div class="attachment-row">${CLIP}<span>${esc(f)}</span></div>`).join('')}</div>` : '';
+    $('modal-task-wrap').innerHTML = task; $('modal-extra').innerHTML = send + readBox + subBox + acts;
+  }
+  function deleteSent() {
+    const r = sentFind(openRowId); if (!r) return;
+    askConfirm({ title:'このお知らせを削除しますか？', msg:(r.mode === 'dm' ? MEMBER(r.to).name + ' さん宛の' : '') + '発信済みの一覧から消えます。' + (r.featuredUntil ? '\nホームの「今週のおすすめ」にも表示されなくなります。' : ''), ok:'削除する', danger:true }, () => {
+      const del = ls.get(KEY_DEL); if (!del.includes(r.rowId)) del.push(r.rowId); ls.set(KEY_DEL, del);
+      closeNotice(); renderAll(); showToast('お知らせを削除しました');
+    });
+  }
+ 
+  /* ---------- リマインドの最終確認（宛先と文面を確認・編集してから送る） ---------- */
+  function openRemind() {
+    const r = sentFind(openRowId), s = statusOf(r); if (!r || !s.unsub.length) return;
+    $('rm-to-label').textContent = '送り先：未提出の ' + s.unsub.length + ' 人';
+    $('rm-to').innerHTML = s.unsub.map(m => `<span>${esc(m.name)}<small style="color:var(--muted);margin-left:4px">${m.posse}</small></span>`).join('');
+    $('rm-text').value = `【リマインド】${r.title}\n\n「${r.task.title}」の提出期限は ${dueText(r.task.due)} です。\nまだ提出がお済みでない方は、ご対応をお願いします。` + (r.task.form ? `\n提出フォーム：${r.task.form}` : '') + `\n\n発信者：${r.sender}`;
+    $('remind-modal').style.display = 'flex';
+  }
+  function closeRemind() { $('remind-modal').style.display = 'none'; }
+  function sendRemind() {
+    const r = sentFind(openRowId), s = statusOf(r);
+    if (!$('rm-text').value.trim()) { showToast('文面を入力してください'); return; }
+    closeRemind(); showToast('未提出の ' + s.unsub.length + ' 人にリマインドを送りました');
+  }
+ 
+  /* ===================================================================
+     コメントと返信（お知らせごと）
+     ・お知らせの詳細の下に、コメントを書ける。コメントには返信できる
+     ・グループ宛は、そのグループの人みんなに見える。個人宛は、送った人と受け取った人のあいだだけ
+     ・個人宛は 1人＝1通なので、コメントも1通ごと（相手ごと）に別れる
+     ・自分のコメントは削除できる（返信もいっしょに消える）
+     =================================================================== */
+  const KEY_CMT = 'posse-port:comments';
+  const CS = (id, parent, name, role, at, text) => ({ id, parent, name, role, at, text });
+  const CMT_SEED = {
+    n1: [ CS('s1', null, '松本 悠斗', 'メンバー', D(9,7,11,5), '振り込みが完了しました。確認をお願いします。'), CS('s2', 's1', '運営 事務局', '本部', D(9,7,11,40), '確認できました。ありがとうございます！') ],
+    n2: [ CS('s3', null, '中村 優', 'メンバー', D(9,6,19,2), 'メンターへの相談は、どこに連絡すればよいですか？'), CS('s4', 's3', '高橋 陽子', 'サバリ', D(9,6,19,30), 'Slackで私宛てにDMをください。いつでも大丈夫です。') ],
+    n8: [ CS('s5', null, '渡辺 さくら', 'メンバー', D(8,29,9,12), 'PayPayで送るとき、メッセージに名前を入れたほうがよいですか？'),
+          CS('s6', 's5', '山田 花子（カルチャー局）', 'サバリ', D(8,29,10,3), 'はい、お名前を入れてください！確認しやすくなります。'),
+          CS('s7', null, '井上 大和', 'メンバー', D(8,29,21,40), '8/30の夜までに間に合わなそうです。少し遅れても大丈夫でしょうか？') ],
+    n9: [ CS('s9', null, '渡辺 さくら', 'メンバー', D(9,6,8,50), 'スライドの提出は、当日の朝でも間に合いますか？') ],
+    n6: [ CS('s10', null, '斎藤 陽菜', 'サバリ', D(9,6,15,20), '参加登録は、チームで1人がまとめて申し込めばよいですか？') ],
+    n9__m03: [ CS('s8', null, '松本 悠斗', 'メンバー', D(9,6,21,15), 'ありがとうございます！順番は最後でも大丈夫です。') ]
+  };
+  const cmtStore = () => { try { return JSON.parse(localStorage.getItem(KEY_CMT)) || { add:{}, del:[] }; } catch (e) { return { add:{}, del:[] }; } };
+  const cmtSave = s => { try { localStorage.setItem(KEY_CMT, JSON.stringify(s)); } catch (e) {} };
+  function commentsOf(key) {
+    const st = cmtStore(), all = (CMT_SEED[key] || []).concat((st.add || {})[key] || []).filter(c => !(st.del || []).includes(c.id));
+    const top = all.filter(c => !c.parent && true).sort((a, b) => new Date(a.at) - new Date(b.at));
+    const kids = id => all.filter(c => c.parent === id).sort((a, b) => new Date(a.at) - new Date(b.at));
+    const live = top.filter(c => true);
+    return { all:all.filter(c => !c.parent || all.some(p => p.id === c.parent)), top:live, kids };
+  }
+  const cmtCount = key => commentsOf(key).all.length;
+  const T0 = Date.now(), cmtNow = () => new Date(NOW.getTime() + (Date.now() - T0));
+  const cmtTime = iso => { const d = new Date(iso); return dayKey(d) === dayKey(NOW) ? '今日' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : (pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes())); };
+  const ICON_CMT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>';
+  const ICON_SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.5.5 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>';
+  const cmtChip = key => { const n = cmtCount(key), nw = notifs().filter(x => x.key === key).length; return n ? `<span class="cmt-chip ${nw ? 'new' : ''}" title="コメント ${n}件${nw ? '（新着 ' + nw + '件）' : ''}">${ICON_CMT}${n}</span>` : ''; };
+  const avRole = r => r === '本部' ? 'honbu' : (r === 'サバリ' ? 'sabari' : '');
+ 
+ 
+  /* ---------- コメントの通知 ----------
+     自分が発信したお知らせへのコメント、自分のコメントへの返信が、確認するまで「新着」として通知に出る */
+  const KEY_CSEEN = 'posse-port:cmt-seen';
+  function cmtMeta(key) {
+    const n = NOTICES.find(x => x.id === key);
+    if (n) return { title:n.title, mine:n.senderName === currentUser.name, view:'recv', open:() => openNotice(key) };
+    const raw = ls.get(KEY_OUT).concat(sentSeed), base = key.split('__')[0];
+    const o = raw.find(x => x.id === base); if (!o) return null;
+    const who = key.includes('__') ? MEMBER(key.split('__')[1]) : null;
+    return { title:(who ? who.name + ' 宛　' : '') + o.title, mine:o.sender === currentUser.name, view:'sent', open:() => openSent(key) };
+  }
+  function notifs() {
+    const st = cmtStore(), seen = ls.get(KEY_CSEEN), keys = Object.keys(CMT_SEED).concat(Object.keys(st.add || {})).filter((k, i, a) => a.indexOf(k) === i), out = [];
+    keys.forEach(key => { const m = cmtMeta(key); if (!m) return; const { all } = commentsOf(key);
+      all.forEach(c => { if (c.name === currentUser.name || seen.includes(c.id)) return;
+        const par = c.parent && all.find(x => x.id === c.parent);
+        if (m.mine || (par && par.name === currentUser.name)) out.push({ key, c, m, reply:!!par }); }); });
+    return out.sort((a, b) => new Date(b.c.at) - new Date(a.c.at));
+  }
+  let cmtNewIds = new Set();
+  let cmtKey = null, cmtScope = '', cmtReply = null;
+  function renderComments() {
+    const box = $('modal-comments'); if (!cmtKey) { box.innerHTML = ''; return; }
+    const { top, kids, all } = commentsOf(cmtKey);
+    const myRoles = (currentUser.roles || []).map(r => r === 'honbu' ? '本部' : 'サバリ');
+    const item = (c, reply) => { const mine = c.name === currentUser.name;
+      return `<div class="cm ${reply ? 'reply' : ''} ${cmtNewIds.has(c.id) ? 'is-new' : ''}" id="cm-${c.id}"><span class="av ${avRole(c.role)}">${esc(c.name.replace(/\s/g, '').charAt(0))}</span>
+        <div class="cm-main"><div class="cm-top"><b>${esc(c.name)}</b>${c.role !== 'メンバー' ? `<span class="rtag ${roleCls(c.role)}">${c.role}</span>` : ''}${mine ? '<span class="cm-me">自分</span>' : ''}${cmtNewIds.has(c.id) ? '<span class="cm-new">新着</span>' : ''}<time>${cmtTime(c.at)}</time></div>
+          <div class="cm-text">${linkify(c.text)}</div>
+          <div class="cm-act">${reply ? '' : `<button type="button" onclick="cmtReplyTo('${c.id}')">返信する</button>`}${mine ? `<button type="button" class="del" onclick="cmtDelete('${c.id}')">削除</button>` : ''}</div></div></div>`; };
+    const form = (pid, ph, btn) => `<form class="cm-form" onsubmit="cmtSubmit(event, ${pid ? `'${pid}'` : 'null'})"><textarea rows="${pid ? 2 : 2}" placeholder="${ph}" onkeydown="cmtKeydown(event)" oninput="cmtGrow(this)" ${pid ? 'id="cm-reply-input"' : 'id="cm-input"'}></textarea>
+      <div class="cm-form-row">${pid ? '<button type="button" class="btn-line" onclick="cmtReplyTo(null)">やめる</button>' : '<span class="cm-hint">Ctrl / ⌘ + Enter で送信</span>'}<button type="submit" class="btn-line primary">${ICON_SEND}${btn}</button></div></form>`;
+    box.innerHTML = `<div class="cm-box"><div class="cm-head"><h3>${ICON_CMT}コメント<span class="cm-count">${all.length}</span></h3><span class="cm-scope">${esc(cmtScope)}</span></div>
+      <div class="cm-list">${top.length ? top.map(c => item(c, false) + kids(c.id).map(k => item(k, true)).join('') + (cmtReply === c.id ? `<div class="cm-replyform">${form(c.id, esc(c.name) + ' さんに返信する', '返信')}</div>` : '')).join('') : '<div class="cm-empty">まだコメントはありません。最初のコメントを書いてみましょう。</div>'}</div>
+      ${form(null, 'このお知らせにコメントする', 'コメントする')}</div>`;
+    if (cmtReply) { const t = $('cm-reply-input'); if (t) t.focus(); }
+  }
+  function openComments(key, scope) {
+    cmtKey = key; cmtScope = scope; cmtReply = null;
+    const mine = notifs().filter(x => x.key === key); cmtNewIds = new Set(mine.map(x => x.c.id));
+    if (mine.length) { const sn = ls.get(KEY_CSEEN); mine.forEach(x => sn.push(x.c.id)); ls.set(KEY_CSEEN, sn); renderAll(); }
+    renderComments();
+  }
+  function cmtReplyTo(id) { cmtReply = id; renderComments(); }
+  function cmtGrow(t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 160) + 'px'; }
+  function cmtKeydown(e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.target.form.requestSubmit(); } }
+  function cmtSubmit(e, pid) {
+    e.preventDefault(); const ta = e.target.querySelector('textarea'), text = ta.value.trim(); if (!text || !cmtKey) return;
+    const st = cmtStore(); st.add = st.add || {}; const id = 'u' + Date.now().toString(36) + Math.floor(Math.random() * 1e3);
+    (st.add[cmtKey] = st.add[cmtKey] || []).push(CS(id, pid || null, currentUser.name, (currentUser.roles || []).includes('honbu') ? '本部' : 'サバリ', cmtNow().toISOString(), text));
+    cmtSave(st); cmtReply = null; renderComments(); renderAll();
+    const el = document.getElementById('cm-' + id); if (el) el.scrollIntoView({ block:'nearest', behavior:'smooth' });
+  }
+  function cmtDelete(id) {
+    askConfirm({ title:'このコメントを削除しますか？', msg:'このコメントへの返信もいっしょに消えます。', ok:'削除する', danger:true }, () => {
+      const st = cmtStore(); st.del = st.del || []; const { all } = commentsOf(cmtKey);
+      [id].concat(all.filter(c => c.parent === id).map(c => c.id)).forEach(x => { if (!st.del.includes(x)) st.del.push(x); });
+      cmtSave(st); renderComments(); renderAll(); showToast('コメントを削除しました');
+    });
+  }
+ 
+  /* ---------- 受信／発信の切り替えと初期化 ---------- */
+  let view = 'recv';
+  function renderAll() {
+    $('cnt-recv').textContent = NOTICES.length; $('cnt-sent').textContent = sentRows().length;
+    const isSent = view === 'sent';
+    $('filter-form').hidden = isSent; $('filter-form-sent').hidden = !isSent;
+    $('hero-desc').textContent = isSent ? '発信したお知らせと、読まれた状況を確認できます。同じ役割の人が発信したものも見られます。' : 'これまでに届いたお知らせを、検索・確認できます。届いたお知らせは削除されません。';
+    if (isSent) renderSent(); else { $('table-head').classList.remove('sent'); renderRecv(); }
+  }
+  function setView(v) {
+    if (v === 'sent' && !canSend) v = 'recv';
+    view = v;
+    document.querySelectorAll('#view-tabs button').forEach(b => { const on = b.dataset.view === v; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
+    try { history.replaceState(null, '', v === 'recv' ? location.pathname : '?view=' + v); } catch (e) {}
+    $('global-q').value = ''; renderAll();
+  }
+  document.querySelectorAll('#view-tabs button').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
   document.getElementById('filter-toggle').addEventListener('click', () => {
     setFilterOpen(!document.getElementById('filter-collapse').classList.contains('open'));
   });
   document.getElementById('filter-form').addEventListener('submit', e => { e.preventDefault(); applyFilters(); });
   document.getElementById('btn-clear').addEventListener('click', clearFilters);
-
+  document.getElementById('filter-form-sent').addEventListener('submit', e => { e.preventDefault(); applySent(); });
+  document.getElementById('btn-clear-sent').addEventListener('click', clearSent);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if ($('ask-modal').style.display === 'flex') askClose(); else if ($('remind-modal').style.display === 'flex') closeRemind();
+  });
+ 
+  /* 上部の検索バー：いま開いている一覧のフリーワードとして検索する */
+  const gq = $('global-q');
+  function globalSearch() {
+    const f = view === 'sent' ? $('s-keyword') : $('f-keyword'); f.value = gq.value;
+    if (view === 'sent') applySent(); else applyFilters();
+  }
+  gq.addEventListener('input', globalSearch);
+  gq.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); globalSearch(); if (!$('filter-collapse').classList.contains('open')) setFilterOpen(true); } });
   hydrateImages();
   renderUserInfo();
   renderSidebarGroups();
   renderGroupChips();
-  render();
-
+  if (!canSend) $('tab-sent').hidden = true;
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('view') === 'sent' && canSend) view = 'sent';
+  document.querySelectorAll('#view-tabs button').forEach(b => { const on = b.dataset.view === view; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
+  renderAll();
+ 
   /* やること一覧の「お知らせを見る」から ?id=n1 のように来た場合は、そのお知らせを開く */
-  const idParam = new URLSearchParams(location.search).get('id');
-  if (idParam) openNotice(idParam);
+  const idParam = qs.get('id');
+  if (idParam) { if (view === 'sent' && sentFind(idParam)) openSent(idParam); else if (NOTICES.find(n => n.id === idParam)) { if (view !== 'recv') setView('recv'); openNotice(idParam); } }
 </script>
-
+ 
 </body>
 </html>
+ 
