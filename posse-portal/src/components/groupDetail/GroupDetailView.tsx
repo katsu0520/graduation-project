@@ -18,6 +18,7 @@
 //
 // レイアウト（Sidebar / Header）は app/layout.tsx が全ルート共通で付与する。
 
+import Link from "next/link";
 import PageHero from "@/components/common/PageHero";
 import GroupDetailAbout from "@/components/groupDetail/GroupDetailAbout";
 import { getGroupDetail } from "@/lib/dummy/groupDetail.data";
@@ -33,18 +34,15 @@ function CardSection({
 }) {
   const base =
     "border-border relative z-[1] flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)]";
-  const bg = overHero
-    ? "bg-white/90 backdrop-blur-[8px]"
-    : "bg-card";
+  const bg = overHero ? "bg-white/90 backdrop-blur-[8px]" : "bg-card";
   return <section className={`${base} ${bg}`}>{children}</section>;
 }
 
-type GroupDetailPageProps = {
-  // クエリ ?id= で渡されるグループ ID（元HTML groupId）。
-  groupId?: string;
+type GroupDetailViewProps = {
+  groupId: string;
 };
 
-function GroupDetailPage({ groupId }: GroupDetailPageProps) {
+function GroupDetailView({ groupId }: GroupDetailViewProps) {
   const group = getGroupDetail(groupId);
 
   // 不明な id（データ未用意）のとき: ヒーローは汎用タイトル、本文に not-found を出す。
@@ -59,9 +57,9 @@ function GroupDetailPage({ groupId }: GroupDetailPageProps) {
             </strong>
             グループ一覧から、ほかのグループをお選びください。
             <br />
-            <a href="/group" className="text-brand font-bold underline">
+            <Link href="/group" className="text-brand font-bold underline">
               グループ一覧へ戻る
-            </a>
+            </Link>
           </div>
         </CardSection>
       </div>
@@ -150,4 +148,4 @@ function BellIcon() {
   );
 }
 
-export default GroupDetailPage;
+export default GroupDetailView;

@@ -3,12 +3,12 @@
 // 新デザインのサイドバー本体（1ファイル完結）。
 // 元デザインの .sidebar / .sidebar-scroll / .nav-menu / .logo / .submenu / .sidebar-footer を
 // px・色まで再現する。アイコン・ロゴ・フッター・メニュー項目・ナビ定義をすべてこのファイルに集約。
-// グループ一覧はダミーデータを div に直書きしている（バックエンド接続時はここを差し替える）。
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import LogoMark from "@/components/common/LogoMark";
+import type { GroupListItem } from "@/types/group";
 
 /* ========================================================================
  * アイコン（元デザインの lucide SVG をそのまま再現。stroke=currentColor）
@@ -103,51 +103,51 @@ type SidebarNavItem = {
   active?: boolean;
 };
 
-// グループ一覧（ダミー）を div に直書き。
 // 現在ユーザー（6期生 鈴木 悠真）が所属し、非表示(1,2)でもアーカイブでもないグループ。
 // 丸アイコンはデザイン装飾用の水色 (--sky-blue) #BFE7FA を使う。
 const GROUP_DOT_COLOR = "#BFE7FA";
-const myGroupItems: SidebarSubItem[] = [
-  { label: "横もく", href: "#", colorDot: GROUP_DOT_COLOR },
-  { label: "POSSE①", href: "#", colorDot: GROUP_DOT_COLOR },
-  { label: "MU①2026", href: "#", colorDot: GROUP_DOT_COLOR },
-  { label: "夏ハ2026全体", href: "#", colorDot: GROUP_DOT_COLOR },
-  { label: "夏ハ2026①", href: "#", colorDot: GROUP_DOT_COLOR },
-];
 
-const sidebarNav: SidebarNavItem[] = [
-  {
-    key: "home",
-    label: "ホーム",
-    href: "/",
-    icon: "home",
-    defaultOpen: true,
-    active: true,
-    subItems: [
-      { label: "やること一覧", href: "/todo", icon: "check", dot: true },
-      { label: "お知らせ一覧", href: "/notices", icon: "bell" },
-    ],
-  },
-  {
-    key: "group",
-    label: "グループ",
-    href: "/group",
-    icon: "folder",
-    subItems: myGroupItems,
-  },
-  {
-    key: "outbox",
-    label: "情報発信",
-    href: "#",
-    icon: "pen",
-  },
-  {
-    key: "users",
-    label: "ユーザー管理",
-    href: "#",
-    icon: "users",
-  },
-];
+function createSidebarNav(groups: GroupListItem[]): SidebarNavItem[] {
+  const myGroupItems: SidebarSubItem[] = groups.map((group) => ({
+    label: group.name,
+    href: `/group/${group.id}`,
+    colorDot: GROUP_DOT_COLOR,
+  }));
+
+  return [
+    {
+      key: "home",
+      label: "ホーム",
+      href: "/",
+      icon: "home",
+      defaultOpen: true,
+      active: true,
+      subItems: [
+        { label: "やること一覧", href: "/todo", icon: "check", dot: true },
+        { label: "お知らせ一覧", href: "/notices", icon: "bell" },
+      ],
+    },
+    {
+      key: "group",
+      label: "グループ",
+      href: "/group",
+      icon: "folder",
+      subItems: myGroupItems,
+    },
+    {
+      key: "outbox",
+      label: "情報発信",
+      href: "#",
+      icon: "pen",
+    },
+    {
+      key: "users",
+      label: "ユーザー管理",
+      href: "#",
+      icon: "users",
+    },
+  ];
+}
 
 /* ========================================================================
  * ロゴ（元: SidebarLogo.tsx）
@@ -262,7 +262,7 @@ function SidebarMenuItem({ item }: { item: SidebarNavItem }) {
         >
           {item.subItems!.map((sub) => (
             <Link
-              key={sub.label}
+              key={sub.href}
               href={sub.href}
               className="text-muted hover:bg-mist hover:text-brand flex items-center gap-[8px] rounded-[8px] px-[8px] py-[6px] text-[14px] font-medium"
             >
@@ -323,7 +323,12 @@ function SidebarFooter() {
  * サイドバー本体
  * ====================================================================== */
 
-function Sidebar() {
+type SidebarProps = {
+  groups: GroupListItem[];
+};
+
+function Sidebar({ groups }: SidebarProps) {
+  const sidebarNav = createSidebarNav(groups);
   return (
     // .sidebar: w:250px, bg:#fff, border-right:1px, flex-col, justify-between,
     //           padding:22px 14px, shrink-0, h:100vh, sticky top:0
