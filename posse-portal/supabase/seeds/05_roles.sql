@@ -1,5 +1,5 @@
 insert into public.roles (id, name) values
-    (1, 'サーバントリーダー'),
+    (1, 'サバリ'),
     (2, '本部'),
     (3, '夏ハッカソン運営2026');
 

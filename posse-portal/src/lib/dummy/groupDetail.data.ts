@@ -1,5 +1,5 @@
 // lib/dummy/groupDetail.data.ts
-// グループ詳細画面（/group/detail?id=...）の表示用ダミーデータと型。
+// グループ詳細画面（/group/[id]）の表示用ダミーデータと型。
 //
 // 元HTML（グループ詳細のモック）の GROUP_DATA を写した暫定データ。
 // バックエンド接続前の代用で、将来は repository（groups / user_groups / profiles / notices …）
@@ -190,7 +190,9 @@ export const GROUP_DETAIL: Record<string, GroupDetail> = {
 };
 
 // id から詳細を取得する（未定義なら undefined）。ルート/コンポーネントで not-found 判定に使う。
-export function getGroupDetail(id: string | undefined): GroupDetail | undefined {
+export function getGroupDetail(
+  id: string | undefined,
+): GroupDetail | undefined {
   if (!id) return undefined;
   return GROUP_DETAIL[id];
 }
