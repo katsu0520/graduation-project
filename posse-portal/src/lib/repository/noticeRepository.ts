@@ -10,6 +10,7 @@ import {
 } from "@/lib/repository/groupRepository";
 import type {
   CreateNoticeInput,
+  GroupNotice,
   NoticeDetail,
   NoticeListItem,
   NoticeTableItem,
@@ -131,6 +132,57 @@ export async function getNoticeDetail(
       isRequired: task.is_required,
     })),
   };
+}
+
+export async function getGroupNotices(groupId: number): Promise<GroupNotice[]> {
+  const groupIds = await getUserGroupIds();
+  if (!groupIds.includes(groupId)) return [];
+
+  const { data, error } = await supabase
+    .from("notices")
+    .select(
+      "id, title, body, created_at, author:profiles!author_id(name, user_roles(roles(name))), notice_reads(user_id), notice_attachments(path, file_name), tasks(id), notice_comments(id)",
+    )
+    .eq("group_id", groupId)
+    .eq("show_in_group", true)
+    .eq("notice_reads.user_id", CURRENT_USER_ID)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  const attachmentPaths = data.flatMap((notice) =>
+    notice.notice_attachments.map((attachment) => attachment.path),
+  );
+  let signedUrlByPath = new Map<string | null, string | null>();
+  if (attachmentPaths.length > 0) {
+    const { data: signedUrls, error: urlError } = await supabase.storage
+      .from(NOTICE_ATTACHMENT_BUCKET)
+      .createSignedUrls(attachmentPaths, NOTICE_ATTACHMENT_URL_EXPIRES_IN);
+
+    if (urlError) throw urlError;
+
+    signedUrlByPath = new Map(
+      signedUrls.map((signedUrl) => [signedUrl.path, signedUrl.signedUrl]),
+    );
+  }
+
+  return data.map((notice) => ({
+    id: notice.id,
+    title: notice.title,
+    body: notice.body ?? "",
+    authorName: notice.author.name,
+    authorRoleNames: notice.author.user_roles.map(
+      (userRole) => userRole.roles.name,
+    ),
+    attachments: notice.notice_attachments.flatMap((attachment) => {
+      const url = signedUrlByPath.get(attachment.path);
+      return url ? [{ name: attachment.file_name, url }] : [];
+    }),
+    publishedAt: notice.created_at,
+    isRead: notice.notice_reads.length > 0,
+    taskIds: notice.tasks.map((task) => task.id),
+    commentCount: notice.notice_comments.length,
+  }));
 }
 
 export async function markNoticeAsRead(noticeId: number): Promise<void> {

@@ -7,6 +7,7 @@
 import GroupDetailView from "@/components/groupDetail/GroupDetailView";
 import { getGroupDetail } from "@/lib/repository/groupRepository";
 import { getAllTodos } from "@/lib/repository/taskRepository";
+import { getGroupNotices } from "@/lib/repository/noticeRepository";
 
 export default async function GroupDetailPage({
   params,
@@ -14,9 +15,10 @@ export default async function GroupDetailPage({
   const { id } = await params;
   const groupId = Number(id);
 
-  const [group, tasks] = await Promise.all([
+  const [group, tasks, notices] = await Promise.all([
     getGroupDetail(groupId),
     getAllTodos(groupId),
+    getGroupNotices(groupId),
   ]);
-  return <GroupDetailView group={group} tasks={tasks} />;
+  return <GroupDetailView group={group} tasks={tasks} notices={notices} />;
 }

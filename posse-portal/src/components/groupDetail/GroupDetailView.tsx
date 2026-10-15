@@ -104,7 +104,7 @@ function GroupDetailView({ group, tasks, notices }: GroupDetailViewProps) {
 
   // お知らせの開閉。開いたら既読にする（元HTML toggleNotice）。
   const handleToggleNotice = (noticeId: number) => {
-    const isOpening = openNoticeIds.has(noticeId);
+    const isOpening = !openNoticeIds.has(noticeId);
     setOpenNoticeIds((prev) => {
       const next = new Set(prev);
       if (isOpening) {

@@ -36,6 +36,19 @@ export type NoticeDetailTask = {
   isRequired: boolean;
 };
 
+export type GroupNotice = {
+  id: number;
+  title: string;
+  body: string;
+  authorName: string;
+  authorRoleNames: string[];
+  attachments: Attachment[];
+  publishedAt: string;
+  isRead: boolean;
+  taskIds: number[];
+  commentCount: number;
+};
+
 export type CreateNoticeInput = {
   groupId: number;
   title: string;
