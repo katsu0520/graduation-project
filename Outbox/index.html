@@ -610,9 +610,9 @@
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
               <span class="label">グループ</span>
             </a>
-            <button class="toggle-arrow" type="button" aria-label="グループの子メニューを開閉" aria-expanded="true" aria-controls="submenu-group" onclick="toggleSubmenu('group')"><svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="3,2 14,8 3,14"/></svg></button>
+            <button class="toggle-arrow" type="button" aria-label="グループの子メニューを開閉" aria-expanded="false" aria-controls="submenu-group" onclick="toggleSubmenu('group')"><svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="3,2 14,8 3,14"/></svg></button>
           </div>
-          <div class="submenu" id="submenu-group"></div>
+          <div class="submenu collapsed" id="submenu-group"></div>
         </div>
 
         <a class="menu-item active" href="./index.html">
@@ -676,7 +676,7 @@
 
 
 <script>
-  const groupHref = (id, base) => ({ mu:'Group/MU/index.html', 'event-dx':'Group/DX/index.html' }[id] ? base + { mu:'Group/MU/index.html', 'event-dx':'Group/DX/index.html' }[id] : base + 'Group/detail.html?id=' + id);
+  const groupHref = (id, base) => ({ mu:'GroupDetail/group.MU.html', 'event-dx':'GroupDetail/group.event.html' }[id] ? base + { mu:'GroupDetail/group.MU.html', 'event-dx':'GroupDetail/group.event.html' }[id] : base + 'Group/detail.html?id=' + id);
   /* ===== ユーザー情報（ホームと同じデータ構造） ===== */
   const currentUser = { name: '佐藤 大介', roles: ['sabari', 'honbu'], term: '熱中ターム', phase: 'Phase5', posseClass: 'POSSE③' };
   const ROLE_LABEL = { sabari: 'サバリ', honbu: '本部' };
@@ -711,7 +711,16 @@
     const btn = document.querySelector('#menu-' + key + ' .toggle-arrow');
     const collapsed = sub.classList.toggle('collapsed');
     btn.setAttribute('aria-expanded', String(!collapsed));
+    try { localStorage.setItem('posse-port:submenu-' + key, collapsed ? 'closed' : 'open'); } catch (e) {}
   }
+  /* 矢印で開閉した状態を、ページを移動しても保つ（保存がなければ各ページの初期状態） */
+  ['home', 'group'].forEach(key => {
+    let saved = null;
+    try { saved = localStorage.getItem('posse-port:submenu-' + key); } catch (e) {}
+    if (!saved) return;
+    document.getElementById('submenu-' + key).classList.toggle('collapsed', saved === 'closed');
+    document.querySelector('#menu-' + key + ' .toggle-arrow').setAttribute('aria-expanded', String(saved === 'open'));
+  });
 
   const groupsData = [
     { id:'mu', name:'MU', icon:'../icon/group/mu.png', color:'#BFE7FA' },
