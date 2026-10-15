@@ -101,11 +101,11 @@ function GroupTaskModal({
       {/* 送信者行（元HTML .modal-sender-line。発信者はサバリ） */}
       <div className="text-muted flex flex-wrap items-center gap-[8px] text-[14px]">
         <span>発信者</span>
-        <span className="text-text font-bold">
-          {todo.authorRoleNames.map((role) => (
-            <RoleBadge key={role} role={role} />
-          ))}
-        </span>
+
+        {todo.authorRoleNames.map((role) => (
+          <RoleBadge key={role} role={role} />
+        ))}
+        <span className="text-text font-bold">{todo.authorName}</span>
       </div>
 
       {/* 区切り線（元HTML .modal-divider） */}

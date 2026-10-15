@@ -6,7 +6,7 @@
 // 実装の進め方（Issue 対応）:
 //   D1: ページ構成と基本情報（本コンポーネント + GroupDetailAbout）←済
 //   D2: メンバー一覧（ボタンからモーダル。GroupMemberModal）←済
-//   D3: やること一覧と詳細（GroupTaskList + GroupTaskModal）←いまここ
+//   D3: やること一覧と詳細（GroupTaskList + GroupTaskModal）←済
 //   D4: お知らせ一覧と詳細
 //   D5: コメント機能
 //
@@ -66,7 +66,7 @@ function GroupDetailView({ group, tasks }: GroupDetailViewProps) {
   const handleOpenTask = (taskId: number) => setOpenTaskId(taskId);
   // やることを閉じる。
   const handleCloseTask = () => setOpenTaskId(null);
-  // 「提出済みにする」: 対象を submitted=true に更新し、モーダルを閉じて toast を出す。
+  // 「提出済みにする」: DBに保存し、成功したら閉じて toastを出す
   const handleSubmitTask = (taskId: number) => {
     startSubmitTransition(async () => {
       const result = await submitTaskAction(taskId);
