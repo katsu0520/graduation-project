@@ -7,14 +7,15 @@
 //   D1: ページ構成と基本情報（本コンポーネント + GroupDetailAbout）←済
 //   D2: メンバー一覧（ボタンからモーダル。GroupMemberModal）←済
 //   D3: やること一覧と詳細（GroupTaskList + GroupTaskModal）←済
-//   D4: お知らせ一覧と詳細
+//   D4: お知らせ一覧と詳細（GroupNoticeList）←いまここ
 //   D5: コメント機能
 //
-// D3 時点の責務:
-//   - ヒーロー（グループ名 + サブタイトル。背景はグループ画像/色面）
-//   - 「グループについて」（説明・人数・期間・メンバーボタン）＋ メンバー一覧モーダル
-//   - 「やること」一覧と詳細モーダル（件数・状態・期限、提出フォーム、「提出済みにする」の反映）
-//   - 「お知らせ」は見出し付きの空枠（D4〜D5 で中身を実装）
+// D4 時点の責務:
+//   - ヒーロー / グループについて（+ メンバー一覧モーダル）
+//   - やること一覧と詳細モーダル
+//   - お知らせ一覧（開閉・既読/未読・本文/送信者/添付/紐づくやること）
+//     ＋ やること詳細の「お知らせを見る →」での移動
+//   - コメント欄は D5 で実装
 //   - 不明な id のときの not-found 表示
 //
 // レイアウト（Sidebar / Header）は app/layout.tsx が全ルート共通で付与する。
@@ -27,9 +28,12 @@ import GroupDetailAbout from "@/components/groupDetail/GroupDetailAbout";
 import GroupMemberModal from "@/components/groupDetail/GroupMemberModal";
 import GroupTaskList from "@/components/groupDetail/GroupTaskList";
 import GroupTaskModal from "@/components/groupDetail/GroupTaskModal";
+import GroupNoticeList from "@/components/groupDetail/GroupNoticeList";
 import type { Todo } from "@/types/task";
 import type { GroupDetail } from "@/types/group";
 import { submitTaskAction } from "@/app/submitTaskAction";
+import { markNoticeAsReadAction } from "@/app/markNoticeAsReadAction";
+import { GroupNotice } from "@/types/notice";
 
 // 白いカード枠（元HTML .card-section）。説明・やること・お知らせ各セクションの共通外枠。
 // over-hero=true のときはヒーローに重なる半透明白 + ぼかし（元 .card-section.over-hero）。
@@ -49,16 +53,22 @@ function CardSection({
 type GroupDetailViewProps = {
   group: GroupDetail | null;
   tasks: Todo[];
+  notices: GroupNotice[];
 };
 
-function GroupDetailView({ group, tasks }: GroupDetailViewProps) {
+function GroupDetailView({ group, tasks, notices }: GroupDetailViewProps) {
   // メンバー一覧モーダルの開閉（元HTML openMemberModal / closeMemberModal）。
   const [memberOpen, setMemberOpen] = useState(false);
   // 開いているやること詳細の ID（null で閉じている）。
   const [openTaskId, setOpenTaskId] = useState<number | null>(null);
+  // 開いているお知らせのID。
+  const [openNoticeIds, setOpenNoticeIds] = useState<Set<number>>(new Set());
+  // 「お知らせを見る →」で指定され、スクロール/ハイライトする対象
+  const [flashNoticeId, setFlashNoticeId] = useState<number | null>(null);
   // toast メッセージ（null で非表示）。
   const [toast, setToast] = useState<string | null>(null);
   const [, startSubmitTransition] = useTransition();
+  const [, startReadTransition] = useTransition();
 
   const openTask = tasks.find((task) => task.id === openTaskId) ?? null;
 
@@ -77,6 +87,44 @@ function GroupDetailView({ group, tasks }: GroupDetailViewProps) {
       setOpenTaskId(null);
       setToast("提出済みにしました");
     });
+  };
+
+  // やること ID から該当やることを引く（お知らせの紐づくやることカード用）。
+  const getTask = (taskId: number) => tasks.find((task) => task.id === taskId);
+
+  // 未読のお知らせを既読としてDBに保存する。
+  const markAsRead = (noticeId: number) => {
+    const notice = notices.find((notice) => notice.id === noticeId);
+    if (!notice || notice.isRead) return;
+    startReadTransition(async () => {
+      const result = await markNoticeAsReadAction(noticeId);
+      if (result?.error) setToast(result.error);
+    });
+  };
+
+  // お知らせの開閉。開いたら既読にする（元HTML toggleNotice）。
+  const handleToggleNotice = (noticeId: number) => {
+    const isOpening = !openNoticeIds.has(noticeId);
+    setOpenNoticeIds((prev) => {
+      const next = new Set(prev);
+      if (isOpening) {
+        next.add(noticeId);
+      } else {
+        next.delete(noticeId);
+      }
+      return next;
+    });
+    if (isOpening) markAsRead(noticeId);
+  };
+
+  // やること詳細の「お知らせを見る →」: 紐づくお知らせを開き、スクロール&ハイライト（元HTML goToNotice）。
+  const handleGoToNotice = (noticeId: number) => {
+    setOpenTaskId(null);
+    setOpenNoticeIds((prev) => new Set(prev).add(noticeId));
+    markAsRead(noticeId);
+    // いったん解除してから設定し、同じ対象でも再度フラッシュ/スクロールされるようにする。
+    setFlashNoticeId(null);
+    requestAnimationFrame(() => setFlashNoticeId(noticeId));
   };
 
   // 不明な id（データ未用意）のとき: ヒーローは汎用タイトル、本文に not-found を出す。
@@ -123,17 +171,16 @@ function GroupDetailView({ group, tasks }: GroupDetailViewProps) {
         <GroupTaskList todos={tasks} onOpenTask={handleOpenTask} />
       </CardSection>
 
-      {/* お知らせ（D4 で中身を実装。D1 は見出し付きの空枠） */}
+      {/* お知らせ（D4）: 開閉アコーディオン一覧 */}
       <CardSection>
-        <div className="flex flex-wrap items-center gap-[10px]">
-          <div className="text-text flex items-center gap-[8px] text-[17px] font-extrabold">
-            <BellIcon />
-            お知らせ
-          </div>
-        </div>
-        <div className="text-muted border-border rounded-[12px] border px-[20px] py-[30px] text-center text-[14px]">
-          お知らせ一覧は準備中です
-        </div>
+        <GroupNoticeList
+          notices={notices}
+          getTask={getTask}
+          openIds={openNoticeIds}
+          onToggle={handleToggleNotice}
+          onOpenTask={handleOpenTask}
+          flashNoticeId={flashNoticeId}
+        />
       </CardSection>
 
       {/* メンバー一覧モーダル（D2。ボタンから開閉） */}
@@ -143,37 +190,19 @@ function GroupDetailView({ group, tasks }: GroupDetailViewProps) {
         onClose={() => setMemberOpen(false)}
       />
 
-      {/* やること詳細モーダル（D3） */}
+      {/* やること詳細モーダル（D3）。「お知らせを見る →」で D4 のお知らせへ移動 */}
       <GroupTaskModal
         todo={openTask}
         groupName={group.name}
         isOpen={openTaskId !== null}
         onClose={handleCloseTask}
         onSubmit={handleSubmitTask}
+        onGoToNotice={handleGoToNotice}
       />
 
       {/* 画面下の通知バー（「提出済みにしました」など） */}
       <Toast message={toast} onDismiss={() => setToast(null)} />
     </div>
-  );
-}
-
-// ベルアイコン（元HTML ICON.bell）。
-function BellIcon() {
-  return (
-    <svg
-      className="text-brand h-[20px] w-[20px] shrink-0"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M10.268 21a2 2 0 0 0 3.464 0" />
-      <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
-    </svg>
   );
 }
 
