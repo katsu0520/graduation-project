@@ -400,16 +400,115 @@ GROUP_DESCRIPTIONS = {
     "posse_shukatsu": "POSSE生の就活に関する連絡を行うグループです",
 }
 
+# グループの分類（groups.category は not null）。key は G() の第1引数。
+# 臨時グループのうち、投稿者が本部のみ → 本部系 / サバリも投稿できる → サバリ系。
+GROUP_CATEGORIES = {
+    "posse_fes": "temporary_headquarters_group",
+    "posse_dojo": "temporary_headquarters_group",
+    "harbors": "harbors",
+    "natsuha_zentai": "temporary_headquarters_group",
+    "chikai_gasshuku": "temporary_headquarters_group",
+    "commune": "temporary_headquarters_group",
+    "job_yousei": "temporary_headquarters_group",
+    "kessoku_zentai": "posse_group",
+    "kessoku_mu_zen": "mu",
+    "kessoku_mu_kou": "mu",
+    "kessoku_fuyu": "temporary_savari_group",
+    "kessoku_haru": "temporary_savari_group",
+    "kessoku_welpa": "temporary_savari_group",
+    "kessoku_natsu": "temporary_savari_group",
+    "product_biz": "posse_group",
+    "select_curri": "posse_group",
+    "sotsusei": "posse_group",
+    "kessoku_sabari_honbu": "savari_group",
+    "yokomoku": "yokomoku_group",
+    "nyugaku70": "temporary_headquarters_group",
+    "nyugaku75": "temporary_headquarters_group",
+    "act_niha70_zentai": "temporary_headquarters_group",
+    "act_niha70_c1_A": "temporary_headquarters_group",
+    "act_niha70_c1_B": "temporary_headquarters_group",
+    "act_niha70_c1_C": "temporary_headquarters_group",
+    "act_niha70_c2_A": "temporary_headquarters_group",
+    "act_niha70_c2_B": "temporary_headquarters_group",
+    "act_niha70_c2_C": "temporary_headquarters_group",
+    "act_niha70_c3_A": "temporary_headquarters_group",
+    "act_niha70_c3_B": "temporary_headquarters_group",
+    "act_niha70_c3_C": "temporary_headquarters_group",
+    "act_niha75_zentai": "temporary_headquarters_group",
+    "act_niha75_c1_A": "temporary_headquarters_group",
+    "act_niha75_c1_B": "temporary_headquarters_group",
+    "act_niha75_c1_C": "temporary_headquarters_group",
+    "act_niha75_c2_A": "temporary_headquarters_group",
+    "act_niha75_c2_B": "temporary_headquarters_group",
+    "act_niha75_c2_C": "temporary_headquarters_group",
+    "act_niha75_c3_A": "temporary_headquarters_group",
+    "act_niha75_c3_B": "temporary_headquarters_group",
+    "act_niha75_c3_C": "temporary_headquarters_group",
+    "act_natsuha_zentai": "temporary_headquarters_group",
+    "act_natsuha_c1_A": "temporary_headquarters_group",
+    "act_natsuha_c1_B": "temporary_headquarters_group",
+    "act_natsuha_c1_C": "temporary_headquarters_group",
+    "act_natsuha_c2_A": "temporary_headquarters_group",
+    "act_natsuha_c2_B": "temporary_headquarters_group",
+    "act_natsuha_c2_C": "temporary_headquarters_group",
+    "act_natsuha_c3_A": "temporary_headquarters_group",
+    "act_natsuha_c3_B": "temporary_headquarters_group",
+    "act_natsuha_c3_C": "temporary_headquarters_group",
+    "act_chikai_zentai": "temporary_headquarters_group",
+    "act_chikai_c1_A": "temporary_headquarters_group",
+    "act_chikai_c1_B": "temporary_headquarters_group",
+    "act_chikai_c1_C": "temporary_headquarters_group",
+    "act_chikai_c2_A": "temporary_headquarters_group",
+    "act_chikai_c2_B": "temporary_headquarters_group",
+    "act_chikai_c2_C": "temporary_headquarters_group",
+    "act_chikai_c3_A": "temporary_headquarters_group",
+    "act_chikai_c3_B": "temporary_headquarters_group",
+    "act_chikai_c3_C": "temporary_headquarters_group",
+    "posse1": "posse_group",
+    "necchu1_mu": "mu",
+    "kadai_support1": "temporary_savari_group",
+    "welpa70_1": "temporary_savari_group",
+    "harbors_week1": "harbors",
+    "natsu_dx1": "temporary_savari_group",
+    "posse2": "posse_group",
+    "necchu2_mu": "mu",
+    "kadai_support2": "temporary_savari_group",
+    "welpa70_2": "temporary_savari_group",
+    "harbors_week2": "harbors",
+    "natsu_dx2": "temporary_savari_group",
+    "posse3": "posse_group",
+    "necchu3_mu": "mu",
+    "kadai_support3": "temporary_savari_group",
+    "welpa70_3": "temporary_savari_group",
+    "harbors_week3": "harbors",
+    "natsu_dx3": "temporary_savari_group",
+    "necchu_sabari_zentai": "savari_group",
+    "necchu1_sabari_honbu": "savari_group",
+    "necchu2_sabari_honbu": "savari_group",
+    "necchu3_sabari_honbu": "savari_group",
+    "necchu_honbu_rep": "savari_group",
+    "posse_shukatsu": "posse_group",
+}
+
+# 活動期間（groups.starts_on / ends_on は not null）。
+# 既定は年度の期間。臨時グループなど期間が異なるものだけ GROUP_PERIODS で個別に指定する。
+DEFAULT_PERIOD = (f"{YEAR}-04-01", f"{YEAR + 1}-03-31")
+GROUP_PERIODS = {
+}
+
 def write_groups():
     lines = []
     lines.append("-- 自動生成: supabase/scripts/gen_seed_2026.py")
     lines.append("-- 2026年度 グループ（folder_id は 07_folders.sql / created_by は本部代表）。")
-    lines.append("insert into public.groups (id, name, description, archived, folder_id, created_by) values")
+    lines.append("insert into public.groups (id, name, description, category, image_path, starts_on, ends_on, archived, folder_id, created_by) values")
     rows = []
     for g in groups:
         description = GROUP_DESCRIPTIONS[g["key"]]
+        category = GROUP_CATEGORIES[g["key"]]
+        starts_on, ends_on = GROUP_PERIODS.get(g["key"], DEFAULT_PERIOD)
         rows.append((
-            f"    ({group_id[g['key']]}, '{g['name']}', '{description}', {str(g['archived']).lower()}, "
+            f"    ({group_id[g['key']]}, '{g['name']}', '{description}', '{category}', null, "
+            f"'{starts_on}', '{ends_on}', {str(g['archived']).lower()}, "
             f"{folder_id[g['folder']]}, '{CREATED_BY}')", g["key"]
         ))
     for i, (sql, key) in enumerate(rows):
