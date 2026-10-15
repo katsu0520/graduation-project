@@ -4,24 +4,32 @@
 // 構成（元HTML）: page-hero → グループについて → やること → お知らせ。
 //
 // 実装の進め方（Issue 対応）:
-//   D1: ページ構成と基本情報（本コンポーネント + GroupDetailAbout + groupDetail.data.ts）←いまここ
-//   D2: メンバー一覧（ボタンからモーダル）
-//   D3: やること一覧と詳細
+//   D1: ページ構成と基本情報（本コンポーネント + GroupDetailAbout）←済
+//   D2: メンバー一覧（ボタンからモーダル。GroupMemberModal）←済
+//   D3: やること一覧と詳細（GroupTaskList + GroupTaskModal）←いまここ
 //   D4: お知らせ一覧と詳細
 //   D5: コメント機能
 //
-// D1 の責務:
+// D3 時点の責務:
 //   - ヒーロー（グループ名 + サブタイトル。背景はグループ画像/色面）
-//   - 「グループについて」（説明・人数・期間・メンバーボタン枠）
-//   - 「やること」「お知らせ」は見出し付きの空枠（D3〜D5 で中身を実装）
+//   - 「グループについて」（説明・人数・期間・メンバーボタン）＋ メンバー一覧モーダル
+//   - 「やること」一覧と詳細モーダル（件数・状態・期限、提出フォーム、「提出済みにする」の反映）
+//   - 「お知らせ」は見出し付きの空枠（D4〜D5 で中身を実装）
 //   - 不明な id のときの not-found 表示
 //
 // レイアウト（Sidebar / Header）は app/layout.tsx が全ルート共通で付与する。
 
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import PageHero from "@/components/common/PageHero";
+import Toast from "@/components/common/Toast";
 import GroupDetailAbout from "@/components/groupDetail/GroupDetailAbout";
-import { getGroupDetail } from "@/lib/dummy/groupDetail.data";
+import GroupMemberModal from "@/components/groupDetail/GroupMemberModal";
+import GroupTaskList from "@/components/groupDetail/GroupTaskList";
+import GroupTaskModal from "@/components/groupDetail/GroupTaskModal";
+import type { Todo } from "@/types/task";
+import type { GroupDetail } from "@/types/group";
+import { submitTaskAction } from "@/app/submitTaskAction";
 
 // 白いカード枠（元HTML .card-section）。説明・やること・お知らせ各セクションの共通外枠。
 // over-hero=true のときはヒーローに重なる半透明白 + ぼかし（元 .card-section.over-hero）。
@@ -39,11 +47,37 @@ function CardSection({
 }
 
 type GroupDetailViewProps = {
-  groupId: string;
+  group: GroupDetail | null;
+  tasks: Todo[];
 };
 
-function GroupDetailView({ groupId }: GroupDetailViewProps) {
-  const group = getGroupDetail(groupId);
+function GroupDetailView({ group, tasks }: GroupDetailViewProps) {
+  // メンバー一覧モーダルの開閉（元HTML openMemberModal / closeMemberModal）。
+  const [memberOpen, setMemberOpen] = useState(false);
+  // 開いているやること詳細の ID（null で閉じている）。
+  const [openTaskId, setOpenTaskId] = useState<number | null>(null);
+  // toast メッセージ（null で非表示）。
+  const [toast, setToast] = useState<string | null>(null);
+  const [, startSubmitTransition] = useTransition();
+
+  const openTask = tasks.find((task) => task.id === openTaskId) ?? null;
+
+  // やることを開く。
+  const handleOpenTask = (taskId: number) => setOpenTaskId(taskId);
+  // やることを閉じる。
+  const handleCloseTask = () => setOpenTaskId(null);
+  // 「提出済みにする」: 対象を submitted=true に更新し、モーダルを閉じて toast を出す。
+  const handleSubmitTask = (taskId: number) => {
+    startSubmitTransition(async () => {
+      const result = await submitTaskAction(taskId);
+      if (result?.error) {
+        setToast(result.error);
+        return;
+      }
+      setOpenTaskId(null);
+      setToast("提出済みにしました");
+    });
+  };
 
   // 不明な id（データ未用意）のとき: ヒーローは汎用タイトル、本文に not-found を出す。
   if (!group) {
@@ -72,26 +106,21 @@ function GroupDetailView({ groupId }: GroupDetailViewProps) {
       {/* ヒーロー: グループ名 + サブタイトル。背景はグループ画像（無ければグラデ） */}
       <PageHero
         title={group.name}
-        description={group.subtitle}
-        imageSrc={group.img}
+        description={group.typeLabel}
+        imageSrc={group.imagePath ?? undefined}
       />
 
       {/* グループについて（ヒーローに重なる半透明カード） */}
       <CardSection overHero>
-        <GroupDetailAbout group={group} />
+        <GroupDetailAbout
+          group={group}
+          onOpenMembers={() => setMemberOpen(true)}
+        />
       </CardSection>
 
-      {/* やること（D3 で中身を実装。D1 は見出し付きの空枠） */}
+      {/* やること（D3）: 一覧と詳細モーダル */}
       <CardSection>
-        <div className="flex flex-wrap items-center gap-[10px]">
-          <div className="text-text flex items-center gap-[8px] text-[17px] font-extrabold">
-            <CheckIcon />
-            やること
-          </div>
-        </div>
-        <div className="text-muted border-border rounded-[12px] border px-[20px] py-[30px] text-center text-[14px]">
-          やること一覧は準備中です
-        </div>
+        <GroupTaskList todos={tasks} onOpenTask={handleOpenTask} />
       </CardSection>
 
       {/* お知らせ（D4 で中身を実装。D1 は見出し付きの空枠） */}
@@ -106,26 +135,26 @@ function GroupDetailView({ groupId }: GroupDetailViewProps) {
           お知らせ一覧は準備中です
         </div>
       </CardSection>
-    </div>
-  );
-}
 
-// チェックアイコン（元HTML ICON.check）。
-function CheckIcon() {
-  return (
-    <svg
-      className="text-brand h-[20px] w-[20px] shrink-0"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M21.801 10A10 10 0 1 1 17 3.335" />
-      <path d="m9 11 3 3L22 4" />
-    </svg>
+      {/* メンバー一覧モーダル（D2。ボタンから開閉） */}
+      <GroupMemberModal
+        group={group}
+        isOpen={memberOpen}
+        onClose={() => setMemberOpen(false)}
+      />
+
+      {/* やること詳細モーダル（D3） */}
+      <GroupTaskModal
+        todo={openTask}
+        groupName={group.name}
+        isOpen={openTaskId !== null}
+        onClose={handleCloseTask}
+        onSubmit={handleSubmitTask}
+      />
+
+      {/* 画面下の通知バー（「提出済みにしました」など） */}
+      <Toast message={toast} onDismiss={() => setToast(null)} />
+    </div>
   );
 }
 

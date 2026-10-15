@@ -15,4 +15,5 @@ export async function submitTaskAction(
   // ホームを再取得し、提出済みのタスクを「やること」一覧から消す
   revalidatePath("/");
   revalidatePath("/todo");
+  revalidatePath("/group/[id]", "page");
 }

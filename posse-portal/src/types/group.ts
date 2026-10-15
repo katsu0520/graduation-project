@@ -1,12 +1,27 @@
-import type { CreateNoticeInput, NoticeListItem } from "@/types/notice";
+import type { CreateNoticeInput } from "@/types/notice";
 
 export type GroupListItem = {
   id: number;
   name: string;
 };
 
-export type GroupWithNotices = GroupListItem & {
-  notices: Pick<NoticeListItem, "id" | "title" | "publishedAt">[];
+export type GroupDetailMember = {
+  userId: string;
+  name: string;
+  className: string;
+  periodLabel: string;
+  canPost: boolean;
+};
+
+export type GroupDetail = {
+  id: number;
+  name: string;
+  description: string;
+  typeLabel: string;
+  imagePath: string | null;
+  startsOn: string;
+  endsOn: string;
+  groupMembers: GroupDetailMember[];
 };
 
 export type GroupMemberInput = {

@@ -1,14 +1,14 @@
 import { supabase } from "@/lib/supabase/server";
 import { CURRENT_USER_ID, GROUP_CREATER_ROLE_NAMES } from "@/lib/constants";
+import { isAllUsersActive } from "@/lib/repository/profileRepository";
+import { createNotice } from "@/lib/repository/noticeRepository";
 import type {
   FolderItem,
   GroupCardItem,
   GroupListItem,
-  GroupWithNotices,
+  GroupDetail,
   CreateGroupInput,
 } from "@/types/group";
-import { isAllUsersActive } from "@/lib/repository/profileRepository";
-import { createNotice } from "@/lib/repository/noticeRepository";
 
 export async function getUserGroupIds(): Promise<number[]> {
   const { data, error } = await supabase
@@ -104,19 +104,19 @@ export async function getFolders(): Promise<FolderItem[]> {
   }));
 }
 
-export async function getGroupWithNotices(
+export async function getGroupDetail(
   groupId: number,
-): Promise<GroupWithNotices | null> {
+): Promise<GroupDetail | null> {
   const groupIds = await getUserGroupIds();
   if (!groupIds.includes(groupId)) return null;
 
   const { data, error } = await supabase
     .from("groups")
-    .select("id, name, notices(id, title, created_at)")
+    .select(
+      "id, name, description, category, image_path, starts_on, ends_on, user_groups(can_post, profiles(id, name, period_id, class_rooms(name)))",
+    )
     .eq("id", groupId)
     .eq("archived", false)
-    .eq("notices.show_in_group", true)
-    .order("created_at", { referencedTable: "notices", ascending: false })
     .maybeSingle();
 
   if (error) throw error;
@@ -125,10 +125,19 @@ export async function getGroupWithNotices(
   return {
     id: data.id,
     name: data.name,
-    notices: data.notices.map((notice) => ({
-      id: notice.id,
-      title: notice.title,
-      publishedAt: notice.created_at,
+    description: data.description,
+    typeLabel: data.category.startsWith("temporary_")
+      ? "臨時グループ"
+      : "定例グループ",
+    imagePath: data.image_path,
+    startsOn: data.starts_on,
+    endsOn: data.ends_on,
+    groupMembers: data.user_groups.map((userGroup) => ({
+      userId: userGroup.profiles.id,
+      name: userGroup.profiles.name,
+      className: userGroup.profiles.class_rooms.name,
+      periodLabel: `${userGroup.profiles.period_id.toFixed(1)}期生`,
+      canPost: userGroup.can_post,
     })),
   };
 }
@@ -182,6 +191,10 @@ export async function createGroup(groupInput: CreateGroupInput): Promise<void> {
     .insert({
       name: groupInput.name,
       description: groupInput.description,
+      // TODO: 作成フォームに分類・期間を追加したら入力値に置き換える
+      category: "posse_group",
+      starts_on: "2026-04-01",
+      ends_on: "2027-03-31",
       created_by: CURRENT_USER_ID,
     })
     .select("id")

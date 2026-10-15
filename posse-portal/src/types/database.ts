@@ -96,32 +96,44 @@ export type Database = {
       groups: {
         Row: {
           archived: boolean;
+          category: Database["public"]["Enums"]["group_category"];
           created_at: string;
           created_by: string | null;
           description: string;
+          ends_on: string;
           folder_id: number | null;
           id: number;
+          image_path: string | null;
           name: string;
+          starts_on: string;
           updated_at: string;
         };
         Insert: {
           archived?: boolean;
+          category: Database["public"]["Enums"]["group_category"];
           created_at?: string;
           created_by?: string | null;
           description: string;
+          ends_on: string;
           folder_id?: number | null;
           id?: number;
+          image_path?: string | null;
           name: string;
+          starts_on: string;
           updated_at?: string;
         };
         Update: {
           archived?: boolean;
+          category?: Database["public"]["Enums"]["group_category"];
           created_at?: string;
           created_by?: string | null;
           description?: string;
+          ends_on?: string;
           folder_id?: number | null;
           id?: number;
+          image_path?: string | null;
           name?: string;
+          starts_on?: string;
           updated_at?: string;
         };
         Relationships: [
@@ -546,6 +558,14 @@ export type Database = {
       [_ in never]: never;
     };
     Enums: {
+      group_category:
+        | "mu"
+        | "yokomoku_group"
+        | "harbors"
+        | "savari_group"
+        | "posse_group"
+        | "temporary_headquarters_group"
+        | "temporary_savari_group";
       membership_status: "active" | "on_leave" | "withdrawn" | "graduated";
       term: "necchu" | "kessoku";
     };
@@ -678,6 +698,15 @@ export const Constants = {
   },
   public: {
     Enums: {
+      group_category: [
+        "mu",
+        "yokomoku_group",
+        "harbors",
+        "savari_group",
+        "posse_group",
+        "temporary_headquarters_group",
+        "temporary_savari_group",
+      ],
       membership_status: ["active", "on_leave", "withdrawn", "graduated"],
       term: ["necchu", "kessoku"],
     },
