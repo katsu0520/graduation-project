@@ -18,7 +18,7 @@ type RoleBadgeProps = {
 // ロール名ごとの背景色・文字色。元HTML の2色をベースに実ロールへ割り当てる。
 const ROLE_CLASS: Record<string, string> = {
   本部: "bg-[#e0f2fe] text-[#075985]",
-  サーバントリーダー: "bg-[#fef3c7] text-[#92400e]",
+  サバリ: "bg-[#fef3c7] text-[#92400e]",
   夏ハッカソン運営2026: "bg-[#dcfce7] text-[#166534]",
 };
 

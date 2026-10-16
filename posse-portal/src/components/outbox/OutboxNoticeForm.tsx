@@ -20,13 +20,13 @@ import OutboxTaskCard, {
 } from "@/components/outbox/OutboxTaskCard";
 import OutboxRecommendCard from "@/components/outbox/OutboxRecommendCard";
 import {
+  type BadgeRole,
   ROLE_NAME,
   defaultSenderRole,
   groupsForRole,
   senderRoles,
 } from "@/lib/dummy/outbox.data";
 import type { RecWeeks } from "@/lib/outboxDate";
-import type { BadgeRole } from "@/types/user";
 
 // お知らせの種類（元HTML st.mode）。
 type NoticeMode = "group" | "dm";
@@ -34,7 +34,7 @@ type NoticeMode = "group" | "dm";
 // 必須ラベル（元HTML .req）。
 function RequiredChip() {
   return (
-    <span className="bg-[#FFF0F1] text-red inline-flex h-[20px] items-center rounded-[6px] px-[8px] text-[11.5px] font-bold">
+    <span className="text-red inline-flex h-[20px] items-center rounded-[6px] bg-[#FFF0F1] px-[8px] text-[11.5px] font-bold">
       必須
     </span>
   );

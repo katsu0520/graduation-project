@@ -1,12 +1,389 @@
-import { notices } from "@/lib/dummy/noticeData";
-import { tasks } from "@/lib/dummy/taskData";
-import type { NoticeWithTask } from "@/types/notice";
+import { supabase } from "@/lib/supabase/server";
+import {
+  CURRENT_USER_ID,
+  NOTICE_ATTACHMENT_BUCKET,
+  NOTICE_ATTACHMENT_URL_EXPIRES_IN,
+} from "@/lib/constants";
+import {
+  canUserPostToGroup,
+  getUserGroupIds,
+} from "@/lib/repository/groupRepository";
+import type {
+  CreateNoticeInput,
+  GroupNotice,
+  NoticeDetail,
+  NoticeListItem,
+  NoticeTableItem,
+} from "@/types/notice";
 
-export async function getNotices(): Promise<NoticeWithTask[]> {
-  return [...notices]
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
-    .map((notice) => ({
-      ...notice,
-      task: tasks.find((task) => task.id === notice.taskId) ?? null,
-    }));
+import type { Attachment } from "@/types/attachment";
+
+export async function getNotices(): Promise<NoticeTableItem[]> {
+  const groupIds = await getUserGroupIds();
+  if (groupIds.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from("notices")
+    .select(
+      "id, group_id, title, body,created_at, groups!inner(name), author:profiles!author_id(name, user_roles(roles(name))), notice_reads(user_id), notice_favorites(user_id)",
+    )
+    .in("group_id", groupIds)
+    .eq("groups.archived", false)
+    .eq("notice_reads.user_id", CURRENT_USER_ID)
+    .eq("notice_favorites.user_id", CURRENT_USER_ID)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  return data.map((notice) => ({
+    id: notice.id,
+    groupId: notice.group_id,
+    groupName: notice.groups.name,
+    title: notice.title,
+    body: notice.body ?? "",
+    authorName: notice.author.name,
+    authorRoleNames: notice.author.user_roles.map(
+      (userRole) => userRole.roles.name,
+    ),
+    isRead: notice.notice_reads.length > 0,
+    publishedAt: notice.created_at,
+    isFavorite: notice.notice_favorites.length > 0,
+  }));
+}
+
+export async function getUnreadNotices(): Promise<NoticeListItem[]> {
+  const groupIds = await getUserGroupIds();
+  if (groupIds.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from("notices")
+    .select("id,group_id, title, created_at,groups(name),notice_reads()")
+    .in("group_id", groupIds)
+    .eq("show_in_group", true)
+    .eq("notice_reads.user_id", CURRENT_USER_ID)
+    .is("notice_reads", null)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  return data.map((notice) => ({
+    id: notice.id,
+    groupId: notice.group_id,
+    groupName: notice.groups.name,
+    title: notice.title,
+    publishedAt: notice.created_at,
+  }));
+}
+
+export async function getNoticeDetail(
+  noticeId: number,
+): Promise<NoticeDetail | null> {
+  const groupIds = await getUserGroupIds();
+  if (groupIds.length === 0) return null;
+
+  const { data, error } = await supabase
+    .from("notices")
+    .select(
+      "id, title, body, created_at, groups(name), author:profiles!author_id(name, user_roles(roles(name))), notice_attachments(path, file_name), tasks(id, title, due_at, form_url, is_required)",
+    )
+    .eq("id", noticeId)
+    .in("group_id", groupIds)
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) return null;
+
+  let attachments: Attachment[] = [];
+  if (data.notice_attachments.length > 0) {
+    const { data: signedUrls, error: urlError } = await supabase.storage
+      .from(NOTICE_ATTACHMENT_BUCKET)
+      .createSignedUrls(
+        data.notice_attachments.map((attachment) => attachment.path),
+        NOTICE_ATTACHMENT_URL_EXPIRES_IN,
+      );
+
+    if (urlError) throw urlError;
+
+    attachments = data.notice_attachments.map((attachment, index) => {
+      const signedUrl = signedUrls[index].signedUrl;
+      if (!signedUrl) {
+        throw new Error("添付ファイルのURLを発行できませんでした");
+      }
+      return { name: attachment.file_name, url: signedUrl };
+    });
+  }
+
+  return {
+    id: data.id,
+    groupName: data.groups.name,
+    title: data.title,
+    body: data.body ?? "",
+    authorName: data.author.name,
+    authorRoleNames: data.author.user_roles.map(
+      (userRole) => userRole.roles.name,
+    ),
+    attachments,
+    publishedAt: data.created_at,
+    tasks: data.tasks.map((task) => ({
+      id: task.id,
+      title: task.title,
+      dueAt: task.due_at,
+      formUrl: task.form_url,
+      isRequired: task.is_required,
+    })),
+  };
+}
+
+export async function getGroupNotices(groupId: number): Promise<GroupNotice[]> {
+  const groupIds = await getUserGroupIds();
+  if (!groupIds.includes(groupId)) return [];
+
+  const { data, error } = await supabase
+    .from("notices")
+    .select(
+      "id, title, body, created_at, author:profiles!author_id(name, user_roles(roles(name))), notice_reads(user_id), notice_attachments(path, file_name), tasks(id), notice_comments(id, body, created_at, author_id, author:profiles!author_id(name, user_roles(roles(name))), notice_comment_likes(user_id)), notice_comment_reads(seen_at)",
+    )
+    .eq("group_id", groupId)
+    .eq("show_in_group", true)
+    .eq("notice_reads.user_id", CURRENT_USER_ID)
+    .eq("notice_comment_reads.user_id", CURRENT_USER_ID)
+    .order("created_at", { ascending: false })
+    .order("created_at", {
+      referencedTable: "notice_comments",
+      ascending: true,
+    });
+
+  if (error) throw error;
+
+  const attachmentPaths = data.flatMap((notice) =>
+    notice.notice_attachments.map((attachment) => attachment.path),
+  );
+  let signedUrlByPath = new Map<string | null, string | null>();
+  if (attachmentPaths.length > 0) {
+    const { data: signedUrls, error: urlError } = await supabase.storage
+      .from(NOTICE_ATTACHMENT_BUCKET)
+      .createSignedUrls(attachmentPaths, NOTICE_ATTACHMENT_URL_EXPIRES_IN);
+
+    if (urlError) throw urlError;
+
+    signedUrlByPath = new Map(
+      signedUrls.map((signedUrl) => [signedUrl.path, signedUrl.signedUrl]),
+    );
+  }
+
+  return data.map((notice) => ({
+    id: notice.id,
+    title: notice.title,
+    body: notice.body ?? "",
+    authorName: notice.author.name,
+    authorRoleNames: notice.author.user_roles.map(
+      (userRole) => userRole.roles.name,
+    ),
+    attachments: notice.notice_attachments.flatMap((attachment) => {
+      const url = signedUrlByPath.get(attachment.path);
+      return url ? [{ name: attachment.file_name, url }] : [];
+    }),
+    publishedAt: notice.created_at,
+    isRead: notice.notice_reads.length > 0,
+    taskIds: notice.tasks.map((task) => task.id),
+    comments: notice.notice_comments.map((comment) => ({
+      id: comment.id,
+      authorName: comment.author.name,
+      authorRoleNames: comment.author.user_roles.map(
+        (userRole) => userRole.roles.name,
+      ),
+      body: comment.body,
+      likeCount: comment.notice_comment_likes.length,
+      isLiked: comment.notice_comment_likes.some(
+        (like) => like.user_id === CURRENT_USER_ID,
+      ),
+    })),
+    unseenCommentCount: notice.notice_comments.filter((comment) => {
+      const seenAt = notice.notice_comment_reads[0]?.seen_at;
+      return (
+        comment.author_id !== CURRENT_USER_ID &&
+        (!seenAt || new Date(comment.created_at) > new Date(seenAt))
+      );
+    }).length,
+  }));
+}
+
+export async function createNoticeComment(
+  noticeId: number,
+  body: string,
+): Promise<void> {
+  if (!(await canUserViewNotice(noticeId)))
+    throw new Error("このお知らせにコメントできません");
+  const { error } = await supabase
+    .from("notice_comments")
+    .insert({ notice_id: noticeId, author_id: CURRENT_USER_ID, body });
+  if (error) throw error;
+}
+
+export async function addNoticeCommentLike(commentId: number): Promise<void> {
+  const { data: comment, error: commentError } = await supabase
+    .from("notice_comments")
+    .select("notice_id")
+    .eq("id", commentId)
+    .single();
+  if (commentError) throw commentError;
+  if (!(await canUserViewNotice(comment.notice_id)))
+    throw new Error("このコメントにはリアクションできません");
+
+  const { error } = await supabase
+    .from("notice_comment_likes")
+    .upsert(
+      { comment_id: commentId, user_id: CURRENT_USER_ID },
+      { onConflict: "comment_id,user_id", ignoreDuplicates: true },
+    );
+  if (error) throw error;
+}
+
+export async function removeNoticeCommentLike(
+  commentId: number,
+): Promise<void> {
+  const { error } = await supabase
+    .from("notice_comment_likes")
+    .delete()
+    .eq("comment_id", commentId)
+    .eq("user_id", CURRENT_USER_ID);
+  if (error) throw error;
+}
+
+export async function markNoticeCommentAsSeen(noticeId: number): Promise<void> {
+  const { error } = await supabase.from("notice_comment_reads").upsert(
+    {
+      notice_id: noticeId,
+      user_id: CURRENT_USER_ID,
+      seen_at: new Date().toISOString(),
+    },
+    { onConflict: "notice_id,user_id" },
+  );
+  if (error) throw error;
+}
+
+export async function markNoticeAsRead(noticeId: number): Promise<void> {
+  const { error } = await supabase
+    .from("notice_reads")
+    .upsert(
+      { notice_id: noticeId, user_id: CURRENT_USER_ID },
+      { onConflict: "notice_id,user_id", ignoreDuplicates: true },
+    );
+
+  if (error) throw error;
+}
+
+export async function createNotice(
+  noticeInput: CreateNoticeInput,
+): Promise<void> {
+  if (!(await canUserPostToGroup(noticeInput.groupId))) {
+    throw new Error("このグループには投稿できません");
+  }
+
+  const { data: notice, error } = await supabase
+    .from("notices")
+    .insert({
+      group_id: noticeInput.groupId,
+      author_id: CURRENT_USER_ID,
+      title: noticeInput.title,
+      body: noticeInput.body,
+    })
+    .select("id")
+    .single();
+
+  if (error) throw error;
+
+  const uploadedPaths: string[] = [];
+
+  try {
+    if (noticeInput.attachments.length > 0) {
+      for (const file of noticeInput.attachments) {
+        const path = `${notice.id}/${crypto.randomUUID()}`;
+        const { error: uploadError } = await supabase.storage
+          .from(NOTICE_ATTACHMENT_BUCKET)
+          .upload(path, file, { contentType: file.type });
+
+        if (uploadError) throw uploadError;
+        uploadedPaths.push(path);
+      }
+
+      const { error: attachmentError } = await supabase
+        .from("notice_attachments")
+        .insert(
+          noticeInput.attachments.map((file, index) => ({
+            notice_id: notice.id,
+            path: uploadedPaths[index],
+            file_name: file.name,
+            mime_type: file.type,
+          })),
+        );
+
+      if (attachmentError) throw attachmentError;
+    }
+
+    if (noticeInput.tasks.length > 0) {
+      const { error: taskError } = await supabase.from("tasks").insert(
+        noticeInput.tasks.map((task) => ({
+          notice_id: notice.id,
+          title: task.title,
+          body: task.body,
+          due_at: task.dueAt,
+          form_url: task.formUrl,
+          is_required: task.isRequired,
+        })),
+      );
+
+      if (taskError) throw taskError;
+    }
+  } catch (error) {
+    if (uploadedPaths.length > 0) {
+      await supabase.storage
+        .from(NOTICE_ATTACHMENT_BUCKET)
+        .remove(uploadedPaths);
+    }
+    await supabase.from("notices").delete().eq("id", notice.id);
+    throw error;
+  }
+}
+
+export async function addNoticeFavorite(noticeId: number): Promise<void> {
+  if (!(await canUserViewNotice(noticeId))) {
+    throw new Error("このお知らせはお気に入りにできません");
+  }
+
+  const { error } = await supabase
+    .from("notice_favorites")
+    .upsert(
+      { notice_id: noticeId, user_id: CURRENT_USER_ID },
+      { onConflict: "notice_id,user_id", ignoreDuplicates: true },
+    );
+
+  if (error) throw error;
+}
+
+export async function removeNoticeFavorite(noticeId: number): Promise<void> {
+  const { error } = await supabase
+    .from("notice_favorites")
+    .delete()
+    .eq("notice_id", noticeId)
+    .eq("user_id", CURRENT_USER_ID);
+
+  if (error) throw error;
+}
+
+export async function canUserViewNotice(noticeId: number): Promise<boolean> {
+  const groupIds = await getUserGroupIds();
+  if (groupIds.length === 0) return false;
+
+  const { data, error } = await supabase
+    .from("notices")
+    .select("id, groups!inner(archived)")
+    .eq("id", noticeId)
+    .in("group_id", groupIds)
+    .eq("groups.archived", false)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data !== null;
 }
