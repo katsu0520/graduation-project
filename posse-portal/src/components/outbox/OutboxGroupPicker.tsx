@@ -16,11 +16,11 @@
 
 import { useId, useMemo, useState } from "react";
 import {
+  type BadgeRole,
   groupForeground,
   groupById,
   type OutboxGroup,
 } from "@/lib/dummy/outbox.data";
-import type { BadgeRole } from "@/types/user";
 
 // これより多いときは、先頭だけ表示して「すべて見る」で開く（元HTML G_LIMIT）。
 const G_LIMIT = 8;
@@ -200,7 +200,8 @@ function OutboxGroupPicker({
   const conditionCount = activeTags.length + (filter.folder.trim() ? 1 : 0);
 
   // 一括選択の状態（元HTML a / s）。
-  const allSelected = shown.length > 0 && shown.every((g) => selected.includes(g.id));
+  const allSelected =
+    shown.length > 0 && shown.every((g) => selected.includes(g.id));
   const someSelected = shown.some((g) => selected.includes(g.id));
 
   // 個別トグル（元HTML gPick('n', id, on)）。
@@ -243,7 +244,7 @@ function OutboxGroupPicker({
       {/* 元: .gp-bar（絞り込みバー。mist 背景 + 下border） */}
       <div className="bg-mist border-border flex flex-wrap items-center gap-[12px] border-b px-[14px] py-[12px]">
         {/* 元: .gp-search（丸い検索ボックス） */}
-        <label className="border-sky-blue text-muted focus-within:border-brand flex h-[40px] min-w-[220px] max-w-[420px] flex-1 items-center gap-[8px] rounded-full border bg-white px-[14px] focus-within:shadow-[0_0_0_3px_rgba(22,131,216,0.12)]">
+        <label className="border-sky-blue text-muted focus-within:border-brand flex h-[40px] max-w-[420px] min-w-[220px] flex-1 items-center gap-[8px] rounded-full border bg-white px-[14px] focus-within:shadow-[0_0_0_3px_rgba(22,131,216,0.12)]">
           <SearchIcon className="h-[16px] w-[16px] shrink-0" />
           <input
             id={searchId}
@@ -284,7 +285,7 @@ function OutboxGroupPicker({
 
       {/* 詳細条件パネル（元: .gp .fold .filter-panel。grid-rows アニメで開閉） */}
       <div
-        className="grid transition-[grid-template-rows] duration-[220ms] ease"
+        className="ease grid transition-[grid-template-rows] duration-[220ms]"
         style={{ gridTemplateRows: panelOpen ? "1fr" : "0fr" }}
       >
         <div
@@ -387,10 +388,8 @@ function OutboxGroupPicker({
                 <label
                   key={g.id}
                   style={groupStyleVars(g)}
-                  className={`border-border relative flex h-[48px] cursor-pointer items-center gap-[12px] border-b bg-white px-[16px] transition-colors hover:bg-page ${
-                    checked
-                      ? "bg-[color-mix(in_srgb,var(--t)_22%,#fff)]"
-                      : ""
+                  className={`border-border hover:bg-page relative flex h-[48px] cursor-pointer items-center gap-[12px] border-b bg-white px-[16px] transition-colors ${
+                    checked ? "bg-[color-mix(in_srgb,var(--t)_22%,#fff)]" : ""
                   }`}
                 >
                   <input
@@ -402,7 +401,7 @@ function OutboxGroupPicker({
                     className="peer absolute h-0 w-0 opacity-0"
                   />
                   {/* チェックボックスの箱（元: .gopt .box） */}
-                  <span className="flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-[6px] border-2 border-[#C5D3E0] bg-white transition-all peer-checked:border-[var(--f)] peer-checked:bg-[var(--f)] peer-focus-visible:outline-brand peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
+                  <span className="peer-focus-visible:outline-brand flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-[6px] border-2 border-[#C5D3E0] bg-white transition-all peer-checked:border-[var(--f)] peer-checked:bg-[var(--f)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
                     {checked && (
                       <span className="h-[10px] w-[5px] translate-x-[-1px] translate-y-[-1px] rotate-45 border-r-[2.5px] border-b-[2.5px] border-white" />
                     )}
