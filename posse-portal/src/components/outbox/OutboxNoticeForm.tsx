@@ -11,6 +11,7 @@
 
 import { useMemo, useState } from "react";
 import OutboxGroupPicker from "@/components/outbox/OutboxGroupPicker";
+import OutboxDmPicker from "@/components/outbox/OutboxDmPicker";
 import {
   type BadgeRole,
   ROLE_NAME,
@@ -79,6 +80,8 @@ function OutboxNoticeForm() {
   const [mode, setMode] = useState<NoticeMode>("group");
   // 選択中のグループ id（元HTML st.groupIds）。
   const [groupIds, setGroupIds] = useState<string[]>([]);
+  // 選択中の DM 相手 id（元HTML rcpt のキー集合）。
+  const [rcptIds, setRcptIds] = useState<string[]>([]);
 
   // 現在の役割で選べるグループ（元HTML groupsFor(st.role)）。
   const groups = useMemo(() => groupsForRole(role), [role]);
@@ -207,7 +210,7 @@ function OutboxNoticeForm() {
         </div>
       )}
 
-      {/* 個人宛（DM）: 相手選びは N3 で実装。ここでは案内のみ表示。 */}
+      {/* 個人宛（DM）: 相手選び（N3）。 */}
       {mode === "dm" && (
         <div className="flex flex-col gap-[16px]">
           {/* 元: .dm-note */}
@@ -217,9 +220,14 @@ function OutboxNoticeForm() {
               選んだ人だけに届きます。同じお知らせを複数人に送れますが、受け取った人には「ほかに誰へ送ったか」は表示されません。
             </span>
           </div>
-          <p className="text-muted text-[13.5px]">
-            送る相手の選択は、この先の Issue（N3）で追加します。
-          </p>
+          {/* 送る相手（元: #f-rcpt） */}
+          <div className="flex flex-col gap-[7px]">
+            <div className="text-text flex items-center gap-[8px] text-[14.5px] font-bold">
+              送る相手
+              <RequiredChip />
+            </div>
+            <OutboxDmPicker selectedIds={rcptIds} onChange={setRcptIds} />
+          </div>
         </div>
       )}
     </section>
