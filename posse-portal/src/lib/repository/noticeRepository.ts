@@ -141,12 +141,17 @@ export async function getGroupNotices(groupId: number): Promise<GroupNotice[]> {
   const { data, error } = await supabase
     .from("notices")
     .select(
-      "id, title, body, created_at, author:profiles!author_id(name, user_roles(roles(name))), notice_reads(user_id), notice_attachments(path, file_name), tasks(id), notice_comments(id)",
+      "id, title, body, created_at, author:profiles!author_id(name, user_roles(roles(name))), notice_reads(user_id), notice_attachments(path, file_name), tasks(id), notice_comments(id, body, created_at, author_id, author:profiles!author_id(name, user_roles(roles(name))), notice_comment_likes(user_id)), notice_comment_reads(seen_at)",
     )
     .eq("group_id", groupId)
     .eq("show_in_group", true)
     .eq("notice_reads.user_id", CURRENT_USER_ID)
-    .order("created_at", { ascending: false });
+    .eq("notice_comment_reads.user_id", CURRENT_USER_ID)
+    .order("created_at", { ascending: false })
+    .order("created_at", {
+      referencedTable: "notice_comments",
+      ascending: true,
+    });
 
   if (error) throw error;
 
@@ -181,8 +186,80 @@ export async function getGroupNotices(groupId: number): Promise<GroupNotice[]> {
     publishedAt: notice.created_at,
     isRead: notice.notice_reads.length > 0,
     taskIds: notice.tasks.map((task) => task.id),
-    commentCount: notice.notice_comments.length,
+    comments: notice.notice_comments.map((comment) => ({
+      id: comment.id,
+      authorName: comment.author.name,
+      authorRoleNames: comment.author.user_roles.map(
+        (userRole) => userRole.roles.name,
+      ),
+      body: comment.body,
+      likeCount: comment.notice_comment_likes.length,
+      isLiked: comment.notice_comment_likes.some(
+        (like) => like.user_id === CURRENT_USER_ID,
+      ),
+    })),
+    unseenCommentCount: notice.notice_comments.filter((comment) => {
+      const seenAt = notice.notice_comment_reads[0]?.seen_at;
+      return (
+        comment.author_id !== CURRENT_USER_ID &&
+        (!seenAt || new Date(comment.created_at) > new Date(seenAt))
+      );
+    }).length,
   }));
+}
+
+export async function createNoticeComment(
+  noticeId: number,
+  body: string,
+): Promise<void> {
+  if (!(await canUserViewNotice(noticeId)))
+    throw new Error("このお知らせにコメントできません");
+  const { error } = await supabase
+    .from("notice_comments")
+    .insert({ notice_id: noticeId, author_id: CURRENT_USER_ID, body });
+  if (error) throw error;
+}
+
+export async function addNoticeCommentLike(commentId: number): Promise<void> {
+  const { data: comment, error: commentError } = await supabase
+    .from("notice_comments")
+    .select("notice_id")
+    .eq("id", commentId)
+    .single();
+  if (commentError) throw commentError;
+  if (!(await canUserViewNotice(comment.notice_id)))
+    throw new Error("このコメントにはリアクションできません");
+
+  const { error } = await supabase
+    .from("notice_comment_likes")
+    .upsert(
+      { comment_id: commentId, user_id: CURRENT_USER_ID },
+      { onConflict: "comment_id,user_id", ignoreDuplicates: true },
+    );
+  if (error) throw error;
+}
+
+export async function removeNoticeCommentLike(
+  commentId: number,
+): Promise<void> {
+  const { error } = await supabase
+    .from("notice_comment_likes")
+    .delete()
+    .eq("comment_id", commentId)
+    .eq("user_id", CURRENT_USER_ID);
+  if (error) throw error;
+}
+
+export async function markNoticeCommentAsSeen(noticeId: number): Promise<void> {
+  const { error } = await supabase.from("notice_comment_reads").upsert(
+    {
+      notice_id: noticeId,
+      user_id: CURRENT_USER_ID,
+      seen_at: new Date().toISOString(),
+    },
+    { onConflict: "notice_id,user_id" },
+  );
+  if (error) throw error;
 }
 
 export async function markNoticeAsRead(noticeId: number): Promise<void> {
