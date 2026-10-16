@@ -7,15 +7,14 @@
 //   D1: ページ構成と基本情報（本コンポーネント + GroupDetailAbout）←済
 //   D2: メンバー一覧（ボタンからモーダル。GroupMemberModal）←済
 //   D3: やること一覧と詳細（GroupTaskList + GroupTaskModal）←済
-//   D4: お知らせ一覧と詳細（GroupNoticeList）←いまここ
-//   D5: コメント機能
+//   D4: お知らせ一覧と詳細（GroupNoticeList）←済
+//   D5: コメント機能（GroupCommentSection）←いまここ
 //
-// D4 時点の責務:
+// D5 時点の責務:
 //   - ヒーロー / グループについて（+ メンバー一覧モーダル）
 //   - やること一覧と詳細モーダル
-//   - お知らせ一覧（開閉・既読/未読・本文/送信者/添付/紐づくやること）
-//     ＋ やること詳細の「お知らせを見る →」での移動
-//   - コメント欄は D5 で実装
+//   - お知らせ一覧（開閉・既読/未読・本文/送信者/添付/紐づくやること）＋「お知らせを見る →」移動
+//   - コメント欄（開閉・投稿・返信・いいね・新着バッジ）
 //   - 不明な id のときの not-found 表示
 //
 // レイアウト（Sidebar / Header）は app/layout.tsx が全ルート共通で付与する。
@@ -33,6 +32,9 @@ import type { Todo } from "@/types/task";
 import type { GroupDetail } from "@/types/group";
 import { submitTaskAction } from "@/app/submitTaskAction";
 import { markNoticeAsReadAction } from "@/app/markNoticeAsReadAction";
+import { postNoticeCommentAction } from "@/app/postNoticeCommentAction";
+import { toggleNoticeCommentLikeAction } from "@/app/toggleNoticeCommentLikeAction";
+import { markNoticeCommentAsSeenAction } from "@/app/markNoticeCommentAsSeenAction";
 import { GroupNotice } from "@/types/notice";
 
 // 白いカード枠（元HTML .card-section）。説明・やること・お知らせ各セクションの共通外枠。
@@ -127,6 +129,45 @@ function GroupDetailView({ group, tasks, notices }: GroupDetailViewProps) {
     requestAnimationFrame(() => setFlashNoticeId(noticeId));
   };
 
+  // コメント欄が開いているお知らせ ID の集合。
+  const [openCommentIds, setOpenCommentIds] = useState<Set<number>>(new Set());
+  const [, startCommentTransition] = useTransition();
+
+  // 対象お知らせのコメント配列を更新する共通ヘルパ（immutable）。
+  const handleToggleComments = (noticeId: number) => {
+    const isOpening = !openCommentIds.has(noticeId);
+    setOpenCommentIds((prev) => {
+      const next = new Set(prev);
+      if (isOpening) {
+        next.add(noticeId);
+      } else {
+        next.delete(noticeId);
+      }
+      return next;
+    });
+    if (isOpening) {
+      startCommentTransition(async () => {
+        const result = await markNoticeCommentAsSeenAction(noticeId);
+        if (result?.error) setToast(result.error);
+      });
+    }
+  };
+
+  // いいねのトグル（親・返信どちらも対象。元HTML toggleLike）。
+  const handleLikeComment = (commentId: number, isLikeId: boolean) => {
+    startCommentTransition(async () => {
+      const result = await toggleNoticeCommentLikeAction(commentId, isLikeId);
+      if (result?.error) setToast(result.error);
+    });
+  };
+
+  const handlePostComment = (noticeId: number, body: string) => {
+    startCommentTransition(async () => {
+      const result = await postNoticeCommentAction(noticeId, body);
+      if (result?.error) setToast(result.error);
+    });
+  };
+
   // 不明な id（データ未用意）のとき: ヒーローは汎用タイトル、本文に not-found を出す。
   if (!group) {
     return (
@@ -180,6 +221,10 @@ function GroupDetailView({ group, tasks, notices }: GroupDetailViewProps) {
           onToggle={handleToggleNotice}
           onOpenTask={handleOpenTask}
           flashNoticeId={flashNoticeId}
+          openCommentIds={openCommentIds}
+          onToggleComments={handleToggleComments}
+          onLikeComment={handleLikeComment}
+          onPostComment={handlePostComment}
         />
       </CardSection>
 

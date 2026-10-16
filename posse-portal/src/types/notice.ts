@@ -46,7 +46,17 @@ export type GroupNotice = {
   publishedAt: string;
   isRead: boolean;
   taskIds: number[];
-  commentCount: number;
+  comments: NoticeComment[];
+  unseenCommentCount: number;
+};
+
+export type NoticeComment = {
+  id: number;
+  authorName: string;
+  authorRoleNames: string[];
+  body: string;
+  likeCount: number;
+  isLiked: boolean;
 };
 
 export type CreateNoticeInput = {

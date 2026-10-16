@@ -185,6 +185,72 @@ export type Database = {
           },
         ];
       };
+      notice_comment_likes: {
+        Row: {
+          comment_id: number;
+          created_at: string;
+          user_id: string;
+        };
+        Insert: {
+          comment_id: number;
+          created_at?: string;
+          user_id: string;
+        };
+        Update: {
+          comment_id?: number;
+          created_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notice_comment_likes_comment_id_fkey";
+            columns: ["comment_id"];
+            isOneToOne: false;
+            referencedRelation: "notice_comments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "notice_comment_likes_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      notice_comment_reads: {
+        Row: {
+          notice_id: number;
+          seen_at: string;
+          user_id: string;
+        };
+        Insert: {
+          notice_id: number;
+          seen_at?: string;
+          user_id: string;
+        };
+        Update: {
+          notice_id?: number;
+          seen_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notice_comment_reads_notice_id_fkey";
+            columns: ["notice_id"];
+            isOneToOne: false;
+            referencedRelation: "notices";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "notice_comment_reads_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       notice_comments: {
         Row: {
           author_id: string;
