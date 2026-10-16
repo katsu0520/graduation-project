@@ -44,10 +44,7 @@ function OutboxPage() {
   useEffect(() => {
     document.title = "POSSE PORT - " + HERO[tab].title;
     try {
-      const url =
-        tab === "banner"
-          ? "?tab=banner"
-          : window.location.pathname;
+      const url = tab === "banner" ? "?tab=banner" : window.location.pathname;
       window.history.replaceState(null, "", url);
     } catch {
       // history が使えない環境では何もしない。
