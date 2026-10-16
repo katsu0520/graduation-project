@@ -9,6 +9,7 @@
 //   バックエンド接続時はリポジトリ実装へ差し替える。
 
 export type BadgeRole = "sabari" | "honbu";
+export const CURRENT_USER_NAME = "鈴木 悠真";
 const CURRENT_USER_BADGE_ROLES: BadgeRole[] = [];
 
 // 発信できるロール（元HTML ROLE_NAME）。本部・サバリのみ。
