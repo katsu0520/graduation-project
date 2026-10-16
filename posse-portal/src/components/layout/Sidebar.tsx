@@ -136,8 +136,8 @@ function createSidebarNav(groups: GroupListItem[]): SidebarNavItem[] {
     },
     {
       key: "outbox",
-      label: "情報発信",
-      href: "#",
+      label: "お知らせ作成",
+      href: "/outbox",
       icon: "pen",
     },
     {
