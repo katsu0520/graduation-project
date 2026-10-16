@@ -8,8 +8,8 @@
 //   これらは groups テーブル由来の groupData.ts には無いため、画面専用のモデルを用意する。
 //   バックエンド接続時はリポジトリ実装へ差し替える。
 
-import { currentUser } from "@/lib/dummy/userData";
-import type { BadgeRole } from "@/types/user";
+export type BadgeRole = "sabari" | "honbu";
+const CURRENT_USER_BADGE_ROLES: BadgeRole[] = [];
 
 // 発信できるロール（元HTML ROLE_NAME）。本部・サバリのみ。
 export const ROLE_NAME: Record<BadgeRole, string> = {
@@ -132,10 +132,7 @@ export const groupsForRole = (role: BadgeRole): OutboxGroup[] =>
 
 // 現在ユーザーが発信できる役割（元HTML roles = currentUser.roles.filter(r => ROLE_NAME[r])）。
 // badgeRoles には sabari / honbu のみ入るため、そのまま使える。
-export const senderRoles: BadgeRole[] = currentUser.badgeRoles.filter(
-  (r): r is BadgeRole => r === "honbu" || r === "sabari",
-);
-
+export const senderRoles: BadgeRole[] = CURRENT_USER_BADGE_ROLES;
 // 初期の発信ロール（元HTML st.role = roles.includes('honbu') ? 'honbu' : roles[0]）。
 export const defaultSenderRole: BadgeRole | undefined = senderRoles.includes(
   "honbu",
