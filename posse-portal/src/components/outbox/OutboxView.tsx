@@ -17,6 +17,7 @@
 import { useEffect, useState } from "react";
 import PageHero from "@/components/common/PageHero";
 import OutboxTabs, { type OutboxTab } from "@/components/outbox/OutboxTabs";
+import OutboxNoticeForm from "@/components/outbox/OutboxNoticeForm";
 
 // ヒーローのタイトル・説明文（元HTML HERO）。キーはタブ名。
 const HERO: Record<OutboxTab, { title: string; description: string }> = {
@@ -30,7 +31,7 @@ const HERO: Record<OutboxTab, { title: string; description: string }> = {
   },
 };
 
-function OutboxPage() {
+function OutboxView() {
   // 現在のタブ（元HTML state 相当の setPageTab(t)）。
   // 初期値は URL のクエリから決める（元HTML 末尾の ?tab=banner 初期化）。
   // SSR では window が無いため notice 固定。クライアント初回描画で URL を読む。
@@ -63,15 +64,10 @@ function OutboxPage() {
       <div className="flex flex-col gap-[22px]">
         <OutboxTabs activeTab={tab} onChange={setTab} />
 
-        {/* 元: #notice-root（お知らせ作成タブ。中身は N2〜N5 で詰める空カード枠） */}
+        {/* 元: #notice-root（お知らせ作成タブ）。N2 で届け先カードを実装。内容・追加設定・発信は N4/N5。 */}
         {tab === "notice" && (
           <div className="flex flex-col gap-[22px]">
-            {/* 元: .card-section.over-hero（ヒーローに重なる半透明白 + ぼかしの枠）。中身は後続Issue。 */}
-            <section className="border-border relative z-[1] flex min-w-0 flex-col gap-[20px] overflow-hidden rounded-[16px] border bg-white/90 p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)] backdrop-blur-[8px]">
-              <p className="text-muted text-[13.5px]">
-                お知らせ作成フォームはこの先の Issue（N2〜N5）で追加します。
-              </p>
-            </section>
+            <OutboxNoticeForm />
           </div>
         )}
 
@@ -91,4 +87,4 @@ function OutboxPage() {
   );
 }
 
-export default OutboxPage;
+export default OutboxView;
