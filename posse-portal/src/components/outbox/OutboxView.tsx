@@ -31,7 +31,7 @@ const HERO: Record<OutboxTab, { title: string; description: string }> = {
   },
 };
 
-function OutboxPage() {
+function OutboxView() {
   // 現在のタブ（元HTML state 相当の setPageTab(t)）。
   // 初期値は URL のクエリから決める（元HTML 末尾の ?tab=banner 初期化）。
   // SSR では window が無いため notice 固定。クライアント初回描画で URL を読む。
@@ -87,4 +87,4 @@ function OutboxPage() {
   );
 }
 
-export default OutboxPage;
+export default OutboxView;
