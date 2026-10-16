@@ -1,17 +1,24 @@
 "use client";
 
 // お知らせ作成タブの本体（元HTML buildNotice の #notice-root）。
-// N2 の範囲は「届け先」カード = 発信者の役割 / お知らせの種類（グループ・DM）/ グループ選択。
-//   ・発信者の役割（元HTML roleBlock）: 本部とサバリ両方を持つ人だけ seg で選べる。片方だけなら文言表示。
-//   ・お知らせの種類（元HTML mode-seg）: グループに配信 / 個人宛（DM）。
-//   ・グループに配信を選んだとき、グループ選び（OutboxGroupPicker）を表示。
+// 構成（元HTML）: 届け先カード → お知らせの内容カード → やることカード → 今週のおすすめカード。
+//   N2: 届け先（発信者の役割 / 種類 / グループ選択）
+//   N3: 個人宛（DM）の相手選び
+//   N4: お知らせの内容（タイトル・本文・添付）/ やること / 今週のおすすめ ← いまここ
+//   N5: 確認・発信・クリア操作（後続）
 //
-// お知らせ内容（N4）・やること（N4）・おすすめ（N4）・個人宛の相手選び（N3）・発信/クリア（N5）は後続。
-// 役割を切り替えると、選べるグループが変わるため、権限外になった選択を落とす（元HTML setRole）。
+// 役割を切り替えると選べるグループが変わるため、権限外になった選択を落とす（元HTML setRole）。
+// 個人宛（DM）に切り替えると「今週のおすすめ」は使えないため、ON を強制 OFF にする（元HTML setMode）。
 
 import { useMemo, useState } from "react";
 import OutboxGroupPicker from "@/components/outbox/OutboxGroupPicker";
 import OutboxDmPicker from "@/components/outbox/OutboxDmPicker";
+import OutboxContentCard from "@/components/outbox/OutboxContentCard";
+import OutboxTaskCard, {
+  EMPTY_TASK,
+  type TaskDraft,
+} from "@/components/outbox/OutboxTaskCard";
+import OutboxRecommendCard from "@/components/outbox/OutboxRecommendCard";
 import {
   type BadgeRole,
   ROLE_NAME,
@@ -19,6 +26,7 @@ import {
   groupsForRole,
   senderRoles,
 } from "@/lib/dummy/outbox.data";
+import type { RecWeeks } from "@/lib/outboxDate";
 
 // お知らせの種類（元HTML st.mode）。
 type NoticeMode = "group" | "dm";
@@ -83,6 +91,20 @@ function OutboxNoticeForm() {
   // 選択中の DM 相手 id（元HTML rcpt のキー集合）。
   const [rcptIds, setRcptIds] = useState<string[]>([]);
 
+  // お知らせの内容（元HTML n-title / n-body / st.files）。
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [files, setFiles] = useState<string[]>([]);
+
+  // やること（元HTML st.taskOn / st.task）。
+  const [taskOn, setTaskOn] = useState(false);
+  const [task, setTask] = useState<TaskDraft>(EMPTY_TASK);
+
+  // 今週のおすすめ（元HTML st.recOn / st.recWeeks / st.recDate）。
+  const [recOn, setRecOn] = useState(false);
+  const [recWeeks, setRecWeeks] = useState<RecWeeks>(1);
+  const [recDate, setRecDate] = useState("");
+
   // 現在の役割で選べるグループ（元HTML groupsFor(st.role)）。
   const groups = useMemo(() => groupsForRole(role), [role]);
 
@@ -94,9 +116,20 @@ function OutboxNoticeForm() {
   };
 
   // お知らせの種類切替（元HTML setMode）。
+  // DM にすると「今週のおすすめ」は使えないため、ON を強制 OFF にする。
   const handleModeChange = (next: NoticeMode) => {
     setMode(next);
+    if (next === "dm" && recOn) setRecOn(false);
   };
+
+  // 添付ファイルの追加・削除（元HTML onFiles / removeFile）。
+  const handleAddFiles = (names: string[]) =>
+    setFiles((prev) => prev.concat(names));
+  const handleRemoveFile = (index: number) =>
+    setFiles((prev) => prev.filter((_, i) => i !== index));
+
+  // おすすめの期間切替（元HTML setWeeks。date 以外に戻したら日付入力は温存のまま）。
+  const handleWeeksChange = (weeks: RecWeeks) => setRecWeeks(weeks);
 
   // 発信者の役割ブロック（元HTML roleBlock）。
   const renderRoleBlock = () => {
@@ -148,8 +181,9 @@ function OutboxNoticeForm() {
   };
 
   return (
-    // 元: .card-section.over-hero（届け先カード）
-    <section className="border-border relative z-[1] flex min-w-0 flex-col gap-[20px] overflow-hidden rounded-[16px] border bg-white/90 p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)] backdrop-blur-[8px]">
+    <>
+      {/* 元: .card-section.over-hero（届け先カード） */}
+      <section className="border-border relative z-[1] flex min-w-0 flex-col gap-[20px] overflow-hidden rounded-[16px] border bg-white/90 p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)] backdrop-blur-[8px]">
       {/* カード見出し（元: .section-title） */}
       <div className="text-text flex items-center gap-[8px] text-[17px] font-extrabold">
         <UsersIcon />
@@ -230,7 +264,38 @@ function OutboxNoticeForm() {
           </div>
         </div>
       )}
-    </section>
+      </section>
+
+      {/* お知らせの内容（元: 2枚目の .card-section） */}
+      <OutboxContentCard
+        title={title}
+        body={body}
+        files={files}
+        onTitleChange={setTitle}
+        onBodyChange={setBody}
+        onAddFiles={handleAddFiles}
+        onRemoveFile={handleRemoveFile}
+      />
+
+      {/* やること（元: 3枚目の .card-section） */}
+      <OutboxTaskCard
+        enabled={taskOn}
+        task={task}
+        onToggle={setTaskOn}
+        onChange={setTask}
+      />
+
+      {/* 今週のおすすめ（元: #rec-section）。DM では無効化。 */}
+      <OutboxRecommendCard
+        isDm={mode === "dm"}
+        enabled={recOn}
+        weeks={recWeeks}
+        date={recDate}
+        onToggle={setRecOn}
+        onWeeksChange={handleWeeksChange}
+        onDateChange={setRecDate}
+      />
+    </>
   );
 }
 
