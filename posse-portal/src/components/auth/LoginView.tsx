@@ -11,77 +11,10 @@
 
 import { useCallback, useEffect, useId, useState } from "react";
 import { useRouter } from "next/navigation";
-import LogoMark from "@/components/common/LogoMark";
 import Toast from "@/components/common/Toast";
+import AuthBackground from "@/components/auth/AuthBackground";
+import AuthLogo from "@/components/auth/AuthLogo";
 import { ensureDemoUser, isEmail, login } from "@/lib/auth";
-
-// 背景の淡いグラデーション円（元デザインの .bg i を再現）。
-function BackgroundBlobs() {
-  return (
-    <div
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-      aria-hidden="true"
-    >
-      <span
-        className="absolute rounded-full opacity-75 blur-[70px]"
-        style={{
-          width: 560,
-          height: 360,
-          left: -120,
-          top: -80,
-          background: "radial-gradient(closest-side, #BFE7FA, transparent)",
-        }}
-      />
-      <span
-        className="absolute rounded-full opacity-55 blur-[70px]"
-        style={{
-          width: 620,
-          height: 420,
-          right: -160,
-          top: "12%",
-          background: "radial-gradient(closest-side, #9ED3F5, transparent)",
-        }}
-      />
-      <span
-        className="absolute rounded-full opacity-75 blur-[70px]"
-        style={{
-          width: 640,
-          height: 380,
-          left: "18%",
-          bottom: -170,
-          background: "radial-gradient(closest-side, #CFEAFB, transparent)",
-        }}
-      />
-      <span
-        className="absolute rounded-full opacity-50 blur-[70px]"
-        style={{
-          width: 380,
-          height: 300,
-          right: "6%",
-          bottom: -60,
-          background: "radial-gradient(closest-side, #F8D9DF, transparent)",
-        }}
-      />
-    </div>
-  );
-}
-
-// 画面上部のロゴ（画像アセットが無いため LogoMark + テキストで構成）。
-function LoginLogo() {
-  return (
-    <div className="flex items-center gap-[10px]">
-      <LogoMark size={44} ringWidth={3} />
-      <div className="flex flex-col leading-none">
-        <span className="text-brand-deep text-[26px] font-extrabold tracking-[0.5px]">
-          POSSE
-        </span>
-        <span className="text-brand text-[14px] font-semibold tracking-[5px]">
-          PORT
-        </span>
-      </div>
-    </div>
-  );
-}
 
 // メールアイコン（lucide mail）。
 function MailIcon() {
@@ -271,10 +204,10 @@ function LoginView() {
 
   return (
     <div className="text-text relative flex min-h-screen items-center justify-center overflow-x-hidden bg-white px-4 py-8">
-      <BackgroundBlobs />
+      <AuthBackground />
 
       <main className="relative z-10 flex w-full max-w-[480px] flex-col items-center gap-[18px]">
-        <LoginLogo />
+        <AuthLogo />
 
         <section
           aria-labelledby="login-title"
