@@ -3,20 +3,47 @@
 // 新規登録画面の本体。
 // S1: ページ構成とステップ表示（背景・ロゴ・カード・フッター＋3段階の進捗表示）。
 // S2: 招待コードの入力と確認（入力欄・未入力/無効エラー・確認中表示/二重送信防止・有効ならステップ2へ）。
-//     ログインへの導線は S1 で設置済み。
-// S3〜S4（アカウント情報入力・登録処理・完了表示）は未実装のため、
-// ステップ2以降はプレースホルダ（準備中の案内）を表示する。
+// S3: アカウント情報の入力（姓・名・メール・所属POSSE・期生・パスワード・確認用・同意、
+//     パスワード表示切替、入力チェック、前のステップに戻る）。
+// S4（登録処理・二重送信防止・登録失敗表示・完了画面）は未実装のため、
+// S3 の全項目バリデーション通過後はステップ3のプレースホルダ（準備中）を表示する。
 //
 // 背景（AuthBackground）・ロゴ（AuthLogo）はログイン画面と共通。
 // 招待コードの検証は lib/signupInvite を使う（デモ用、バックエンド接続時に差し替える前提）。
+// 入力データは S4（登録・完了サマリ）で使うため、親（SignupView）の state で保持する。
+//
+// 備考: 入力欄アイコンは LoginView にも類似実装があるが、本 S3 のスコープを広げないため
+// このファイル内に閉じて定義する（共通化は別途）。
 
 import { useId, useState } from "react";
 import AuthBackground from "@/components/auth/AuthBackground";
 import AuthLogo from "@/components/auth/AuthLogo";
 import SignupSteps from "@/components/auth/SignupSteps";
+import { isEmail } from "@/lib/auth";
 import { isValidInviteCode } from "@/lib/signupInvite";
 
-// 招待コードアイコン（元デザインの tag/key 風アイコン）。
+// 新規登録で収集するアカウント情報。S4 の登録・完了サマリで使う。
+export type AccountInfo = {
+  lastName: string;
+  firstName: string;
+  email: string;
+  posse: "①" | "②" | "③" | "";
+  term: string;
+  password: string;
+};
+
+// 所属POSSE の選択肢。
+const POSSE_OPTIONS: Array<"①" | "②" | "③"> = ["①", "②", "③"];
+// 期生の選択肢（元デザイン踏襲）。
+const TERM_OPTIONS = ["3.0期生", "3.5期生", "4.0期生", "4.5期生", "5.0期生"];
+
+// パスワード強度ルール（元HTMLの rules 踏襲）: 8文字以上 かつ 英字と数字を両方含む。
+function isStrongPassword(pw: string): boolean {
+  return pw.length >= 8 && /[A-Za-z]/.test(pw) && /\d/.test(pw);
+}
+
+// ---- 入力欄アイコン（装飾） ----
+
 function InviteIcon() {
   return (
     <svg
@@ -36,18 +63,175 @@ function InviteIcon() {
   );
 }
 
-// ステップ1: 招待コードの入力と確認フォーム。
-// 有効なコードを確認できたら onVerified() を呼んで親にステップ遷移を通知する。
+function UserIcon() {
+  return (
+    <svg
+      className="text-muted pointer-events-none absolute left-[14px] h-[19px] w-[19px]"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </svg>
+  );
+}
+
+function MailIcon() {
+  return (
+    <svg
+      className="text-muted pointer-events-none absolute left-[14px] h-[19px] w-[19px]"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect width="20" height="16" x="2" y="4" rx="2" />
+      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+    </svg>
+  );
+}
+
+function LockIcon() {
+  return (
+    <svg
+      className="text-muted pointer-events-none absolute left-[14px] h-[19px] w-[19px]"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+  );
+}
+
+function TermIcon() {
+  return (
+    <svg
+      className="text-muted pointer-events-none absolute left-[14px] h-[19px] w-[19px]"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+      <path d="M22 10v6" />
+      <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+    </svg>
+  );
+}
+
+function ChevronIcon() {
+  return (
+    <svg
+      className="text-muted pointer-events-none absolute right-[14px] h-[18px] w-[18px]"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+function EyeIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-[19px] w-[19px]"
+      aria-hidden="true"
+    >
+      <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+function EyeOffIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-[19px] w-[19px]"
+      aria-hidden="true"
+    >
+      <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+      <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+      <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+      <path d="m2 2 20 20" />
+    </svg>
+  );
+}
+
+// 必須ラベルのチップ。
+function RequiredChip() {
+  return (
+    <span className="bg-brand rounded-[5px] px-[6px] py-[1px] text-[11px] font-extrabold text-white">
+      必須
+    </span>
+  );
+}
+
+// 入力欄共通のクラス（エラー時は赤枠）。
+function fieldInputClass(hasError: boolean, extra = "") {
+  return `h-[48px] w-full rounded-[12px] border bg-white text-[15px] outline-none transition-[border-color,box-shadow] focus:border-brand focus:shadow-[0_0_0_4px_var(--color-sky)] ${
+    hasError ? "border-red shadow-[0_0_0_4px_#FDEBEC]" : "border-border"
+  } ${extra}`;
+}
+
+function FieldError({ message }: { message: string }) {
+  if (!message) return null;
+  return (
+    <div className="text-red text-[12.5px] leading-[1.5] font-bold">
+      {message}
+    </div>
+  );
+}
+
+// ---- ステップ1: 招待コードの入力と確認フォーム（S2） ----
+
 function InviteCodeForm({ onVerified }: { onVerified: () => void }) {
   const codeId = useId();
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
-  // 確認中フラグ（処理中表示・二重送信防止）。
   const [checking, setChecking] = useState(false);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (checking) return; // 二重送信防止。
+    if (checking) return;
 
     const value = code.trim();
     if (!value) {
@@ -61,13 +245,10 @@ function InviteCodeForm({ onVerified }: { onVerified: () => void }) {
       return;
     }
 
-    // 確認中表示を出してから次のステップへ進む。
-    // 実運用ではサーバー検証の非同期待ちになる想定なので、確認中状態を一拍置いて見せる。
     setError("");
     setChecking(true);
     window.setTimeout(() => {
       onVerified();
-      // 戻ってくる導線は未実装のため checking はリセットしておく（ステップ2表示後の再入に備える）。
       setChecking(false);
     }, 400);
   }
@@ -107,23 +288,19 @@ function InviteCodeForm({ onVerified }: { onVerified: () => void }) {
                 if (error) setError("");
               }}
               onKeyDown={(e) => {
-                // Enter で送信（IME 変換確定の Enter は除外）。
                 if (e.key === "Enter" && !e.nativeEvent.isComposing) {
                   e.preventDefault();
                   (e.currentTarget.form as HTMLFormElement)?.requestSubmit();
                 }
               }}
               aria-invalid={!!error}
-              className={`h-[48px] w-full rounded-[12px] border bg-white pr-[14px] pl-[44px] text-[15px] font-bold tracking-[0.14em] uppercase outline-none transition-[border-color,box-shadow] placeholder:font-normal placeholder:tracking-normal focus:border-brand focus:shadow-[0_0_0_4px_var(--color-sky)] disabled:bg-[#F3F7FB] ${
-                error ? "border-red shadow-[0_0_0_4px_#FDEBEC]" : "border-border"
-              }`}
+              className={fieldInputClass(
+                !!error,
+                "pr-[14px] pl-[44px] font-bold tracking-[0.14em] uppercase placeholder:font-normal placeholder:tracking-normal disabled:bg-[#F3F7FB]",
+              )}
             />
           </div>
-          {error && (
-            <div className="text-red text-[12.5px] leading-[1.5] font-bold">
-              {error}
-            </div>
-          )}
+          <FieldError message={error} />
         </div>
 
         <button
@@ -136,7 +313,6 @@ function InviteCodeForm({ onVerified }: { onVerified: () => void }) {
         </button>
       </form>
 
-      {/* ログインへの導線（S1 設置、文言は元デザイン踏襲） */}
       <p className="text-body-text text-center text-[14px]">
         すでにアカウントをお持ちの方は{" "}
         <a href="/login" className="text-brand font-bold hover:underline">
@@ -144,7 +320,6 @@ function InviteCodeForm({ onVerified }: { onVerified: () => void }) {
         </a>
       </p>
 
-      {/* デモ用の招待コード案内 */}
       <div className="text-muted bg-page border-sky-blue rounded-[10px] border border-dashed px-[12px] py-[9px] text-[12px] leading-[1.7]">
         デモ用の招待コード{"　"}
         <code className="text-brand-deep border-border rounded-[5px] border bg-white px-[6px] py-[1px] font-mono text-[12px]">
@@ -155,9 +330,381 @@ function InviteCodeForm({ onVerified }: { onVerified: () => void }) {
   );
 }
 
+// ---- ステップ2: アカウント情報の入力フォーム（S3） ----
+
+type AccountInfoFormProps = {
+  // 前回入力値（戻る→再入時に復元）。
+  initial: AccountInfo;
+  // 「招待コードの入力に戻る」。
+  onBack: () => void;
+  // 全項目バリデーション通過時。収集した情報を渡す。
+  onSubmit: (info: AccountInfo) => void;
+};
+
+function AccountInfoForm({ initial, onBack, onSubmit }: AccountInfoFormProps) {
+  const lnId = useId();
+  const fnId = useId();
+  const emId = useId();
+  const posseLabelId = useId();
+  const termId = useId();
+  const pw1Id = useId();
+  const pw2Id = useId();
+
+  const [lastName, setLastName] = useState(initial.lastName);
+  const [firstName, setFirstName] = useState(initial.firstName);
+  const [email, setEmail] = useState(initial.email);
+  const [posse, setPosse] = useState<AccountInfo["posse"]>(initial.posse);
+  const [term, setTerm] = useState(initial.term);
+  const [password, setPassword] = useState(initial.password);
+  const [passwordConfirm, setPasswordConfirm] = useState("");
+  const [agree, setAgree] = useState(false);
+  const [showPw1, setShowPw1] = useState(false);
+  const [showPw2, setShowPw2] = useState(false);
+
+  // 各フィールドのエラー。
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const err = (key: string) => errors[key] ?? "";
+  const clearErr = (key: string) =>
+    setErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const next: Record<string, string> = {};
+
+    if (!lastName.trim()) next.lastName = "姓を入力してください";
+    if (!firstName.trim()) next.firstName = "名を入力してください";
+    if (!normalizedEmail) next.email = "メールアドレスを入力してください";
+    else if (!isEmail(normalizedEmail))
+      next.email = "メールアドレスの形式が正しくありません";
+    if (!posse) next.posse = "所属POSSEを選んでください";
+    if (!term) next.term = "期生を選んでください";
+    if (!password) next.password = "パスワードを入力してください";
+    else if (!isStrongPassword(password))
+      next.password = "パスワードは、8文字以上で英字と数字を含めてください";
+    if (!passwordConfirm)
+      next.passwordConfirm = "もう一度パスワードを入力してください";
+    else if (passwordConfirm !== password)
+      next.passwordConfirm = "パスワードが一致しません";
+    if (!agree) next.agree = "同意にチェックを入れてください";
+
+    setErrors(next);
+    if (Object.keys(next).length > 0) return;
+
+    onSubmit({
+      lastName: lastName.trim(),
+      firstName: firstName.trim(),
+      email: normalizedEmail,
+      posse,
+      term,
+      password,
+    });
+  }
+
+  return (
+    <>
+      <div>
+        <h1 className="text-brand-deep text-[22px] leading-[1.4] font-extrabold">
+          アカウント情報の入力
+        </h1>
+      </div>
+
+      <form className="flex flex-col gap-[13px]" onSubmit={handleSubmit} noValidate>
+        {/* 姓 */}
+        <div className="flex flex-col gap-[5px]">
+          <label
+            htmlFor={lnId}
+            className="text-text flex items-center gap-[8px] text-[13.5px] font-extrabold"
+          >
+            姓 <RequiredChip />
+          </label>
+          <div className="relative flex items-center">
+            <UserIcon />
+            <input
+              id={lnId}
+              type="text"
+              autoComplete="family-name"
+              placeholder="佐藤"
+              value={lastName}
+              onChange={(e) => {
+                setLastName(e.target.value);
+                clearErr("lastName");
+              }}
+              aria-invalid={!!err("lastName")}
+              className={fieldInputClass(!!err("lastName"), "pr-[14px] pl-[44px]")}
+            />
+          </div>
+          <FieldError message={err("lastName")} />
+        </div>
+
+        {/* 名 */}
+        <div className="flex flex-col gap-[5px]">
+          <label
+            htmlFor={fnId}
+            className="text-text flex items-center gap-[8px] text-[13.5px] font-extrabold"
+          >
+            名 <RequiredChip />
+          </label>
+          <div className="relative flex items-center">
+            <UserIcon />
+            <input
+              id={fnId}
+              type="text"
+              autoComplete="given-name"
+              placeholder="大介"
+              value={firstName}
+              onChange={(e) => {
+                setFirstName(e.target.value);
+                clearErr("firstName");
+              }}
+              aria-invalid={!!err("firstName")}
+              className={fieldInputClass(!!err("firstName"), "pr-[14px] pl-[44px]")}
+            />
+          </div>
+          <FieldError message={err("firstName")} />
+        </div>
+
+        {/* メールアドレス */}
+        <div className="flex flex-col gap-[5px]">
+          <label
+            htmlFor={emId}
+            className="text-text flex items-center gap-[8px] text-[13.5px] font-extrabold"
+          >
+            メールアドレス <RequiredChip />
+          </label>
+          <div className="relative flex items-center">
+            <MailIcon />
+            <input
+              id={emId}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              placeholder="example@gmail.com"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                clearErr("email");
+              }}
+              aria-invalid={!!err("email")}
+              className={fieldInputClass(!!err("email"), "pr-[14px] pl-[44px]")}
+            />
+          </div>
+          <FieldError message={err("email")} />
+        </div>
+
+        {/* 所属POSSE */}
+        <div className="flex flex-col gap-[5px]">
+          <div
+            id={posseLabelId}
+            className="text-text flex items-center gap-[8px] text-[13.5px] font-extrabold"
+          >
+            所属POSSE <RequiredChip />
+          </div>
+          <div
+            role="radiogroup"
+            aria-labelledby={posseLabelId}
+            className="grid grid-cols-3 gap-[10px]"
+          >
+            {POSSE_OPTIONS.map((value) => {
+              const selected = posse === value;
+              return (
+                <label key={value} className="relative cursor-pointer">
+                  <input
+                    type="radio"
+                    name="posse"
+                    value={value}
+                    checked={selected}
+                    onChange={() => {
+                      setPosse(value);
+                      clearErr("posse");
+                    }}
+                    className="absolute inset-0 cursor-pointer opacity-0"
+                  />
+                  <span
+                    className={`flex h-[48px] items-center justify-center gap-[6px] rounded-[12px] border text-[15px] font-extrabold transition-all ${
+                      selected
+                        ? "border-brand bg-sky text-brand shadow-[0_0_0_3px_rgba(22,131,216,.12)]"
+                        : "border-border text-body-text hover:border-sky-blue hover:bg-page bg-white"
+                    }`}
+                  >
+                    POSSE{value}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+          <FieldError message={err("posse")} />
+        </div>
+
+        {/* 期生 */}
+        <div className="flex flex-col gap-[5px]">
+          <label
+            htmlFor={termId}
+            className="text-text flex items-center gap-[8px] text-[13.5px] font-extrabold"
+          >
+            期生 <RequiredChip />
+          </label>
+          <div className="relative flex items-center">
+            <TermIcon />
+            <select
+              id={termId}
+              value={term}
+              onChange={(e) => {
+                setTerm(e.target.value);
+                clearErr("term");
+              }}
+              aria-invalid={!!err("term")}
+              className={fieldInputClass(
+                !!err("term"),
+                "appearance-none pr-[40px] pl-[44px]",
+              )}
+            >
+              <option value="">選択してください</option>
+              {TERM_OPTIONS.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+            <ChevronIcon />
+          </div>
+          <FieldError message={err("term")} />
+        </div>
+
+        {/* パスワード */}
+        <div className="flex flex-col gap-[5px]">
+          <label
+            htmlFor={pw1Id}
+            className="text-text flex items-center gap-[8px] text-[13.5px] font-extrabold"
+          >
+            パスワード <RequiredChip />
+          </label>
+          <div className="relative flex items-center">
+            <LockIcon />
+            <input
+              id={pw1Id}
+              type={showPw1 ? "text" : "password"}
+              autoComplete="new-password"
+              placeholder="8文字以上"
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                clearErr("password");
+              }}
+              aria-invalid={!!err("password")}
+              className={fieldInputClass(!!err("password"), "pr-[50px] pl-[44px]")}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPw1((v) => !v)}
+              aria-label={showPw1 ? "パスワードを隠す" : "パスワードを表示"}
+              className="text-muted hover:bg-mist hover:text-brand absolute right-[6px] flex h-[38px] w-[38px] items-center justify-center rounded-[10px]"
+            >
+              {showPw1 ? <EyeOffIcon /> : <EyeIcon />}
+            </button>
+          </div>
+          <div className="text-muted text-[12.5px] leading-[1.6]">
+            8文字以上で、英字と数字を両方含めてください
+          </div>
+          <FieldError message={err("password")} />
+        </div>
+
+        {/* パスワード（確認） */}
+        <div className="flex flex-col gap-[5px]">
+          <label
+            htmlFor={pw2Id}
+            className="text-text flex items-center gap-[8px] text-[13.5px] font-extrabold"
+          >
+            パスワード（確認） <RequiredChip />
+          </label>
+          <div className="relative flex items-center">
+            <LockIcon />
+            <input
+              id={pw2Id}
+              type={showPw2 ? "text" : "password"}
+              autoComplete="new-password"
+              placeholder="もう一度入力"
+              value={passwordConfirm}
+              onChange={(e) => {
+                setPasswordConfirm(e.target.value);
+                clearErr("passwordConfirm");
+              }}
+              aria-invalid={!!err("passwordConfirm")}
+              className={fieldInputClass(
+                !!err("passwordConfirm"),
+                "pr-[50px] pl-[44px]",
+              )}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPw2((v) => !v)}
+              aria-label={showPw2 ? "パスワードを隠す" : "パスワードを表示"}
+              className="text-muted hover:bg-mist hover:text-brand absolute right-[6px] flex h-[38px] w-[38px] items-center justify-center rounded-[10px]"
+            >
+              {showPw2 ? <EyeOffIcon /> : <EyeIcon />}
+            </button>
+          </div>
+          <FieldError message={err("passwordConfirm")} />
+        </div>
+
+        {/* 同意 */}
+        <div className="flex flex-col gap-[5px]">
+          <label className="text-body-text flex cursor-pointer items-start gap-[9px] text-[13.5px] leading-[1.55]">
+            <input
+              type="checkbox"
+              checked={agree}
+              onChange={(e) => {
+                setAgree(e.target.checked);
+                clearErr("agree");
+              }}
+              className="accent-brand mt-[1px] h-[19px] w-[19px] shrink-0 cursor-pointer"
+            />
+            <span>POSSE PORTの利用上の注意に同意します</span>
+          </label>
+          <FieldError message={err("agree")} />
+        </div>
+
+        {/* 操作ボタン（元デザイン: column-reverse で「登録する」を上に） */}
+        <div className="mt-[5px] flex flex-col-reverse gap-[10px]">
+          <button
+            type="button"
+            onClick={onBack}
+            className="border-sky-blue text-brand hover:bg-mist flex h-[50px] items-center justify-center rounded-[13px] border bg-white text-[15.5px] font-extrabold"
+          >
+            招待コードの入力に戻る
+          </button>
+          <button
+            type="submit"
+            className="bg-brand hover:bg-ocean flex h-[50px] items-center justify-center gap-[8px] rounded-[13px] text-[15.5px] font-extrabold text-white shadow-[0_8px_20px_rgba(22,131,216,.28)] transition-[background,transform] active:translate-y-[1px]"
+          >
+            登録する
+          </button>
+        </div>
+      </form>
+    </>
+  );
+}
+
+const EMPTY_ACCOUNT: AccountInfo = {
+  lastName: "",
+  firstName: "",
+  email: "",
+  posse: "",
+  term: "",
+  password: "",
+};
+
 function SignupView() {
-  // 現在のステップ（1: 招待コード / 2: 情報入力 / 3: 完了）。S2 では 1→2 まで。
+  // 現在のステップ（1: 招待コード / 2: 情報入力 / 3: 完了）。
   const [step, setStep] = useState<1 | 2 | 3>(1);
+  // 入力済みのアカウント情報（戻る→再入時の復元、S4 の完了サマリ用）。
+  const [account, setAccount] = useState<AccountInfo>(EMPTY_ACCOUNT);
 
   return (
     <div className="text-text relative flex min-h-screen items-center justify-center overflow-x-hidden bg-white px-4 py-8">
@@ -173,19 +720,31 @@ function SignupView() {
         >
           <SignupSteps current={step} />
 
-          {step === 1 ? (
-            <InviteCodeForm onVerified={() => setStep(2)} />
-          ) : (
-            // S3〜S4 未実装のプレースホルダ（ステップ2以降の本体は後続）。
+          {step === 1 && <InviteCodeForm onVerified={() => setStep(2)} />}
+
+          {step === 2 && (
+            <AccountInfoForm
+              initial={account}
+              onBack={() => setStep(1)}
+              onSubmit={(info) => {
+                setAccount(info);
+                // S4（登録処理・完了表示）は未実装のためステップ3へ進めるだけ。
+                setStep(3);
+              }}
+            />
+          )}
+
+          {step === 3 && (
+            // S4 未実装のプレースホルダ（登録処理・完了サマリは後続）。
             <div>
               <h1
                 id="signup-title"
                 className="text-brand-deep text-[22px] leading-[1.4] font-extrabold"
               >
-                アカウント情報の入力
+                入力内容を確認しました
               </h1>
               <p className="text-body-text mt-[6px] text-[14px] leading-[1.7]">
-                招待コードを確認しました。アカウント情報の入力フォームは準備中です。
+                登録処理と完了画面は準備中です。
               </p>
             </div>
           )}
