@@ -21,6 +21,8 @@ export type StoredUser = {
   // 元デザインのプロフィール項目（任意）。
   posse?: string;
   term?: string;
+  // 登録日時（ISO 文字列）。新規登録で作成したユーザーに付く。
+  createdAt?: string;
 };
 
 // ログインセッションの型。
@@ -122,4 +124,51 @@ export async function login(
 // 現在のセッションを取得（未ログインなら null）。
 export function getSession(): Session | null {
   return store.get<Session | null>(KEY_SESSION, null);
+}
+
+
+// 新規登録（S4）。元デザインの f2 送信処理を踏襲。
+// - メール重複なら登録失敗（reason: 'duplicate'）。
+// - 成功なら users に追加し、セッションも作成する。
+// email は呼び出し側で trim + toLowerCase 済みを想定。
+export type RegisterInput = {
+  name: string;
+  email: string;
+  password: string;
+  posse?: string;
+  term?: string;
+};
+
+export type RegisterResult = { ok: true } | { ok: false; reason: "duplicate" };
+
+export async function registerUser(
+  input: RegisterInput,
+): Promise<RegisterResult> {
+  const users = getUsers();
+  // メール重複チェック。
+  if (users.some((u) => u.email === input.email)) {
+    return { ok: false, reason: "duplicate" };
+  }
+
+  const newUser: StoredUser = {
+    name: input.name,
+    email: input.email,
+    pwHash: await hashPassword(input.password),
+    posse: input.posse,
+    term: input.term,
+    createdAt: new Date().toISOString(),
+  };
+  users.push(newUser);
+  store.set(KEY_USERS, users);
+
+  // 登録と同時にログイン状態にする（元デザイン踏襲。keep は未指定なので false）。
+  const session: Session = {
+    name: newUser.name,
+    email: newUser.email,
+    at: Date.now(),
+    keep: false,
+  };
+  store.set(KEY_SESSION, session);
+
+  return { ok: true };
 }
