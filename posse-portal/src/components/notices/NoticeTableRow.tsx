@@ -121,9 +121,7 @@ function NoticeTableRow({
       <span
         className={`flex w-[132px] shrink-0 overflow-hidden [&>span]:max-w-full [&>span]:truncate ${fadedWhenRead}`}
       >
-        {notice.authorRoleNames.map((role) => (
-          <RoleBadge key={role} role={role} />
-        ))}
+        {notice.senderRoleName && <RoleBadge role={notice.senderRoleName} />}
       </span>
 
       {/* 列: 発信者（短めに。1行省略で列内に収める） */}

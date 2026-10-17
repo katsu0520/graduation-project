@@ -64,9 +64,9 @@ function NoticeDetailModal({
 
           {/* 送信者行: ロールバッジ（ロール有時のみ） + 送信者名（元HTML .modal-sender-row / font-size:15px / gap:8px） */}
           <div className="flex flex-wrap items-center gap-[8px] text-[15px]">
-            {notice.authorRoleNames.map((roleName) => (
-              <RoleBadge key={roleName} role={roleName} />
-            ))}
+            {notice.senderRoleName && (
+              <RoleBadge role={notice.senderRoleName} />
+            )}
             <span className="font-bold">{notice.authorName}</span>
           </div>
 

@@ -27,7 +27,7 @@ export async function getNotices(): Promise<NoticeTableItem[]> {
   const { data, error } = await supabase
     .from("notices")
     .select(
-      "id, title, body,created_at, groups!inner(id, name), author:profiles!author_id(name, user_roles(roles(name))), notice_reads(user_id), notice_favorites(user_id)",
+      "id, title, body,created_at, groups!inner(id, name), author:profiles!author_id(name),role:roles!role_id(name), notice_reads(user_id), notice_favorites(user_id)",
     )
     .in("group_id", groupIds)
     .eq("groups.archived", false)
@@ -44,9 +44,7 @@ export async function getNotices(): Promise<NoticeTableItem[]> {
     title: notice.title,
     body: notice.body ?? "",
     authorName: notice.author.name,
-    authorRoleNames: notice.author.user_roles.map(
-      (userRole) => userRole.roles.name,
-    ),
+    senderRoleName: notice.role?.name ?? null,
     isRead: notice.notice_reads.length > 0,
     publishedAt: notice.created_at,
     isFavorite: notice.notice_favorites.length > 0,
@@ -106,7 +104,7 @@ export async function getNoticeDetail(
   const { data, error } = await supabase
     .from("notices")
     .select(
-      "id, group_id, author_id, title, body, created_at, groups(name), direct_messages(recipient_id),author:profiles!author_id(name, user_roles(roles(name))), notice_attachments(path, file_name), tasks(id, title, due_at, form_url, is_required)",
+      "id, group_id, author_id, title, body, created_at, groups(name), direct_messages(recipient_id),author:profiles!author_id(name),role:roles!role_id(name),notice_attachments(path, file_name), tasks(id, title, due_at, form_url, is_required)",
     )
     .eq("id", noticeId)
     .maybeSingle();
@@ -146,9 +144,7 @@ export async function getNoticeDetail(
     title: data.title,
     body: data.body ?? "",
     authorName: data.author.name,
-    authorRoleNames: data.author.user_roles.map(
-      (userRole) => userRole.roles.name,
-    ),
+    senderRoleName: data.role?.name ?? null,
     attachments,
     publishedAt: data.created_at,
     tasks: data.tasks.map((task) => ({
@@ -168,7 +164,7 @@ export async function getGroupNotices(groupId: number): Promise<GroupNotice[]> {
   const { data, error } = await supabase
     .from("notices")
     .select(
-      "id, title, body, created_at, author:profiles!author_id(name, user_roles(roles(name))), notice_reads(user_id), notice_attachments(path, file_name), tasks(id), notice_comments(id, body, created_at, author_id, author:profiles!author_id(name, user_roles(roles(name))), notice_comment_likes(user_id)), notice_comment_reads(seen_at)",
+      "id, title, body, created_at, author:profiles!author_id(name),role:roles!role_id(name),notice_reads(user_id), notice_attachments(path, file_name), tasks(id), notice_comments(id, body, created_at, author_id, author:profiles!author_id(name, user_roles(roles(name))), notice_comment_likes(user_id)), notice_comment_reads(seen_at)",
     )
     .eq("group_id", groupId)
     .eq("show_in_group", true)
@@ -203,9 +199,7 @@ export async function getGroupNotices(groupId: number): Promise<GroupNotice[]> {
     title: notice.title,
     body: notice.body ?? "",
     authorName: notice.author.name,
-    authorRoleNames: notice.author.user_roles.map(
-      (userRole) => userRole.roles.name,
-    ),
+    senderRoleName: notice.role?.name ?? null,
     attachments: notice.notice_attachments.flatMap((attachment) => {
       const url = signedUrlByPath.get(attachment.path);
       return url ? [{ name: attachment.file_name, url }] : [];
@@ -400,7 +394,7 @@ export async function removeNoticeFavorite(noticeId: number): Promise<void> {
 }
 
 export async function canUserViewNotice(noticeId: number): Promise<boolean> {
-  const groupIds = await getUserGroupIds();
+  const groupIds = await getViewableGroupIds();
   if (groupIds.length === 0) return false;
 
   const { data, error } = await supabase

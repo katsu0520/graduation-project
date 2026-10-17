@@ -12,7 +12,7 @@ export async function getPendingTasks(groupId?: number): Promise<Todo[]> {
   const { data, error } = await supabase
     .from("tasks")
     .select(
-      "id, notice_id, title, body, due_at, form_url, is_required, task_submissions(user_id), notices!inner(groups!inner(id,name), author:profiles!author_id(name, user_roles(roles(name))))",
+      "id, notice_id, title, body, due_at, form_url, is_required, task_submissions(user_id), notices!inner(groups!inner(id,name), author:profiles!author_id(name),role:roles!role_id(name))",
     )
     .in("notices.group_id", targetGroupIds)
     .eq("task_submissions.user_id", CURRENT_USER_ID)
@@ -30,9 +30,7 @@ export async function getPendingTasks(groupId?: number): Promise<Todo[]> {
       title: task.title,
       body: task.body ?? "",
       authorName: task.notices.author.name,
-      authorRoleNames: task.notices.author.user_roles.map(
-        (userRole) => userRole.roles.name,
-      ),
+      senderRoleName: task.notices.role?.name ?? null,
       dueAt: task.due_at,
       formUrl: task.form_url,
       isRequired: task.is_required,
@@ -49,7 +47,7 @@ export async function getAllTodos(groupId?: number): Promise<Todo[]> {
   const { data, error } = await supabase
     .from("tasks")
     .select(
-      "id, notice_id,title, body, due_at, form_url, is_required, task_submissions(submitted_at), notices!inner(groups!inner(id,name), author:profiles!author_id(name, user_roles(roles(name))))",
+      "id, notice_id,title, body, due_at, form_url, is_required, task_submissions(submitted_at), notices!inner(groups!inner(id,name), author:profiles!author_id(name), role:roles!role_id(name))",
     )
     .in("notices.group_id", targetGroupIds)
     .eq("task_submissions.user_id", CURRENT_USER_ID)
@@ -65,9 +63,7 @@ export async function getAllTodos(groupId?: number): Promise<Todo[]> {
     title: todo.title,
     body: todo.body ?? "",
     authorName: todo.notices.author.name,
-    authorRoleNames: todo.notices.author.user_roles.map(
-      (userRole) => userRole.roles.name,
-    ),
+    senderRoleName: todo.notices.role?.name ?? null,
     dueAt: todo.due_at,
     formUrl: todo.form_url,
     isRequired: todo.is_required,

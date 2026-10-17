@@ -130,9 +130,7 @@ function TodoListDetailModal({
       <div className="text-muted flex flex-wrap items-center gap-[8px] text-[14px]">
         <SenderIcon />
         <span>発信者</span>
-        {todo.authorRoleNames.map((role) => (
-          <RoleBadge key={role} role={role} />
-        ))}
+        {todo.senderRoleName && <RoleBadge role={todo.senderRoleName} />}
         <span className="text-text font-bold">{todo.authorName}</span>
       </div>
 

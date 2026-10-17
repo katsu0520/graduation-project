@@ -14,10 +14,11 @@ export function parseNoticeForm(
     .getAll("attachments")
     .filter((value): value is File => value instanceof File && value.size > 0);
   const tasks = parseTasks(formData.get("tasks"));
-  const roleId = Number(formData.get("roleId"));
+  const rawRoleId = formData.get("roleId");
+  const roleId = rawRoleId ? Number(rawRoleId) : null;
 
   if (title === "") return { error: "タイトルを入力してください" };
-  if (!Number.isInteger(roleId) || roleId <= 0) {
+  if (roleId !== null && (!Number.isInteger(roleId) || roleId <= 0)) {
     return { error: "発信ロールを選択してください" };
   }
   if (attachments.length > NOTICE_ATTACHMENT_MAX_COUNT) {

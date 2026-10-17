@@ -10,7 +10,7 @@ export type NoticeListItem = {
 
 export type NoticeTableItem = NoticeListItem & {
   authorName: string;
-  authorRoleNames: string[];
+  senderRoleName: string | null;
   body: string;
   isRead: boolean;
   isFavorite: boolean;
@@ -22,7 +22,7 @@ export type NoticeDetail = {
   title: string;
   body: string;
   authorName: string;
-  authorRoleNames: string[];
+  senderRoleName: string | null;
   attachments: Attachment[];
   publishedAt: string;
   tasks: NoticeDetailTask[];
@@ -41,7 +41,7 @@ export type GroupNotice = {
   title: string;
   body: string;
   authorName: string;
-  authorRoleNames: string[];
+  senderRoleName: string | null;
   attachments: Attachment[];
   publishedAt: string;
   isRead: boolean;
@@ -63,7 +63,7 @@ export type CreateNoticeInput = {
   groupId: number;
   title: string;
   body: string;
-  roleId: number;
+  roleId: number | null;
   attachments: File[];
   tasks: CreateTaskInput[];
 };

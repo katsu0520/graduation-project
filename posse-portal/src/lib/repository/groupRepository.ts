@@ -183,27 +183,26 @@ export async function getPostableGroups(): Promise<GroupListItem[]> {
 
 export async function canUserPostToGroup(
   groupId: number,
-  roleId: number,
+  roleId: number | null,
 ): Promise<boolean> {
-  const roleName = await getUserRoleName(roleId);
-  if (roleName === HONBU_ROLE_NAME) {
-    const { data, error } = await supabase
-      .from("groups")
-      .select("id")
-      .eq("id", groupId)
-      .eq("archived", false)
-      .maybeSingle();
+  if (roleId !== null) {
+    const roleName = await getUserRoleName(roleId);
+    if (roleName === HONBU_ROLE_NAME) {
+      const { data, error } = await supabase
+        .from("groups")
+        .select("id")
+        .eq("id", groupId)
+        .eq("archived", false)
+        .maybeSingle();
 
-    if (error) throw error;
-    return data !== null;
+      if (error) throw error;
+      return data !== null;
+    }
+
+    if (roleName !== SAVARI_ROLE_NAME) return false;
   }
-
-  if (roleName === SAVARI_ROLE_NAME) {
-    const postableGroups = await getPostableGroups();
-    return postableGroups.some((group) => group.id === groupId);
-  }
-
-  return false;
+  const postableGroups = await getPostableGroups();
+  return postableGroups.some((group) => group.id === groupId);
 }
 
 export async function canUserCreateGroup(): Promise<boolean> {
