@@ -11,6 +11,7 @@ import {
 } from "@/lib/repository/groupRepository";
 import type {
   CreateNoticeInput,
+  DmListItem,
   GroupNotice,
   NoticeDetail,
   NoticeListItem,
@@ -76,6 +77,26 @@ export async function getUnreadNotices(): Promise<NoticeListItem[]> {
   }));
 }
 
+export async function getUnreadDms(): Promise<DmListItem[]> {
+  const { data, error } = await supabase
+    .from("notices")
+    .select(
+      "id, title, created_at, direct_messages!inner(recipient_id),notice_reads()",
+    )
+    .eq("direct_messages.recipient_id", CURRENT_USER_ID)
+    .eq("notice_reads.user_id", CURRENT_USER_ID)
+    .is("notice_reads", null)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  return data.map((dm) => ({
+    id: dm.id,
+    title: dm.title,
+    publishedAt: dm.created_at,
+  }));
+}
+
 export async function getNoticeDetail(
   noticeId: number,
 ): Promise<NoticeDetail | null> {
@@ -85,14 +106,19 @@ export async function getNoticeDetail(
   const { data, error } = await supabase
     .from("notices")
     .select(
-      "id, title, body, created_at, groups!inner(name), author:profiles!author_id(name, user_roles(roles(name))), notice_attachments(path, file_name), tasks(id, title, due_at, form_url, is_required)",
+      "id, group_id, author_id, title, body, created_at, groups(name), direct_messages(recipient_id),author:profiles!author_id(name, user_roles(roles(name))), notice_attachments(path, file_name), tasks(id, title, due_at, form_url, is_required)",
     )
     .eq("id", noticeId)
-    .in("group_id", groupIds)
     .maybeSingle();
 
   if (error) throw error;
   if (!data) return null;
+
+  const canView =
+    data.group_id !== null
+      ? groupIds.includes(data.group_id)
+      : data.direct_messages?.recipient_id === CURRENT_USER_ID;
+  if (!canView) return null;
 
   let attachments: Attachment[] = [];
   if (data.notice_attachments.length > 0) {
@@ -116,7 +142,7 @@ export async function getNoticeDetail(
 
   return {
     id: data.id,
-    groupName: data.groups.name,
+    groupName: data.groups?.name ?? null,
     title: data.title,
     body: data.body ?? "",
     authorName: data.author.name,

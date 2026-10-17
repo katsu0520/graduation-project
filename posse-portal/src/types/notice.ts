@@ -18,7 +18,7 @@ export type NoticeTableItem = NoticeListItem & {
 
 export type NoticeDetail = {
   id: number;
-  groupName: string;
+  groupName: string | null;
   title: string;
   body: string;
   authorName: string;
@@ -74,4 +74,10 @@ export type CreateTaskInput = {
   dueAt: string;
   formUrl: string | null;
   isRequired: boolean;
+};
+
+export type DmListItem = {
+  id: number;
+  title: string;
+  publishedAt: string;
 };

@@ -16,25 +16,25 @@
 // データは親から notices を受け取り、後で API 差し替えしやすくする（表示専用）。
 
 import Link from "next/link";
-import NoticeItem from "@/components/home/NoticeItem";
-import type { NoticeListItem } from "@/types/notice";
+import DmItem from "@/components/home/DmItem";
+import type { DmListItem } from "@/types/notice";
 
-type NoticeSectionProps = {
-  notices: NoticeListItem[];
+type DmSectionProps = {
+  dms: DmListItem[];
   // お知らせクリック時の処理（後続 Issue の詳細モーダル接続用）。
-  onNoticeClick?: (noticeId: number) => void;
+  onDmClick: (noticeId: number) => void;
 };
 
 // 「すべて見る」リンク先。お知らせ一覧ページは未作成のため既存ルーティング同様プレースホルダ。
 const NOTICE_LIST_HREF = "#";
 
-function NoticeSection({ notices, onNoticeClick }: NoticeSectionProps) {
+function DmSection({ dms, onDmClick }: DmSectionProps) {
   return (
     <section className="border-border flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border bg-white p-[22px]">
       {/* ヘッダー: 左にアイコン+タイトル、右に「すべて見る →」 */}
       <div className="flex items-center justify-between">
         <div className="text-text flex items-center gap-[8px]">
-          <h2 className="text-[16px] font-bold">お知らせ</h2>
+          <h2 className="text-[16px] font-bold">DM</h2>
         </div>
         <Link
           href={NOTICE_LIST_HREF}
@@ -49,24 +49,22 @@ function NoticeSection({ notices, onNoticeClick }: NoticeSectionProps) {
         {/* 左: 未読お知らせ件数（元: width:108px / border-right / padding-right:14px） */}
         <div className="border-border flex w-[108px] shrink-0 flex-col justify-start border-r pr-[14px]">
           <span className="text-text text-[28px] leading-none font-extrabold">
-            {notices.length}件
+            {dms.length}件
           </span>
-          <span className="text-muted mt-[6px] text-[12px]">
-            未読のお知らせ
-          </span>
+          <span className="text-muted mt-[6px] text-[12px]">未読のDM</span>
         </div>
 
         {/* 右: お知らせ一覧 or 空状態 */}
         <div className="min-w-0 flex-1">
-          {notices.length === 0 ? (
+          {dms.length === 0 ? (
             <p className="text-muted flex h-full items-center text-[13px]">
-              未読のお知らせはありません
+              未読のDMはありません
             </p>
           ) : (
             <ul className="flex flex-col">
-              {notices.map((notice) => (
-                <li key={notice.id}>
-                  <NoticeItem notice={notice} onClick={onNoticeClick} />
+              {dms.map((dm) => (
+                <li key={dm.id}>
+                  <DmItem dm={dm} onClick={onDmClick} />
                 </li>
               ))}
             </ul>
@@ -77,4 +75,4 @@ function NoticeSection({ notices, onNoticeClick }: NoticeSectionProps) {
   );
 }
 
-export default NoticeSection;
+export default DmSection;

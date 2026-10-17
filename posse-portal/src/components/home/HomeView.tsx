@@ -26,21 +26,22 @@ import RecommendationSection from "@/components/home/RecommendationSection";
 import HomeBanner from "@/components/home/HomeBanner";
 import NoticeDetailModal from "@/components/home/NoticeDetailModal";
 import TodoDetailModal from "@/components/home/TodoDetailModal";
-import NoticeSection from "@/components/home/NoticeSection";
+import DmSection from "@/components/home/DmSection";
 import Toast from "@/components/common/Toast";
 import { getNoticeDetailAction } from "@/app/getNoticeDetailAction";
 import { submitTaskAction } from "@/app/submitTaskAction";
 import type { Todo } from "@/types/task";
-import type { NoticeDetail, NoticeListItem } from "@/types/notice";
+import type { DmListItem, NoticeDetail, NoticeListItem } from "@/types/notice";
 import type { GroupListItem } from "@/types/group";
 
 type HomeViewProps = {
   tasks: Todo[];
+  dms: DmListItem[];
   notices: NoticeListItem[];
   groups: GroupListItem[];
 };
 
-function HomeView({ tasks, notices, groups }: HomeViewProps) {
+function HomeView({ tasks, dms, notices, groups }: HomeViewProps) {
   // 開いているお知らせのid。nullのときは、モーダルを閉じる。
   const [openNoticeId, setOpenNoticeId] = useState<number | null>(null);
   // 取得したお知らせの詳細。取得中・取得失敗時はnull。
@@ -98,12 +99,8 @@ function HomeView({ tasks, notices, groups }: HomeViewProps) {
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[22px]">
         {/* やること */}
         <TodoSection tasks={tasks} onTaskClick={setOpenTodoId} />
-        {/* お知らせ */}
-        {/* TODO:DM機能の実装後、上段はDM（あなたへのお知らせ）に差し替え、このセクションは下段「未読のお知らせ」へ移動 */}
-        <NoticeSection
-          notices={notices}
-          onNoticeClick={handleNoticeClickById}
-        />
+        {/* DM */}
+        <DmSection dms={dms} onDmClick={handleNoticeClickById} />
       </div>
 
       {/* 元: .dual-row ( grid 2fr 1fr / gap:22px / align-items:start ) */}

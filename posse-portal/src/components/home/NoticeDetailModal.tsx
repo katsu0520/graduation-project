@@ -56,7 +56,7 @@ function NoticeDetailModal({
         <>
           {/* メタ行: グループ名のハッシュタグ + 受信時刻（元HTML .modal-meta-row / gap:8px / flex-wrap） */}
           <div className="flex flex-wrap items-center gap-[8px]">
-            <Hashtag label={notice.groupName} />
+            <Hashtag label={notice.groupName ?? "個人宛"} />
             <span className="text-muted text-[13px]">
               {formatRelativeDateTime(notice.publishedAt)} に受信
             </span>
