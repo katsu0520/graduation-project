@@ -12,7 +12,7 @@ export async function getPendingTasks(groupId?: number): Promise<Todo[]> {
   const { data, error } = await supabase
     .from("tasks")
     .select(
-      "id, notice_id, title, body, due_at, form_url, is_required, task_submissions(user_id), notices!inner(group_id, groups(name), author:profiles!author_id(name, user_roles(roles(name))))",
+      "id, notice_id, title, body, due_at, form_url, is_required, task_submissions(user_id), notices!inner(groups!inner(id,name), author:profiles!author_id(name, user_roles(roles(name))))",
     )
     .in("notices.group_id", targetGroupIds)
     .eq("task_submissions.user_id", CURRENT_USER_ID)
@@ -25,7 +25,7 @@ export async function getPendingTasks(groupId?: number): Promise<Todo[]> {
     .map((task) => ({
       id: task.id,
       noticeId: task.notice_id,
-      groupId: task.notices.group_id,
+      groupId: task.notices.groups.id,
       groupName: task.notices.groups.name,
       title: task.title,
       body: task.body ?? "",
@@ -49,7 +49,7 @@ export async function getAllTodos(groupId?: number): Promise<Todo[]> {
   const { data, error } = await supabase
     .from("tasks")
     .select(
-      "id, notice_id,title, body, due_at, form_url, is_required, task_submissions(submitted_at), notices!inner(group_id, groups(name), author:profiles!author_id(name, user_roles(roles(name))))",
+      "id, notice_id,title, body, due_at, form_url, is_required, task_submissions(submitted_at), notices!inner(groups!inner(id,name), author:profiles!author_id(name, user_roles(roles(name))))",
     )
     .in("notices.group_id", targetGroupIds)
     .eq("task_submissions.user_id", CURRENT_USER_ID)
@@ -60,7 +60,7 @@ export async function getAllTodos(groupId?: number): Promise<Todo[]> {
   const todos = data.map((todo) => ({
     id: todo.id,
     noticeId: todo.notice_id,
-    groupId: todo.notices.group_id,
+    groupId: todo.notices.groups.id,
     groupName: todo.notices.groups.name,
     title: todo.title,
     body: todo.body ?? "",

@@ -7,6 +7,7 @@ import {
 import {
   canUserPostToGroup,
   getUserGroupIds,
+  getViewableGroupIds,
 } from "@/lib/repository/groupRepository";
 import type {
   CreateNoticeInput,
@@ -25,7 +26,7 @@ export async function getNotices(): Promise<NoticeTableItem[]> {
   const { data, error } = await supabase
     .from("notices")
     .select(
-      "id, group_id, title, body,created_at, groups!inner(name), author:profiles!author_id(name, user_roles(roles(name))), notice_reads(user_id), notice_favorites(user_id)",
+      "id, title, body,created_at, groups!inner(id, name), author:profiles!author_id(name, user_roles(roles(name))), notice_reads(user_id), notice_favorites(user_id)",
     )
     .in("group_id", groupIds)
     .eq("groups.archived", false)
@@ -37,7 +38,7 @@ export async function getNotices(): Promise<NoticeTableItem[]> {
 
   return data.map((notice) => ({
     id: notice.id,
-    groupId: notice.group_id,
+    groupId: notice.groups.id,
     groupName: notice.groups.name,
     title: notice.title,
     body: notice.body ?? "",
@@ -57,7 +58,7 @@ export async function getUnreadNotices(): Promise<NoticeListItem[]> {
 
   const { data, error } = await supabase
     .from("notices")
-    .select("id,group_id, title, created_at,groups(name),notice_reads()")
+    .select("id, title, created_at,groups!inner(id,name),notice_reads()")
     .in("group_id", groupIds)
     .eq("show_in_group", true)
     .eq("notice_reads.user_id", CURRENT_USER_ID)
@@ -68,7 +69,7 @@ export async function getUnreadNotices(): Promise<NoticeListItem[]> {
 
   return data.map((notice) => ({
     id: notice.id,
-    groupId: notice.group_id,
+    groupId: notice.groups.id,
     groupName: notice.groups.name,
     title: notice.title,
     publishedAt: notice.created_at,
@@ -84,7 +85,7 @@ export async function getNoticeDetail(
   const { data, error } = await supabase
     .from("notices")
     .select(
-      "id, title, body, created_at, groups(name), author:profiles!author_id(name, user_roles(roles(name))), notice_attachments(path, file_name), tasks(id, title, due_at, form_url, is_required)",
+      "id, title, body, created_at, groups!inner(name), author:profiles!author_id(name, user_roles(roles(name))), notice_attachments(path, file_name), tasks(id, title, due_at, form_url, is_required)",
     )
     .eq("id", noticeId)
     .in("group_id", groupIds)
@@ -135,7 +136,7 @@ export async function getNoticeDetail(
 }
 
 export async function getGroupNotices(groupId: number): Promise<GroupNotice[]> {
-  const groupIds = await getUserGroupIds();
+  const groupIds = await getViewableGroupIds();
   if (!groupIds.includes(groupId)) return [];
 
   const { data, error } = await supabase
@@ -276,7 +277,7 @@ export async function markNoticeAsRead(noticeId: number): Promise<void> {
 export async function createNotice(
   noticeInput: CreateNoticeInput,
 ): Promise<void> {
-  if (!(await canUserPostToGroup(noticeInput.groupId))) {
+  if (!(await canUserPostToGroup(noticeInput.groupId, noticeInput.roleId))) {
     throw new Error("このグループには投稿できません");
   }
 
@@ -285,6 +286,7 @@ export async function createNotice(
     .insert({
       group_id: noticeInput.groupId,
       author_id: CURRENT_USER_ID,
+      role_id: noticeInput.roleId,
       title: noticeInput.title,
       body: noticeInput.body,
     })

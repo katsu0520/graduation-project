@@ -83,7 +83,7 @@ function CloseIcon({ className }: { className?: string }) {
 // 必須ラベル（元HTML .req）。
 function RequiredChip() {
   return (
-    <span className="bg-[#FFF0F1] text-red inline-flex h-[20px] items-center rounded-[6px] px-[8px] text-[11.5px] font-bold">
+    <span className="text-red inline-flex h-[20px] items-center rounded-[6px] bg-[#FFF0F1] px-[8px] text-[11.5px] font-bold">
       必須
     </span>
   );
@@ -121,7 +121,7 @@ function OutboxContentCard({
 
   return (
     // 元: .card-section（お知らせの内容）
-    <section className="border-border flex min-w-0 flex-col gap-[20px] overflow-hidden rounded-[16px] border bg-card p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)]">
+    <section className="border-border bg-card flex min-w-0 flex-col gap-[20px] overflow-hidden rounded-[16px] border p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)]">
       <div className="text-text flex items-center gap-[8px] text-[17px] font-extrabold">
         <BellIcon />
         お知らせの内容

@@ -138,7 +138,8 @@ function OutboxDmPicker({
     filter.posse.length + filter.phase.length + filter.role.length;
 
   // 表示中の全選択状態（元HTML all / some）。
-  const allShown = filtered.length > 0 && filtered.every((m) => selectedSet.has(m.id));
+  const allShown =
+    filtered.length > 0 && filtered.every((m) => selectedSet.has(m.id));
   const someShown = filtered.some((m) => selectedSet.has(m.id));
 
   // 個別トグル（元HTML toggleRcpt）。
@@ -180,10 +181,7 @@ function OutboxDmPicker({
   const clearFilter = () => setFilter(EMPTY_FILTER);
 
   // 絞り込みチップ（元: .chip-check）。
-  const renderChip = (
-    key: "posse" | "phase" | "role",
-    value: string,
-  ) => {
+  const renderChip = (key: "posse" | "phase" | "role", value: string) => {
     const checked = filter[key].includes(value);
     return (
       <label key={value} className="relative inline-flex cursor-pointer">
@@ -243,7 +241,7 @@ function OutboxDmPicker({
 
       {/* 絞り込みパネル（元: .fold .filter-panel。grid-rows アニメで開閉） */}
       <div
-        className="grid transition-[grid-template-rows] duration-[220ms] ease"
+        className="ease grid transition-[grid-template-rows] duration-[220ms]"
         style={{ gridTemplateRows: panelOpen ? "1fr" : "0fr" }}
       >
         <div

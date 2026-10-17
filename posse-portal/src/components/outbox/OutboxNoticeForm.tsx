@@ -48,14 +48,7 @@ type NoticeMode = "group" | "dm";
 
 // エラーを出す項目キー（元HTML の f-xxx の xxx）。
 type FieldKey =
-  | "group"
-  | "rcpt"
-  | "title"
-  | "body"
-  | "ttitle"
-  | "tbody"
-  | "tdue"
-  | "recdate";
+  "group" | "rcpt" | "title" | "body" | "ttitle" | "tbody" | "tdue" | "recdate";
 
 // 必須ラベル（元HTML .req）。
 function RequiredChip() {
@@ -348,7 +341,12 @@ function OutboxNoticeForm() {
         ok: "発信する",
         cancel: "戻る",
       },
-      () => doSend(dm, gs.map((g) => g.id), gs.map((g) => g.name)),
+      () =>
+        doSend(
+          dm,
+          gs.map((g) => g.id),
+          gs.map((g) => g.name),
+        ),
     );
   };
 
@@ -480,101 +478,101 @@ function OutboxNoticeForm() {
     <>
       {/* 元: .card-section.over-hero（届け先カード） */}
       <section className="border-border relative z-[1] flex min-w-0 flex-col gap-[20px] overflow-hidden rounded-[16px] border bg-white/90 p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)] backdrop-blur-[8px]">
-      {/* カード見出し（元: .section-title） */}
-      <div className="text-text flex items-center gap-[8px] text-[17px] font-extrabold">
-        <UsersIcon />
-        届け先
-      </div>
-
-      {/* お知らせの種類（元: mode-seg） */}
-      <div className="flex flex-col gap-[7px]">
-        <div className="text-text flex items-center gap-[8px] text-[14.5px] font-bold">
-          お知らせの種類
-          <RequiredChip />
+        {/* カード見出し（元: .section-title） */}
+        <div className="text-text flex items-center gap-[8px] text-[17px] font-extrabold">
+          <UsersIcon />
+          届け先
         </div>
-        <div className="bg-mist inline-flex flex-wrap gap-[4px] self-start rounded-[12px] p-[4px]">
-          {(
-            [
-              { v: "group", label: "グループに配信" },
-              { v: "dm", label: "個人宛（DM）" },
-            ] as { v: NoticeMode; label: string }[]
-          ).map((m) => {
-            const active = mode === m.v;
-            return (
-              <button
-                key={m.v}
-                type="button"
-                onClick={() => handleModeChange(m.v)}
-                className={`cursor-pointer rounded-[9px] px-[18px] py-[9px] text-[14px] font-bold ${
-                  active
-                    ? "text-brand bg-white shadow-[0_2px_8px_rgba(191,231,250,0.9)]"
-                    : "text-muted hover:text-brand bg-transparent"
-                }`}
-              >
-                {m.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
 
-      {/* 発信者の役割（元: roleBlock） */}
-      {renderRoleBlock()}
-
-      {/* グループに配信（元: #mode-group） */}
-      {mode === "group" && (
-        <div ref={groupRef} className="flex flex-col gap-[7px]">
-          <div className="text-text flex flex-wrap items-center gap-[8px] text-[14.5px] font-bold">
-            配信するグループ
+        {/* お知らせの種類（元: mode-seg） */}
+        <div className="flex flex-col gap-[7px]">
+          <div className="text-text flex items-center gap-[8px] text-[14.5px] font-bold">
+            お知らせの種類
             <RequiredChip />
-            <span className="text-muted text-[12.5px] font-medium">
-              複数選べます。選んだグループのメンバー全員に届きます
-            </span>
           </div>
-          <OutboxGroupPicker
-            role={role}
-            groups={groups}
-            selected={groupIds}
-            onChange={handleGroupsChange}
-            hasError={has("group")}
-          />
-          {has("group") && (
-            <div className="text-red text-[12.5px] font-bold">
-              配信するグループを選んでください
-            </div>
-          )}
+          <div className="bg-mist inline-flex flex-wrap gap-[4px] self-start rounded-[12px] p-[4px]">
+            {(
+              [
+                { v: "group", label: "グループに配信" },
+                { v: "dm", label: "個人宛（DM）" },
+              ] as { v: NoticeMode; label: string }[]
+            ).map((m) => {
+              const active = mode === m.v;
+              return (
+                <button
+                  key={m.v}
+                  type="button"
+                  onClick={() => handleModeChange(m.v)}
+                  className={`cursor-pointer rounded-[9px] px-[18px] py-[9px] text-[14px] font-bold ${
+                    active
+                      ? "text-brand bg-white shadow-[0_2px_8px_rgba(191,231,250,0.9)]"
+                      : "text-muted hover:text-brand bg-transparent"
+                  }`}
+                >
+                  {m.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      )}
 
-      {/* 個人宛（DM）: 相手選び（N3）。 */}
-      {mode === "dm" && (
-        <div className="flex flex-col gap-[16px]">
-          {/* 元: .dm-note */}
-          <div className="flex items-start gap-[10px] rounded-[12px] border border-[#F5E2B0] bg-[#FFF8E6] px-[14px] py-[12px] text-[13.5px] leading-[1.7] text-[#6B4E0E]">
-            <InfoIcon />
-            <span>
-              選んだ人だけに届きます。同じお知らせを複数人に送れますが、受け取った人には「ほかに誰へ送ったか」は表示されません。
-            </span>
-          </div>
-          {/* 送る相手（元: #f-rcpt） */}
-          <div ref={rcptRef} className="flex flex-col gap-[7px]">
-            <div className="text-text flex items-center gap-[8px] text-[14.5px] font-bold">
-              送る相手
+        {/* 発信者の役割（元: roleBlock） */}
+        {renderRoleBlock()}
+
+        {/* グループに配信（元: #mode-group） */}
+        {mode === "group" && (
+          <div ref={groupRef} className="flex flex-col gap-[7px]">
+            <div className="text-text flex flex-wrap items-center gap-[8px] text-[14.5px] font-bold">
+              配信するグループ
               <RequiredChip />
+              <span className="text-muted text-[12.5px] font-medium">
+                複数選べます。選んだグループのメンバー全員に届きます
+              </span>
             </div>
-            <OutboxDmPicker
-              selectedIds={rcptIds}
-              onChange={handleRcptChange}
-              hasError={has("rcpt")}
+            <OutboxGroupPicker
+              role={role}
+              groups={groups}
+              selected={groupIds}
+              onChange={handleGroupsChange}
+              hasError={has("group")}
             />
-            {has("rcpt") && (
+            {has("group") && (
               <div className="text-red text-[12.5px] font-bold">
-                送る相手を1人以上選んでください
+                配信するグループを選んでください
               </div>
             )}
           </div>
-        </div>
-      )}
+        )}
+
+        {/* 個人宛（DM）: 相手選び（N3）。 */}
+        {mode === "dm" && (
+          <div className="flex flex-col gap-[16px]">
+            {/* 元: .dm-note */}
+            <div className="flex items-start gap-[10px] rounded-[12px] border border-[#F5E2B0] bg-[#FFF8E6] px-[14px] py-[12px] text-[13.5px] leading-[1.7] text-[#6B4E0E]">
+              <InfoIcon />
+              <span>
+                選んだ人だけに届きます。同じお知らせを複数人に送れますが、受け取った人には「ほかに誰へ送ったか」は表示されません。
+              </span>
+            </div>
+            {/* 送る相手（元: #f-rcpt） */}
+            <div ref={rcptRef} className="flex flex-col gap-[7px]">
+              <div className="text-text flex items-center gap-[8px] text-[14.5px] font-bold">
+                送る相手
+                <RequiredChip />
+              </div>
+              <OutboxDmPicker
+                selectedIds={rcptIds}
+                onChange={handleRcptChange}
+                hasError={has("rcpt")}
+              />
+              {has("rcpt") && (
+                <div className="text-red text-[12.5px] font-bold">
+                  送る相手を1人以上選んでください
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* お知らせの内容（元: 2枚目の .card-section） */}

@@ -35,7 +35,7 @@ export type OutboxRecord = {
 };
 
 // localStorage の読み書き（元HTML ls）。失敗しても例外を投げず空配列／false を返す。
-export const lsGet = <T,>(key: string): T[] => {
+export const lsGet = <T>(key: string): T[] => {
   try {
     const v = localStorage.getItem(key);
     return v ? (JSON.parse(v) as T[]) : [];

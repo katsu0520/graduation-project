@@ -14,8 +14,12 @@ export function parseNoticeForm(
     .getAll("attachments")
     .filter((value): value is File => value instanceof File && value.size > 0);
   const tasks = parseTasks(formData.get("tasks"));
+  const roleId = Number(formData.get("roleId"));
 
   if (title === "") return { error: "タイトルを入力してください" };
+  if (!Number.isInteger(roleId) || roleId <= 0) {
+    return { error: "発信ロールを選択してください" };
+  }
   if (attachments.length > NOTICE_ATTACHMENT_MAX_COUNT) {
     return { error: "添付ファイルは2個までです" };
   }
@@ -31,7 +35,7 @@ export function parseNoticeForm(
   }
   if (tasks === null) return { error: "タスクの入力内容が正しくありません" };
 
-  return { notice: { title, body, attachments, tasks } };
+  return { notice: { title, body, roleId, attachments, tasks } };
 }
 
 function parseTasks(

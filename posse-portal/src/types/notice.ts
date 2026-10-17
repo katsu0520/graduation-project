@@ -63,6 +63,7 @@ export type CreateNoticeInput = {
   groupId: number;
   title: string;
   body: string;
+  roleId: number;
   attachments: File[];
   tasks: CreateTaskInput[];
 };

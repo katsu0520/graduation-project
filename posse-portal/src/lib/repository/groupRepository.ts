@@ -1,6 +1,15 @@
 import { supabase } from "@/lib/supabase/server";
-import { CURRENT_USER_ID, GROUP_CREATER_ROLE_NAMES } from "@/lib/constants";
-import { isAllUsersActive } from "@/lib/repository/profileRepository";
+import {
+  CURRENT_USER_ID,
+  GROUP_CREATER_ROLE_NAMES,
+  HONBU_ROLE_NAME,
+  SAVARI_ROLE_NAME,
+} from "@/lib/constants";
+import {
+  hasUserHonbuRole,
+  isAllUsersActive,
+  getUserRoleName,
+} from "@/lib/repository/profileRepository";
 import { createNotice } from "@/lib/repository/noticeRepository";
 import type {
   FolderItem,
@@ -19,6 +28,16 @@ export async function getUserGroupIds(): Promise<number[]> {
   if (error) throw error;
 
   return data.map((userGroup) => userGroup.group_id);
+}
+
+export async function getViewableGroupIds(): Promise<number[]> {
+  if (!(await hasUserHonbuRole())) return getUserGroupIds();
+
+  const { data, error } = await supabase.from("groups").select("id");
+
+  if (error) throw error;
+
+  return data.map((group) => group.id);
 }
 
 export async function getGroups(): Promise<GroupListItem[]> {
@@ -40,6 +59,7 @@ export async function getGroups(): Promise<GroupListItem[]> {
 export async function getMyGroupCards(
   archived: boolean,
 ): Promise<GroupCardItem[]> {
+  const isHonbu = await hasUserHonbuRole();
   const groupIds = await getUserGroupIds();
   if (groupIds.length === 0) return [];
 
@@ -58,9 +78,11 @@ export async function getMyGroupCards(
     description: group.description,
     memberCount: group.user_groups.length,
     canPost:
-      group.user_groups.find(
+      isHonbu ||
+      (group.user_groups.find(
         (userGroup) => userGroup.user_id === CURRENT_USER_ID,
-      )?.can_post ?? false,
+      )?.can_post ??
+        false),
     folderId: group.folder_id,
   }));
 }
@@ -68,6 +90,8 @@ export async function getMyGroupCards(
 export async function getAllGroupCards(
   archived: boolean,
 ): Promise<GroupCardItem[]> {
+  const isHonbu = await hasUserHonbuRole();
+
   const { data, error } = await supabase
     .from("groups")
     .select("id, name, description, folder_id,user_groups(user_id, can_post)")
@@ -82,9 +106,11 @@ export async function getAllGroupCards(
     description: group.description,
     memberCount: group.user_groups.length,
     canPost:
-      group.user_groups.find(
+      isHonbu ||
+      (group.user_groups.find(
         (userGroup) => userGroup.user_id === CURRENT_USER_ID,
-      )?.can_post ?? false,
+      )?.can_post ??
+        false),
     folderId: group.folder_id,
   }));
 }
@@ -107,7 +133,7 @@ export async function getFolders(): Promise<FolderItem[]> {
 export async function getGroupDetail(
   groupId: number,
 ): Promise<GroupDetail | null> {
-  const groupIds = await getUserGroupIds();
+  const groupIds = await getViewableGroupIds();
   if (!groupIds.includes(groupId)) return null;
 
   const { data, error } = await supabase
@@ -155,9 +181,29 @@ export async function getPostableGroups(): Promise<GroupListItem[]> {
   return data.map((userGroup) => userGroup.groups);
 }
 
-export async function canUserPostToGroup(groupId: number): Promise<boolean> {
-  const postableGroups = await getPostableGroups();
-  return postableGroups.some((group) => group.id === groupId);
+export async function canUserPostToGroup(
+  groupId: number,
+  roleId: number,
+): Promise<boolean> {
+  const roleName = await getUserRoleName(roleId);
+  if (roleName === HONBU_ROLE_NAME) {
+    const { data, error } = await supabase
+      .from("groups")
+      .select("id")
+      .eq("id", groupId)
+      .eq("archived", false)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data !== null;
+  }
+
+  if (roleName === SAVARI_ROLE_NAME) {
+    const postableGroups = await getPostableGroups();
+    return postableGroups.some((group) => group.id === groupId);
+  }
+
+  return false;
 }
 
 export async function canUserCreateGroup(): Promise<boolean> {
@@ -177,12 +223,16 @@ export async function createGroup(groupInput: CreateGroupInput): Promise<void> {
     throw new Error("グループを作成する権限がありません");
   }
 
+  const isHonbu = await hasUserHonbuRole();
   const members = [
-    { userId: CURRENT_USER_ID, canPost: true },
+    ...(isHonbu ? [] : [{ userId: CURRENT_USER_ID, canPost: true }]),
     ...groupInput.members.filter((member) => member.userId !== CURRENT_USER_ID),
   ];
 
-  if (!(await isAllUsersActive(members.map((member) => member.userId)))) {
+  if (
+    members.length > 0 &&
+    !(await isAllUsersActive(members.map((member) => member.userId)))
+  ) {
     throw new Error("選択できないメンバーが含まれています");
   }
 
@@ -190,6 +240,7 @@ export async function createGroup(groupInput: CreateGroupInput): Promise<void> {
     .from("groups")
     .insert({
       name: groupInput.name,
+      hashtag: groupInput.hashtag,
       description: groupInput.description,
       // TODO: 作成フォームに分類・期間を追加したら入力値に置き換える
       category: "posse_group",
@@ -203,15 +254,17 @@ export async function createGroup(groupInput: CreateGroupInput): Promise<void> {
   if (error) throw error;
 
   try {
-    const { error: memberError } = await supabase.from("user_groups").insert(
-      members.map((member) => ({
-        user_id: member.userId,
-        group_id: group.id,
-        can_post: member.canPost,
-      })),
-    );
+    if (members.length > 0) {
+      const { error: memberError } = await supabase.from("user_groups").insert(
+        members.map((member) => ({
+          user_id: member.userId,
+          group_id: group.id,
+          can_post: member.canPost,
+        })),
+      );
 
-    if (memberError) throw memberError;
+      if (memberError) throw memberError;
+    }
 
     if (groupInput.notice) {
       await createNotice({ ...groupInput.notice, groupId: group.id });
