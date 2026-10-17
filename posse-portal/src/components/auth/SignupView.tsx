@@ -48,7 +48,7 @@ function isStrongPassword(pw: string): boolean {
 function InviteIcon() {
   return (
     <svg
-      className="text-muted pointer-events-none absolute left-[14px] h-[19px] w-[19px]"
+      className="text-muted pointer-events-none absolute left-[12px] h-[18px] w-[18px] sm:left-[14px] sm:h-[19px] sm:w-[19px]"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 24 24"
       fill="none"
@@ -67,7 +67,7 @@ function InviteIcon() {
 function UserIcon() {
   return (
     <svg
-      className="text-muted pointer-events-none absolute left-[14px] h-[19px] w-[19px]"
+      className="text-muted pointer-events-none absolute left-[12px] h-[18px] w-[18px] sm:left-[14px] sm:h-[19px] sm:w-[19px]"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 24 24"
       fill="none"
@@ -86,7 +86,7 @@ function UserIcon() {
 function MailIcon() {
   return (
     <svg
-      className="text-muted pointer-events-none absolute left-[14px] h-[19px] w-[19px]"
+      className="text-muted pointer-events-none absolute left-[12px] h-[18px] w-[18px] sm:left-[14px] sm:h-[19px] sm:w-[19px]"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 24 24"
       fill="none"
@@ -105,7 +105,7 @@ function MailIcon() {
 function LockIcon() {
   return (
     <svg
-      className="text-muted pointer-events-none absolute left-[14px] h-[19px] w-[19px]"
+      className="text-muted pointer-events-none absolute left-[12px] h-[18px] w-[18px] sm:left-[14px] sm:h-[19px] sm:w-[19px]"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 24 24"
       fill="none"
@@ -124,7 +124,7 @@ function LockIcon() {
 function TermIcon() {
   return (
     <svg
-      className="text-muted pointer-events-none absolute left-[14px] h-[19px] w-[19px]"
+      className="text-muted pointer-events-none absolute left-[12px] h-[18px] w-[18px] sm:left-[14px] sm:h-[19px] sm:w-[19px]"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 24 24"
       fill="none"
@@ -208,7 +208,7 @@ function RequiredChip() {
 
 // 入力欄共通のクラス（エラー時は赤枠）。
 function fieldInputClass(hasError: boolean, extra = "") {
-  return `h-[48px] w-full rounded-[12px] border bg-white text-[15px] outline-none transition-[border-color,box-shadow] focus:border-brand focus:shadow-[0_0_0_4px_var(--color-sky)] ${
+  return `h-[46px] w-full rounded-[10px] border bg-white text-base outline-none transition-[border-color,box-shadow] focus:border-brand focus:shadow-[0_0_0_3px_var(--color-sky)] sm:h-[48px] sm:rounded-[12px] sm:focus:shadow-[0_0_0_4px_var(--color-sky)] ${
     hasError ? "border-red shadow-[0_0_0_4px_#FDEBEC]" : "border-border"
   } ${extra}`;
 }
@@ -257,7 +257,7 @@ function InviteCodeForm({ onVerified }: { onVerified: () => void }) {
   return (
     <>
       <div>
-        <h1 className="text-brand-deep text-[22px] leading-[1.4] font-extrabold">
+        <h1 className="text-brand-deep text-[20px] leading-[1.4] font-extrabold sm:text-[22px]">
           新規登録
         </h1>
         <p className="text-body-text mt-[6px] text-[14px] leading-[1.7]">
@@ -265,7 +265,7 @@ function InviteCodeForm({ onVerified }: { onVerified: () => void }) {
         </p>
       </div>
 
-      <form className="flex flex-col gap-[18px]" onSubmit={handleSubmit} noValidate>
+      <form className="flex flex-col gap-[14px] sm:gap-[18px]" onSubmit={handleSubmit} noValidate>
         <div className="flex flex-col gap-[7px]">
           <label
             htmlFor={codeId}
@@ -297,7 +297,7 @@ function InviteCodeForm({ onVerified }: { onVerified: () => void }) {
               aria-invalid={!!error}
               className={fieldInputClass(
                 !!error,
-                "pr-[14px] pl-[44px] font-bold tracking-[0.14em] uppercase placeholder:font-normal placeholder:tracking-normal disabled:bg-[#F3F7FB]",
+                "pr-[12px] pl-[40px] font-bold tracking-[0.12em] uppercase placeholder:font-normal placeholder:tracking-normal disabled:bg-[#F3F7FB] sm:pr-[14px] sm:pl-[44px] sm:tracking-[0.14em]",
               )}
             />
           </div>
@@ -308,7 +308,7 @@ function InviteCodeForm({ onVerified }: { onVerified: () => void }) {
           type="submit"
           disabled={checking}
           aria-busy={checking}
-          className="bg-brand hover:bg-ocean flex h-[50px] items-center justify-center gap-[8px] rounded-[13px] text-[15.5px] font-extrabold text-white shadow-[0_8px_20px_rgba(22,131,216,.28)] transition-[background,transform] active:translate-y-[1px] disabled:cursor-not-allowed disabled:bg-[#B9D9F2] disabled:shadow-none"
+          className="bg-brand hover:bg-ocean active:bg-ocean flex h-[48px] min-w-[240px] items-center justify-center gap-[8px] self-center rounded-[10px] px-8 text-[16px] font-bold text-white shadow-[0_4px_10px_rgba(22,131,216,.22)] transition-[background,transform] active:translate-y-[1px] disabled:cursor-not-allowed disabled:bg-[#B9D9F2] disabled:shadow-none sm:h-[50px] sm:w-full sm:min-w-0 sm:self-stretch sm:rounded-[13px] sm:px-0 sm:text-[15.5px] sm:font-extrabold sm:shadow-[0_8px_20px_rgba(22,131,216,.28)]"
         >
           {checking ? "確認中…" : "次へ進む"}
         </button>
@@ -441,7 +441,7 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
   return (
     <>
       <div>
-        <h1 className="text-brand-deep text-[22px] leading-[1.4] font-extrabold">
+        <h1 className="text-brand-deep text-[20px] leading-[1.4] font-extrabold sm:text-[22px]">
           アカウント情報の入力
         </h1>
       </div>
@@ -468,7 +468,7 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
                 clearErr("lastName");
               }}
               aria-invalid={!!err("lastName")}
-              className={fieldInputClass(!!err("lastName"), "pr-[14px] pl-[44px]")}
+              className={fieldInputClass(!!err("lastName"), "pr-[12px] pl-[40px] sm:pr-[14px] sm:pl-[44px]")}
             />
           </div>
           <FieldError message={err("lastName")} />
@@ -495,7 +495,7 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
                 clearErr("firstName");
               }}
               aria-invalid={!!err("firstName")}
-              className={fieldInputClass(!!err("firstName"), "pr-[14px] pl-[44px]")}
+              className={fieldInputClass(!!err("firstName"), "pr-[12px] pl-[40px] sm:pr-[14px] sm:pl-[44px]")}
             />
           </div>
           <FieldError message={err("firstName")} />
@@ -523,7 +523,7 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
                 clearErr("email");
               }}
               aria-invalid={!!err("email")}
-              className={fieldInputClass(!!err("email"), "pr-[14px] pl-[44px]")}
+              className={fieldInputClass(!!err("email"), "pr-[12px] pl-[40px] sm:pr-[14px] sm:pl-[44px]")}
             />
           </div>
           <FieldError message={err("email")} />
@@ -593,7 +593,7 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
               aria-invalid={!!err("term")}
               className={fieldInputClass(
                 !!err("term"),
-                "appearance-none pr-[40px] pl-[44px]",
+                "appearance-none pr-[36px] pl-[40px] sm:pr-[40px] sm:pl-[44px]",
               )}
             >
               <option value="">選択してください</option>
@@ -629,13 +629,13 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
                 clearErr("password");
               }}
               aria-invalid={!!err("password")}
-              className={fieldInputClass(!!err("password"), "pr-[50px] pl-[44px]")}
+              className={fieldInputClass(!!err("password"), "pr-[46px] pl-[40px] sm:pr-[50px] sm:pl-[44px]")}
             />
             <button
               type="button"
               onClick={() => setShowPw1((v) => !v)}
               aria-label={showPw1 ? "パスワードを隠す" : "パスワードを表示"}
-              className="text-muted hover:bg-mist hover:text-brand absolute right-[6px] flex h-[38px] w-[38px] items-center justify-center rounded-[10px]"
+              className="text-muted active:bg-mist active:text-brand hover:bg-mist hover:text-brand absolute right-0 flex h-[44px] w-[44px] items-center justify-center rounded-[12px] sm:right-[6px] sm:h-[38px] sm:w-[38px] sm:rounded-[10px]"
             >
               {showPw1 ? <EyeOffIcon /> : <EyeIcon />}
             </button>
@@ -669,14 +669,14 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
               aria-invalid={!!err("passwordConfirm")}
               className={fieldInputClass(
                 !!err("passwordConfirm"),
-                "pr-[50px] pl-[44px]",
+                "pr-[46px] pl-[40px] sm:pr-[50px] sm:pl-[44px]",
               )}
             />
             <button
               type="button"
               onClick={() => setShowPw2((v) => !v)}
               aria-label={showPw2 ? "パスワードを隠す" : "パスワードを表示"}
-              className="text-muted hover:bg-mist hover:text-brand absolute right-[6px] flex h-[38px] w-[38px] items-center justify-center rounded-[10px]"
+              className="text-muted active:bg-mist active:text-brand hover:bg-mist hover:text-brand absolute right-0 flex h-[44px] w-[44px] items-center justify-center rounded-[12px] sm:right-[6px] sm:h-[38px] sm:w-[38px] sm:rounded-[10px]"
             >
               {showPw2 ? <EyeOffIcon /> : <EyeIcon />}
             </button>
@@ -717,7 +717,7 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
             type="button"
             onClick={onBack}
             disabled={submitting}
-            className="border-sky-blue text-brand hover:bg-mist flex h-[50px] items-center justify-center rounded-[13px] border bg-white text-[15.5px] font-extrabold disabled:cursor-not-allowed disabled:opacity-60"
+            className="border-sky-blue text-brand active:bg-mist hover:bg-mist flex h-[48px] min-w-[240px] items-center justify-center self-center rounded-[10px] border bg-white px-8 text-[16px] font-bold disabled:cursor-not-allowed disabled:opacity-60 sm:h-[50px] sm:w-full sm:min-w-0 sm:self-stretch sm:rounded-[13px] sm:px-0 sm:text-[15.5px] sm:font-extrabold"
           >
             招待コードの入力に戻る
           </button>
@@ -725,7 +725,7 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
             type="submit"
             disabled={submitting}
             aria-busy={submitting}
-            className="bg-brand hover:bg-ocean flex h-[50px] items-center justify-center gap-[8px] rounded-[13px] text-[15.5px] font-extrabold text-white shadow-[0_8px_20px_rgba(22,131,216,.28)] transition-[background,transform] active:translate-y-[1px] disabled:cursor-not-allowed disabled:bg-[#B9D9F2] disabled:shadow-none"
+            className="bg-brand hover:bg-ocean active:bg-ocean flex h-[48px] min-w-[240px] items-center justify-center gap-[8px] self-center rounded-[10px] px-8 text-[16px] font-bold text-white shadow-[0_4px_10px_rgba(22,131,216,.22)] transition-[background,transform] active:translate-y-[1px] disabled:cursor-not-allowed disabled:bg-[#B9D9F2] disabled:shadow-none sm:h-[50px] sm:w-full sm:min-w-0 sm:self-stretch sm:rounded-[13px] sm:px-0 sm:text-[15.5px] sm:font-extrabold sm:shadow-[0_8px_20px_rgba(22,131,216,.28)]"
           >
             {submitting ? "登録中…" : "登録する"}
           </button>
@@ -741,7 +741,7 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
 function DoneIcon() {
   return (
     <div
-      className="bg-sky text-brand mx-auto flex h-[64px] w-[64px] items-center justify-center rounded-full shadow-[0_8px_24px_rgba(191,231,250,.95)]"
+      className="bg-sky text-brand mx-auto flex h-[48px] w-[48px] items-center justify-center rounded-full shadow-[0_8px_24px_rgba(191,231,250,.95)] sm:h-[64px] sm:w-[64px]"
       aria-hidden="true"
     >
       <svg
@@ -751,7 +751,7 @@ function DoneIcon() {
         strokeWidth={2.4}
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="h-[32px] w-[32px]"
+        className="h-[28px] w-[28px] sm:h-[32px] sm:w-[32px]"
       >
         <path d="M20 6 9 17l-5-5" />
       </svg>
@@ -772,7 +772,7 @@ function CompletionScreen({ account }: { account: AccountInfo }) {
     <>
       <DoneIcon />
       <div className="text-center">
-        <h1 className="text-brand-deep text-[22px] leading-[1.4] font-extrabold">
+        <h1 className="text-brand-deep text-[20px] leading-[1.4] font-extrabold sm:text-[22px]">
           登録が完了しました
         </h1>
         <p className="text-body-text mt-[6px] text-[14px] leading-[1.7]">
@@ -798,7 +798,7 @@ function CompletionScreen({ account }: { account: AccountInfo }) {
       {/* ホームへの導線 */}
       <Link
         href="/"
-        className="bg-brand hover:bg-ocean flex h-[50px] items-center justify-center gap-[8px] rounded-[13px] text-[15.5px] font-extrabold text-white no-underline shadow-[0_8px_20px_rgba(22,131,216,.28)] transition-[background,transform] active:translate-y-[1px]"
+        className="bg-brand hover:bg-ocean active:bg-ocean mt-[16px] flex h-[48px] min-w-[240px] items-center justify-center gap-[8px] self-center rounded-[10px] px-8 text-[16px] font-bold text-white no-underline shadow-[0_4px_10px_rgba(22,131,216,.22)] transition-[background,transform] active:translate-y-[1px] sm:mt-0 sm:h-[50px] sm:w-full sm:min-w-0 sm:self-stretch sm:rounded-[13px] sm:px-0 sm:text-[15.5px] sm:font-extrabold sm:shadow-[0_8px_20px_rgba(22,131,216,.28)]"
       >
         POSSE PORTをはじめる
       </Link>
@@ -822,16 +822,15 @@ function SignupView() {
   const [account, setAccount] = useState<AccountInfo>(EMPTY_ACCOUNT);
 
   return (
-    <div className="text-text relative flex min-h-screen items-center justify-center overflow-x-hidden bg-white px-4 py-8">
+    <div className="text-text relative flex min-h-[100dvh] flex-col items-stretch justify-start overflow-x-hidden bg-white px-4 pt-[calc(12px+env(safe-area-inset-top))] pb-[calc(12px+env(safe-area-inset-bottom))] sm:min-h-screen sm:items-center sm:justify-center sm:px-4 sm:py-8">
       <AuthBackground />
 
-      <main className="relative z-10 flex w-full max-w-[480px] flex-col items-center gap-[18px]">
+      <main className="relative z-10 flex w-full max-w-[520px] flex-1 flex-col items-stretch gap-[14px] sm:max-w-[480px] sm:flex-none sm:items-center sm:gap-[18px]">
         <AuthLogo />
 
         <section
           aria-label="新規登録"
-          className="border-border flex w-full flex-col gap-[22px] rounded-[22px] border bg-white/95 px-9 py-8 backdrop-blur-[8px] max-[520px]:rounded-[18px] max-[520px]:px-5 max-[520px]:py-6"
-          style={{ boxShadow: "0 10px 36px rgba(191,231,250,.95)" }}
+          className="flex w-full flex-1 flex-col gap-[14px] sm:flex-none sm:gap-[22px] sm:rounded-[22px] sm:border sm:border-border sm:bg-white/95 sm:px-9 sm:py-8 sm:shadow-[0_10px_36px_rgba(191,231,250,.95)] sm:backdrop-blur-[8px]"
         >
           <SignupSteps current={step} />
 
