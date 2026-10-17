@@ -71,7 +71,7 @@ export type Database = {
           {
             foreignKeyName: "direct_messages_notice_id_fkey";
             columns: ["notice_id"];
-            isOneToOne: false;
+            isOneToOne: true;
             referencedRelation: "notices";
             referencedColumns: ["id"];
           },
