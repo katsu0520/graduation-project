@@ -1,5 +1,5 @@
 // グループ詳細ページのルート（/group/detail?id=...）。
-// レイアウト（Sidebar / Header）は app/layout.tsx が全ルート共通で付与するため、
+// レイアウト（Sidebar / Header）は app/(main)/layout.tsx が (main) グループ共通で付与するため、
 // ここではクエリ ?id= を読み取り、本体の GroupDetailPage に渡すだけにする。
 //
 // Next.js 16 では searchParams は Promise で渡るため、サーバーコンポーネントで await してから
