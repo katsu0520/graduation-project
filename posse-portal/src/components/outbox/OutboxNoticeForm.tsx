@@ -34,7 +34,7 @@ import {
 } from "@/lib/outboxDate";
 import type { OutboxGroups, SenderRole } from "@/types/outbox";
 import type { MemberCandidate } from "@/types/profile";
-import { HONBU_ROLE_NAME } from "@/lib/constants";
+import { HONBU_ROLE_NAME, CURRENT_USER_ID } from "@/lib/constants";
 
 type OutboxNoticeFormProps = {
   userName: string;
@@ -176,6 +176,7 @@ function OutboxNoticeForm({
       : outboxGroups.savariOrNoRole;
   const selectedRole = senderRoles.find((r) => r.id === roleId);
   const groups = groupsFor(roleId);
+  const dmCandidate = members.filter((m) => m.id !== CURRENT_USER_ID);
 
   // エラー解除（元HTML clearErr）。入力が変わったらその項目のエラーを消す。
   const clearErr = useCallback((key: FieldKey) => {
@@ -547,6 +548,7 @@ function OutboxNoticeForm({
                 <RequiredChip />
               </div>
               <OutboxDmPicker
+                members={dmCandidate}
                 selectedIds={rcptIds}
                 onChange={handleRcptChange}
                 hasError={has("rcpt")}
