@@ -10,7 +10,7 @@
 // 役割を切り替えると選べるグループが変わるため、権限外になった選択を落とす（元HTML setRole）。
 // 個人宛（DM）に切り替えると「今週のおすすめ」は使えないため、ON を強制 OFF にする（元HTML setMode）。
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import OutboxGroupPicker from "@/components/outbox/OutboxGroupPicker";
 import OutboxDmPicker from "@/components/outbox/OutboxDmPicker";
 import OutboxContentCard from "@/components/outbox/OutboxContentCard";
@@ -24,15 +24,6 @@ import OutboxConfirmModal, {
 } from "@/components/outbox/OutboxConfirmModal";
 import Toast from "@/components/common/Toast";
 import {
-  type BadgeRole,
-  ROLE_NAME,
-  CURRENT_USER_NAME,
-  defaultSenderRole,
-  groupById,
-  groupsForRole,
-  senderRoles,
-} from "@/lib/dummy/outbox.data";
-import {
   NOW,
   fmtDateTime,
   fmtMD,
@@ -41,7 +32,16 @@ import {
   ymd,
   type RecWeeks,
 } from "@/lib/outboxDate";
-import { saveOutboxRecord } from "@/lib/outboxStorage";
+import type { OutboxGroups, SenderRole } from "@/types/outbox";
+import type { MemberCandidate } from "@/types/profile";
+import { HONBU_ROLE_NAME } from "@/lib/constants";
+
+type OutboxNoticeFormProps = {
+  userName: string;
+  senderRoles: SenderRole[];
+  outboxGroups: OutboxGroups;
+  members: MemberCandidate[];
+};
 
 // お知らせの種類（元HTML st.mode）。
 type NoticeMode = "group" | "dm";
@@ -119,13 +119,24 @@ function SendIcon() {
   );
 }
 
-function OutboxNoticeForm() {
+function OutboxNoticeForm({
+  userName,
+  senderRoles,
+  outboxGroups,
+  members,
+}: OutboxNoticeFormProps) {
   // 発信ロール（元HTML st.role）。本部優先の初期値。
-  const [role, setRole] = useState<BadgeRole>(defaultSenderRole ?? "sabari");
+  const [roleId, setRoleId] = useState<number | null>(
+    () =>
+      (
+        senderRoles.find((role) => role.name === HONBU_ROLE_NAME) ??
+        senderRoles[0]
+      )?.id ?? null,
+  );
   // お知らせの種類（元HTML st.mode）。
   const [mode, setMode] = useState<NoticeMode>("group");
   // 選択中のグループ id（元HTML st.groupIds）。
-  const [groupIds, setGroupIds] = useState<string[]>([]);
+  const [groupIds, setGroupIds] = useState<number[]>([]);
   // 選択中の DM 相手 id（元HTML rcpt のキー集合）。
   const [rcptIds, setRcptIds] = useState<string[]>([]);
 
@@ -159,7 +170,12 @@ function OutboxNoticeForm() {
   const recRef = useRef<HTMLDivElement>(null);
 
   // 現在の役割で選べるグループ（元HTML groupsFor(st.role)）。
-  const groups = useMemo(() => groupsForRole(role), [role]);
+  const groupsFor = (id: number | null) =>
+    senderRoles.find((r) => r.id === id)?.name === HONBU_ROLE_NAME
+      ? outboxGroups.honbu
+      : outboxGroups.savariOrNoRole;
+  const selectedRole = senderRoles.find((r) => r.id === roleId);
+  const groups = groupsFor(roleId);
 
   // エラー解除（元HTML clearErr）。入力が変わったらその項目のエラーを消す。
   const clearErr = useCallback((key: FieldKey) => {
@@ -174,9 +190,9 @@ function OutboxNoticeForm() {
   const has = (key: FieldKey) => errors.has(key);
 
   // 役割切替（元HTML setRole）。権限外になった選択を落とす。
-  const handleRoleChange = (next: BadgeRole) => {
-    setRole(next);
-    const allowed = new Set(groupsForRole(next).map((g) => g.id));
+  const handleRoleChange = (next: number) => {
+    setRoleId(next);
+    const allowed = new Set(groupsFor(next).map((g) => g.id));
     setGroupIds((prev) => prev.filter((id) => allowed.has(id)));
   };
 
@@ -190,7 +206,7 @@ function OutboxNoticeForm() {
   };
 
   // グループ・DM 選択（選択が変わったらエラー解除）。
-  const handleGroupsChange = (next: string[]) => {
+  const handleGroupsChange = (next: number[]) => {
     setGroupIds(next);
     clearErr("group");
   };
@@ -307,13 +323,16 @@ function OutboxNoticeForm() {
     }
     const dm = mode === "dm";
     const gs = groupIds
-      .map((id) => groupById(id))
+      .map((id) => groups.find((g) => g.id === id))
       .filter((g): g is NonNullable<typeof g> => Boolean(g));
     const until = recUntil(recWeeks, recDate);
 
     // 確認モーダルの定義リスト（元HTML rows）。
     const rows: [string, string][] = [
-      ["発信者", `${CURRENT_USER_NAME}（${ROLE_NAME[role]}）`],
+      [
+        "発信者",
+        selectedRole ? `${userName} (${selectedRole.name})` : userName,
+      ],
       [
         "届け先",
         dm
@@ -341,46 +360,13 @@ function OutboxNoticeForm() {
         ok: "発信する",
         cancel: "戻る",
       },
-      () =>
-        doSend(
-          dm,
-          gs.map((g) => g.id),
-          gs.map((g) => g.name),
-        ),
+      doSend,
     );
   };
 
   // 実発信（元HTML doSend）。localStorage に積んでトースト → 初期化。
-  const doSend = (dm: boolean, gIds: string[], gNames: string[]) => {
-    const until = recUntil(recWeeks, recDate);
-    const saved = saveOutboxRecord({
-      mode,
-      groupId: dm ? null : gIds[0],
-      groupName: dm ? null : (groupById(gIds[0])?.tag ?? null),
-      groupIds: dm ? null : gIds,
-      groupNames: dm ? null : gNames,
-      asRole: role,
-      sender: CURRENT_USER_NAME,
-      title: title.trim(),
-      body: body.trim(),
-      files: files.slice(),
-      task: taskOn
-        ? {
-            title: task.title.trim(),
-            body: task.body.trim(),
-            due: task.due,
-            form: task.form.trim(),
-            required: task.required,
-          }
-        : null,
-      recipients: dm ? rcptIds.slice() : null,
-      featuredUntil: recOn && !dm && until ? until.toISOString() : null,
-    });
-    setToast(
-      saved
-        ? "発信しました"
-        : "発信しました（このブラウザには保存できませんでした）",
-    );
+  const doSend = () => {
+    setToast("発信しました");
     resetAll();
     window.scrollTo({ top: 0 });
   };
@@ -436,7 +422,7 @@ function OutboxNoticeForm() {
             発信者の役割
           </div>
           <div className="text-muted text-[13px]">
-            {ROLE_NAME[senderRoles[0]]}として発信します
+            {senderRoles[0].name}として発信します
           </div>
         </div>
       );
@@ -453,19 +439,19 @@ function OutboxNoticeForm() {
         </div>
         <div className="bg-mist inline-flex flex-wrap gap-[4px] self-start rounded-[12px] p-[4px]">
           {senderRoles.map((r) => {
-            const active = role === r;
+            const active = roleId === r.id;
             return (
               <button
-                key={r}
+                key={r.id}
                 type="button"
-                onClick={() => handleRoleChange(r)}
+                onClick={() => handleRoleChange(r.id)}
                 className={`cursor-pointer rounded-[9px] px-[18px] py-[9px] text-[14px] font-bold ${
                   active
                     ? "text-brand bg-white shadow-[0_2px_8px_rgba(191,231,250,0.9)]"
                     : "text-muted hover:text-brand bg-transparent"
                 }`}
               >
-                {ROLE_NAME[r]}として
+                {r.name}として
               </button>
             );
           })}
@@ -530,7 +516,7 @@ function OutboxNoticeForm() {
               </span>
             </div>
             <OutboxGroupPicker
-              role={role}
+              roleName={selectedRole?.name ?? null}
               groups={groups}
               selected={groupIds}
               onChange={handleGroupsChange}

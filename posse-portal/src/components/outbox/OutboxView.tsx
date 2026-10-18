@@ -18,6 +18,15 @@ import { useEffect, useState } from "react";
 import PageHero from "@/components/common/PageHero";
 import OutboxTabs, { type OutboxTab } from "@/components/outbox/OutboxTabs";
 import OutboxNoticeForm from "@/components/outbox/OutboxNoticeForm";
+import type { OutboxGroups, SenderRole } from "@/types/outbox";
+import type { MemberCandidate } from "@/types/profile";
+
+type OutboxViewProps = {
+  userName: string;
+  senderRoles: SenderRole[];
+  outboxGroups: OutboxGroups;
+  members: MemberCandidate[];
+};
 
 // ヒーローのタイトル・説明文（元HTML HERO）。キーはタブ名。
 const HERO: Record<OutboxTab, { title: string; description: string }> = {
@@ -31,7 +40,12 @@ const HERO: Record<OutboxTab, { title: string; description: string }> = {
   },
 };
 
-function OutboxView() {
+function OutboxView({
+  userName,
+  senderRoles,
+  outboxGroups,
+  members,
+}: OutboxViewProps) {
   // 現在のタブ（元HTML state 相当の setPageTab(t)）。
   // 初期値は URL のクエリから決める（元HTML 末尾の ?tab=banner 初期化）。
   // SSR では window が無いため notice 固定。クライアント初回描画で URL を読む。
@@ -67,7 +81,12 @@ function OutboxView() {
         {/* 元: #notice-root（お知らせ作成タブ）。N2 で届け先カードを実装。内容・追加設定・発信は N4/N5。 */}
         {tab === "notice" && (
           <div className="flex flex-col gap-[22px]">
-            <OutboxNoticeForm />
+            <OutboxNoticeForm
+              userName={userName}
+              senderRoles={senderRoles}
+              outboxGroups={outboxGroups}
+              members={members}
+            />
           </div>
         )}
 
