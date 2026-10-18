@@ -1,7 +1,12 @@
 import { supabase } from "@/lib/supabase/server";
 import type { MemberCandidate } from "@/types/profile";
-import { CURRENT_USER_ID } from "@/lib/constants";
+import {
+  CURRENT_USER_ID,
+  HONBU_ROLE_NAME,
+  SAVARI_ROLE_NAME,
+} from "@/lib/constants";
 import type { HeaderProfile } from "@/types/profile";
+import type { SenderRole } from "@/types/outbox";
 
 export async function getHeaderProfile(): Promise<HeaderProfile> {
   const { data, error } = await supabase
@@ -58,9 +63,34 @@ export async function hasUserHonbuRole(): Promise<boolean> {
     .from("user_roles")
     .select("roles!inner(name)")
     .eq("user_id", CURRENT_USER_ID)
-    .eq("roles.name", "本部");
+    .eq("roles.name", HONBU_ROLE_NAME);
 
   if (error) throw error;
 
   return data.length > 0;
+}
+
+export async function getUserRoleName(roleId: number): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("user_roles")
+    .select("roles!inner(name)")
+    .eq("user_id", CURRENT_USER_ID)
+    .eq("role_id", roleId)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data?.roles.name ?? null;
+}
+
+export async function getSenderRoles(): Promise<SenderRole[]> {
+  const { data, error } = await supabase
+    .from("user_roles")
+    .select("roles!inner(id,name)")
+    .eq("user_id", CURRENT_USER_ID)
+    .in("roles.name", [HONBU_ROLE_NAME, SAVARI_ROLE_NAME]);
+
+  if (error) throw error;
+
+  return data.map((userRole) => userRole.roles);
 }

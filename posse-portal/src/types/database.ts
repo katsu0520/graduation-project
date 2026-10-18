@@ -54,6 +54,36 @@ export type Database = {
         };
         Relationships: [];
       };
+      direct_messages: {
+        Row: {
+          notice_id: number;
+          recipient_id: string;
+        };
+        Insert: {
+          notice_id: number;
+          recipient_id: string;
+        };
+        Update: {
+          notice_id?: number;
+          recipient_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "direct_messages_notice_id_fkey";
+            columns: ["notice_id"];
+            isOneToOne: true;
+            referencedRelation: "notices";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "direct_messages_recipient_id_fkey";
+            columns: ["recipient_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       folders: {
         Row: {
           archived: boolean;
@@ -102,6 +132,7 @@ export type Database = {
           description: string;
           ends_on: string;
           folder_id: number | null;
+          hashtag: string;
           id: number;
           image_path: string | null;
           name: string;
@@ -116,6 +147,7 @@ export type Database = {
           description: string;
           ends_on: string;
           folder_id?: number | null;
+          hashtag: string;
           id?: number;
           image_path?: string | null;
           name: string;
@@ -130,6 +162,7 @@ export type Database = {
           description?: string;
           ends_on?: string;
           folder_id?: number | null;
+          hashtag?: string;
           id?: number;
           image_path?: string | null;
           name?: string;
@@ -364,8 +397,9 @@ export type Database = {
           author_id: string;
           body: string | null;
           created_at: string;
-          group_id: number;
+          group_id: number | null;
           id: number;
+          role_id: number | null;
           show_in_group: boolean;
           title: string;
           updated_at: string;
@@ -374,8 +408,9 @@ export type Database = {
           author_id: string;
           body?: string | null;
           created_at?: string;
-          group_id: number;
+          group_id?: number | null;
           id?: number;
+          role_id?: number | null;
           show_in_group?: boolean;
           title: string;
           updated_at?: string;
@@ -384,8 +419,9 @@ export type Database = {
           author_id?: string;
           body?: string | null;
           created_at?: string;
-          group_id?: number;
+          group_id?: number | null;
           id?: number;
+          role_id?: number | null;
           show_in_group?: boolean;
           title?: string;
           updated_at?: string;
@@ -403,6 +439,13 @@ export type Database = {
             columns: ["group_id"];
             isOneToOne: false;
             referencedRelation: "groups";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "notices_role_id_fkey";
+            columns: ["role_id"];
+            isOneToOne: false;
+            referencedRelation: "roles";
             referencedColumns: ["id"];
           },
         ];

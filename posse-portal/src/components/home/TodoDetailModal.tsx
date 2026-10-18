@@ -79,9 +79,7 @@ function TodoDetailModal({
 
       {/* 送信者行: ロールバッジ（ロール有時のみ） + 送信者名（元HTML .modal-sender-row） */}
       <div className="flex flex-wrap items-center gap-[8px] text-[15px]">
-        {todo.authorRoleNames.map((roleName) => (
-          <RoleBadge key={roleName} role={roleName} />
-        ))}
+        {todo.senderRoleName && <RoleBadge role={todo.senderRoleName} />}
         <span className="font-bold">{todo.authorName}</span>
       </div>
 

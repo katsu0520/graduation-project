@@ -3,20 +3,27 @@ import {
   CURRENT_USER_ID,
   NOTICE_ATTACHMENT_BUCKET,
   NOTICE_ATTACHMENT_URL_EXPIRES_IN,
+  HONBU_ROLE_NAME,
+  SAVARI_ROLE_NAME,
 } from "@/lib/constants";
 import {
   canUserPostToGroup,
   getUserGroupIds,
+  getViewableGroupIds,
 } from "@/lib/repository/groupRepository";
 import type {
   CreateNoticeInput,
+  DmListItem,
   GroupNotice,
+  NoticeContentInput,
   NoticeDetail,
   NoticeListItem,
   NoticeTableItem,
+  CreateDirectMessageInput,
 } from "@/types/notice";
 
 import type { Attachment } from "@/types/attachment";
+import { getUserRoleName, isAllUsersActive } from "./profileRepository";
 
 export async function getNotices(): Promise<NoticeTableItem[]> {
   const groupIds = await getUserGroupIds();
@@ -25,7 +32,7 @@ export async function getNotices(): Promise<NoticeTableItem[]> {
   const { data, error } = await supabase
     .from("notices")
     .select(
-      "id, group_id, title, body,created_at, groups!inner(name), author:profiles!author_id(name, user_roles(roles(name))), notice_reads(user_id), notice_favorites(user_id)",
+      "id, title, body,created_at, groups!inner(id, name), author:profiles!author_id(name),role:roles!role_id(name), notice_reads(user_id), notice_favorites(user_id)",
     )
     .in("group_id", groupIds)
     .eq("groups.archived", false)
@@ -37,14 +44,12 @@ export async function getNotices(): Promise<NoticeTableItem[]> {
 
   return data.map((notice) => ({
     id: notice.id,
-    groupId: notice.group_id,
+    groupId: notice.groups.id,
     groupName: notice.groups.name,
     title: notice.title,
     body: notice.body ?? "",
     authorName: notice.author.name,
-    authorRoleNames: notice.author.user_roles.map(
-      (userRole) => userRole.roles.name,
-    ),
+    senderRoleName: notice.role?.name ?? null,
     isRead: notice.notice_reads.length > 0,
     publishedAt: notice.created_at,
     isFavorite: notice.notice_favorites.length > 0,
@@ -57,7 +62,7 @@ export async function getUnreadNotices(): Promise<NoticeListItem[]> {
 
   const { data, error } = await supabase
     .from("notices")
-    .select("id,group_id, title, created_at,groups(name),notice_reads()")
+    .select("id, title, created_at,groups!inner(id,name),notice_reads()")
     .in("group_id", groupIds)
     .eq("show_in_group", true)
     .eq("notice_reads.user_id", CURRENT_USER_ID)
@@ -68,10 +73,30 @@ export async function getUnreadNotices(): Promise<NoticeListItem[]> {
 
   return data.map((notice) => ({
     id: notice.id,
-    groupId: notice.group_id,
+    groupId: notice.groups.id,
     groupName: notice.groups.name,
     title: notice.title,
     publishedAt: notice.created_at,
+  }));
+}
+
+export async function getUnreadDms(): Promise<DmListItem[]> {
+  const { data, error } = await supabase
+    .from("notices")
+    .select(
+      "id, title, created_at, direct_messages!inner(recipient_id),notice_reads()",
+    )
+    .eq("direct_messages.recipient_id", CURRENT_USER_ID)
+    .eq("notice_reads.user_id", CURRENT_USER_ID)
+    .is("notice_reads", null)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  return data.map((dm) => ({
+    id: dm.id,
+    title: dm.title,
+    publishedAt: dm.created_at,
   }));
 }
 
@@ -84,14 +109,19 @@ export async function getNoticeDetail(
   const { data, error } = await supabase
     .from("notices")
     .select(
-      "id, title, body, created_at, groups(name), author:profiles!author_id(name, user_roles(roles(name))), notice_attachments(path, file_name), tasks(id, title, due_at, form_url, is_required)",
+      "id, group_id, author_id, title, body, created_at, groups(name), direct_messages(recipient_id),author:profiles!author_id(name),role:roles!role_id(name),notice_attachments(path, file_name), tasks(id, title, due_at, form_url, is_required)",
     )
     .eq("id", noticeId)
-    .in("group_id", groupIds)
     .maybeSingle();
 
   if (error) throw error;
   if (!data) return null;
+
+  const canView =
+    data.group_id !== null
+      ? groupIds.includes(data.group_id)
+      : data.direct_messages?.recipient_id === CURRENT_USER_ID;
+  if (!canView) return null;
 
   let attachments: Attachment[] = [];
   if (data.notice_attachments.length > 0) {
@@ -115,13 +145,11 @@ export async function getNoticeDetail(
 
   return {
     id: data.id,
-    groupName: data.groups.name,
+    groupName: data.groups?.name ?? null,
     title: data.title,
     body: data.body ?? "",
     authorName: data.author.name,
-    authorRoleNames: data.author.user_roles.map(
-      (userRole) => userRole.roles.name,
-    ),
+    senderRoleName: data.role?.name ?? null,
     attachments,
     publishedAt: data.created_at,
     tasks: data.tasks.map((task) => ({
@@ -135,13 +163,13 @@ export async function getNoticeDetail(
 }
 
 export async function getGroupNotices(groupId: number): Promise<GroupNotice[]> {
-  const groupIds = await getUserGroupIds();
+  const groupIds = await getViewableGroupIds();
   if (!groupIds.includes(groupId)) return [];
 
   const { data, error } = await supabase
     .from("notices")
     .select(
-      "id, title, body, created_at, author:profiles!author_id(name, user_roles(roles(name))), notice_reads(user_id), notice_attachments(path, file_name), tasks(id), notice_comments(id, body, created_at, author_id, author:profiles!author_id(name, user_roles(roles(name))), notice_comment_likes(user_id)), notice_comment_reads(seen_at)",
+      "id, title, body, created_at, author:profiles!author_id(name),role:roles!role_id(name),notice_reads(user_id), notice_attachments(path, file_name), tasks(id), notice_comments(id, body, created_at, author_id, author:profiles!author_id(name, user_roles(roles(name))), notice_comment_likes(user_id)), notice_comment_reads(seen_at)",
     )
     .eq("group_id", groupId)
     .eq("show_in_group", true)
@@ -176,9 +204,7 @@ export async function getGroupNotices(groupId: number): Promise<GroupNotice[]> {
     title: notice.title,
     body: notice.body ?? "",
     authorName: notice.author.name,
-    authorRoleNames: notice.author.user_roles.map(
-      (userRole) => userRole.roles.name,
-    ),
+    senderRoleName: notice.role?.name ?? null,
     attachments: notice.notice_attachments.flatMap((attachment) => {
       const url = signedUrlByPath.get(attachment.path);
       return url ? [{ name: attachment.file_name, url }] : [];
@@ -276,7 +302,7 @@ export async function markNoticeAsRead(noticeId: number): Promise<void> {
 export async function createNotice(
   noticeInput: CreateNoticeInput,
 ): Promise<void> {
-  if (!(await canUserPostToGroup(noticeInput.groupId))) {
+  if (!(await canUserPostToGroup(noticeInput.groupId, noticeInput.roleId))) {
     throw new Error("このグループには投稿できません");
   }
 
@@ -285,6 +311,7 @@ export async function createNotice(
     .insert({
       group_id: noticeInput.groupId,
       author_id: CURRENT_USER_ID,
+      role_id: noticeInput.roleId,
       title: noticeInput.title,
       body: noticeInput.body,
     })
@@ -293,12 +320,56 @@ export async function createNotice(
 
   if (error) throw error;
 
+  await saveNoticeContents(notice.id, noticeInput);
+}
+
+export async function createDirectMessage(
+  dmInput: CreateDirectMessageInput,
+): Promise<void> {
+  const roleName = await getUserRoleName(dmInput.roleId);
+  if (roleName !== HONBU_ROLE_NAME && roleName !== SAVARI_ROLE_NAME) {
+    throw new Error("DMを送る権限がありません");
+  }
+  if (!(await isAllUsersActive([dmInput.recipientId]))) {
+    throw new Error("この相手にはDMを送れません");
+  }
+
+  const { data: notice, error } = await supabase
+    .from("notices")
+    .insert({
+      group_id: null,
+      author_id: CURRENT_USER_ID,
+      role_id: dmInput.roleId,
+      title: dmInput.title,
+      body: dmInput.body,
+    })
+    .select("id")
+    .single();
+
+  if (error) throw error;
+
+  const { error: dmError } = await supabase
+    .from("direct_messages")
+    .insert({ notice_id: notice.id, recipient_id: dmInput.recipientId });
+
+  if (dmError) {
+    await supabase.from("notices").delete().eq("id", notice.id);
+    throw dmError;
+  }
+
+  await saveNoticeContents(notice.id, dmInput);
+}
+
+async function saveNoticeContents(
+  noticeId: number,
+  noticeContents: NoticeContentInput,
+): Promise<void> {
   const uploadedPaths: string[] = [];
 
   try {
-    if (noticeInput.attachments.length > 0) {
-      for (const file of noticeInput.attachments) {
-        const path = `${notice.id}/${crypto.randomUUID()}`;
+    if (noticeContents.attachments.length > 0) {
+      for (const file of noticeContents.attachments) {
+        const path = `${noticeId}/${crypto.randomUUID()}`;
         const { error: uploadError } = await supabase.storage
           .from(NOTICE_ATTACHMENT_BUCKET)
           .upload(path, file, { contentType: file.type });
@@ -310,8 +381,8 @@ export async function createNotice(
       const { error: attachmentError } = await supabase
         .from("notice_attachments")
         .insert(
-          noticeInput.attachments.map((file, index) => ({
-            notice_id: notice.id,
+          noticeContents.attachments.map((file, index) => ({
+            notice_id: noticeId,
             path: uploadedPaths[index],
             file_name: file.name,
             mime_type: file.type,
@@ -321,10 +392,10 @@ export async function createNotice(
       if (attachmentError) throw attachmentError;
     }
 
-    if (noticeInput.tasks.length > 0) {
+    if (noticeContents.tasks.length > 0) {
       const { error: taskError } = await supabase.from("tasks").insert(
-        noticeInput.tasks.map((task) => ({
-          notice_id: notice.id,
+        noticeContents.tasks.map((task) => ({
+          notice_id: noticeId,
           title: task.title,
           body: task.body,
           due_at: task.dueAt,
@@ -341,7 +412,7 @@ export async function createNotice(
         .from(NOTICE_ATTACHMENT_BUCKET)
         .remove(uploadedPaths);
     }
-    await supabase.from("notices").delete().eq("id", notice.id);
+    await supabase.from("notices").delete().eq("id", noticeId);
     throw error;
   }
 }
@@ -372,7 +443,7 @@ export async function removeNoticeFavorite(noticeId: number): Promise<void> {
 }
 
 export async function canUserViewNotice(noticeId: number): Promise<boolean> {
-  const groupIds = await getUserGroupIds();
+  const groupIds = await getViewableGroupIds();
   if (groupIds.length === 0) return false;
 
   const { data, error } = await supabase

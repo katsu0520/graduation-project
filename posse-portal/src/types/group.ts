@@ -31,6 +31,7 @@ export type GroupMemberInput = {
 
 export type CreateGroupInput = {
   name: string;
+  hashtag: string;
   description: string;
   members: GroupMemberInput[];
   notice: Omit<CreateNoticeInput, "groupId"> | null;

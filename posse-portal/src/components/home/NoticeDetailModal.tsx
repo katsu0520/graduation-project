@@ -56,7 +56,7 @@ function NoticeDetailModal({
         <>
           {/* メタ行: グループ名のハッシュタグ + 受信時刻（元HTML .modal-meta-row / gap:8px / flex-wrap） */}
           <div className="flex flex-wrap items-center gap-[8px]">
-            <Hashtag label={notice.groupName} />
+            <Hashtag label={notice.groupName ?? "個人宛"} />
             <span className="text-muted text-[13px]">
               {formatRelativeDateTime(notice.publishedAt)} に受信
             </span>
@@ -64,9 +64,9 @@ function NoticeDetailModal({
 
           {/* 送信者行: ロールバッジ（ロール有時のみ） + 送信者名（元HTML .modal-sender-row / font-size:15px / gap:8px） */}
           <div className="flex flex-wrap items-center gap-[8px] text-[15px]">
-            {notice.authorRoleNames.map((roleName) => (
-              <RoleBadge key={roleName} role={roleName} />
-            ))}
+            {notice.senderRoleName && (
+              <RoleBadge role={notice.senderRoleName} />
+            )}
             <span className="font-bold">{notice.authorName}</span>
           </div>
 

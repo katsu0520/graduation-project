@@ -307,9 +307,7 @@ function GroupNoticeList({
                 <div className="flex flex-col gap-[14px] px-[24px] pt-[20px] pb-[24px]">
                   {/* 送信者行 */}
                   <div className="text-muted flex flex-wrap items-center gap-[8px] text-[14px]">
-                    {n.authorRoleNames.map((role) => (
-                      <RoleBadge key={role} role={role} />
-                    ))}
+                    {n.senderRoleName && <RoleBadge role={n.senderRoleName} />}
                     <span className="text-text font-bold">{n.authorName}</span>
                     <span className="text-[13px]">
                       {formatAbsoluteDateTime(n.publishedAt)} に送信

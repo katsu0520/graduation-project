@@ -6,7 +6,7 @@ export type Todo = {
   title: string;
   body: string;
   authorName: string;
-  authorRoleNames: string[];
+  senderRoleName: string | null;
   dueAt: string;
   formUrl: string | null;
   isRequired: boolean;

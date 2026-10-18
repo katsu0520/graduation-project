@@ -14,11 +14,11 @@ type OutboxContentCardProps = {
   title: string;
   body: string;
   // 添付ファイル名の一覧（元HTML st.files は名前のみ保持）。
-  files: string[];
+  files: File[];
   onTitleChange: (value: string) => void;
   onBodyChange: (value: string) => void;
   // 選択されたファイル（名前を抽出して追加する）。
-  onAddFiles: (fileNames: string[]) => void;
+  onAddFiles: (files: File[]) => void;
   onRemoveFile: (index: number) => void;
   titleError?: boolean;
   bodyError?: boolean;
@@ -83,7 +83,7 @@ function CloseIcon({ className }: { className?: string }) {
 // 必須ラベル（元HTML .req）。
 function RequiredChip() {
   return (
-    <span className="bg-[#FFF0F1] text-red inline-flex h-[20px] items-center rounded-[6px] px-[8px] text-[11.5px] font-bold">
+    <span className="text-red inline-flex h-[20px] items-center rounded-[6px] bg-[#FFF0F1] px-[8px] text-[11.5px] font-bold">
       必須
     </span>
   );
@@ -116,12 +116,12 @@ function OutboxContentCard({
   // ファイル選択 → 名前を抽出して親へ渡す（元HTML onFiles。value はリセット）。
   const handleFiles = (list: FileList | null) => {
     if (!list) return;
-    onAddFiles(Array.from(list).map((f) => f.name));
+    onAddFiles(Array.from(list));
   };
 
   return (
     // 元: .card-section（お知らせの内容）
-    <section className="border-border flex min-w-0 flex-col gap-[20px] overflow-hidden rounded-[16px] border bg-card p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)]">
+    <section className="border-border bg-card flex min-w-0 flex-col gap-[20px] overflow-hidden rounded-[16px] border p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)]">
       <div className="text-text flex items-center gap-[8px] text-[17px] font-extrabold">
         <BellIcon />
         お知らせの内容
@@ -208,13 +208,13 @@ function OutboxContentCard({
         {/* 元: .file-list（添付名チップ） */}
         {files.length > 0 && (
           <div className="flex flex-wrap gap-[8px]">
-            {files.map((name, i) => (
+            {files.map((file, i) => (
               <span
-                key={`${name}-${i}`}
+                key={`${file.name}-${i}`}
                 className="border-border text-body-text inline-flex h-[30px] items-center gap-[6px] rounded-[8px] border bg-white pr-[8px] pl-[12px] text-[13px] font-semibold"
               >
                 <ClipIcon className="h-[14px] w-[14px]" />
-                {name}
+                {file.name}
                 <button
                   type="button"
                   aria-label="外す"

@@ -11,11 +11,13 @@ export async function createGroupAction(
 ): Promise<{ error: string } | undefined> {
   const name = String(formData.get("name") ?? "");
   const description = String(formData.get("description") ?? "");
+  const hashtag = String(formData.get("hashtag") ?? "");
   const members = parseMembers(formData.get("members"));
   const withNotice = formData.get("withNotice") === "on";
 
   if (name === "") return { error: "グループ名を入力してください" };
   if (description === "") return { error: "概要を入力してください" };
+  if (hashtag === "") return { error: "ハッシュタグを入力してください" };
   if (members === null)
     return { error: "メンバーの選択内容が正しくありません" };
 
@@ -28,7 +30,7 @@ export async function createGroupAction(
   }
 
   try {
-    await createGroup({ name, description, members, notice });
+    await createGroup({ name, description, hashtag, members, notice });
   } catch {
     return { error: "グループの作成に失敗しました" };
   }
