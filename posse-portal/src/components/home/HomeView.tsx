@@ -101,7 +101,7 @@ function HomeView() {
           {/* グループ */}
           <GroupSection />
           {/* バナー */}
-          <HomeBanner />
+          <HomeBanner imageSrc="/banner.png" />
         </div>
       </div>
 

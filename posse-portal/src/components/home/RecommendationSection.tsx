@@ -97,7 +97,7 @@ function ArrowBadge() {
 
 function RecommendationSection() {
   return (
-    <section className="border-border flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border bg-white p-[22px]">
+    <section className="border-border shadow-sky flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border bg-white p-[22px]">
       {/* ヘッダー: 左にアイコン+タイトル+件数バッジ、右に「すべて見る →」 */}
       <div className="flex items-center justify-between">
         <div className="text-text flex items-center gap-[8px]">
@@ -125,7 +125,7 @@ function RecommendationSection() {
             <Link
               key={card.tag}
               href={NOTICE_LIST_HREF}
-              className="group border-border hover:border-brand flex flex-col overflow-hidden rounded-[12px] border bg-white text-left transition hover:shadow-md"
+              className="group border-border hover:border-brand hover:shadow-sky flex flex-col overflow-hidden rounded-[12px] border bg-white text-left transition"
             >
               {/* 上部画像領域: image があれば写真、無ければ color（既定水色）フォールバック。
                   左上タグは画像/フォールバックどちらの上にも重ねる。 */}

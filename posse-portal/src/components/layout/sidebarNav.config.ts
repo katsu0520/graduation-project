@@ -26,18 +26,15 @@ export type SidebarNavItem = {
   subItems?: SidebarSubItem[];
   // 初期状態で展開しておくか
   defaultOpen?: boolean;
-  // ページ未作成のため href で判定できない間、ここで現在地を手動指定する。
-  active?: boolean;
 };
 
 export const sidebarNav: SidebarNavItem[] = [
   {
     key: "home",
     label: "ホーム",
-    href: "#",
+    href: "/",
     icon: "home",
     defaultOpen: true,
-    active: true,
     subItems: [
       { label: "やること一覧", href: "/todo", icon: "check", dot: true },
       { label: "お知らせ一覧", href: "/notifications", icon: "bell" },
@@ -46,11 +43,8 @@ export const sidebarNav: SidebarNavItem[] = [
   {
     key: "group",
     label: "グループ",
-    href: "#",
+    href: "/group",
     icon: "folder",
-    // グループ一覧は将来ダミーデータから動的生成する想定。
-    // 現状はデザイン再現のため空の展開枠を用意する。
-    subItems: [],
   },
   {
     key: "outbox",

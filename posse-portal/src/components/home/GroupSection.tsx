@@ -19,7 +19,7 @@ const GROUP_ICON_COLOR = "#BFE7FA";
 
 // タイル共通クラス（縦並び中央揃え / 薄border / 角丸 / hover でブランド色border＋shadow）。
 const TILE_CLASS =
-  "border-border hover:border-brand flex h-full flex-col items-center justify-center gap-[8px] rounded-[12px] border px-[8px] py-[16px] text-center transition hover:shadow-sm";
+  "border-border hover:border-brand hover:shadow-sky flex h-full flex-col items-center justify-center gap-[8px] rounded-[12px] border px-[8px] py-[16px] text-center transition";
 
 // 直書きする参加グループ名（新デザインの表示順）。
 const groupNames = [
@@ -36,7 +36,7 @@ const groupNames = [
 
 function GroupSection() {
   return (
-    <section className="border-border flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border bg-white p-[22px]">
+    <section className="border-border shadow-sky flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border bg-white p-[22px]">
       {/* ヘッダー: 左にアイコン+タイトル+件数バッジ、右に「すべて見る →」 */}
       <div className="flex items-center justify-between">
         <div className="text-text flex items-center gap-[8px]">
@@ -64,9 +64,9 @@ function GroupSection() {
         <div className="grid auto-rows-fr grid-cols-3 gap-[12px]">
           {groupNames.map((name) => (
             <Link key={name} href={GROUP_DETAIL_HREF} className={TILE_CLASS}>
-              {/* アイコン（画像が無いため color プレースホルダ。約25px 相当の丸） */}
+              {/* アイコン（画像が無いため color プレースホルダ。約25px 相当の四角＝HTML .icon-slot.s-25 は border-radius:0） */}
               <span
-                className="size-[25px] shrink-0 rounded-full"
+                className="size-[25px] shrink-0 rounded-none"
                 style={{ background: GROUP_ICON_COLOR }}
                 aria-hidden="true"
               />

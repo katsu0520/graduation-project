@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f5fafe;
+  --foreground: #17324d;
 }
 
 @theme inline {
@@ -32,13 +32,9 @@
   --color-purple: #8064d8;
   --color-green: #36a878;
   --color-sky-blue: #bfe7fa;
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* 元HTML --shadow-sky: カードの常時ボックスシャドウ */
+  --shadow-sky: 0 6px 22px rgba(191, 231, 250, 0.9);
 }
 
 body {
