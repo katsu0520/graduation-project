@@ -14,11 +14,11 @@ type OutboxContentCardProps = {
   title: string;
   body: string;
   // 添付ファイル名の一覧（元HTML st.files は名前のみ保持）。
-  files: string[];
+  files: File[];
   onTitleChange: (value: string) => void;
   onBodyChange: (value: string) => void;
   // 選択されたファイル（名前を抽出して追加する）。
-  onAddFiles: (fileNames: string[]) => void;
+  onAddFiles: (files: File[]) => void;
   onRemoveFile: (index: number) => void;
   titleError?: boolean;
   bodyError?: boolean;
@@ -116,7 +116,7 @@ function OutboxContentCard({
   // ファイル選択 → 名前を抽出して親へ渡す（元HTML onFiles。value はリセット）。
   const handleFiles = (list: FileList | null) => {
     if (!list) return;
-    onAddFiles(Array.from(list).map((f) => f.name));
+    onAddFiles(Array.from(list));
   };
 
   return (
@@ -208,13 +208,13 @@ function OutboxContentCard({
         {/* 元: .file-list（添付名チップ） */}
         {files.length > 0 && (
           <div className="flex flex-wrap gap-[8px]">
-            {files.map((name, i) => (
+            {files.map((file, i) => (
               <span
-                key={`${name}-${i}`}
+                key={`${file.name}-${i}`}
                 className="border-border text-body-text inline-flex h-[30px] items-center gap-[6px] rounded-[8px] border bg-white pr-[8px] pl-[12px] text-[13px] font-semibold"
               >
                 <ClipIcon className="h-[14px] w-[14px]" />
-                {name}
+                {file.name}
                 <button
                   type="button"
                   aria-label="外す"

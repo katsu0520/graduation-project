@@ -35,6 +35,8 @@ import {
 import type { OutboxGroups, SenderRole } from "@/types/outbox";
 import type { MemberCandidate } from "@/types/profile";
 import { HONBU_ROLE_NAME, CURRENT_USER_ID } from "@/lib/constants";
+import { createNoticeAction } from "@/app/createNotice/createNoticeAction";
+import type { CreateTaskInput } from "@/types/notice";
 
 type OutboxNoticeFormProps = {
   userName: string;
@@ -143,7 +145,7 @@ function OutboxNoticeForm({
   // お知らせの内容（元HTML n-title / n-body / st.files）。
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const [files, setFiles] = useState<string[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
 
   // やること（元HTML st.taskOn / st.task）。
   const [taskOn, setTaskOn] = useState(false);
@@ -161,6 +163,8 @@ function OutboxNoticeForm({
   const confirmCb = useRef<(() => void) | null>(null);
   // トースト（元HTML showToast）。
   const [toast, setToast] = useState<string | null>(null);
+  // 送信中か（二重送信を防ぐ）。
+  const [sending, setSending] = useState(false);
 
   // スクロール先の参照（最初のエラー項目へスクロールするため。元HTML scrollIntoView）。
   const groupRef = useRef<HTMLDivElement>(null);
@@ -227,8 +231,8 @@ function OutboxNoticeForm({
   };
 
   // 添付ファイルの追加・削除（元HTML onFiles / removeFile）。
-  const handleAddFiles = (names: string[]) =>
-    setFiles((prev) => prev.concat(names));
+  const handleAddFiles = (added: File[]) =>
+    setFiles((prev) => prev.concat(added));
   const handleRemoveFile = (index: number) =>
     setFiles((prev) => prev.filter((_, i) => i !== index));
 
@@ -365,11 +369,47 @@ function OutboxNoticeForm({
     );
   };
 
-  // 実発信（元HTML doSend）。localStorage に積んでトースト → 初期化。
-  const doSend = () => {
-    setToast("発信しました");
-    resetAll();
-    window.scrollTo({ top: 0 });
+  // 発信（createNoticeAction を呼ぶ）。成功したら初期化、失敗したらエラーをトーストで出す。
+  const doSend = async () => {
+    const formData = new FormData();
+    formData.append("mode", mode);
+    if (roleId !== null) formData.append("roleId", String(roleId));
+    if (mode === "group") {
+      groupIds.forEach((id) => formData.append("groupIds", String(id)));
+    } else {
+      rcptIds.forEach((id) => formData.append("recipientIds", id));
+    }
+    formData.append("title", title.trim());
+    formData.append("body", body.trim());
+    files.forEach((file) => formData.append("attachments", file));
+    if (taskOn) {
+      const tasks: CreateTaskInput[] = [
+        {
+          title: task.title.trim(),
+          body: task.body.trim() || null,
+          dueAt: new Date(task.due).toISOString(),
+          formUrl: task.form.trim() || null,
+          isRequired: task.required,
+        },
+      ];
+      formData.append("tasks", JSON.stringify(tasks));
+    }
+
+    setSending(true);
+    try {
+      const result = await createNoticeAction(undefined, formData);
+      if (result && "error" in result) {
+        setToast(result.error);
+        return;
+      }
+      setToast("発信しました");
+      resetAll();
+      window.scrollTo({ top: 0 });
+    } catch {
+      setToast("発信に失敗しました");
+    } finally {
+      setSending(false);
+    }
   };
 
   // すべて初期化（元HTML resetNotice / cancelNotice の確定処理）。
@@ -621,10 +661,11 @@ function OutboxNoticeForm({
         <button
           type="button"
           onClick={handleSend}
-          className="bg-brand hover:bg-ocean inline-flex h-[46px] items-center gap-[8px] rounded-[12px] px-[28px] text-[15px] font-bold text-white shadow-[0_4px_14px_rgba(22,131,216,0.25)]"
+          disabled={sending}
+          className="bg-brand hover:bg-ocean inline-flex h-[46px] items-center gap-[8px] rounded-[12px] px-[28px] text-[15px] font-bold text-white shadow-[0_4px_14px_rgba(22,131,216,0.25)] disabled:opacity-60"
         >
           <SendIcon />
-          発信する
+          {sending ? "発信中..." : "発信する"}
         </button>
       </div>
 
