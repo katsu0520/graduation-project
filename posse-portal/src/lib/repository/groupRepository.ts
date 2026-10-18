@@ -18,6 +18,7 @@ import type {
   GroupDetail,
   CreateGroupInput,
 } from "@/types/group";
+import type { OutboxGroups } from "@/types/outbox";
 
 export async function getUserGroupIds(): Promise<number[]> {
   const { data, error } = await supabase
@@ -179,6 +180,32 @@ export async function getPostableGroups(): Promise<GroupListItem[]> {
   if (error) throw error;
 
   return data.map((userGroup) => userGroup.groups);
+}
+
+export async function getOutboxGroups(): Promise<OutboxGroups> {
+  const [isHonbu, postableResult] = await Promise.all([
+    hasUserHonbuRole(),
+    supabase
+      .from("user_groups")
+      .select("groups!inner(id,name, hashtag, category)")
+      .eq("user_id", CURRENT_USER_ID)
+      .eq("can_post", true),
+  ]);
+
+  if (postableResult.error) throw postableResult.error;
+  const postable = postableResult.data.map((userGroup) => userGroup.groups);
+
+  if (!isHonbu) return { honbu: [], savariOrNoRole: postable };
+
+  const { data, error } = await supabase
+    .from("groups")
+    .select("id, name, hashtag, category")
+    .eq("archived", false)
+    .order("id", { ascending: true });
+
+  if (error) throw error;
+
+  return { honbu: data, savariOrNoRole: postable };
 }
 
 export async function canUserPostToGroup(

@@ -3,6 +3,8 @@ import {
   CURRENT_USER_ID,
   NOTICE_ATTACHMENT_BUCKET,
   NOTICE_ATTACHMENT_URL_EXPIRES_IN,
+  HONBU_ROLE_NAME,
+  SAVARI_ROLE_NAME,
 } from "@/lib/constants";
 import {
   canUserPostToGroup,
@@ -13,12 +15,15 @@ import type {
   CreateNoticeInput,
   DmListItem,
   GroupNotice,
+  NoticeContentInput,
   NoticeDetail,
   NoticeListItem,
   NoticeTableItem,
+  CreateDirectMessageInput,
 } from "@/types/notice";
 
 import type { Attachment } from "@/types/attachment";
+import { getUserRoleName, isAllUsersActive } from "./profileRepository";
 
 export async function getNotices(): Promise<NoticeTableItem[]> {
   const groupIds = await getUserGroupIds();
@@ -315,12 +320,56 @@ export async function createNotice(
 
   if (error) throw error;
 
+  await saveNoticeContents(notice.id, noticeInput);
+}
+
+export async function createDirectMessage(
+  dmInput: CreateDirectMessageInput,
+): Promise<void> {
+  const roleName = await getUserRoleName(dmInput.roleId);
+  if (roleName !== HONBU_ROLE_NAME && roleName !== SAVARI_ROLE_NAME) {
+    throw new Error("DMを送る権限がありません");
+  }
+  if (!(await isAllUsersActive([dmInput.recipientId]))) {
+    throw new Error("この相手にはDMを送れません");
+  }
+
+  const { data: notice, error } = await supabase
+    .from("notices")
+    .insert({
+      group_id: null,
+      author_id: CURRENT_USER_ID,
+      role_id: dmInput.roleId,
+      title: dmInput.title,
+      body: dmInput.body,
+    })
+    .select("id")
+    .single();
+
+  if (error) throw error;
+
+  const { error: dmError } = await supabase
+    .from("direct_messages")
+    .insert({ notice_id: notice.id, recipient_id: dmInput.recipientId });
+
+  if (dmError) {
+    await supabase.from("notices").delete().eq("id", notice.id);
+    throw dmError;
+  }
+
+  await saveNoticeContents(notice.id, dmInput);
+}
+
+async function saveNoticeContents(
+  noticeId: number,
+  noticeContents: NoticeContentInput,
+): Promise<void> {
   const uploadedPaths: string[] = [];
 
   try {
-    if (noticeInput.attachments.length > 0) {
-      for (const file of noticeInput.attachments) {
-        const path = `${notice.id}/${crypto.randomUUID()}`;
+    if (noticeContents.attachments.length > 0) {
+      for (const file of noticeContents.attachments) {
+        const path = `${noticeId}/${crypto.randomUUID()}`;
         const { error: uploadError } = await supabase.storage
           .from(NOTICE_ATTACHMENT_BUCKET)
           .upload(path, file, { contentType: file.type });
@@ -332,8 +381,8 @@ export async function createNotice(
       const { error: attachmentError } = await supabase
         .from("notice_attachments")
         .insert(
-          noticeInput.attachments.map((file, index) => ({
-            notice_id: notice.id,
+          noticeContents.attachments.map((file, index) => ({
+            notice_id: noticeId,
             path: uploadedPaths[index],
             file_name: file.name,
             mime_type: file.type,
@@ -343,10 +392,10 @@ export async function createNotice(
       if (attachmentError) throw attachmentError;
     }
 
-    if (noticeInput.tasks.length > 0) {
+    if (noticeContents.tasks.length > 0) {
       const { error: taskError } = await supabase.from("tasks").insert(
-        noticeInput.tasks.map((task) => ({
-          notice_id: notice.id,
+        noticeContents.tasks.map((task) => ({
+          notice_id: noticeId,
           title: task.title,
           body: task.body,
           due_at: task.dueAt,
@@ -363,7 +412,7 @@ export async function createNotice(
         .from(NOTICE_ATTACHMENT_BUCKET)
         .remove(uploadedPaths);
     }
-    await supabase.from("notices").delete().eq("id", notice.id);
+    await supabase.from("notices").delete().eq("id", noticeId);
     throw error;
   }
 }

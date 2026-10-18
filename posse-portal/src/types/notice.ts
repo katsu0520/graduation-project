@@ -59,13 +59,21 @@ export type NoticeComment = {
   isLiked: boolean;
 };
 
-export type CreateNoticeInput = {
-  groupId: number;
+export type NoticeContentInput = {
   title: string;
   body: string;
-  roleId: number | null;
   attachments: File[];
   tasks: CreateTaskInput[];
+};
+
+export type CreateNoticeInput = NoticeContentInput & {
+  groupId: number;
+  roleId: number | null;
+};
+
+export type CreateDirectMessageInput = NoticeContentInput & {
+  recipientId: string;
+  roleId: number;
 };
 
 export type CreateTaskInput = {

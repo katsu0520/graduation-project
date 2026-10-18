@@ -3,6 +3,6 @@
 // ここでは本体の OutboxPage を描画するだけにする。
 import OutboxView from "@/components/outbox/OutboxView";
 
-export default function OutboxPage() {
+export default async function OutboxPage() {
   return <OutboxView />;
 }
