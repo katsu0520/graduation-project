@@ -26,6 +26,8 @@ def uid(n: int) -> str:
 # 対象ユーザー集合（04_profiles.sql / 06_user_roles.sql から導出・明示設定）
 # =====================================================================
 # ロール: 1=サーバントリーダー(サバリ) / 2=本部 / 3=夏ハ運営
+# 本部は user_groups に入れない（閲覧・投稿権限はロールで判定し、全グループが対象）。
+# 本部の人でも、学生・サバリとして在籍するグループには通常どおり所属する。
 HONBU = [1, 21, 41, 61, 62, 66, 67, 68, 71, 72, 73, 74, 75]  # role 2
 
 # 熱中生（クラス別）: ①1-20 / ②21-40 / ③41-60
@@ -52,23 +54,16 @@ KESSOKU_5 = list(range(71, 81))
 
 # 結束サバリ（role1 ∩ 結束）= 61-65（全員 4期）
 KESSOKU_SABARI = [61, 62, 63, 64, 65]
-# 結束本部（role2 ∩ 結束）
-KESSOKU_HONBU = [61, 62, 66, 67, 68, 71, 72, 73, 74, 75]
-
 # 熱中サバリ（クラス別・担当クラスを明示管理）: 自クラスの role1 保持者
 NECCHU_SABARI_BY_CLASS = {1: [1, 2, 3], 2: [21, 22, 23], 3: [41, 42, 43]}
 NECCHU_SABARI_ALL = NECCHU_SABARI_BY_CLASS[1] + NECCHU_SABARI_BY_CLASS[2] + NECCHU_SABARI_BY_CLASS[3]
 
-# ph担当サバリ（結束サバリの明示割当。本部兼任の61,62は結束本部側で権限を得るため担当からは外す）
+# ph担当サバリ（結束サバリの明示割当。本部兼任の61,62は本部ロールで権限を得るため担当からは外す）
 PH56_SABARI = [63, 64]  # プロダクトビジネス / 選択カリキュラム
 PH7_SABARI = [65]       # 卒業制作
 
 # 熱中サバリ代表（各クラス、本部を持たないサバリから1人）: ①2 ②22 ③42
 NECCHU_REP = {1: 2, 2: 22, 3: 42}
-
-# 就活 投稿担当者（5期本部1人 + 4期本部1人）
-JOB_POSTER_5 = 71  # 結束5期の本部
-JOB_POSTER_4 = 61  # 結束4期の本部
 
 # =====================================================================
 # チーム編成（安定順で均等割り。実行ごとに不変）
@@ -170,12 +165,12 @@ for i, (key, *_rest) in enumerate(folders, start=1):
 groups = []  # dict
 def G(key, name, folder_key, view, post, archived=False):
     groups.append({
-        "key": key, "name": name + SUFFIX, "folder": folder_key,
+        "key": key, "name": name + SUFFIX, "hashtag": name, "folder": folder_key,
         "archived": archived, "view": set(view), "post": set(post),
     })
 
-# ---- POSSE全体配下: 閲覧=全体+本部 / 投稿=本部 ----
-POSSE_ALL_VIEW = NECCHU_ALL + KESSOKU_4 + KESSOKU_5 + HONBU
+# ---- POSSE全体配下: 閲覧=全体 / 投稿=本部のみ（ロールで判定するため所属なし） ----
+POSSE_ALL_VIEW = NECCHU_ALL + KESSOKU_4 + KESSOKU_5
 for key, name, fol in (
     ("posse_fes", "POSSEフェス", "posse_zentai"),
     ("posse_dojo", "POSSE道場", "posse_zentai"),
@@ -185,11 +180,11 @@ for key, name, fol in (
     ("commune", "commune養成募集", "intern"),
     ("job_yousei", "Job養成募集", "intern"),
 ):
-    G(key, name, fol, POSSE_ALL_VIEW, HONBU)
+    G(key, name, fol, POSSE_ALL_VIEW, [])
 
-# ---- 結束全体・結束MU・結束イベント: 閲覧=結束4,5+結束サバリ+結束本部 / 投稿=結束サバリ+結束本部 ----
-KESSOKU_VIEW = KESSOKU_4 + KESSOKU_5 + KESSOKU_SABARI + KESSOKU_HONBU
-KESSOKU_POST = KESSOKU_SABARI + KESSOKU_HONBU
+# ---- 結束全体・結束MU・結束イベント: 閲覧=結束4,5+結束サバリ / 投稿=結束サバリ ----
+KESSOKU_VIEW = KESSOKU_4 + KESSOKU_5 + KESSOKU_SABARI
+KESSOKU_POST = KESSOKU_SABARI
 G("kessoku_zentai", "結束全体", "kessoku", KESSOKU_VIEW, KESSOKU_POST)
 G("kessoku_mu_zen", "結束MU前半", "kessoku_mu", KESSOKU_VIEW, KESSOKU_POST)
 G("kessoku_mu_kou", "結束MU後半", "kessoku_mu", KESSOKU_VIEW, KESSOKU_POST)
@@ -200,32 +195,31 @@ for key, name in (
     arch = key in ("kessoku_haru", "kessoku_welpa")  # §9
     G(key, name, "kessoku_event", KESSOKU_VIEW, KESSOKU_POST, archived=arch)
 
-# ---- ph5.6: 閲覧=結束5期+担当サバリ+結束本部 / 投稿=担当サバリ+結束本部 ----
-PH56_VIEW = KESSOKU_5 + PH56_SABARI + KESSOKU_HONBU
-PH56_POST = PH56_SABARI + KESSOKU_HONBU
+# ---- ph5.6: 閲覧=結束5期+担当サバリ / 投稿=担当サバリ ----
+PH56_VIEW = KESSOKU_5 + PH56_SABARI
+PH56_POST = PH56_SABARI
 G("product_biz", "プロダクトビジネス", "kessoku_ph56", PH56_VIEW, PH56_POST)
 G("select_curri", "選択カリキュラム", "kessoku_ph56", PH56_VIEW, PH56_POST)
 
-# ---- ph7: 閲覧=結束4期+担当サバリ+結束本部 / 投稿=担当サバリ+結束本部 ----
-PH7_VIEW = KESSOKU_4 + PH7_SABARI + KESSOKU_HONBU
-PH7_POST = PH7_SABARI + KESSOKU_HONBU
+# ---- ph7: 閲覧=結束4期+担当サバリ / 投稿=担当サバリ ----
+PH7_VIEW = KESSOKU_4 + PH7_SABARI
+PH7_POST = PH7_SABARI
 G("sotsusei", "卒業制作", "kessoku_ph7", PH7_VIEW, PH7_POST)
 
-# ---- 結束サバリ&本部: 閲覧=結束サバリ+結束本部 / 投稿=結束本部のみ ----
-G("kessoku_sabari_honbu", "結束サバリ&本部", "kessoku_sabari",
-  set(KESSOKU_SABARI) | set(KESSOKU_HONBU), KESSOKU_HONBU)
+# ---- 結束サバリ&本部: 閲覧=結束サバリ / 投稿=本部のみ ----
+G("kessoku_sabari_honbu", "結束サバリ&本部", "kessoku_sabari", KESSOKU_SABARI, [])
 
-# ---- 横もく: 閲覧=全熱中生+熱中サバリ+本部 / 投稿=本部 ----
-YOKOMOKU_VIEW = NECCHU_ALL + NECCHU_SABARI_ALL + HONBU
-G("yokomoku", "横もく", "necchu_common", YOKOMOKU_VIEW, HONBU)
+# ---- 横もく: 閲覧=全熱中生+熱中サバリ / 投稿=本部のみ ----
+YOKOMOKU_VIEW = NECCHU_ALL + NECCHU_SABARI_ALL
+G("yokomoku", "横もく", "necchu_common", YOKOMOKU_VIEW, [])
 
-# ---- 入学式7.0 / 7.5: 閲覧=該当期の熱中生+熱中サバリ+本部 / 投稿=本部 ----
+# ---- 入学式7.0 / 7.5: 閲覧=該当期の熱中生+熱中サバリ / 投稿=本部のみ ----
 NY70 = NECCHU_PERIOD[1]["7.0"] + NECCHU_PERIOD[2]["7.0"] + NECCHU_PERIOD[3]["7.0"]
 NY75 = NECCHU_PERIOD[1]["7.5"] + NECCHU_PERIOD[2]["7.5"] + NECCHU_PERIOD[3]["7.5"]
 G("nyugaku70", "入学式7.0", "necchu_common_event",
-  NY70 + NECCHU_SABARI_ALL + HONBU, HONBU, archived=True)  # §9
+  NY70 + NECCHU_SABARI_ALL, [], archived=True)  # §9
 G("nyugaku75", "入学式7.5", "necchu_common_event",
-  NY75 + NECCHU_SABARI_ALL + HONBU, HONBU)
+  NY75 + NECCHU_SABARI_ALL, [])
 
 # ---- ハッカソン 全体グループ & チームグループ ----
 ACT_FOLDER = {"新ハ7.0": "act_niha70", "新ハ7.5": "act_niha75",
@@ -235,23 +229,23 @@ for act in ACTIVITIES:
     teams = ACTIVITY_TEAMS[act]
     arch_all = (act == "新ハ7.0")
     all_members = sorted({m for c in (1, 2, 3) for t in ("A", "B", "C") for m in teams[c][t]})
-    # 全体グループ（活動フォルダ直下）
+    # 全体グループ（活動フォルダ直下）。投稿は本部のみ。
     G(f"{ACT_FOLDER[act]}_zentai", ACTIVITY_ALL_NAME[act], ACT_FOLDER[act],
-      all_members + HONBU, HONBU, archived=arch_all)
-    # チームグループ（クラスフォルダ配下）
+      all_members, [], archived=arch_all)
+    # チームグループ（クラスフォルダ配下）。投稿は本部のみ。
     for cls in (1, 2, 3):
         for t in ("A", "B", "C"):
             members = teams[cls][t]
             name = f"{ACT_SHORT[act]}{CLASS_MARK[cls]}{t}"
             G(f"{ACT_FOLDER[act]}_c{cls}_{t}", name, f"{ACT_FOLDER[act]}_c{cls}",
-              members + HONBU, HONBU, archived=arch_all)
+              members, [], archived=arch_all)
 
-# ---- 各POSSE 全体 / MU / イベント ----
+# ---- 各POSSE 全体 / MU / イベント: 閲覧=該当クラスの熱中生+担当サバリ / 投稿=担当サバリ ----
 for cls in (1, 2, 3):
     students = NECCHU_BY_CLASS[cls]
     sabari = NECCHU_SABARI_BY_CLASS[cls]
-    view = students + sabari + HONBU
-    post = sabari + HONBU
+    view = students + sabari
+    post = sabari
     mark = CLASS_MARK[cls]
     G(f"posse{cls}", f"POSSE{mark}", f"necchu_c{cls}", view, post)
     G(f"necchu{cls}_mu", f"熱中{mark}MU", f"necchu_c{cls}", view, post)
@@ -260,29 +254,26 @@ for cls in (1, 2, 3):
     # ウェルパ7.0: 学生側は 7.0期生のみ
     welpa_students = NECCHU_PERIOD[cls]["7.0"]
     G(f"welpa70_{cls}", f"ウェルパ7.0{mark}", f"necchu_c{cls}_event",
-      welpa_students + sabari + HONBU, post, archived=True)  # §9
+      welpa_students + sabari, post, archived=True)  # §9
     G(f"harbors_week{cls}", f"HarborSウィーク{mark}", f"necchu_c{cls}_event", view, post)
     G(f"natsu_dx{cls}", f"夏のDX{mark}", f"necchu_c{cls}_event", view, post)
 
 # ---- 熱中サバリ ----
-# 熱中サバリ全体: 閲覧・投稿=熱中サバリ+本部
+# 熱中サバリ全体: 閲覧・投稿=熱中サバリ
 G("necchu_sabari_zentai", "熱中サバリ全体", "necchu_sabari",
-  set(NECCHU_SABARI_ALL) | set(HONBU), set(NECCHU_SABARI_ALL) | set(HONBU))
-# 熱中①②③サバリ&本部: 該当POSSE担当の熱中サバリ+本部
+  NECCHU_SABARI_ALL, NECCHU_SABARI_ALL)
+# 熱中①②③サバリ&本部: 該当POSSE担当の熱中サバリ
 for cls in (1, 2, 3):
     sabari = NECCHU_SABARI_BY_CLASS[cls]
     G(f"necchu{cls}_sabari_honbu", f"熱中{CLASS_MARK[cls]}サバリ&本部", "necchu_sabari",
-      set(sabari) | set(HONBU), set(sabari) | set(HONBU))
-# 熱中本部&代表: 本部 + 各POSSEの熱中サバリ代表
+      sabari, sabari)
+# 熱中本部&代表: 各POSSEの熱中サバリ代表
 reps = [NECCHU_REP[1], NECCHU_REP[2], NECCHU_REP[3]]
-G("necchu_honbu_rep", "熱中本部&代表", "necchu_sabari",
-  set(HONBU) | set(reps), set(HONBU) | set(reps))
+G("necchu_honbu_rep", "熱中本部&代表", "necchu_sabari", reps, reps)
 
 # ---- 就活 ----
-# 閲覧=結束5期 + 投稿担当2人 / 投稿=5期本部1人 + 4期本部1人
-JOB_POST = [JOB_POSTER_5, JOB_POSTER_4]
-G("posse_shukatsu", "POSSE就活", "shukatsu",
-  set(KESSOKU_5) | set(JOB_POST), JOB_POST)
+# 閲覧=結束5期 / 投稿=本部のみ
+G("posse_shukatsu", "POSSE就活", "shukatsu", KESSOKU_5, [])
 
 # group key -> id 採番
 group_id = {}
@@ -311,15 +302,204 @@ def write_folders():
     lines.append("select setval(pg_get_serial_sequence('public.folders', 'id'), (select max(id) from public.folders));")
     (SEEDS / "07_folders.sql").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
+# グループの説明（groups.description は not null）。key は G() の第1引数。
+GROUP_DESCRIPTIONS = {
+    "posse_fes": "POSSEフェスに関する連絡を行うグループです",
+    "posse_dojo": "POSSE道場に関する連絡を行うグループです",
+    "harbors": "HarborSに関する連絡を行うグループです",
+    "natsuha_zentai": "夏ハ全体に向けた連絡を行うグループです",
+    "chikai_gasshuku": "チー開合宿に関する連絡を行うグループです",
+    "commune": "commune養成の募集に関する連絡を行うグループです",
+    "job_yousei": "Job養成の募集に関する連絡を行うグループです",
+    "kessoku_zentai": "結束ターム生全体に向けた連絡を行うグループです",
+    "kessoku_mu_zen": "結束タームのMU（前半）に関する連絡を行うグループです",
+    "kessoku_mu_kou": "結束タームのMU（後半）に関する連絡を行うグループです",
+    "kessoku_fuyu": "結束タームの冬バケに関する連絡を行うグループです",
+    "kessoku_haru": "結束タームの春バケに関する連絡を行うグループです",
+    "kessoku_welpa": "結束タームのウェルパに関する連絡を行うグループです",
+    "kessoku_natsu": "結束タームの夏バケに関する連絡を行うグループです",
+    "product_biz": "プロダクトビジネスカリキュラムに関する連絡を行うグループです",
+    "select_curri": "選択カリキュラムに関する連絡を行うグループです",
+    "sotsusei": "卒業制作に関する連絡を行うグループです",
+    "kessoku_sabari_honbu": "結束タームのサバリと本部の連絡を行うグループです",
+    "yokomoku": "横もくに関する連絡を行うグループです",
+    "nyugaku70": "入学式7.0に関する連絡を行うグループです",
+    "nyugaku75": "入学式7.5に関する連絡を行うグループです",
+    "act_niha70_zentai": "新ハ7.0の参加者全体に向けた連絡を行うグループです",
+    "act_niha70_c1_A": "新ハ7.0①Aチームの連絡を行うグループです",
+    "act_niha70_c1_B": "新ハ7.0①Bチームの連絡を行うグループです",
+    "act_niha70_c1_C": "新ハ7.0①Cチームの連絡を行うグループです",
+    "act_niha70_c2_A": "新ハ7.0②Aチームの連絡を行うグループです",
+    "act_niha70_c2_B": "新ハ7.0②Bチームの連絡を行うグループです",
+    "act_niha70_c2_C": "新ハ7.0②Cチームの連絡を行うグループです",
+    "act_niha70_c3_A": "新ハ7.0③Aチームの連絡を行うグループです",
+    "act_niha70_c3_B": "新ハ7.0③Bチームの連絡を行うグループです",
+    "act_niha70_c3_C": "新ハ7.0③Cチームの連絡を行うグループです",
+    "act_niha75_zentai": "新ハ7.5の参加者全体に向けた連絡を行うグループです",
+    "act_niha75_c1_A": "新ハ7.5①Aチームの連絡を行うグループです",
+    "act_niha75_c1_B": "新ハ7.5①Bチームの連絡を行うグループです",
+    "act_niha75_c1_C": "新ハ7.5①Cチームの連絡を行うグループです",
+    "act_niha75_c2_A": "新ハ7.5②Aチームの連絡を行うグループです",
+    "act_niha75_c2_B": "新ハ7.5②Bチームの連絡を行うグループです",
+    "act_niha75_c2_C": "新ハ7.5②Cチームの連絡を行うグループです",
+    "act_niha75_c3_A": "新ハ7.5③Aチームの連絡を行うグループです",
+    "act_niha75_c3_B": "新ハ7.5③Bチームの連絡を行うグループです",
+    "act_niha75_c3_C": "新ハ7.5③Cチームの連絡を行うグループです",
+    "act_natsuha_zentai": "夏ハに参加する熱中ターム生全体に向けた連絡を行うグループです",
+    "act_natsuha_c1_A": "夏ハ①Aチームの連絡を行うグループです",
+    "act_natsuha_c1_B": "夏ハ①Bチームの連絡を行うグループです",
+    "act_natsuha_c1_C": "夏ハ①Cチームの連絡を行うグループです",
+    "act_natsuha_c2_A": "夏ハ②Aチームの連絡を行うグループです",
+    "act_natsuha_c2_B": "夏ハ②Bチームの連絡を行うグループです",
+    "act_natsuha_c2_C": "夏ハ②Cチームの連絡を行うグループです",
+    "act_natsuha_c3_A": "夏ハ③Aチームの連絡を行うグループです",
+    "act_natsuha_c3_B": "夏ハ③Bチームの連絡を行うグループです",
+    "act_natsuha_c3_C": "夏ハ③Cチームの連絡を行うグループです",
+    "act_chikai_zentai": "チー開の参加者全体に向けた連絡を行うグループです",
+    "act_chikai_c1_A": "チー開①Aチームの連絡を行うグループです",
+    "act_chikai_c1_B": "チー開①Bチームの連絡を行うグループです",
+    "act_chikai_c1_C": "チー開①Cチームの連絡を行うグループです",
+    "act_chikai_c2_A": "チー開②Aチームの連絡を行うグループです",
+    "act_chikai_c2_B": "チー開②Bチームの連絡を行うグループです",
+    "act_chikai_c2_C": "チー開②Cチームの連絡を行うグループです",
+    "act_chikai_c3_A": "チー開③Aチームの連絡を行うグループです",
+    "act_chikai_c3_B": "チー開③Bチームの連絡を行うグループです",
+    "act_chikai_c3_C": "チー開③Cチームの連絡を行うグループです",
+    "posse1": "POSSE①の熱中ターム生に向けた連絡を行うグループです",
+    "necchu1_mu": "熱中①のMUに関する連絡を行うグループです",
+    "kadai_support1": "熱中①の課題サポートに関する連絡を行うグループです",
+    "welpa70_1": "熱中①のウェルパ7.0に関する連絡を行うグループです",
+    "harbors_week1": "熱中①のHarborSウィークに関する連絡を行うグループです",
+    "natsu_dx1": "熱中①の夏のDXに関する連絡を行うグループです",
+    "posse2": "POSSE②の熱中ターム生に向けた連絡を行うグループです",
+    "necchu2_mu": "熱中②のMUに関する連絡を行うグループです",
+    "kadai_support2": "熱中②の課題サポートに関する連絡を行うグループです",
+    "welpa70_2": "熱中②のウェルパ7.0に関する連絡を行うグループです",
+    "harbors_week2": "熱中②のHarborSウィークに関する連絡を行うグループです",
+    "natsu_dx2": "熱中②の夏のDXに関する連絡を行うグループです",
+    "posse3": "POSSE③の熱中ターム生に向けた連絡を行うグループです",
+    "necchu3_mu": "熱中③のMUに関する連絡を行うグループです",
+    "kadai_support3": "熱中③の課題サポートに関する連絡を行うグループです",
+    "welpa70_3": "熱中③のウェルパ7.0に関する連絡を行うグループです",
+    "harbors_week3": "熱中③のHarborSウィークに関する連絡を行うグループです",
+    "natsu_dx3": "熱中③の夏のDXに関する連絡を行うグループです",
+    "necchu_sabari_zentai": "熱中タームのサバリ全体に向けた連絡を行うグループです",
+    "necchu1_sabari_honbu": "熱中①のサバリと本部の連絡を行うグループです",
+    "necchu2_sabari_honbu": "熱中②のサバリと本部の連絡を行うグループです",
+    "necchu3_sabari_honbu": "熱中③のサバリと本部の連絡を行うグループです",
+    "necchu_honbu_rep": "熱中タームの本部と代表の連絡を行うグループです",
+    "posse_shukatsu": "POSSE生の就活に関する連絡を行うグループです",
+}
+
+# グループの分類（groups.category は not null）。key は G() の第1引数。
+# 臨時グループのうち、投稿者が本部のみ → 本部系 / サバリも投稿できる → サバリ系。
+GROUP_CATEGORIES = {
+    "posse_fes": "temporary_headquarters_group",
+    "posse_dojo": "temporary_headquarters_group",
+    "harbors": "harbors",
+    "natsuha_zentai": "temporary_headquarters_group",
+    "chikai_gasshuku": "temporary_headquarters_group",
+    "commune": "temporary_headquarters_group",
+    "job_yousei": "temporary_headquarters_group",
+    "kessoku_zentai": "posse_group",
+    "kessoku_mu_zen": "mu",
+    "kessoku_mu_kou": "mu",
+    "kessoku_fuyu": "temporary_savari_group",
+    "kessoku_haru": "temporary_savari_group",
+    "kessoku_welpa": "temporary_savari_group",
+    "kessoku_natsu": "temporary_savari_group",
+    "product_biz": "posse_group",
+    "select_curri": "posse_group",
+    "sotsusei": "posse_group",
+    "kessoku_sabari_honbu": "savari_group",
+    "yokomoku": "yokomoku_group",
+    "nyugaku70": "temporary_headquarters_group",
+    "nyugaku75": "temporary_headquarters_group",
+    "act_niha70_zentai": "temporary_headquarters_group",
+    "act_niha70_c1_A": "temporary_headquarters_group",
+    "act_niha70_c1_B": "temporary_headquarters_group",
+    "act_niha70_c1_C": "temporary_headquarters_group",
+    "act_niha70_c2_A": "temporary_headquarters_group",
+    "act_niha70_c2_B": "temporary_headquarters_group",
+    "act_niha70_c2_C": "temporary_headquarters_group",
+    "act_niha70_c3_A": "temporary_headquarters_group",
+    "act_niha70_c3_B": "temporary_headquarters_group",
+    "act_niha70_c3_C": "temporary_headquarters_group",
+    "act_niha75_zentai": "temporary_headquarters_group",
+    "act_niha75_c1_A": "temporary_headquarters_group",
+    "act_niha75_c1_B": "temporary_headquarters_group",
+    "act_niha75_c1_C": "temporary_headquarters_group",
+    "act_niha75_c2_A": "temporary_headquarters_group",
+    "act_niha75_c2_B": "temporary_headquarters_group",
+    "act_niha75_c2_C": "temporary_headquarters_group",
+    "act_niha75_c3_A": "temporary_headquarters_group",
+    "act_niha75_c3_B": "temporary_headquarters_group",
+    "act_niha75_c3_C": "temporary_headquarters_group",
+    "act_natsuha_zentai": "temporary_headquarters_group",
+    "act_natsuha_c1_A": "temporary_headquarters_group",
+    "act_natsuha_c1_B": "temporary_headquarters_group",
+    "act_natsuha_c1_C": "temporary_headquarters_group",
+    "act_natsuha_c2_A": "temporary_headquarters_group",
+    "act_natsuha_c2_B": "temporary_headquarters_group",
+    "act_natsuha_c2_C": "temporary_headquarters_group",
+    "act_natsuha_c3_A": "temporary_headquarters_group",
+    "act_natsuha_c3_B": "temporary_headquarters_group",
+    "act_natsuha_c3_C": "temporary_headquarters_group",
+    "act_chikai_zentai": "temporary_headquarters_group",
+    "act_chikai_c1_A": "temporary_headquarters_group",
+    "act_chikai_c1_B": "temporary_headquarters_group",
+    "act_chikai_c1_C": "temporary_headquarters_group",
+    "act_chikai_c2_A": "temporary_headquarters_group",
+    "act_chikai_c2_B": "temporary_headquarters_group",
+    "act_chikai_c2_C": "temporary_headquarters_group",
+    "act_chikai_c3_A": "temporary_headquarters_group",
+    "act_chikai_c3_B": "temporary_headquarters_group",
+    "act_chikai_c3_C": "temporary_headquarters_group",
+    "posse1": "posse_group",
+    "necchu1_mu": "mu",
+    "kadai_support1": "temporary_savari_group",
+    "welpa70_1": "temporary_savari_group",
+    "harbors_week1": "harbors",
+    "natsu_dx1": "temporary_savari_group",
+    "posse2": "posse_group",
+    "necchu2_mu": "mu",
+    "kadai_support2": "temporary_savari_group",
+    "welpa70_2": "temporary_savari_group",
+    "harbors_week2": "harbors",
+    "natsu_dx2": "temporary_savari_group",
+    "posse3": "posse_group",
+    "necchu3_mu": "mu",
+    "kadai_support3": "temporary_savari_group",
+    "welpa70_3": "temporary_savari_group",
+    "harbors_week3": "harbors",
+    "natsu_dx3": "temporary_savari_group",
+    "necchu_sabari_zentai": "savari_group",
+    "necchu1_sabari_honbu": "savari_group",
+    "necchu2_sabari_honbu": "savari_group",
+    "necchu3_sabari_honbu": "savari_group",
+    "necchu_honbu_rep": "savari_group",
+    "posse_shukatsu": "posse_group",
+}
+
+# 活動期間（groups.starts_on / ends_on は not null）。
+# 既定は年度の期間。臨時グループなど期間が異なるものだけ GROUP_PERIODS で個別に指定する。
+DEFAULT_PERIOD = (f"{YEAR}-04-01", f"{YEAR + 1}-03-31")
+GROUP_PERIODS = {
+}
+
 def write_groups():
     lines = []
     lines.append("-- 自動生成: supabase/scripts/gen_seed_2026.py")
     lines.append("-- 2026年度 グループ（folder_id は 07_folders.sql / created_by は本部代表）。")
-    lines.append("insert into public.groups (id, name, archived, folder_id, created_by) values")
+    lines.append("insert into public.groups (id, name, hashtag, description, category, image_path, starts_on, ends_on, archived, folder_id, created_by) values")
     rows = []
     for g in groups:
+        description = GROUP_DESCRIPTIONS[g["key"]]
+        category = GROUP_CATEGORIES[g["key"]]
+        starts_on, ends_on = GROUP_PERIODS.get(g["key"], DEFAULT_PERIOD)
         rows.append((
-            f"    ({group_id[g['key']]}, '{g['name']}', {str(g['archived']).lower()}, "
+            f"    ({group_id[g['key']]}, '{g['name']}', '{g['hashtag']}', '{description}', '{category}', null, "
+            f"'{starts_on}', '{ends_on}', {str(g['archived']).lower()}, "
             f"{folder_id[g['folder']]}, '{CREATED_BY}')", g["key"]
         ))
     for i, (sql, key) in enumerate(rows):

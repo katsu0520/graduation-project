@@ -3,8 +3,9 @@ create table public.notices (
     title text not null,
     body text,
     show_in_group boolean not null default true,
-    group_id integer not null references public.groups(id),
+    group_id integer references public.groups(id),
     author_id uuid not null references public.profiles(id),
+    role_id integer references public.roles(id),
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now()
 );
