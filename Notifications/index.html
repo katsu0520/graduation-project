@@ -1,6 +1,3 @@
-
-
-Index · HTML
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -577,9 +574,9 @@ Index · HTML
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
               <span class="label">ホーム</span>
             </a>
-            <button class="toggle-arrow" type="button" aria-label="ホームの子メニューを開閉" aria-expanded="true" aria-controls="submenu-home" onclick="toggleSubmenu('home')"><svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="3,2 14,8 3,14"/></svg></button>
+            <button class="toggle-arrow" type="button" aria-label="ホームの子メニューを開閉" aria-expanded="false" aria-controls="submenu-home" onclick="toggleSubmenu('home')"><svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="3,2 14,8 3,14"/></svg></button>
           </div>
-          <div class="submenu" id="submenu-home">
+          <div class="submenu collapsed" id="submenu-home">
             <a href="../Task/index.html">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
               <span>やること一覧</span><span class="nav-dot" id="sidebar-todo-dot"></span>
@@ -806,7 +803,7 @@ Index · HTML
  
  
 <script>
-  const groupHref = (id, base) => ({ mu:'Group/MU/index.html', 'event-dx':'Group/DX/index.html' }[id] ? base + { mu:'Group/MU/index.html', 'event-dx':'Group/DX/index.html' }[id] : base + 'Group/detail.html?id=' + id);
+  const groupHref = (id, base) => ({ mu:'GroupDetail/group.MU.html', 'event-dx':'GroupDetail/group.event.html' }[id] ? base + { mu:'GroupDetail/group.MU.html', 'event-dx':'GroupDetail/group.event.html' }[id] : base + 'Group/detail.html?id=' + id);
   /* ===== ユーザー情報（ホームと同じデータ構造） ===== */
   const currentUser = { name: '佐藤 大介', roles: ['sabari', 'honbu'], term: '熱中ターム', phase: 'Phase5', posseClass: 'POSSE③' };
   const ROLE_LABEL = { sabari: 'サバリ', honbu: '本部' };
@@ -841,7 +838,16 @@ Index · HTML
     const btn = document.querySelector('#menu-' + key + ' .toggle-arrow');
     const collapsed = sub.classList.toggle('collapsed');
     btn.setAttribute('aria-expanded', String(!collapsed));
+    try { localStorage.setItem('posse-port:submenu-' + key, collapsed ? 'closed' : 'open'); } catch (e) {}
   }
+  /* 矢印で開閉した状態を、ページを移動しても保つ（保存がなければ各ページの初期状態） */
+  ['home', 'group'].forEach(key => {
+    let saved = null;
+    try { saved = localStorage.getItem('posse-port:submenu-' + key); } catch (e) {}
+    if (!saved) return;
+    document.getElementById('submenu-' + key).classList.toggle('collapsed', saved === 'closed');
+    document.querySelector('#menu-' + key + ' .toggle-arrow').setAttribute('aria-expanded', String(saved === 'open'));
+  });
  
   const groupsData = [
     { id:'mu', name:'MU', icon:'../icon/group/mu.png', color:'#BFE7FA' },

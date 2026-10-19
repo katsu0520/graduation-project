@@ -104,6 +104,8 @@
     font-size: 14px; font-weight: 500; color: var(--muted);
   }
   .submenu a:hover { background:var(--mist); color: var(--brand); }
+  .submenu a.sub-admin { margin-bottom:6px; padding-bottom:10px; border-bottom:1px solid var(--border); border-radius:10px 10px 0 0; font-weight:700; color: var(--brand); }
+  .submenu a.sub-admin svg { flex-shrink:0; }
   .submenu a.active { background: var(--sky); color: var(--brand); font-weight: 700; }
   .submenu a .nav-dot { margin-left: 4px; }
 
@@ -407,18 +409,18 @@
       <nav class="nav-menu">
         <div class="menu-group" id="menu-home">
           <div class="menu-item">
-            <a class="menu-link" href="../../index.html">
+            <a class="menu-link" href="../index.html">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
               <span class="label">ホーム</span>
             </a>
             <button class="toggle-arrow" type="button" aria-label="ホームの子メニューを開閉" aria-expanded="false" aria-controls="submenu-home" onclick="toggleSubmenu('home')"><svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="3,2 14,8 3,14"/></svg></button>
           </div>
           <div class="submenu collapsed" id="submenu-home">
-            <a href="../../Task/index.html">
+            <a href="../Task/index.html">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
               <span>やること一覧</span><span class="nav-dot"></span>
             </a>
-            <a href="../../Notifications/index.html">
+            <a href="../Notifications/index.html">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
               <span>お知らせ一覧</span>
             </a>
@@ -427,20 +429,20 @@
 
         <div class="menu-group" id="menu-group">
           <div class="menu-item active">
-            <a class="menu-link" href="../../Group/honbu.html">
+            <a class="menu-link" href="../Group/honbu.html">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
               <span class="label">グループ</span>
             </a>
-            <button class="toggle-arrow" type="button" aria-label="グループの子メニューを開閉" aria-expanded="true" aria-controls="submenu-group" onclick="toggleSubmenu('group')"><svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="3,2 14,8 3,14"/></svg></button>
+            <button class="toggle-arrow" type="button" aria-label="グループの子メニューを開閉" aria-expanded="false" aria-controls="submenu-group" onclick="toggleSubmenu('group')"><svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="3,2 14,8 3,14"/></svg></button>
           </div>
-          <div class="submenu" id="submenu-group"></div>
+          <div class="submenu collapsed" id="submenu-group"></div>
         </div>
 
-        <a class="menu-item" href="../../Outbox/index.html">
+        <a class="menu-item" href="../Outbox/index.html">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>
-          <span class="label">情報発信</span>
+          <span class="label">お知らせ作成</span>
         </a>
-        <a class="menu-item" href="../../User management/index.html">
+        <a class="menu-item" href="../User management/index.html">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-1a2 2 0 00-2-2H9a2 2 0 00-2 2v1"/><path d="M19 10h1a2 2 0 012 2v1"/><path d="M5 10H4a2 2 0 00-2 2v1"/><circle cx="12" cy="11" r="3"/><circle cx="18" cy="4" r="2"/><circle cx="6" cy="4" r="2"/></svg>
           <span class="label">ユーザー管理</span>
         </a>
@@ -466,7 +468,7 @@
     <div class="scroll-area">
 
       <div class="page-hero">
-        <div class="page-hero-bg img-slot"><img src="../../image/hero.jpg" alt=""></div>
+        <div class="page-hero-bg img-slot"><img src="../image/hero.jpg" alt=""></div>
         <div class="page-hero-text">
           <h1 id="group-title">グループ</h1>
           <p id="group-sub"></p>
@@ -543,7 +545,7 @@
   <div class="toast" id="toast"></div>
 
 <script>
-  const groupHref = (id, base) => ({ mu:'Group/MU/index.html', 'event-dx':'Group/DX/index.html' }[id] ? base + { mu:'Group/MU/index.html', 'event-dx':'Group/DX/index.html' }[id] : base + 'Group/detail.html?id=' + id);
+  const groupHref = (id, base) => ({ mu:'GroupDetail/group.MU.html', 'event-dx':'GroupDetail/group.event.html' }[id] ? base + { mu:'GroupDetail/group.MU.html', 'event-dx':'GroupDetail/group.event.html' }[id] : base + 'Group/detail.html?id=' + id);
   /* ===== ユーザー情報（ホームと同じデータ構造） ===== */
   const currentUser = { name: '佐藤 大介', roles: ['sabari', 'honbu'], term: '熱中ターム', phase: 'Phase5', posseClass: 'POSSE③' };
   const ROLE_LABEL = { sabari: 'サバリ', honbu: '本部' };
@@ -578,24 +580,39 @@
     const btn = document.querySelector('#menu-' + key + ' .toggle-arrow');
     const collapsed = sub.classList.toggle('collapsed');
     btn.setAttribute('aria-expanded', String(!collapsed));
+    try { localStorage.setItem('posse-port:submenu-' + key, collapsed ? 'closed' : 'open'); } catch (e) {}
   }
+  /* 矢印で開閉した状態を、ページを移動しても保つ（保存がなければ各ページの初期状態） */
+  ['home', 'group'].forEach(key => {
+    let saved = null;
+    try { saved = localStorage.getItem('posse-port:submenu-' + key); } catch (e) {}
+    if (!saved) return;
+    document.getElementById('submenu-' + key).classList.toggle('collapsed', saved === 'closed');
+    document.querySelector('#menu-' + key + ' .toggle-arrow').setAttribute('aria-expanded', String(saved === 'open'));
+  });
 
   const groupsData = [
-    { id:'mu', name:'MU', icon:'../../icon/group/mu.png', color:'#BFE7FA' },
-    { id:'yokomoku', name:'横もく', icon:'../../icon/group/yokomoku.png', color:'#CDEFDD' },
-    { id:'posse3', name:'POSSE③', icon:'../../icon/group/posse3.png', color:'#F4B7A5' },
-    { id:'hbs', name:'HBS関連', icon:'../../icon/group/hbs.png', color:'#DEE4EB' },
-    { id:'sabari3', name:'③サバリ', icon:'../../icon/group/sabari3.png', color:'#DDD3FA' },
-    { id:'culture3', name:'③カルチャー局', icon:'../../icon/group/culture3.png', color:'#DDD3FA' },
-    { id:'natsuha', name:'夏ハッカソン', icon:'../../icon/group/natsuha.png', color:'#F8CFE0' },
-    { id:'natsuha-ops', name:'夏ハ運営', icon:'../../icon/group/natsuha-ops.png', color:'#F8CFE0' },
-    { id:'natsuha-c', name:'夏ハッカソンチームC', icon:'../../icon/group/natsuha-c.png', color:'#F8CFE0' },
-    { id:'event-dx', name:'夏のDX', icon:'../../icon/group/dx.png', color:'#FFE6A8' },
-    { id:'dojo', name:'POSSE道場', icon:'../../icon/group/dojo.png', color:'#F8CFE0' }
+    { id:'mu', name:'MU', icon:'../icon/group/mu.png', color:'#BFE7FA' },
+    { id:'yokomoku', name:'横もく', icon:'../icon/group/yokomoku.png', color:'#CDEFDD' },
+    { id:'posse3', name:'POSSE③', icon:'../icon/group/posse3.png', color:'#F4B7A5' },
+    { id:'hbs', name:'HBS関連', icon:'../icon/group/hbs.png', color:'#DEE4EB' },
+    { id:'sabari3', name:'③サバリ', icon:'../icon/group/sabari3.png', color:'#DDD3FA' },
+    { id:'culture3', name:'③カルチャー局', icon:'../icon/group/culture3.png', color:'#DDD3FA' },
+    { id:'natsuha', name:'夏ハッカソン', icon:'../icon/group/natsuha.png', color:'#F8CFE0' },
+    { id:'natsuha-ops', name:'夏ハ運営', icon:'../icon/group/natsuha-ops.png', color:'#F8CFE0' },
+    { id:'natsuha-c', name:'夏ハッカソンチームC', icon:'../icon/group/natsuha-c.png', color:'#F8CFE0' },
+    { id:'event-dx', name:'夏のDX', icon:'../icon/group/dx.png', color:'#FFE6A8' },
+    { id:'dojo', name:'POSSE道場', icon:'../icon/group/dojo.png', color:'#F8CFE0' }
   ];
+  /* 本部生だけ、グループ一覧の上に「グループ作成・フォルダ管理」を表示 */
+  function adminLink(base) {
+    if (!(currentUser.roles || []).includes('honbu')) return '';
+    const on = location.pathname.includes('/GroupCreate/') ? ' active' : '';
+    return `<a class="sub-admin${on}" href="${base}GroupCreate/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>作成・フォルダ管理</span></a>`;
+  }
   function renderSidebarGroups() {
-    document.getElementById('submenu-group').innerHTML = groupsData.map(g => `
-      <a href="${groupHref(g.id, '../../')}">${iconSlot(g.icon, 's-18', 'round', g.color)}<span>${g.name}</span></a>
+    document.getElementById('submenu-group').innerHTML = adminLink('../') + groupsData.map(g => `
+      <a href="${groupHref(g.id, '../')}">${iconSlot(g.icon, 's-18', 'round', g.color)}<span>${g.name}</span></a>
     `).join('');
   }
 
@@ -648,7 +665,7 @@
   const GROUP_DATA = {
     /* ===== MU（定例グループ） ===== */
     mu: {
-      name: 'MU', tag: 'MU', type: '定例グループ', color: COLOR.mu, img: '../../image/group/mu.jpg',
+      name: 'MU', tag: 'MU', type: '定例グループ', color: COLOR.mu, img: '../image/group/mu.jpg',
       subtitle: '熱中ターム ③ ・ 定例グループ',
       desc: 'POSSE③ 熱中タームの定例ミーティング（MU）に関するグループです。毎週の活動内容・課題・Zoom情報などがここで共有されます。欠席連絡や質問は、各回のお知らせに紐づくスレッドで行ってください。',
       memberCount: 48, from: '2026/04/01', to: '2027/03/31',
@@ -697,7 +714,7 @@
 
     /* ===== 夏のDX（臨時イベント） ===== */
     'event-dx': {
-      name: '夏のDX', tag: '夏のDX', type: '臨時イベント', color: COLOR.tmpSabari, img: '../../image/group/dx.jpg',
+      name: '夏のDX', tag: '夏のDX', type: '臨時イベント', color: COLOR.tmpSabari, img: '../image/group/dx.jpg',
       subtitle: '臨時イベント ・ サバリ系',
       desc: '夏季に開催される臨時イベント「夏のDX」の運営用グループです。参加登録、集金、当日の案内など、イベントに関する連絡はすべてここで行われます。イベント終了後はアーカイブに移動します。',
       memberCount: 18, from: '2026/08/10', to: '2026/10/15',
@@ -766,7 +783,7 @@
     if (!GRP) {
       document.getElementById('group-title').textContent = 'グループ詳細';
       document.getElementById('group-sub').textContent = '';
-      root.innerHTML = `<section class="card-section over-hero"><div class="not-found"><strong>このグループの詳細はまだ用意されていません</strong>グループ一覧から、ほかのグループをお選びください。<br><a href="../honbu.html">グループ一覧へ戻る</a></div></section>`;
+      root.innerHTML = `<section class="card-section over-hero"><div class="not-found"><strong>このグループの詳細はまだ用意されていません</strong>グループ一覧から、ほかのグループをお選びください。<br><a href="../Group/honbu.html">グループ一覧へ戻る</a></div></section>`;
       return;
     }
     document.title = 'POSSE PORT - ' + GRP.name;
