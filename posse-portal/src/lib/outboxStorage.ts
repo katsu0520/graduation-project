@@ -35,7 +35,7 @@ export type OutboxRecord = {
 };
 
 // localStorage の読み書き（元HTML ls）。失敗しても例外を投げず空配列／false を返す。
-export const lsGet = <T,>(key: string): T[] => {
+export const lsGet = <T>(key: string): T[] => {
   try {
     const v = localStorage.getItem(key);
     return v ? (JSON.parse(v) as T[]) : [];
@@ -72,7 +72,7 @@ export const saveOutboxRecord = (
 // 広告バナー1件の保存形（元HTML addBanner の rec）。
 export type BannerRecord = {
   id: string;
-  groupId: string;
+  groupId: number;
   // リサイズ済み画像（dataURL）。
   image: string;
   // 掲載開始日・終了日（YYYY-MM-DD）。
@@ -84,9 +84,7 @@ export type BannerRecord = {
 export const getBanners = (): BannerRecord[] => lsGet<BannerRecord>(KEY_BN);
 
 // 新しいバナーを先頭に積む（元HTML addBanner）。id 生成はこの関数内に閉じ込める。
-export const saveBannerRecord = (
-  record: Omit<BannerRecord, "id">,
-): boolean => {
+export const saveBannerRecord = (record: Omit<BannerRecord, "id">): boolean => {
   const full: BannerRecord = { ...record, id: "bn" + Date.now() };
   const all = lsGet<BannerRecord>(KEY_BN);
   all.unshift(full);
