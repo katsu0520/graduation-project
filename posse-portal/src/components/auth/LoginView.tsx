@@ -20,7 +20,7 @@ import { ensureDemoUser, isEmail, login } from "@/lib/auth";
 function MailIcon() {
   return (
     <svg
-      className="text-muted pointer-events-none absolute left-[14px] h-[19px] w-[19px]"
+      className="text-muted pointer-events-none absolute left-[12px] h-[18px] w-[18px] sm:left-[14px] sm:h-[19px] sm:w-[19px]"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 24 24"
       fill="none"
@@ -40,7 +40,7 @@ function MailIcon() {
 function LockIcon() {
   return (
     <svg
-      className="text-muted pointer-events-none absolute left-[14px] h-[19px] w-[19px]"
+      className="text-muted pointer-events-none absolute left-[12px] h-[18px] w-[18px] sm:left-[14px] sm:h-[19px] sm:w-[19px]"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 24 24"
       fill="none"
@@ -203,30 +203,29 @@ function LoginView() {
   }
 
   return (
-    <div className="text-text relative flex min-h-screen items-center justify-center overflow-x-hidden bg-white px-4 py-8">
+    <div className="text-text relative flex min-h-[100dvh] flex-col items-stretch justify-start overflow-x-hidden bg-white px-4 pt-[calc(12px+env(safe-area-inset-top))] pb-[calc(12px+env(safe-area-inset-bottom))] sm:min-h-screen sm:items-center sm:justify-center sm:px-4 sm:py-8">
       <AuthBackground />
 
-      <main className="relative z-10 flex w-full max-w-[480px] flex-col items-center gap-[18px]">
+      <main className="relative z-10 flex w-full max-w-[520px] flex-1 flex-col items-stretch gap-[14px] sm:max-w-[480px] sm:flex-none sm:items-center sm:gap-[18px]">
         <AuthLogo />
 
         <section
           aria-labelledby="login-title"
-          className="border-border flex w-full flex-col gap-[22px] rounded-[22px] border bg-white/95 px-9 py-8 backdrop-blur-[8px] max-[520px]:rounded-[18px] max-[520px]:px-5 max-[520px]:py-6"
-          style={{ boxShadow: "0 10px 36px rgba(191,231,250,.95)" }}
+          className="flex w-full flex-1 flex-col gap-[14px] sm:flex-none sm:gap-[22px] sm:rounded-[22px] sm:border sm:border-border sm:bg-white/95 sm:px-9 sm:py-8 sm:shadow-[0_10px_36px_rgba(191,231,250,.95)] sm:backdrop-blur-[8px]"
         >
           <div>
             <h1
               id="login-title"
-              className="text-brand-deep text-[22px] leading-[1.4] font-extrabold"
+              className="text-brand-deep text-[20px] leading-[1.4] font-extrabold sm:text-[22px]"
             >
               ログイン
             </h1>
-            <p className="text-body-text mt-[6px] text-[14px] leading-[1.7]">
+            <p className="text-body-text mt-[3px] text-[14px] leading-[1.7] sm:mt-[6px]">
               登録したメールアドレスとパスワードを入力してください。
             </p>
           </div>
 
-          <form className="flex flex-col gap-[18px]" onSubmit={handleSubmit} noValidate>
+          <form className="flex flex-col gap-[14px] sm:gap-[18px]" onSubmit={handleSubmit} noValidate>
             {/* 認証失敗などのフォーム全体エラーバナー */}
             {banner && (
               <div
@@ -259,7 +258,7 @@ function LoginView() {
                     if (emailError) setEmailError("");
                   }}
                   aria-invalid={!!emailError}
-                  className={`h-[48px] w-full rounded-[12px] border bg-white pr-[14px] pl-[44px] text-[15px] outline-none transition-[border-color,box-shadow] focus:border-brand focus:shadow-[0_0_0_4px_var(--color-sky)] ${
+                  className={`h-[46px] w-full rounded-[10px] border bg-white pr-[12px] pl-[40px] text-base outline-none transition-[border-color,box-shadow] focus:border-brand focus:shadow-[0_0_0_3px_var(--color-sky)] sm:h-[48px] sm:rounded-[12px] sm:pr-[14px] sm:pl-[44px] ${
                     emailError
                       ? "border-red shadow-[0_0_0_4px_#FDEBEC]"
                       : "border-border"
@@ -294,7 +293,7 @@ function LoginView() {
                     if (passwordError) setPasswordError("");
                   }}
                   aria-invalid={!!passwordError}
-                  className={`h-[48px] w-full rounded-[12px] border bg-white pr-[50px] pl-[44px] text-[15px] outline-none transition-[border-color,box-shadow] focus:border-brand focus:shadow-[0_0_0_4px_var(--color-sky)] ${
+                  className={`h-[46px] w-full rounded-[10px] border bg-white pr-[46px] pl-[40px] text-base outline-none transition-[border-color,box-shadow] focus:border-brand focus:shadow-[0_0_0_3px_var(--color-sky)] sm:h-[48px] sm:rounded-[12px] sm:pr-[50px] sm:pl-[44px] ${
                     passwordError
                       ? "border-red shadow-[0_0_0_4px_#FDEBEC]"
                       : "border-border"
@@ -304,7 +303,7 @@ function LoginView() {
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? "パスワードを隠す" : "パスワードを表示"}
-                  className="text-muted hover:bg-mist hover:text-brand absolute right-[6px] flex h-[38px] w-[38px] items-center justify-center rounded-[10px]"
+                  className="text-muted active:bg-mist active:text-brand hover:bg-mist hover:text-brand absolute right-0 flex h-[44px] w-[44px] items-center justify-center rounded-[12px] sm:right-[6px] sm:h-[38px] sm:w-[38px] sm:rounded-[10px]"
                 >
                   {showPassword ? <EyeOffIcon /> : <EyeIcon />}
                 </button>
@@ -317,20 +316,20 @@ function LoginView() {
             </div>
 
             {/* ログイン状態の保持 ＋ パスワード再設定への導線 */}
-            <div className="flex flex-wrap items-center justify-between gap-[12px]">
-              <label className="text-body-text flex cursor-pointer items-center gap-[9px] text-[13.5px] leading-[1.55]">
+            <div className="flex flex-wrap items-center justify-between gap-x-[12px]">
+              <label className="text-body-text flex min-h-[44px] cursor-pointer items-center gap-[10px] text-[14px] leading-[1.5] sm:min-h-0 sm:gap-[9px] sm:text-[13.5px]">
                 <input
                   type="checkbox"
                   checked={keep}
                   onChange={(e) => setKeep(e.target.checked)}
-                  className="accent-brand h-[19px] w-[19px] shrink-0 cursor-pointer"
+                  className="accent-brand h-[22px] w-[22px] shrink-0 cursor-pointer sm:h-[19px] sm:w-[19px]"
                 />
                 <span>ログイン状態を保持する</span>
               </label>
               <button
                 type="button"
                 onClick={openReset}
-                className="text-brand text-[14px] font-bold hover:underline"
+                className="text-brand py-[12px] text-[14px] font-bold hover:underline sm:py-0"
               >
                 パスワードをお忘れの方
               </button>
@@ -341,7 +340,7 @@ function LoginView() {
               type="submit"
               disabled={submitting}
               aria-busy={submitting}
-              className="bg-brand hover:bg-ocean flex h-[50px] items-center justify-center gap-[8px] rounded-[13px] text-[15.5px] font-extrabold text-white shadow-[0_8px_20px_rgba(22,131,216,.28)] transition-[background,transform] active:translate-y-[1px] disabled:cursor-not-allowed disabled:bg-[#B9D9F2] disabled:shadow-none"
+              className="bg-brand hover:bg-ocean active:bg-ocean flex h-[48px] min-w-[240px] items-center justify-center gap-[8px] self-center rounded-[10px] px-8 text-[16px] font-bold text-white shadow-[0_4px_10px_rgba(22,131,216,.22)] transition-[background,transform] active:translate-y-[1px] disabled:cursor-not-allowed disabled:bg-[#B9D9F2] disabled:shadow-none sm:h-[50px] sm:w-full sm:min-w-0 sm:self-stretch sm:rounded-[13px] sm:px-0 sm:text-[15.5px] sm:font-extrabold sm:shadow-[0_8px_20px_rgba(22,131,216,.28)]"
             >
               {submitting ? "ログイン中…" : "ログイン"}
             </button>
@@ -375,11 +374,13 @@ function LoginView() {
         </p>
       </main>
 
-      {/* L3: パスワード再設定モーダル（元デザインの小型モーダル max420px を踏襲） */}
+      {/* L3: パスワード再設定モーダル。
+          スマホ: 下からせり上がるボトムシート（下端吸着・上辺角丸・つまみ）。
+          sm: 以上: 画面中央の小型ダイアログ（元デザインの max420px）。 */}
       {resetOpen && (
         <div
-          className="fixed inset-0 z-[40] flex items-center justify-center p-4"
-          style={{ background: "rgba(23,50,77,.38)" }}
+          className="fixed inset-0 z-[50] flex items-end justify-center sm:items-center sm:p-4"
+          style={{ background: "rgba(23,50,77,.4)" }}
           onClick={(e) => {
             // overlay（枠外）クリックで閉じる。
             if (e.target === e.currentTarget) closeReset();
@@ -389,11 +390,16 @@ function LoginView() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="reset-title"
-            className="flex w-full max-w-[420px] flex-col gap-[16px] rounded-[18px] bg-white px-[26px] pt-[26px] pb-[22px] shadow-[0_20px_50px_rgba(23,59,99,.25)]"
+            className="flex w-full max-w-[520px] flex-col gap-[16px] rounded-t-[22px] bg-white px-5 pt-3 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-[0_-10px_40px_rgba(23,59,99,.2)] sm:max-w-[420px] sm:rounded-[18px] sm:px-[26px] sm:pt-[26px] sm:pb-[22px] sm:shadow-[0_20px_50px_rgba(23,59,99,.25)]"
           >
+            {/* ボトムシートのつまみ（スマホのみ） */}
+            <div
+              className="mx-auto h-[4px] w-[40px] rounded-[2px] bg-[#D5E0EA] sm:hidden"
+              aria-hidden="true"
+            />
             <h2
               id="reset-title"
-              className="text-brand-deep text-[18px] font-extrabold"
+              className="text-brand-deep text-[16px] font-extrabold sm:text-[18px]"
             >
               パスワードの再設定
             </h2>
@@ -401,10 +407,10 @@ function LoginView() {
               登録したメールアドレスに、再設定用のリンクを送ります。
             </p>
 
-            <div className="flex flex-col gap-[7px]">
+            <div className="flex flex-col gap-[6px] sm:gap-[7px]">
               <label
                 htmlFor={resetEmailId}
-                className="text-text text-[13.5px] font-extrabold"
+                className="text-text text-[14px] font-bold sm:text-[13.5px] sm:font-extrabold"
               >
                 メールアドレス
               </label>
@@ -430,7 +436,7 @@ function LoginView() {
                     }
                   }}
                   aria-invalid={!!resetError}
-                  className={`h-[48px] w-full rounded-[12px] border bg-white pr-[14px] pl-[44px] text-[15px] outline-none transition-[border-color,box-shadow] focus:border-brand focus:shadow-[0_0_0_4px_var(--color-sky)] ${
+                  className={`h-[46px] w-full rounded-[10px] border bg-white pr-[12px] pl-[40px] text-base outline-none transition-[border-color,box-shadow] focus:border-brand focus:shadow-[0_0_0_3px_var(--color-sky)] sm:h-[48px] sm:rounded-[12px] sm:pr-[14px] sm:pl-[44px] ${
                     resetError
                       ? "border-red shadow-[0_0_0_4px_#FDEBEC]"
                       : "border-border"
@@ -438,24 +444,25 @@ function LoginView() {
                 />
               </div>
               {resetError && (
-                <div className="text-red text-[12.5px] leading-[1.5] font-bold">
+                <div className="text-red text-[13px] leading-[1.5] font-bold sm:text-[12.5px]">
                   {resetError}
                 </div>
               )}
             </div>
 
-            <div className="flex justify-end gap-[10px]">
+            {/* 操作ボタン。スマホ: 縦積み（送信を上）。sm: 右寄せ横並び。 */}
+            <div className="flex flex-col-reverse gap-[10px] sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={closeReset}
-                className="border-sky-blue text-brand hover:bg-mist flex h-[44px] items-center justify-center rounded-[13px] border bg-white px-[20px] text-[14.5px] font-extrabold"
+                className="border-sky-blue text-brand active:bg-mist hover:bg-mist flex h-[48px] items-center justify-center rounded-[10px] border bg-white px-[20px] text-[16px] font-bold sm:h-[44px] sm:rounded-[13px] sm:text-[14.5px] sm:font-extrabold"
               >
                 キャンセル
               </button>
               <button
                 type="button"
                 onClick={handleResetSubmit}
-                className="bg-brand hover:bg-ocean flex h-[44px] items-center justify-center rounded-[13px] px-[20px] text-[14.5px] font-extrabold text-white shadow-[0_8px_20px_rgba(22,131,216,.28)] active:translate-y-[1px]"
+                className="bg-brand hover:bg-ocean active:bg-ocean flex h-[48px] items-center justify-center rounded-[10px] px-[20px] text-[16px] font-bold text-white shadow-[0_4px_10px_rgba(22,131,216,.22)] active:translate-y-[1px] sm:h-[44px] sm:rounded-[13px] sm:text-[14.5px] sm:font-extrabold sm:shadow-[0_8px_20px_rgba(22,131,216,.28)]"
               >
                 リンクを送る
               </button>
