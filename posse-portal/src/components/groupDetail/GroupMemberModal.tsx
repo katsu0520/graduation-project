@@ -9,13 +9,11 @@
 //   人数（全 N 人）
 //   区切り線
 //   メンバー行リスト（POSSE・期生 + 名前、編集権限ありは meta-chip）
-//
-// メンバーは fullMembers() で memberCount 人分に展開する（元HTML と同じダミー補完）。
 // 開閉は isOpen / onClose（Props）で制御する。
 
 import Modal from "@/components/common/Modal";
 import Hashtag from "@/components/common/Hashtag";
-import { fullMembers, type GroupDetail } from "@/lib/dummy/groupDetail.data";
+import type { GroupDetail } from "@/types/group";
 
 // 人アイコン（元HTML メンバーモーダルの kind-badge 用。18px）。
 function UsersIcon() {
@@ -50,9 +48,6 @@ function GroupMemberModal({ group, isOpen, onClose }: GroupMemberModalProps) {
     return null;
   }
 
-  // memberCount 人分に展開（元HTML fullMembers）。
-  const members = fullMembers(group);
-
   return (
     <Modal isOpen={isOpen} title="" onClose={onClose}>
       {/* kind-badge「メンバー」（元HTML .modal-kind-badge） */}
@@ -63,14 +58,16 @@ function GroupMemberModal({ group, isOpen, onClose }: GroupMemberModalProps) {
 
       {/* タイトル行: ハッシュタグ + 「{グループ名} のメンバー」（元HTML .member-title-row） */}
       <div className="flex flex-wrap items-center gap-[12px]">
-        <Hashtag label={group.tag} />
+        <Hashtag label={group.name} />
         <h2 className="text-brand-deep text-[27px] leading-[1.35] font-extrabold">
           {group.name} のメンバー
         </h2>
       </div>
 
       {/* 人数（元HTML .member-count） */}
-      <div className="text-muted text-[13.5px]">全 {group.memberCount} 人</div>
+      <div className="text-muted text-[13.5px]">
+        全 {group.groupMembers.length} 人
+      </div>
 
       {/* 区切り線（元HTML .modal-divider） */}
       <hr className="border-border border-t" />
@@ -78,20 +75,22 @@ function GroupMemberModal({ group, isOpen, onClose }: GroupMemberModalProps) {
       {/* メンバー行リスト（元HTML .member-list / .member-row）。
           リスト自体を縦スクロールさせる（元 max-height:52vh / overflow-y:auto）。 */}
       <div className="flex max-h-[52vh] flex-col overflow-y-auto">
-        {members.map((m, i) => (
+        {group.groupMembers.map((member) => (
           <div
-            key={`${m.name}-${i}`}
+            key={member.userId}
             className="border-border flex items-center gap-[12px] border-b py-[9px] last:border-b-0"
           >
             {/* 名前・所属（元HTML .member-info：POSSE・期生 + 名前） */}
             <div className="flex min-w-0 flex-1 items-baseline gap-[14px]">
               <span className="text-muted min-w-[92px] text-[13px]">
-                {m.posse} {m.term}
+                {member.className} {member.periodLabel}
               </span>
-              <span className="text-text text-[15px] font-bold">{m.name}</span>
+              <span className="text-text text-[15px] font-bold">
+                {member.name}
+              </span>
             </div>
             {/* 編集権限あり（元HTML .meta-chip） */}
-            {m.canEdit && (
+            {member.canPost && (
               <span className="bg-sky text-brand inline-flex shrink-0 items-center rounded-[6px] px-[9px] py-[2px] text-[12px] font-bold">
                 編集権限あり
               </span>
