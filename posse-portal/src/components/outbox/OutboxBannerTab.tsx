@@ -15,9 +15,9 @@ import type { OutboxGroups, SenderRole } from "@/types/outbox";
 type OutboxBannerTabProps = {
   senderRoles: SenderRole[];
   outboxGroups: OutboxGroups;
-}
+};
 
-function OutboxBannerTab({senderRoles,outboxGroups}: OutboxBannerTabProps) {
+function OutboxBannerTab({ senderRoles, outboxGroups }: OutboxBannerTabProps) {
   // 一覧の再読込トリガー（N7 で使用）。
   const [, setRefreshKey] = useState(0);
   const [toast, setToast] = useState<string | null>(null);

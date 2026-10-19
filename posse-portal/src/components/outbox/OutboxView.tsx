@@ -92,7 +92,12 @@ function OutboxView({
         )}
 
         {/* 元: #banner-root（広告バナータブ）。N6 で作成フォーム、N7 で一覧・削除。 */}
-        {tab === "banner" && <OutboxBannerTab senderRoles={senderRoles} outboxGroups={outboxGroups}/>}
+        {tab === "banner" && (
+          <OutboxBannerTab
+            senderRoles={senderRoles}
+            outboxGroups={outboxGroups}
+          />
+        )}
       </div>
     </div>
   );

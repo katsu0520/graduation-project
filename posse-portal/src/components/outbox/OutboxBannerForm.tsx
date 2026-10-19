@@ -119,7 +119,12 @@ function RequiredChip() {
   );
 }
 
-function OutboxBannerForm({ senderRoles,outboxGroups,onAdded, onToast }: OutboxBannerFormProps) {
+function OutboxBannerForm({
+  senderRoles,
+  outboxGroups,
+  onAdded,
+  onToast,
+}: OutboxBannerFormProps) {
   // バナータブの発信ロール（元HTML では st.role 共有。ここは既定ロール）。
   const isHonbu = senderRoles.some((role) => role.name === HONBU_ROLE_NAME);
   const groups = isHonbu ? outboxGroups.honbu : outboxGroups.savariOrNoRole;
