@@ -22,17 +22,19 @@ import Hashtag from "@/components/common/Hashtag";
 import RoleBadge from "@/components/common/RoleBadge";
 import RequiredChip from "@/components/common/RequiredChip";
 import { getTaskListStatus, formatTaskDue } from "@/lib/taskStatus";
-import type { TaskWithNotice } from "@/types/task";
+import type { Todo } from "@/types/task";
 
 type TodoListDetailModalProps = {
   // 表示対象のやること（紐づくお知らせ込み）。null のときは何も描画しない。
-  todo: TaskWithNotice | null;
+  todo: Todo | null;
   isOpen: boolean;
   onClose: () => void;
   // 「提出済みにする」押下時に呼ばれる。
   onSubmit: (taskId: number) => void;
   // 「お知らせを見る →」押下時に呼ばれる（紐づくお知らせの ID を渡す）。
   onViewNotice: (noticeId: number) => void;
+  // 提出処理中かどうか
+  isSubmitting: boolean;
 };
 
 // 種別バッジのチェックアイコン（元HTML modal-kind-badge の circle-check）。
@@ -81,12 +83,12 @@ function TodoListDetailModal({
   onClose,
   onSubmit,
   onViewNotice,
+  isSubmitting,
 }: TodoListDetailModalProps) {
   if (!todo) {
     return null;
   }
 
-  const { notice } = todo;
   const status = getTaskListStatus(todo.dueAt, todo.submitted);
   const dueLabel = formatTaskDue(todo.dueAt);
 
@@ -109,16 +111,14 @@ function TodoListDetailModal({
 
       {/* 上段: ハッシュタグ + お知らせを見る（元: .modal-top-row） */}
       <div className="flex items-center justify-between gap-[12px]">
-        <Hashtag label={notice.groupName} />
-        {todo.noticeId != null && (
-          <button
-            type="button"
-            onClick={() => onViewNotice(todo.noticeId)}
-            className="text-brand text-[13px] font-semibold whitespace-nowrap hover:underline"
-          >
-            お知らせを見る →
-          </button>
-        )}
+        <Hashtag label={todo.groupName} />
+        <button
+          type="button"
+          onClick={() => onViewNotice(todo.noticeId)}
+          className="text-brand text-[13px] font-semibold whitespace-nowrap hover:underline"
+        >
+          お知らせを見る →
+        </button>
       </div>
 
       {/* 大タイトル（元: .modal-big-title 27px/800/brand-deep） */}
@@ -130,8 +130,8 @@ function TodoListDetailModal({
       <div className="text-muted flex flex-wrap items-center gap-[8px] text-[14px]">
         <SenderIcon />
         <span>発信者</span>
-        {notice.authorRole && <RoleBadge role={notice.authorRole} />}
-        <span className="text-text font-bold">{notice.authorName}</span>
+        {todo.senderRoleName && <RoleBadge role={todo.senderRoleName} />}
+        <span className="text-text font-bold">{todo.authorName}</span>
       </div>
 
       {/* 区切り線（元: .modal-divider） */}
@@ -139,7 +139,7 @@ function TodoListDetailModal({
 
       {/* 本文（元: .modal-body-text 改行保持・折返し） */}
       <div className="text-body-text text-[15px] leading-[1.9] break-words whitespace-pre-line">
-        {notice.body}
+        {todo.body}
       </div>
 
       {/* タスク情報（元: .task-plain-row） */}
@@ -159,9 +159,10 @@ function TodoListDetailModal({
             <button
               type="button"
               onClick={() => onSubmit(todo.id)}
+              disabled={isSubmitting}
               className="bg-brand hover:bg-ocean rounded-[8px] px-[20px] py-[10px] text-[14.5px] font-bold whitespace-nowrap text-white"
             >
-              提出済みにする
+              {isSubmitting ? "提出中..." : "提出済みにする"}
             </button>
           )}
         </div>

@@ -1,25 +1,19 @@
 "use client";
 
 // グループ詳細 お知らせの「コメント」欄（元HTML .comment-section / commentSectionHTML()）。
-// お知らせ詳細の末尾に表示する。D5 の責務:
-//   - コメント欄の開閉（開くと新着コメントを確認済みにして赤バッジを消す）
-//   - コメント一覧（親コメント + 返信）: ロールバッジ・投稿者名・本文
-//   - いいねのトグル（数の増減・ハイライト）
-//   - 返信ボックスの開閉と返信投稿
+// お知らせ詳細の末尾に表示する。
+//   - コメント欄の開閉（開くと確認日時を保存し、新着バッジを消す）
+//   - コメント一覧: ロールバッジ・投稿者名・本文
+//   - いいねのトグル
 //   - コメントの投稿
-//   - コメント件数と新着（未確認）バッジ
+//   - コメント件数と新着バッジ
 //
-// 状態（コメント配列・開閉）は親（GroupDetailPage）が保持し、本コンポーネントは表示と
-// 入力イベントの中継のみ行う（DOM 直接操作はしない）。
+// コメントは DB から取得したものを props で受け取り、開閉状態は親（GroupDetailView）が保持する。
+// 本コンポーネントは表示と入力イベントの中継のみ行う。
 
 import { useState } from "react";
 import RoleBadge from "@/components/common/RoleBadge";
-import {
-  commentTotalCount,
-  unseenCommentCount,
-  type GroupComment,
-  type GroupNotice,
-} from "@/lib/dummy/groupDetail.data";
+import type { GroupNotice, NoticeComment } from "@/types/notice";
 
 // シェブロン（開閉トグル。元HTML ICON.chevron）。
 function ChevronIcon() {
@@ -77,84 +71,49 @@ function LikeIcon({ liked }: { liked: boolean }) {
   );
 }
 
+type CommentItemProps = {
+  comment: NoticeComment;
+  onLike: (commentId: number, isLiked: boolean) => void;
+};
+
+// export type NoticeComment = {
+//   id: number;
+//   authorName: string;
+//   authorRoleNames: string[];
+//   body: string;
+//   likeCount: number;
+//   isLiked: boolean;
+// };
 // コメント 1 件（親 or 返信）の表示。返信には返信ボタン/返信ボックスを出さない。
-function CommentItem({
-  comment,
-  isReply,
-  onLike,
-  onReply,
-}: {
-  comment: GroupComment;
-  isReply: boolean;
-  onLike: (commentId: string) => void;
-  onReply: (parentId: string, text: string) => void;
-}) {
-  const [replyOpen, setReplyOpen] = useState(false);
-  const [replyText, setReplyText] = useState("");
-
-  const submitReply = () => {
-    const text = replyText.trim();
-    if (!text) return;
-    onReply(comment.id, text);
-    setReplyText("");
-    setReplyOpen(false);
-  };
-
+function CommentItem({ comment, onLike }: CommentItemProps) {
   return (
     <div className="bg-page border-border flex flex-col gap-[6px] rounded-[12px] border px-[14px] py-[10px]">
       {/* 投稿者行: ロールバッジ（あれば） + 名前 */}
       <div className="flex flex-wrap items-center gap-[8px]">
-        {comment.role && <RoleBadge role={comment.role.role} />}
-        <span className="text-text text-[13.5px] font-bold">{comment.name}</span>
+        {comment.authorRoleNames.map((role) => (
+          <RoleBadge key={role} role={role} />
+        ))}
+        <span className="text-text text-[13.5px] font-bold">
+          {comment.authorName}
+        </span>
       </div>
       {/* 本文 */}
       <div className="text-body-text text-[14px] leading-[1.6] break-words whitespace-pre-line">
-        {comment.text}
+        {comment.body}
       </div>
       {/* アクション: いいね / 返信（返信には返信ボタン無し） */}
       <div className="flex items-center gap-[16px]">
         <button
           type="button"
-          onClick={() => onLike(comment.id)}
+          onClick={() => onLike(comment.id, comment.isLiked)}
           className={`inline-flex items-center gap-[5px] text-[13px] font-bold hover:underline ${
-            comment.liked ? "text-brand" : "text-muted"
+            comment.isLiked ? "text-brand" : "text-muted"
           }`}
         >
-          <LikeIcon liked={comment.liked} />
-          {comment.likes}
+          <LikeIcon liked={comment.isLiked} />
+          {comment.likeCount}
         </button>
-        {!isReply && (
-          <button
-            type="button"
-            onClick={() => setReplyOpen((v) => !v)}
-            className="text-brand text-[13px] font-bold hover:underline"
-          >
-            返信する
-          </button>
-        )}
       </div>
-      {/* 返信ボックス（親コメントのみ） */}
-      {!isReply && replyOpen && (
-        <div className="mt-[4px] flex gap-[8px]">
-          <input
-            type="text"
-            value={replyText}
-            onChange={(e) => setReplyText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") submitReply();
-            }}
-            placeholder="返信を入力..."
-            className="border-border text-text focus:border-brand h-[38px] min-w-0 flex-1 rounded-[10px] border bg-white px-[14px] text-[14px] focus:ring-2 focus:ring-[rgba(22,131,216,0.12)] focus:outline-none"
-          />
-          <button
-            type="button"
-            onClick={submitReply}
-            className="bg-brand hover:bg-ocean shrink-0 rounded-[10px] px-[18px] text-[13.5px] font-bold text-white"
-          >
-            送信
-          </button>
-        </div>
-      )}
     </div>
   );
 }
@@ -164,13 +123,11 @@ type GroupCommentSectionProps = {
   // コメント欄が開いているか。
   open: boolean;
   // 開閉トグル（開いたら親が未確認コメントを seen=true にする）。
-  onToggle: (noticeId: string) => void;
+  onToggle: (noticeId: number) => void;
   // いいねトグル。
-  onLike: (noticeId: string, commentId: string) => void;
-  // 返信投稿。
-  onReply: (noticeId: string, parentId: string, text: string) => void;
+  onLike: (commentId: number, isLiked: boolean) => void;
   // コメント投稿。
-  onPost: (noticeId: string, text: string) => void;
+  onPost: (noticeId: number, body: string) => void;
 };
 
 function GroupCommentSection({
@@ -178,17 +135,16 @@ function GroupCommentSection({
   open,
   onToggle,
   onLike,
-  onReply,
   onPost,
 }: GroupCommentSectionProps) {
   const [commentText, setCommentText] = useState("");
-  const total = commentTotalCount(notice);
-  const unseen = unseenCommentCount(notice);
+  const total = notice.comments.length;
+  const unseen = notice.unseenCommentCount;
 
   const submitComment = () => {
-    const text = commentText.trim();
-    if (!text) return;
-    onPost(notice.id, text);
+    const body = commentText.trim();
+    if (!body) return;
+    onPost(notice.id, body);
     setCommentText("");
   };
 
@@ -208,11 +164,7 @@ function GroupCommentSection({
             新着 {unseen}
           </span>
         )}
-        <span
-          className={`border-border text-brand ml-auto flex h-[26px] w-[26px] items-center justify-center rounded-[8px] border bg-white ${
-            open ? "" : ""
-          }`}
-        >
+        <span className="border-border text-brand ml-auto flex h-[26px] w-[26px] items-center justify-center rounded-[8px] border bg-white">
           <span className={open ? "rotate-180 transition" : "transition"}>
             <ChevronIcon />
           </span>
@@ -225,27 +177,7 @@ function GroupCommentSection({
           {/* コメント一覧（親 + 返信） */}
           <div className="flex flex-col gap-[10px]">
             {notice.comments.map((c) => (
-              <div key={c.id} className="flex flex-col gap-[8px]">
-                <CommentItem
-                  comment={c}
-                  isReply={false}
-                  onLike={(cid) => onLike(notice.id, cid)}
-                  onReply={(pid, text) => onReply(notice.id, pid, text)}
-                />
-                {c.replies.length > 0 && (
-                  <div className="border-sky-blue ml-[18px] flex flex-col gap-[8px] border-l-2 pl-[12px]">
-                    {c.replies.map((r) => (
-                      <CommentItem
-                        key={r.id}
-                        comment={r}
-                        isReply
-                        onLike={(cid) => onLike(notice.id, cid)}
-                        onReply={() => {}}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
+              <CommentItem key={c.id} comment={c} onLike={onLike} />
             ))}
           </div>
 
@@ -256,7 +188,8 @@ function GroupCommentSection({
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") submitComment();
+                if (e.key === "Enter" && !e.nativeEvent.isComposing)
+                  submitComment();
               }}
               placeholder="コメントを入力..."
               className="border-border text-text focus:border-brand h-[38px] min-w-0 flex-1 rounded-[10px] border bg-white px-[14px] text-[14px] focus:ring-2 focus:ring-[rgba(22,131,216,0.12)] focus:outline-none"

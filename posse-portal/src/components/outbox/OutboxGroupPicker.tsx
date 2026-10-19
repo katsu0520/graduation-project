@@ -5,7 +5,7 @@
 //
 // 機能（N2）:
 //   ・グループ名／ハッシュタグでのフリーワード絞り込み（元HTML gf[k].q）
-//   ・詳細条件（格納先フォルダ名での絞り込み・ハッシュタグチップ。元HTML gPanel）
+//   ・詳細条件（ハッシュタグチップ。元HTML gPanel）
 //   ・複数選択（お知らせは checkbox。元HTML gMulti('n')）
 //   ・絞り込み結果の一括選択／解除（元HTML selectAllGroups）
 //   ・「すべて見る」（G_LIMIT=8 件を超える分を畳む。元HTML gf[k].more）
@@ -15,25 +15,20 @@
 // 選択状態（selected）と変更（onChange）は親（OutboxNoticeForm）が管理する。
 
 import { useId, useMemo, useState } from "react";
-import {
-  groupForeground,
-  groupById,
-  type OutboxGroup,
-} from "@/lib/dummy/outbox.data";
-import type { BadgeRole } from "@/types/user";
+import { GROUP_CATEGORY_COLOR } from "@/lib/constants";
+import type { OutboxGroup } from "@/types/outbox";
 
 // これより多いときは、先頭だけ表示して「すべて見る」で開く（元HTML G_LIMIT）。
 const G_LIMIT = 8;
 
 type OutboxGroupPickerProps = {
-  // 現在の発信ロール（候補一覧・件数表示の文言に使う）。
-  role: BadgeRole;
-  // 選べるグループ候補（役割で絞った後のもの。元HTML groupsFor(st.role)）。
+  roleName: string | null;
+
   groups: OutboxGroup[];
-  // 選択中のグループ id 配列（元HTML st.groupIds）。単一選択時は 0〜1 件。
-  selected: string[];
+  // 選択中のグループ id 配列。
+  selected: number[];
   // 選択変更（次の選択 id 配列を返す）。
-  onChange: (next: string[]) => void;
+  onChange: (next: number[]) => void;
   // 複数選択か（元HTML gMulti。お知らせ=true / バナー=false）。既定 true。
   //   true  : checkbox。一括選択バー・チップの×・「配信するグループ」ラベル。
   //   false : radio。選ぶと置き換え。一括選択なし・チップ×なし・「選んだグループ」ラベル。
@@ -45,24 +40,23 @@ type OutboxGroupPickerProps = {
 // 絞り込み状態（元HTML gf.n）。
 type GroupFilterState = {
   q: string;
-  folder: string;
   tags: string[];
   more: boolean;
 };
 
 const EMPTY_FILTER: GroupFilterState = {
   q: "",
-  folder: "",
   tags: [],
   more: false,
 };
 
 // グループの色からインラインスタイル（--t 背景色 / --f 文字色）を作る（元HTML gstyle）。
 function groupStyleVars(group: OutboxGroup): React.CSSProperties {
+  const color = GROUP_CATEGORY_COLOR[group.category];
   return {
     // tag/chip の背景・文字色に使う CSS 変数。
-    ["--t" as string]: group.color,
-    ["--f" as string]: groupForeground(group.color),
+    ["--t" as string]: color.background,
+    ["--f" as string]: color.foreground,
   };
 }
 
@@ -81,24 +75,6 @@ function SearchIcon({ className }: { className?: string }) {
     >
       <path d="m21 21-4.34-4.34" />
       <circle cx="11" cy="11" r="8" />
-    </svg>
-  );
-}
-
-// フォルダアイコン（元HTML I.folder）。
-function FolderIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
     </svg>
   );
 }
@@ -159,7 +135,7 @@ function CloseIcon({ className }: { className?: string }) {
 }
 
 function OutboxGroupPicker({
-  role,
+  roleName,
   groups,
   selected,
   onChange,
@@ -171,11 +147,10 @@ function OutboxGroupPicker({
   // 詳細条件パネルの開閉（元HTML toggleGF）。
   const [panelOpen, setPanelOpen] = useState(false);
   const searchId = useId();
-  const folderId = useId();
 
   // ハッシュタグ候補（元HTML gPanel の tags = [...new Set(all.map(g=>g.tag))]）。
   const tagOptions = useMemo(
-    () => [...new Set(groups.map((g) => g.tag))],
+    () => [...new Set(groups.map((g) => g.hashtag))],
     [groups],
   );
 
@@ -185,33 +160,27 @@ function OutboxGroupPicker({
   // 絞り込み後に表示するグループ（元HTML gShown）。
   const shown = useMemo(() => {
     const q = filter.q.trim().toLowerCase();
-    const fq = filter.folder.trim().toLowerCase();
     return groups.filter(
       (g) =>
         (!q ||
           g.name.toLowerCase().includes(q) ||
-          g.tag.toLowerCase().includes(q)) &&
-        (!fq ||
-          g.folder.join(" ").toLowerCase().includes(fq) ||
-          g.folder.join("/").toLowerCase().includes(fq)) &&
-        (!activeTags.length || activeTags.includes(g.tag)),
+          g.hashtag.toLowerCase().includes(q)) &&
+        (!activeTags.length || activeTags.includes(g.hashtag)),
     );
-  }, [groups, filter.q, filter.folder, activeTags]);
+  }, [groups, filter.q, activeTags]);
 
   // 「すべて見る」で全件、そうでなければ先頭 G_LIMIT 件（元HTML vis）。
   const visible = filter.more ? shown : shown.slice(0, G_LIMIT);
-
-  // 詳細条件の有効数（フォルダ + タグ。元HTML n）。
-  const conditionCount = activeTags.length + (filter.folder.trim() ? 1 : 0);
+  const conditionCount = activeTags.length;
 
   // 一括選択の状態（元HTML a / s）。
-  const allSelected = shown.length > 0 && shown.every((g) => selected.includes(g.id));
+  const allSelected =
+    shown.length > 0 && shown.every((g) => selected.includes(g.id));
   const someSelected = shown.some((g) => selected.includes(g.id));
 
-  // 個別トグル（元HTML gPick）。単一選択は置き換え、複数選択は集合に追加／削除。
-  const toggleGroup = (id: string, on: boolean) => {
+  // 個別トグル（元HTML gPick('n', id, on)）。
+  const toggleGroup = (id: number, on: boolean) => {
     if (!multi) {
-      // ラジオ: 選んだ 1 件だけにする（元HTML bn.groupId = id）。
       onChange(on ? [id] : []);
       return;
     }
@@ -241,11 +210,7 @@ function OutboxGroupPicker({
     });
   };
 
-  // 詳細条件のクリア（元HTML clearGF。more は維持）。
-  const clearFilter = () =>
-    setFilter((prev) => ({ q: "", folder: "", tags: [], more: prev.more }));
-
-  const roleLabel = role === "honbu" ? "本部：" : "サバリ：";
+  const roleLabel = roleName ? `${roleName}：` : "";
 
   return (
     // 元: .gp（上の絞り込みバー + 下の一覧を別の面として囲む）
@@ -253,7 +218,7 @@ function OutboxGroupPicker({
       {/* 元: .gp-bar（絞り込みバー。mist 背景 + 下border） */}
       <div className="bg-mist border-border flex flex-wrap items-center gap-[12px] border-b px-[14px] py-[12px]">
         {/* 元: .gp-search（丸い検索ボックス） */}
-        <label className="border-sky-blue text-muted focus-within:border-brand flex h-[40px] min-w-[220px] max-w-[420px] flex-1 items-center gap-[8px] rounded-full border bg-white px-[14px] focus-within:shadow-[0_0_0_3px_rgba(22,131,216,0.12)]">
+        <label className="border-sky-blue text-muted focus-within:border-brand flex h-[40px] max-w-[420px] min-w-[220px] flex-1 items-center gap-[8px] rounded-full border bg-white px-[14px] focus-within:shadow-[0_0_0_3px_rgba(22,131,216,0.12)]">
           <SearchIcon className="h-[16px] w-[16px] shrink-0" />
           <input
             id={searchId}
@@ -294,7 +259,7 @@ function OutboxGroupPicker({
 
       {/* 詳細条件パネル（元: .gp .fold .filter-panel。grid-rows アニメで開閉） */}
       <div
-        className="grid transition-[grid-template-rows] duration-[220ms] ease"
+        className="ease grid transition-[grid-template-rows] duration-[220ms]"
         style={{ gridTemplateRows: panelOpen ? "1fr" : "0fr" }}
       >
         <div
@@ -303,28 +268,6 @@ function OutboxGroupPicker({
         >
           {/* 元: .filter-panel（gp 内では border-radius なし・下borderのみ） */}
           <div className="border-border flex flex-col gap-[12px] border-b bg-[#FBFDFF] px-[18px] py-[14px]">
-            {/* 格納先フォルダ（元: frow + gp-folder-q） */}
-            <div className="flex items-start gap-[14px] max-[820px]:flex-col max-[820px]:gap-[6px]">
-              <div className="text-muted min-w-[112px] shrink-0 pt-[7px] text-[13px] font-bold whitespace-nowrap">
-                格納先フォルダ
-              </div>
-              <div className="flex flex-1 flex-wrap gap-[8px]">
-                <label className="border-border text-muted focus-within:border-brand flex h-[36px] max-w-[420px] flex-1 items-center gap-[8px] rounded-[10px] border bg-white px-[12px]">
-                  <FolderIcon className="h-[15px] w-[15px] shrink-0" />
-                  <input
-                    id={folderId}
-                    type="search"
-                    value={filter.folder}
-                    placeholder="フォルダ名で探す（例：熱中、③、MU）"
-                    onChange={(e) =>
-                      setFilter((prev) => ({ ...prev, folder: e.target.value }))
-                    }
-                    className="text-text min-w-0 flex-1 border-none bg-transparent text-[13.5px] outline-none"
-                  />
-                </label>
-              </div>
-            </div>
-
             {/* ハッシュタグ（元: frow + chip-check） */}
             <div className="flex items-start gap-[14px] max-[820px]:flex-col max-[820px]:gap-[6px]">
               <div className="text-muted min-w-[112px] shrink-0 pt-[7px] text-[13px] font-bold whitespace-nowrap">
@@ -357,7 +300,6 @@ function OutboxGroupPicker({
             <div className="flex justify-end">
               <button
                 type="button"
-                onClick={clearFilter}
                 className="text-muted hover:bg-mist rounded-[6px] px-[6px] py-[4px] text-[13px] font-bold"
               >
                 条件をクリア
@@ -399,10 +341,8 @@ function OutboxGroupPicker({
                 <label
                   key={g.id}
                   style={groupStyleVars(g)}
-                  className={`border-border relative flex h-[48px] cursor-pointer items-center gap-[12px] border-b bg-white px-[16px] transition-colors hover:bg-page ${
-                    checked
-                      ? "bg-[color-mix(in_srgb,var(--t)_22%,#fff)]"
-                      : ""
+                  className={`border-border hover:bg-page relative flex h-[48px] cursor-pointer items-center gap-[12px] border-b bg-white px-[16px] transition-colors ${
+                    checked ? "bg-[color-mix(in_srgb,var(--t)_22%,#fff)]" : ""
                   }`}
                 >
                   <input
@@ -415,7 +355,7 @@ function OutboxGroupPicker({
                   />
                   {/* 選択の箱（元: .gopt .box。ラジオは丸、チェックは四角） */}
                   <span
-                    className={`flex h-[20px] w-[20px] shrink-0 items-center justify-center border-2 border-[#C5D3E0] bg-white transition-all peer-checked:border-[var(--f)] peer-checked:bg-[var(--f)] peer-focus-visible:outline-brand peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 ${
+                    className={`peer-focus-visible:outline-brand flex h-[20px] w-[20px] shrink-0 items-center justify-center border-2 border-[#C5D3E0] bg-white transition-all peer-checked:border-[var(--f)] peer-checked:bg-[var(--f)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 ${
                       multi ? "rounded-[6px]" : "rounded-full"
                     }`}
                   >
@@ -434,7 +374,7 @@ function OutboxGroupPicker({
                   </span>
                   {/* ハッシュタグ（元: .gtag。背景は色を薄めた tint） */}
                   <span className="inline-flex h-[24px] max-w-[150px] shrink-0 items-center overflow-hidden rounded-[6px] bg-[color-mix(in_srgb,var(--t)_42%,#fff)] px-[10px] text-[12px] font-bold text-ellipsis whitespace-nowrap text-[var(--f)]">
-                    #{g.tag}
+                    #{g.hashtag}
                   </span>
                 </label>
               );
@@ -471,12 +411,14 @@ function OutboxGroupPicker({
       {/* 選んだグループ（元: .gp-sel + sel-chip） */}
       <div className="flex flex-wrap items-start gap-[12px] bg-[#FBFDFF] px-[16px] py-[12px]">
         <span className="text-brand-deep pt-[5px] text-[13px] font-extrabold whitespace-nowrap">
-          {multi ? `配信するグループ（${selected.length}件）` : "選んだグループ"}
+          {multi
+            ? `配信するグループ（${selected.length}件）`
+            : "選んだグループ"}
         </span>
         <div className="flex min-w-0 flex-1 flex-wrap gap-[6px]">
           {selected.length ? (
             selected.map((id) => {
-              const g = groupById(id);
+              const g = groups.find((group) => group.id === id);
               if (!g) return null;
               return (
                 <span
@@ -486,7 +428,7 @@ function OutboxGroupPicker({
                 >
                   {g.name}
                   <span className="inline-flex h-[20px] items-center rounded-[6px] bg-white/70 px-[8px] text-[11.5px] font-bold text-[var(--f)]">
-                    #{g.tag}
+                    #{g.hashtag}
                   </span>
                   {/* ×（複数選択のときだけ。単一はラジオで入れ替えるため不要） */}
                   {multi && (

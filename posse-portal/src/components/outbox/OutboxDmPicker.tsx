@@ -13,15 +13,11 @@
 // 検索語・絞り込み条件・パネル開閉はこのコンポーネントの内部 state。
 
 import { useId, useMemo, useState } from "react";
-import {
-  POSSE_OPTIONS,
-  PHASES,
-  ROLES,
-  ROSTER,
-  type RosterMember,
-} from "@/lib/dummy/outboxRoster.data";
+import type { MemberCandidate } from "@/types/profile";
 
 type OutboxDmPickerProps = {
+  // 選択中の相手 id 配列（元HTML Object.keys(rcpt)）。
+  members: MemberCandidate[];
   // 選択中の相手 id 配列（元HTML Object.keys(rcpt)）。
   selectedIds: string[];
   // 選択変更（次の選択 id 配列を返す）。
@@ -33,12 +29,11 @@ type OutboxDmPickerProps = {
 // 絞り込み条件（元HTML vals('f-posse') 等）。
 type DmFilterState = {
   q: string;
-  posse: string[];
-  phase: string[];
+  className: string[];
   role: string[];
 };
 
-const EMPTY_FILTER: DmFilterState = { q: "", posse: [], phase: [], role: [] };
+const EMPTY_FILTER: DmFilterState = { q: "", className: [], role: [] };
 
 // ロール → タグ色クラス（元HTML roleCls / .tag.honbu / .tag.sabari）。
 function roleTagClass(role: string): string {
@@ -46,6 +41,8 @@ function roleTagClass(role: string): string {
   if (role === "サバリ") return "bg-[#e0f2fe] text-[#075985]";
   return "bg-mist text-muted";
 }
+
+const periodLabel = (periodId: number) => `${periodId.toFixed(1)}期生`;
 
 // 虫めがねアイコン（元HTML I.search）。
 function SearchIcon({ className }: { className?: string }) {
@@ -104,6 +101,7 @@ function CloseIcon({ className }: { className?: string }) {
 }
 
 function OutboxDmPicker({
+  members,
   selectedIds,
   onChange,
   hasError = false,
@@ -113,32 +111,41 @@ function OutboxDmPicker({
   const searchId = useId();
 
   // 絞り込み後の名簿（元HTML applyFilters の filtered）。
+  // 絞り込みチップの選択肢（候補のメンバーから重複を除いて作る）。
+  const classOptions = useMemo(
+    () => [...new Set(members.map((m) => m.className))],
+    [members],
+  );
+  const roleOptions = useMemo(
+    () => [...new Set(members.flatMap((m) => m.roleNames))],
+    [members],
+  );
+
+  // 絞り込み後の名簿（元HTML applyFilters の filtered）。
   const filtered = useMemo(() => {
     const q = filter.q.trim().toLowerCase();
-    return ROSTER.filter(
+    return members.filter(
       (m) =>
-        (!q ||
-          m.name.toLowerCase().includes(q) ||
-          m.email.toLowerCase().includes(q)) &&
-        (!filter.posse.length || filter.posse.includes(m.posse)) &&
-        (!filter.phase.length || filter.phase.includes(m.phase)) &&
-        (!filter.role.length || filter.role.includes(m.role)),
+        (!q || m.name.toLowerCase().includes(q)) &&
+        (!filter.className.length || filter.className.includes(m.className)) &&
+        (!filter.role.length ||
+          m.roleNames.some((r) => filter.role.includes(r))),
     );
-  }, [filter]);
+  }, [members, filter]);
 
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
 
   // 選択中の相手（元HTML rcpt を id 順で）。
-  const selectedMembers: RosterMember[] = selectedIds
-    .map((id) => ROSTER.find((m) => m.id === id))
-    .filter((m): m is RosterMember => Boolean(m));
+  const selectedMembers = selectedIds
+    .map((id) => members.find((m) => m.id === id))
+    .filter((m): m is MemberCandidate => Boolean(m));
 
   // 詳細条件の有効数（元HTML には明示が無いが、グループ側に合わせてバッジ表示）。
-  const conditionCount =
-    filter.posse.length + filter.phase.length + filter.role.length;
+  const conditionCount = filter.className.length + filter.role.length;
 
   // 表示中の全選択状態（元HTML all / some）。
-  const allShown = filtered.length > 0 && filtered.every((m) => selectedSet.has(m.id));
+  const allShown =
+    filtered.length > 0 && filtered.every((m) => selectedSet.has(m.id));
   const someShown = filtered.some((m) => selectedSet.has(m.id));
 
   // 個別トグル（元HTML toggleRcpt）。
@@ -164,7 +171,7 @@ function OutboxDmPicker({
 
   // 絞り込み条件チップのトグル（元HTML applyFilters の各 vals）。
   const toggleFilterChip = (
-    key: "posse" | "phase" | "role",
+    key: "className" | "role",
     value: string,
     on: boolean,
   ) => {
@@ -180,10 +187,7 @@ function OutboxDmPicker({
   const clearFilter = () => setFilter(EMPTY_FILTER);
 
   // 絞り込みチップ（元: .chip-check）。
-  const renderChip = (
-    key: "posse" | "phase" | "role",
-    value: string,
-  ) => {
+  const renderChip = (key: "className" | "role", value: string) => {
     const checked = filter[key].includes(value);
     return (
       <label key={value} className="relative inline-flex cursor-pointer">
@@ -243,7 +247,7 @@ function OutboxDmPicker({
 
       {/* 絞り込みパネル（元: .fold .filter-panel。grid-rows アニメで開閉） */}
       <div
-        className="grid transition-[grid-template-rows] duration-[220ms] ease"
+        className="ease grid transition-[grid-template-rows] duration-[220ms]"
         style={{ gridTemplateRows: panelOpen ? "1fr" : "0fr" }}
       >
         <div
@@ -257,16 +261,7 @@ function OutboxDmPicker({
                 所属POSSE
               </div>
               <div className="flex flex-wrap gap-[8px]">
-                {POSSE_OPTIONS.map((v) => renderChip("posse", v))}
-              </div>
-            </div>
-            {/* フェーズ（元: frow） */}
-            <div className="flex items-start gap-[14px] max-[820px]:flex-col max-[820px]:gap-[6px]">
-              <div className="text-muted w-[92px] shrink-0 pt-[7px] text-[13px] font-bold">
-                フェーズ
-              </div>
-              <div className="flex flex-wrap gap-[8px]">
-                {PHASES.map((v) => renderChip("phase", v))}
+                {classOptions.map((v) => renderChip("className", v))}
               </div>
             </div>
             {/* ロール（元: frow） */}
@@ -275,7 +270,7 @@ function OutboxDmPicker({
                 ロール
               </div>
               <div className="flex flex-wrap gap-[8px]">
-                {ROLES.map((v) => renderChip("role", v))}
+                {roleOptions.map((v) => renderChip("role", v))}
               </div>
             </div>
             {/* 条件クリア（元: .fpanel-foot） */}
@@ -339,18 +334,19 @@ function OutboxDmPicker({
                     {m.name}
                   </span>
                   <span className="text-muted overflow-hidden text-[12.5px] text-ellipsis whitespace-nowrap">
-                    {m.posse} {m.term}・{m.phase}・{m.email}
+                    {m.className} {periodLabel(m.periodId)}
                   </span>
                 </div>
-                {m.role !== "メンバー" && (
+                {m.roleNames.map((role) => (
                   <span
+                    key={role}
                     className={`inline-flex h-[24px] shrink-0 items-center rounded-[6px] px-[10px] text-[12px] font-bold whitespace-nowrap ${roleTagClass(
-                      m.role,
+                      role,
                     )}`}
                   >
-                    {m.role}
+                    {role}
                   </span>
-                )}
+                ))}
               </label>
             );
           })
@@ -380,7 +376,7 @@ function OutboxDmPicker({
                 key={m.id}
                 className="bg-page border-border text-text inline-flex items-center gap-[8px] rounded-full border py-[5px] pr-[6px] pl-[14px] text-[13.5px] font-semibold"
               >
-                {m.posse} {m.term} {m.name}
+                {m.className} {periodLabel(m.periodId)} {m.name}
                 <button
                   type="button"
                   aria-label="外す"
