@@ -5,9 +5,10 @@
 type LogoMarkProps = {
   // 直径（px）。元デザインの .logo-icon は 30px。
   size?: number;
+  ringWidth?: number;
 };
 
-function LogoMark({ size = 30 }: LogoMarkProps) {
+function LogoMark({ size = 30, ringWidth=2}: LogoMarkProps) {
   return (
     <div
       className="shrink-0 rounded-full"
@@ -16,7 +17,7 @@ function LogoMark({ size = 30 }: LogoMarkProps) {
         height: size,
         background:
           "conic-gradient(from 210deg, #8DDBEA, #1683D8 55%, #173B63 100%)",
-        boxShadow: "inset 0 0 0 2px rgba(255,255,255,.5)",
+        boxShadow: `inset 0 0 0 ${ringWidth}px rgba(255,255,255,.5)`,
       }}
     />
   );
