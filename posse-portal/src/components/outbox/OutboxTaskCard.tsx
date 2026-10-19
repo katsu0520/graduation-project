@@ -61,7 +61,7 @@ function CheckIcon() {
 // 必須ラベル（元HTML .req）。
 function RequiredChip() {
   return (
-    <span className="bg-[#FFF0F1] text-red inline-flex h-[20px] items-center rounded-[6px] px-[8px] text-[11.5px] font-bold">
+    <span className="text-red inline-flex h-[20px] items-center rounded-[6px] bg-[#FFF0F1] px-[8px] text-[11.5px] font-bold">
       必須
     </span>
   );
@@ -95,7 +95,7 @@ function Switch({
         onChange={(e) => onChange(e.target.checked)}
       />
       {/* トラック（元: .switch .track。チェックで brand + つまみ移動） */}
-      <span className="bg-border peer-checked:bg-brand peer-focus-visible:outline-brand relative h-[24px] w-[42px] shrink-0 rounded-full transition-colors after:absolute after:top-[3px] after:left-[3px] after:h-[18px] after:w-[18px] after:rounded-full after:bg-white after:shadow-[0_1px_3px_rgba(0,0,0,0.2)] after:transition-transform peer-checked:after:translate-x-[18px] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2" />
+      <span className="bg-border peer-checked:bg-brand peer-focus-visible:outline-brand relative h-[24px] w-[42px] shrink-0 rounded-full transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 after:absolute after:top-[3px] after:left-[3px] after:h-[18px] after:w-[18px] after:rounded-full after:bg-white after:shadow-[0_1px_3px_rgba(0,0,0,0.2)] after:transition-transform peer-checked:after:translate-x-[18px]" />
       <span>{label}</span>
     </label>
   );
@@ -121,12 +121,14 @@ function OutboxTaskCard({
 
   const inputCls = (err: boolean) =>
     `text-text focus:border-brand placeholder:text-disabled h-[44px] w-full rounded-[12px] border bg-white px-[14px] text-[15px] focus:shadow-[0_0_0_3px_rgba(22,131,216,0.12)] focus:outline-none ${
-      err ? "border-red shadow-[0_0_0_3px_rgba(240,91,104,0.10)]" : "border-border"
+      err
+        ? "border-red shadow-[0_0_0_3px_rgba(240,91,104,0.10)]"
+        : "border-border"
     }`;
 
   return (
     // 元: .card-section（やること）
-    <section className="border-border flex min-w-0 flex-col gap-[14px] overflow-hidden rounded-[16px] border bg-card p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)]">
+    <section className="border-border bg-card flex min-w-0 flex-col gap-[14px] overflow-hidden rounded-[16px] border p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)]">
       <div className="text-text flex items-center gap-[8px] text-[17px] font-extrabold">
         <CheckIcon />
         やること

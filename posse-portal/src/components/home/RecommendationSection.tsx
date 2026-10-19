@@ -52,7 +52,7 @@ function excerpt(text: string, max = 42): string {
   return flat.length > max ? `${flat.slice(0, max)}…` : flat;
 }
 
-// おすすめ用アイコン（星）。SidebarIcons に該当キーが無いためローカル inline SVG。
+// おすすめ用アイコン（星）。
 function StarIcon() {
   return (
     <svg
