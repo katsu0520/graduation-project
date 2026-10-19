@@ -1,6 +1,4 @@
 import type { GroupCategory } from "@/types/outbox";
-// ログイン実装までの仮ユーザー(加藤 大輝)
-export const CURRENT_USER_ID = "00000000-0000-0000-0000-000000000001";
 
 export const HONBU_ROLE_NAME = "本部";
 export const SAVARI_ROLE_NAME = "サバリ";

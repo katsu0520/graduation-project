@@ -32,7 +32,10 @@ function SignupSteps({ current }: SignupStepsProps) {
         const isOn = step.no === current;
         return (
           // Fragment ごとにステップ＋（最後以外は）接続バーを描画。
-          <div key={step.no} className="flex flex-1 items-center gap-[10px] sm:gap-[8px]">
+          <div
+            key={step.no}
+            className="flex flex-1 items-center gap-[10px] sm:gap-[8px]"
+          >
             <span
               className={`flex items-center gap-[7px] whitespace-nowrap ${
                 isOn ? "text-brand" : ""

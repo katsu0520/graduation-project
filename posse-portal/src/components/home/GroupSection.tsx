@@ -53,7 +53,11 @@ function GroupSection({ groups }: GroupSectionProps) {
       ) : (
         <div className="grid auto-rows-fr grid-cols-3 gap-[12px]">
           {groups.map((group) => (
-            <Link key={group.id} href={GROUP_DETAIL_HREF} className={TILE_CLASS}>
+            <Link
+              key={group.id}
+              href={GROUP_DETAIL_HREF}
+              className={TILE_CLASS}
+            >
               {/* アイコン（画像が無いため color プレースホルダ。約25px 相当の四角＝HTML .icon-slot.s-25 は border-radius:0） */}
               <span
                 className="size-[25px] shrink-0 rounded-none"

@@ -5,16 +5,16 @@
 // L2: フォームとログイン操作（入力・表示切替・状態保持・エラー・処理中/二重送信防止・成功時にホームへ遷移）。
 // L3: パスワード再設定モーダル（開閉・メール入力・入力チェック・送信/完了案内・ログイン欄のメール引き継ぎ）。
 //
-// 認証は lib/auth（localStorage ベース、元デザイン踏襲）を使う。バックエンド接続時に差し替える前提。
+// 認証は、loginAction(supabase Auth)で行う。成功時のホーム遷移はAction側のredirectに任せる。
 // 完了案内のトーストは共通の Toast コンポーネントを再利用する。小型モーダルは元デザイン（max420px）に
 // 合わせてこのファイル内に実装する（共通 Modal は最大幅980pxの詳細表示用で用途が異なるため）。
 
 import { useCallback, useEffect, useId, useState } from "react";
-import { useRouter } from "next/navigation";
 import Toast from "@/components/common/Toast";
 import AuthBackground from "@/components/auth/AuthBackground";
 import AuthLogo from "@/components/auth/AuthLogo";
-import { ensureDemoUser, isEmail, login } from "@/lib/auth";
+import { isEmail } from "@/lib/auth";
+import { loginAction } from "@/app/(auth)/login/loginAction";
 
 // メールアイコン（lucide mail）。
 function MailIcon() {
@@ -97,7 +97,6 @@ function EyeOffIcon() {
 }
 
 function LoginView() {
-  const router = useRouter();
   const emailId = useId();
   const pwId = useId();
   const resetEmailId = useId();
@@ -105,7 +104,6 @@ function LoginView() {
   // フォーム入力。
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [keep, setKeep] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   // 各フィールドのエラーメッセージ（空文字 = エラーなし）。
@@ -122,11 +120,6 @@ function LoginView() {
   const [resetError, setResetError] = useState(""); // モーダル内エラー。
   // 完了案内トーストのメッセージ（null = 非表示、共通 Toast を再利用）。
   const [toast, setToast] = useState<string | null>(null);
-
-  // マウント時にデモアカウントを用意（クライアントのみ）。
-  useEffect(() => {
-    void ensureDemoUser();
-  }, []);
 
   // モーダルを閉じる（入力・エラーもリセット）。
   const closeReset = useCallback(() => {
@@ -179,25 +172,22 @@ function LoginView() {
       : !isEmail(normalizedEmail)
         ? "メールアドレスの形式が正しくありません"
         : "";
-    const nextPasswordError = !password
-      ? "パスワードを入力してください"
-      : "";
+    const nextPasswordError = !password ? "パスワードを入力してください" : "";
     setEmailError(nextEmailError);
     setPasswordError(nextPasswordError);
     if (nextEmailError || nextPasswordError) return;
 
     setSubmitting(true);
     try {
-      const ok = await login(normalizedEmail, password, keep);
-      if (!ok) {
-        setBanner("メールアドレスまたはパスワードが正しくありません。");
+      const result = await loginAction(normalizedEmail, password);
+      if (result?.error) {
+        setBanner(result.error);
         setSubmitting(false);
-        return;
       }
-      // 成功: ホームへ遷移。submitting は維持したまま（ボタンを押せない状態で遷移）。
-      router.push("/");
     } catch {
-      setBanner("ログイン処理でエラーが発生しました。時間をおいて再度お試しください。");
+      setBanner(
+        "ログイン処理でエラーが発生しました。時間をおいて再度お試しください。",
+      );
       setSubmitting(false);
     }
   }
@@ -211,7 +201,7 @@ function LoginView() {
 
         <section
           aria-labelledby="login-title"
-          className="flex w-full flex-1 flex-col gap-[14px] sm:flex-none sm:gap-[22px] sm:rounded-[22px] sm:border sm:border-border sm:bg-white/95 sm:px-9 sm:py-8 sm:shadow-[0_10px_36px_rgba(191,231,250,.95)] sm:backdrop-blur-[8px]"
+          className="sm:border-border flex w-full flex-1 flex-col gap-[14px] sm:flex-none sm:gap-[22px] sm:rounded-[22px] sm:border sm:bg-white/95 sm:px-9 sm:py-8 sm:shadow-[0_10px_36px_rgba(191,231,250,.95)] sm:backdrop-blur-[8px]"
         >
           <div>
             <h1
@@ -225,7 +215,11 @@ function LoginView() {
             </p>
           </div>
 
-          <form className="flex flex-col gap-[14px] sm:gap-[18px]" onSubmit={handleSubmit} noValidate>
+          <form
+            className="flex flex-col gap-[14px] sm:gap-[18px]"
+            onSubmit={handleSubmit}
+            noValidate
+          >
             {/* 認証失敗などのフォーム全体エラーバナー */}
             {banner && (
               <div
@@ -258,7 +252,7 @@ function LoginView() {
                     if (emailError) setEmailError("");
                   }}
                   aria-invalid={!!emailError}
-                  className={`h-[46px] w-full rounded-[10px] border bg-white pr-[12px] pl-[40px] text-base outline-none transition-[border-color,box-shadow] focus:border-brand focus:shadow-[0_0_0_3px_var(--color-sky)] sm:h-[48px] sm:rounded-[12px] sm:pr-[14px] sm:pl-[44px] ${
+                  className={`focus:border-brand h-[46px] w-full rounded-[10px] border bg-white pr-[12px] pl-[40px] text-base transition-[border-color,box-shadow] outline-none focus:shadow-[0_0_0_3px_var(--color-sky)] sm:h-[48px] sm:rounded-[12px] sm:pr-[14px] sm:pl-[44px] ${
                     emailError
                       ? "border-red shadow-[0_0_0_4px_#FDEBEC]"
                       : "border-border"
@@ -293,7 +287,7 @@ function LoginView() {
                     if (passwordError) setPasswordError("");
                   }}
                   aria-invalid={!!passwordError}
-                  className={`h-[46px] w-full rounded-[10px] border bg-white pr-[46px] pl-[40px] text-base outline-none transition-[border-color,box-shadow] focus:border-brand focus:shadow-[0_0_0_3px_var(--color-sky)] sm:h-[48px] sm:rounded-[12px] sm:pr-[50px] sm:pl-[44px] ${
+                  className={`focus:border-brand h-[46px] w-full rounded-[10px] border bg-white pr-[46px] pl-[40px] text-base transition-[border-color,box-shadow] outline-none focus:shadow-[0_0_0_3px_var(--color-sky)] sm:h-[48px] sm:rounded-[12px] sm:pr-[50px] sm:pl-[44px] ${
                     passwordError
                       ? "border-red shadow-[0_0_0_4px_#FDEBEC]"
                       : "border-border"
@@ -302,7 +296,9 @@ function LoginView() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? "パスワードを隠す" : "パスワードを表示"}
+                  aria-label={
+                    showPassword ? "パスワードを隠す" : "パスワードを表示"
+                  }
                   className="text-muted active:bg-mist active:text-brand hover:bg-mist hover:text-brand absolute right-0 flex h-[44px] w-[44px] items-center justify-center rounded-[12px] sm:right-[6px] sm:h-[38px] sm:w-[38px] sm:rounded-[10px]"
                 >
                   {showPassword ? <EyeOffIcon /> : <EyeIcon />}
@@ -315,17 +311,8 @@ function LoginView() {
               )}
             </div>
 
-            {/* ログイン状態の保持 ＋ パスワード再設定への導線 */}
-            <div className="flex flex-wrap items-center justify-between gap-x-[12px]">
-              <label className="text-body-text flex min-h-[44px] cursor-pointer items-center gap-[10px] text-[14px] leading-[1.5] sm:min-h-0 sm:gap-[9px] sm:text-[13.5px]">
-                <input
-                  type="checkbox"
-                  checked={keep}
-                  onChange={(e) => setKeep(e.target.checked)}
-                  className="accent-brand h-[22px] w-[22px] shrink-0 cursor-pointer sm:h-[19px] sm:w-[19px]"
-                />
-                <span>ログイン状態を保持する</span>
-              </label>
+            {/* パスワード再設定への導線 */}
+            <div className="flex flex-wrap items-center justify-end gap-x-[12px]">
               <button
                 type="button"
                 onClick={openReset}
@@ -353,20 +340,6 @@ function LoginView() {
               新規登録（招待コードが必要です）
             </a>
           </p>
-
-          {/* デモ用アカウントの案内（元デザイン踏襲） */}
-          <div className="text-muted bg-page border-sky-blue rounded-[10px] border border-dashed px-[12px] py-[9px] text-[12px] leading-[1.7]">
-            デモ用アカウント{"　"}
-            <code className="text-brand-deep border-border rounded-[5px] border bg-white px-[6px] py-[1px] font-mono text-[12px]">
-              sato@example.com
-            </code>{" "}
-            /{" "}
-            <code className="text-brand-deep border-border rounded-[5px] border bg-white px-[6px] py-[1px] font-mono text-[12px]">
-              posse2026
-            </code>
-            <br />
-            新規登録で作ったアカウントでもログインできます。
-          </div>
         </section>
 
         <p className="text-muted text-center text-[12px]">
@@ -436,7 +409,7 @@ function LoginView() {
                     }
                   }}
                   aria-invalid={!!resetError}
-                  className={`h-[46px] w-full rounded-[10px] border bg-white pr-[12px] pl-[40px] text-base outline-none transition-[border-color,box-shadow] focus:border-brand focus:shadow-[0_0_0_3px_var(--color-sky)] sm:h-[48px] sm:rounded-[12px] sm:pr-[14px] sm:pl-[44px] ${
+                  className={`focus:border-brand h-[46px] w-full rounded-[10px] border bg-white pr-[12px] pl-[40px] text-base transition-[border-color,box-shadow] outline-none focus:shadow-[0_0_0_3px_var(--color-sky)] sm:h-[48px] sm:rounded-[12px] sm:pr-[14px] sm:pl-[44px] ${
                     resetError
                       ? "border-red shadow-[0_0_0_4px_#FDEBEC]"
                       : "border-border"

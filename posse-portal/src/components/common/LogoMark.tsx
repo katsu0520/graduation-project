@@ -8,7 +8,7 @@ type LogoMarkProps = {
   ringWidth?: number;
 };
 
-function LogoMark({ size = 30, ringWidth=2}: LogoMarkProps) {
+function LogoMark({ size = 30, ringWidth = 2 }: LogoMarkProps) {
   return (
     <div
       className="shrink-0 rounded-full"

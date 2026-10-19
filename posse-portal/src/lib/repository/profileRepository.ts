@@ -1,20 +1,18 @@
 import { supabase } from "@/lib/supabase/server";
 import type { MemberCandidate } from "@/types/profile";
-import {
-  CURRENT_USER_ID,
-  HONBU_ROLE_NAME,
-  SAVARI_ROLE_NAME,
-} from "@/lib/constants";
+import { HONBU_ROLE_NAME, SAVARI_ROLE_NAME } from "@/lib/constants";
 import type { HeaderProfile } from "@/types/profile";
 import type { SenderRole } from "@/types/outbox";
+import { getCurrentUserId } from "@/lib/supabase/auth";
 
 export async function getHeaderProfile(): Promise<HeaderProfile> {
+  const userId = await getCurrentUserId();
   const { data, error } = await supabase
     .from("profiles")
     .select(
       "name, period_id, periods(term), class_rooms(name), user_roles(roles(name))",
     )
-    .eq("id", CURRENT_USER_ID)
+    .eq("id", userId)
     .single();
 
   if (error) throw error;
@@ -59,10 +57,11 @@ export async function isAllUsersActive(userIds: string[]): Promise<boolean> {
 }
 
 export async function hasUserHonbuRole(): Promise<boolean> {
+  const userId = await getCurrentUserId();
   const { data, error } = await supabase
     .from("user_roles")
     .select("roles!inner(name)")
-    .eq("user_id", CURRENT_USER_ID)
+    .eq("user_id", userId)
     .eq("roles.name", HONBU_ROLE_NAME);
 
   if (error) throw error;
@@ -71,10 +70,11 @@ export async function hasUserHonbuRole(): Promise<boolean> {
 }
 
 export async function getUserRoleName(roleId: number): Promise<string | null> {
+  const userId = await getCurrentUserId();
   const { data, error } = await supabase
     .from("user_roles")
     .select("roles!inner(name)")
-    .eq("user_id", CURRENT_USER_ID)
+    .eq("user_id", userId)
     .eq("role_id", roleId)
     .maybeSingle();
 
@@ -84,10 +84,11 @@ export async function getUserRoleName(roleId: number): Promise<string | null> {
 }
 
 export async function getSenderRoles(): Promise<SenderRole[]> {
+  const userId = await getCurrentUserId();
   const { data, error } = await supabase
     .from("user_roles")
     .select("roles!inner(id,name)")
-    .eq("user_id", CURRENT_USER_ID)
+    .eq("user_id", userId)
     .in("roles.name", [HONBU_ROLE_NAME, SAVARI_ROLE_NAME]);
 
   if (error) throw error;

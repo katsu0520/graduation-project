@@ -1,16 +1,4 @@
-// ログイン画面（L2）向けの認証ユーティリティ。
-//
-// 方針: このプロジェクトは現状バックエンド未接続（repository 層はすべてダミーを返す）のため、
-// 元デザイン（login.html）を踏襲した localStorage ベースのクライアントサイド認証として実装する。
-// Supabase 等の本接続時は、この関数群を差し替える前提。
-//
-// すべてブラウザ API（localStorage / crypto.subtle）に依存するため、
-// SSR（サーバー側レンダリング）では動かないよう typeof window ガードを入れている。
-// 呼び出しは必ずクライアントコンポーネント内（イベントハンドラや useEffect）から行うこと。
-
-// localStorage のキー。元デザインと同じ名前を使う。
 export const KEY_USERS = "posse-port:users";
-export const KEY_SESSION = "posse-port:session";
 
 // 保存されるユーザー1件の型。
 export type StoredUser = {
@@ -23,16 +11,6 @@ export type StoredUser = {
   term?: string;
   // 登録日時（ISO 文字列）。新規登録で作成したユーザーに付く。
   createdAt?: string;
-};
-
-// ログインセッションの型。
-export type Session = {
-  name: string;
-  email: string;
-  // ログイン時刻（epoch ms）。
-  at: number;
-  // 「ログイン状態を保持する」チェックの値。
-  keep: boolean;
 };
 
 // localStorage への薄いラッパー。SSR / 例外時は安全に既定値を返す。
@@ -83,50 +61,6 @@ export function getUsers(): StoredUser[] {
   return store.get<StoredUser[]>(KEY_USERS, []);
 }
 
-// デモ用アカウント（sato@example.com / posse2026）が無ければ投入する。
-// 元デザインの ensureDemo を踏襲。新規登録で作ったアカウントは別途保存される想定。
-export async function ensureDemoUser(): Promise<void> {
-  const users = getUsers();
-  if (users.some((u) => u.email === "sato@example.com")) return;
-  users.push({
-    name: "佐藤 大介",
-    email: "sato@example.com",
-    pwHash: await hashPassword("posse2026"),
-    posse: "③",
-    term: "4.0期生",
-  });
-  store.set(KEY_USERS, users);
-}
-
-// ログインを試みる。成功したらセッションを保存して true、失敗したら false を返す。
-// email は呼び出し側で trim + toLowerCase 済みを想定。
-export async function login(
-  email: string,
-  password: string,
-  keep: boolean,
-): Promise<boolean> {
-  await ensureDemoUser();
-  const hash = await hashPassword(password);
-  const user = getUsers().find(
-    (u) => u.email === email && u.pwHash === hash,
-  );
-  if (!user) return false;
-  const session: Session = {
-    name: user.name,
-    email: user.email,
-    at: Date.now(),
-    keep,
-  };
-  store.set(KEY_SESSION, session);
-  return true;
-}
-
-// 現在のセッションを取得（未ログインなら null）。
-export function getSession(): Session | null {
-  return store.get<Session | null>(KEY_SESSION, null);
-}
-
-
 // 新規登録（S4）。元デザインの f2 送信処理を踏襲。
 // - メール重複なら登録失敗（reason: 'duplicate'）。
 // - 成功なら users に追加し、セッションも作成する。
@@ -160,15 +94,5 @@ export async function registerUser(
   };
   users.push(newUser);
   store.set(KEY_USERS, users);
-
-  // 登録と同時にログイン状態にする（元デザイン踏襲。keep は未指定なので false）。
-  const session: Session = {
-    name: newUser.name,
-    email: newUser.email,
-    at: Date.now(),
-    keep: false,
-  };
-  store.set(KEY_SESSION, session);
-
   return { ok: true };
 }

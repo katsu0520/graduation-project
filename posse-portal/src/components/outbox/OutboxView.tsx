@@ -27,6 +27,7 @@ type OutboxViewProps = {
   senderRoles: SenderRole[];
   outboxGroups: OutboxGroups;
   members: MemberCandidate[];
+  currentUserId: string;
 };
 
 // ヒーローのタイトル・説明文（元HTML HERO）。キーはタブ名。
@@ -46,6 +47,7 @@ function OutboxView({
   senderRoles,
   outboxGroups,
   members,
+  currentUserId,
 }: OutboxViewProps) {
   // 現在のタブ（元HTML state 相当の setPageTab(t)）。
   // 初期値は URL のクエリから決める（元HTML 末尾の ?tab=banner 初期化）。
@@ -87,6 +89,7 @@ function OutboxView({
               senderRoles={senderRoles}
               outboxGroups={outboxGroups}
               members={members}
+              currentUserId={currentUserId}
             />
           </div>
         )}

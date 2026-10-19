@@ -8,20 +8,24 @@ import {
   getSenderRoles,
 } from "@/lib/repository/profileRepository";
 import { getOutboxGroups } from "@/lib/repository/groupRepository";
+import { getCurrentUserId } from "@/lib/supabase/auth";
 
 export default async function OutboxPage() {
-  const [profile, senderRoles, outboxGroups, members] = await Promise.all([
-    getHeaderProfile(),
-    getSenderRoles(),
-    getOutboxGroups(),
-    getMemberCandidates(),
-  ]);
+  const [profile, senderRoles, outboxGroups, members, currentUserId] =
+    await Promise.all([
+      getHeaderProfile(),
+      getSenderRoles(),
+      getOutboxGroups(),
+      getMemberCandidates(),
+      getCurrentUserId(),
+    ]);
   return (
     <OutboxView
       userName={profile.name}
       senderRoles={senderRoles}
       outboxGroups={outboxGroups}
       members={members}
+      currentUserId={currentUserId}
     />
   );
 }
