@@ -18,19 +18,13 @@ import Image from "next/image";
 import { useState } from "react";
 import LogoMark from "@/components/common/LogoMark";
 
-type HeroSectionProps = {
-  // 背景画像のパス（public 配下）。未指定時は /hero.jpg を試みる。
-  // 画像が無い／読み込み失敗時はグラデーションのみで成立する。
-  imageSrc?: string;
-};
-
 // 元: linear-gradient（120deg の水色〜紫〜ピンク）+ 薄い白の radial-gradient ×2。
 const heroBackground =
   "radial-gradient(circle at 85% 30%, rgba(255,255,255,.35), transparent 45%)," +
   "radial-gradient(circle at 70% 90%, rgba(255,255,255,.2), transparent 55%)," +
   "linear-gradient(120deg, #58B8E8 0%, #8DDBEA 40%, #B9C8F2 75%, #F4B7A5 100%)";
 
-function HeroSection({ imageSrc = "/hero.jpg" }: HeroSectionProps) {
+function HeroSection() {
   // 画像の読み込みに失敗したらグラデーションのみ表示に切り替える。
   const [imageAvailable, setImageAvailable] = useState(true);
 
@@ -42,7 +36,7 @@ function HeroSection({ imageSrc = "/hero.jpg" }: HeroSectionProps) {
       {/* 背景画像（元: Hero 右側約48%に敷かれる画像）。読み込み失敗時は描画しない。 */}
       {imageAvailable && (
         <Image
-          src={imageSrc}
+          src="/hero.jpg"
           alt=""
           fill
           priority
@@ -76,20 +70,18 @@ function HeroSection({ imageSrc = "/hero.jpg" }: HeroSectionProps) {
       {/* ブランド表記（● POSSE PORT 横並び）。ロゴマークは共通部品を再利用。 */}
       <div className="flex items-center gap-[8px] text-white">
         <LogoMark size={22} />
-        <span className="text-[15px] font-bold tracking-[1px]">
-          POSSE PORT
-        </span>
+        <span className="text-[15px] font-bold tracking-[1px]">POSSE PORT</span>
       </div>
 
       {/* メインコピー（PC表示で2行） */}
-      <h1 className="mt-[16px] max-w-[52%] text-[26px] leading-[1.4] font-extrabold text-white max-md:max-w-full">
+      <h1 className="mt-[16px] max-w-[52%] text-[26px] leading-[1.4] font-extrabold text-white">
         POSSEの価値に出会い、
         <br />
         次の経験へ。
       </h1>
 
       {/* サブコピー */}
-      <p className="mt-[10px] max-w-[48%] text-[14px] leading-[1.7] text-white/90 max-md:max-w-full">
+      <p className="mt-[10px] max-w-[48%] text-[14px] leading-[1.7] text-white/90">
         あなたに届く情報が、
         <br />
         新しい挑戦につながるきっかけになりますように。

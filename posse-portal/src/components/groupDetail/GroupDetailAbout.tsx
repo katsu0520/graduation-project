@@ -11,11 +11,8 @@
 //   .about-side    { w:280px / shrink:0 / flex-col / gap:10px }
 //   .meta-line     { flex / gap:8px / 13.5px / 700 / body-text。先頭 16px アイコン(brand)。.k は muted }
 //   .btn-outline   { 白地 / border / brand文字 / 700 / 14px / radius:10px。hover で sky 背景 }
-//
-// メンバー一覧モーダル（D2）はこのボタンから開く。D1 では枠とボタンのみで、
-// onOpenMembers を受け取る（未指定なら押下無効のプレースホルダ）。
 
-import type { GroupDetail } from "@/lib/dummy/groupDetail.data";
+import type { GroupDetail } from "@/types/group";
 
 // 情報アイコン（元HTML ICON.info）。
 function InfoIcon() {
@@ -96,7 +93,7 @@ function GroupDetailAbout({ group, onOpenMembers }: GroupDetailAboutProps) {
           グループについて
         </div>
         <p className="text-body-text mt-[10px] text-[14.5px] leading-[1.9]">
-          {group.desc}
+          {group.description}
         </p>
       </div>
 
@@ -106,13 +103,14 @@ function GroupDetailAbout({ group, onOpenMembers }: GroupDetailAboutProps) {
         <div className="text-body-text flex items-center gap-[8px] text-[13.5px] font-semibold">
           <UsersIcon />
           <span className="text-muted">メンバー</span>
-          {group.memberCount}人
+          {group.groupMembers.length}人
         </div>
         {/* 活動期間 */}
         <div className="text-body-text flex items-center gap-[8px] text-[13.5px] font-semibold">
           <CalIcon />
           <span className="text-muted">期間</span>
-          {group.from} 〜 {group.to}
+          {group.startsOn.replaceAll("-", "/")} 〜{" "}
+          {group.endsOn.replaceAll("-", "/")}
         </div>
         {/* メンバー一覧を見る（D2 でモーダルを開く。元 .btn-outline） */}
         <button

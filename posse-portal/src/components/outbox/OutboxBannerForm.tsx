@@ -14,16 +14,18 @@
 
 import { useId, useState } from "react";
 import OutboxGroupPicker from "@/components/outbox/OutboxGroupPicker";
-import { defaultSenderRole, groupsForRole } from "@/lib/dummy/outbox.data";
 import { resizeImageToDataUrl } from "@/lib/outboxImage";
 import { saveBannerRecord } from "@/lib/outboxStorage";
 import { NOW, ymd } from "@/lib/outboxDate";
-import type { BadgeRole } from "@/types/user";
+import { HONBU_ROLE_NAME } from "@/lib/constants";
+import type { OutboxGroups, SenderRole } from "@/types/outbox";
 
 // エラー項目キー（元HTML f-bimg / f-bgroup / f-bto）。
 type BannerFieldKey = "bimg" | "bgroup" | "bto";
 
 type OutboxBannerFormProps = {
+  senderRoles: SenderRole[];
+  outboxGroups: OutboxGroups;
   // 追加成功時に呼ぶ（親で一覧を再読込・トースト表示する）。
   onAdded: () => void;
   // トースト表示を親へ依頼する。
@@ -110,20 +112,26 @@ function PlusIcon() {
 // 必須ラベル（元HTML .req）。
 function RequiredChip() {
   return (
-    <span className="bg-[#FFF0F1] text-red inline-flex h-[20px] items-center rounded-[6px] px-[8px] text-[11.5px] font-bold">
+    <span className="text-red inline-flex h-[20px] items-center rounded-[6px] bg-[#FFF0F1] px-[8px] text-[11.5px] font-bold">
       必須
     </span>
   );
 }
 
-function OutboxBannerForm({ onAdded, onToast }: OutboxBannerFormProps) {
+function OutboxBannerForm({
+  senderRoles,
+  outboxGroups,
+  onAdded,
+  onToast,
+}: OutboxBannerFormProps) {
   // バナータブの発信ロール（元HTML では st.role 共有。ここは既定ロール）。
-  const role: BadgeRole = defaultSenderRole ?? "sabari";
-  const groups = groupsForRole(role);
+  const isHonbu = senderRoles.some((role) => role.name === HONBU_ROLE_NAME);
+  const groups = isHonbu ? outboxGroups.honbu : outboxGroups.savariOrNoRole;
+  const roleName = isHonbu ? HONBU_ROLE_NAME : (senderRoles[0]?.name ?? null);
 
   // 入力値（元HTML bn.image / bn.groupId / b-from / b-to）。
   const [image, setImage] = useState<string | null>(null);
-  const [groupId, setGroupId] = useState<string | null>(null);
+  const [groupId, setGroupId] = useState<number | null>(null);
   const [from, setFrom] = useState<string>(ymd(NOW));
   const [to, setTo] = useState<string>("");
 
@@ -159,7 +167,7 @@ function OutboxBannerForm({ onAdded, onToast }: OutboxBannerFormProps) {
   };
 
   // グループ単一選択（元HTML gPick('b')）。
-  const handleGroupChange = (next: string[]) => {
+  const handleGroupChange = (next: number[]) => {
     setGroupId(next[0] ?? null);
     clearErr("bgroup");
   };
@@ -187,7 +195,12 @@ function OutboxBannerForm({ onAdded, onToast }: OutboxBannerFormProps) {
       onToast("入力が足りない項目があります");
       return;
     }
-    const saved = saveBannerRecord({ groupId: groupId!, image: image!, from, to });
+    const saved = saveBannerRecord({
+      groupId: groupId!,
+      image: image!,
+      from,
+      to,
+    });
     if (!saved) {
       onToast("画像が大きすぎて保存できませんでした");
       return;
@@ -282,7 +295,7 @@ function OutboxBannerForm({ onAdded, onToast }: OutboxBannerFormProps) {
           </span>
         </div>
         <OutboxGroupPicker
-          role={role}
+          roleName={roleName}
           groups={groups}
           selected={groupId ? [groupId] : []}
           onChange={handleGroupChange}

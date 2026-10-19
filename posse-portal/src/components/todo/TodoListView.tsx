@@ -15,71 +15,67 @@
 //   toastMessage: 一時通知（null で非表示）
 //
 // 「提出済みにする」で submitted を true に更新 → 一覧へ反映 → モーダルを閉じて toast。
-// 「お知らせを見る」は /notifications?id=<noticeId> へ遷移する。
+// 「お知らせを見る」は /notices?id=<noticeId> へ遷移する。
 //
 // ヘッダー・サイドバーは app/layout.tsx が全ルート共通で付与するため、ここでは本体のみ。
 
-import { useState } from "react";
+import { useState, useCallback, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import PageHero from "@/components/common/PageHero";
 import Toast from "@/components/common/Toast";
+import TodoListDetailModal from "@/components/todo/TodoListDetailModal";
 import TodoTabBar, { type TodoTabKey } from "@/components/todo/TodoTabBar";
 import TaskResultsTable from "@/components/todo/TaskResultsTable";
-import TodoListDetailModal from "@/components/todo/TodoListDetailModal";
-import { tasks } from "@/lib/dummy/taskData";
-import { notices } from "@/lib/dummy/noticeData";
-import type { TaskWithNotice } from "@/types/task";
-import type { Notice } from "@/types/notice";
+import { submitTaskAction } from "@/app/submitTaskAction";
+import type { Todo } from "@/types/task";
 
-// タスクに紐づくお知らせを合成する。紐づくお知らせが無いタスクは一覧から除外する。
-function buildTasksWithNotice(): TaskWithNotice[] {
-  const noticeById = new Map<number, Notice>(notices.map((n) => [n.id, n]));
-  return tasks.flatMap((task) => {
-    const notice = noticeById.get(task.noticeId);
-    return notice ? [{ ...task, notice }] : [];
-  });
-}
+type TodoListViewProps = {
+  todos: Todo[];
+};
 
-function TodoListView() {
-  const router = useRouter();
-
-  // 提出状態を更新するため state で保持する。
-  const [taskList, setTaskList] = useState<TaskWithNotice[]>(
-    buildTasksWithNotice,
-  );
+function TodoListView({ todos }: TodoListViewProps) {
   const [currentTab, setCurrentTab] = useState<TodoTabKey>("not-submitted");
+  const router = useRouter();
+  // 開いているやることのid。nullのときは、モーダルを閉じる。
   const [openTaskId, setOpenTaskId] = useState<number | null>(null);
+  // 提出処理中かどうか。
+  const [isSubmitting, startSubmitTransition] = useTransition();
+  // toastメッセージ。nullのときは非表示。
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // タブのピル件数。
-  const notSubmittedCount = taskList.filter((t) => !t.submitted).length;
-  const allCount = taskList.length;
+  const notSubmittedCount = todos.filter((todo) => !todo.submitted).length;
+  const allCount = todos.length;
 
   // 現在タブの表示対象。
   const visibleTasks =
-    currentTab === "all" ? taskList : taskList.filter((t) => !t.submitted);
+    currentTab === "all" ? todos : todos.filter((todo) => !todo.submitted);
 
   const title = currentTab === "all" ? "すべてのタスク" : "未提出タスク";
   const total = visibleTasks.length;
 
-  const openTask = taskList.find((t) => t.id === openTaskId) ?? null;
+  const openTask = todos.find((todo) => todo.id === openTaskId) ?? null;
 
   // 行クリック: 詳細モーダルを開く。
   const handleOpen = (taskId: number) => setOpenTaskId(taskId);
-
   // 「提出済みにする」: 対象を submitted=true に更新 → 閉じる → toast。
-  const handleSubmit = (taskId: number) => {
-    setTaskList((prev) =>
-      prev.map((t) => (t.id === taskId ? { ...t, submitted: true } : t)),
-    );
-    setOpenTaskId(null);
-    setToastMessage("提出済みにしました");
+  const handleSubmit = (todoId: number) => {
+    startSubmitTransition(async () => {
+      const result = await submitTaskAction(todoId);
+      if (result?.error) {
+        setToastMessage(result.error);
+        return;
+      }
+      setOpenTaskId(null);
+      setToastMessage("提出済みにしました");
+    });
   };
-
   // 「お知らせを見る」: 紐づくお知らせのページへ遷移する。
   const handleViewNotice = (noticeId: number) => {
-    router.push(`/notifications?id=${noticeId}`);
+    router.push(`/notices?id=${noticeId}`);
   };
+
+  const handleToastDismiss = useCallback(() => setToastMessage(null), []);
 
   return (
     // 元: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px / min-w:0 / overflow-x:hidden )
@@ -111,7 +107,7 @@ function TodoListView() {
         </div>
 
         {/* テーブル（行クリックで詳細モーダル） */}
-        <TaskResultsTable tasks={visibleTasks} onOpen={handleOpen} />
+        <TaskResultsTable todos={visibleTasks} onOpen={handleOpen} />
 
         {/* 表示範囲（元: .pagination-row / .pagination-count。ページングは無く全件表示） */}
         <div className="flex w-full items-center justify-between pt-[4px]">
@@ -128,10 +124,11 @@ function TodoListView() {
         onClose={() => setOpenTaskId(null)}
         onSubmit={handleSubmit}
         onViewNotice={handleViewNotice}
+        isSubmitting={isSubmitting}
       />
 
       {/* 提出完了などの一時通知（元HTML .toast / showToast） */}
-      <Toast message={toastMessage} onDismiss={() => setToastMessage(null)} />
+      <Toast message={toastMessage} onDismiss={handleToastDismiss} />
     </div>
   );
 }

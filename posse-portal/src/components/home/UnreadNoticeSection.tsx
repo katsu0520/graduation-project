@@ -1,20 +1,16 @@
 "use client";
 
 // ホーム画面「未読のお知らせ」セクション。
-// カード構造（ヘッダー: アイコン+タイトル+件数バッジ / 右:すべて見る、本文: 未読一覧）を再現。
-//
-// 表示対象: 親から渡される notices のうち「個人宛メンションではない（type !== "mention"）」
-//           かつ「未読（!read）」のもの。グループ投稿の未読お知らせがここに並ぶ。
-// 各行クリックで noticeId を onNoticeClick で親へ渡し、詳細モーダルを開く
-// （「あなたへのお知らせ」の MentionSection と同じ接続方式）。
+// カード構造（ヘッダー: タイトル+件数バッジ / 右:すべて見る、本文: 未読一覧）を再現。
+// 親から未読のお知らせを受け取る（getUnreadNotices）。
 
 import Link from "next/link";
-import { SidebarIcon } from "@/components/layout/SidebarIcons";
 import Hashtag from "@/components/common/Hashtag";
-import type { Notice } from "@/types/notice";
+import { formatRelativeDateTime } from "@/lib/formatDate";
+import type { NoticeListItem } from "@/types/notice";
 
 type UnreadNoticeSectionProps = {
-  notices: Notice[];
+  notices: NoticeListItem[];
   // お知らせ行クリック時の処理（詳細モーダル接続用）。
   onNoticeClick?: (noticeId: number) => void;
 };
@@ -42,22 +38,19 @@ function ChevronRightIcon() {
   );
 }
 
-function UnreadNoticeSection({ notices, onNoticeClick }: UnreadNoticeSectionProps) {
-  // 個人宛メンションを除いた未読のお知らせ（グループ投稿の未読）。
-  const unread = notices.filter(
-    (notice) => notice.type !== "mention" && !notice.read,
-  );
-
+function UnreadNoticeSection({
+  notices,
+  onNoticeClick,
+}: UnreadNoticeSectionProps) {
   return (
     <section className="border-border shadow-sky flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border bg-white p-[22px]">
       {/* ヘッダー: 左にアイコン+タイトル+件数バッジ、右に「すべて見る →」 */}
       <div className="flex items-center justify-between">
         <div className="text-text flex items-center gap-[8px]">
-          <SidebarIcon name="bell" className="text-brand size-[20px]" />
           <h2 className="text-[16px] font-bold">未読のお知らせ</h2>
           {/* 未読件数バッジ（水色系。既存トークン bg-sky / text-brand を使用） */}
           <span className="bg-sky text-brand inline-flex items-center rounded-[10px] px-[8px] py-[2px] text-[12px] font-bold">
-            {unread.length}件
+            {notices.length}件
           </span>
         </div>
         <Link
@@ -69,18 +62,12 @@ function UnreadNoticeSection({ notices, onNoticeClick }: UnreadNoticeSectionProp
       </div>
 
       {/* 本文: 未読一覧 or 空状態 */}
-      {unread.length === 0 ? (
+      {notices.length === 0 ? (
         <p className="text-muted text-[13px]">未読のお知らせはありません</p>
       ) : (
-        <div className="flex flex-col">
-          {unread.map((notice, index) => (
-            <div
-              key={notice.id}
-              // 最後の行以外は下線を引く（元HTML の feed-row:last-child 相当）
-              className={
-                index < unread.length - 1 ? "border-border border-b" : ""
-              }
-            >
+        <ul className="divide-border flex flex-col divide-y">
+          {notices.map((notice) => (
+            <li key={notice.id}>
               <button
                 type="button"
                 onClick={() => onNoticeClick?.(notice.id)}
@@ -96,15 +83,15 @@ function UnreadNoticeSection({ notices, onNoticeClick }: UnreadNoticeSectionProp
                 </span>
                 {/* 受信日時（折り返さない） */}
                 <span className="text-muted shrink-0 text-[12px] whitespace-nowrap">
-                  {notice.displayTime}
+                  {formatRelativeDateTime(notice.publishedAt)}
                 </span>
                 <span className="text-muted">
                   <ChevronRightIcon />
                 </span>
               </button>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </section>
   );

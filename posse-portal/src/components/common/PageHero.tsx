@@ -34,7 +34,11 @@ const heroMaskStyle: React.CSSProperties = {
   maskComposite: "intersect",
 };
 
-function PageHero({ title, description, imageSrc = "/hero.jpg" }: PageHeroProps) {
+function PageHero({
+  title,
+  description,
+  imageSrc = "/hero.jpg",
+}: PageHeroProps) {
   // 画像の読み込みに失敗したらグラデーションのみ表示に切り替える。
   const [imageAvailable, setImageAvailable] = useState(true);
 
