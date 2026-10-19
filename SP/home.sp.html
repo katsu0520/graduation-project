@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>POSSE PORT - ホーム</title>
+<style>
+  :root{
+    --brand:#1683D8; --ocean:#0878BE; --brand-deep:#173B63; --sky:#E3F3FD; --bg:#F5FAFE; --mist:#EAF5FB;
+    --border:#E3EDF4; --text:#17324D; --body-text:#334155; --muted:#718096; --red:#F05B68; --green:#36A878;
+    --purple:#8064D8; --sky-blue:#BFE7FA; --amber:#E7A92B; --alert:#F05B68;
+    --shadow-sky:0 6px 22px rgba(191,231,250,.9); --card-shadow:0 6px 22px rgba(191,231,250,.9); --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:'Inter',-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;color:var(--text);background:var(--bg);min-height:100vh;min-height:100dvh;line-height:1.6}
+  body.lock{overflow:hidden}
+  a{text-decoration:none;color:inherit}
+  button{font-family:inherit}
+
+  /* ===== Header ===== */
+  .header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);padding:env(safe-area-inset-top) 4px 0 12px;display:flex;align-items:center;justify-content:space-between;height:calc(44px + env(safe-area-inset-top))}
+  .header .brand img{height:26px;width:auto;display:block;mix-blend-mode:multiply}
+  .h-right{display:flex;align-items:center}
+  .icon-btn{width:44px;height:44px;border:none;background:none;border-radius:12px;color:var(--brand-deep);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;position:relative}
+  .icon-btn:active{background:rgba(255,255,255,.7)}
+  .icon-btn svg{width:22px;height:22px}
+  .bell-dot{position:absolute;top:9px;right:10px;width:10px;height:10px;border-radius:50%;background:var(--red);border:2px solid #fff;box-sizing:content-box;display:none}
+
+  .page{padding:4px 12px calc(70px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-width:560px;margin:0 auto}
+
+  /* ===== Hero slider ===== */
+  .hero{position:relative;border-radius:18px;overflow:hidden;box-shadow:var(--card-shadow)}
+  .hero-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .hero-track::-webkit-scrollbar{display:none}
+  .slide{flex:0 0 100%;scroll-snap-align:center;position:relative;min-height:124px;padding:12px 46px 30px;display:flex;flex-direction:column;justify-content:center;gap:5px;color:#fff;overflow:hidden;
+    background:linear-gradient(120deg,#58B8E8 0%,#8DDBEA 40%,#B9C8F2 75%,#F4B7A5 100%)}
+  .slide::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 30%,rgba(255,255,255,.35),transparent 45%),radial-gradient(circle at 70% 90%,rgba(255,255,255,.2),transparent 55%);pointer-events:none}
+  .slide > *{position:relative;z-index:1}
+  .slide .bg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+  .slide h2{font-size:17px;font-weight:800;line-height:1.4;text-shadow:0 1px 10px rgba(23,59,99,.22)}
+  .slide p{font-size:12.5px;line-height:1.6;opacity:.97}
+  .slide .script{position:absolute;right:14px;bottom:6px;font-family:'Brush Script MT','Segoe Script',cursive;font-size:12px;color:#fff;opacity:.9;transform:rotate(-4deg);z-index:1}
+  .slide .hashtag{background:rgba(255,255,255,.9)}
+  .slide .go{font-size:13px;font-weight:700;color:#fff;margin-top:2px}
+  @media (max-width:359px){.slide .script{display:none}.slide p{font-size:12px}}
+  .slide.ad{background:linear-gradient(160deg,#173B63,#0878BE 60%,#58B8E8 130%);cursor:pointer;justify-content:space-between;gap:8px}
+  .slide.ad::after{display:none}
+  .slide .ad-text{font-size:16px;font-weight:700;line-height:1.5}
+  .slide .ad-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .slide .ad-logo{font-weight:800;font-size:13px;letter-spacing:1px;opacity:.9}
+  .slide .ad-btn{background:#fff;color:var(--brand-deep);font-weight:700;font-size:13px;height:32px;padding:0 14px;border-radius:8px;display:inline-flex;align-items:center;white-space:nowrap}
+  .slide.rec{cursor:pointer}
+  .slide .kicker{font-size:12px;font-weight:700;opacity:.95}
+  .slide.rec h2{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .h-btn{position:absolute;top:50%;transform:translateY(-70%);width:30px;height:30px;border-radius:50%;border:none;background:rgba(23,59,99,.4);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3;padding:0}
+  .h-btn svg{width:16px;height:16px}.h-btn.prev{left:6px}.h-btn.next{right:6px}
+  .h-dots{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:7px;z-index:3}
+  .h-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.65);transition:all .2s}
+  .h-dots i.on{background:#fff;width:18px;border-radius:4px}
+
+  /* ===== 3 summary cards ===== */
+  .sum3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .sumc{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i n" "l l";align-items:center;column-gap:6px;row-gap:2px;background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sky);padding:8px 8px;cursor:pointer;font:inherit;color:var(--text);text-align:left;min-width:0}
+  .sumc:active{background:#F5FAFE}
+  .ibox{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .ibox svg{width:17px;height:17px}
+  .ibox.blue,.ibox.purple,.ibox.green{background:var(--sky);color:var(--brand)}
+  .sumc .ibox{grid-area:i}
+  .sumc .lb{grid-area:l;font-size:12px;letter-spacing:-.01em;font-weight:700;color:var(--brand-deep);line-height:1.3;white-space:nowrap}
+  .sumc .num{grid-area:n;justify-self:end;font-size:22px;font-weight:800;color:var(--brand-deep);line-height:1}
+  .sumc .num small{font-size:13px;font-weight:700;color:var(--muted);margin-left:2px}
+
+  /* ===== Section card ===== */
+  .card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sky);padding:4px 14px 2px;display:flex;flex-direction:column;min-width:0;scroll-margin-top:52px}
+  .sec-head{display:flex;align-items:center;gap:8px;min-height:40px}
+  .sec-head .sico{width:20px;height:20px;color:var(--text);flex-shrink:0;display:flex}.sec-head .sico svg{width:20px;height:20px}
+  .sec-title{flex:1;white-space:nowrap;font-size:15px;font-weight:700;color:var(--text)}
+  @media (max-width:339px){.count-badge,.row .cmt-chip{display:none}.row .hashtag{width:64px}}
+  .count-badge{background:var(--mist);color:var(--brand);font-weight:700;font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .see-all{color:var(--brand);font-weight:700;font-size:13px;height:44px;display:flex;align-items:center;gap:2px;white-space:nowrap;padding-left:8px}
+  .rows{display:flex;flex-direction:column}
+  .row{display:flex;align-items:center;gap:8px;min-height:44px;border-top:1px solid var(--border);cursor:pointer;min-width:0;padding:2px 0}
+  .row:first-child{border-top:none}
+  .hashtag{display:inline-flex;align-items:center;justify-content:center;padding:1px 6px;border-radius:5px;font-weight:700;font-size:11px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;max-width:100%}
+  .row .hashtag{width:72px;padding:1px 4px}
+  .tag-mu{background:#EAF6FF;color:#0878BE}.tag-nechu{background:#EAF8F1;color:#1f7a56}.tag-all{background:#EAF6FF;color:#0f5fa8}
+  .tag-deadline{background:#FFF0F2;color:#c73646}.tag-class{background:#F1EDFF;color:#5f45b8}.tag-hack{background:#EAF6FF;color:#0f5fa8}
+  .cdot.off{visibility:hidden}
+  .row.seen .r-title{font-weight:500}
+  .cdot{width:8px;height:8px;border-radius:50%;background:var(--red)!important;flex-shrink:0;margin:0 4px 0 2px}
+  .r-title{flex:1;min-width:0;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .r-date{font-size:12px;color:var(--muted);white-space:nowrap;flex-shrink:0}
+  .row.alert .r-date{color:var(--red);font-weight:700}
+  .chev{color:#A9B7C6;font-size:18px;line-height:1;flex-shrink:0}
+  .empty-msg{font-size:14px;color:var(--muted);padding:12px 0 14px;text-align:center}
+  .card .rows{padding-bottom:6px}
+
+  /* groups */
+  .g-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:2px 12px 10px}
+  .g-row::-webkit-scrollbar{display:none}
+  .group-tile{flex:0 0 84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 6px;border-radius:12px;border:1px solid var(--border);background:#fff;text-align:center}
+  .group-tile:active{border-color:var(--brand)}
+  .group-name{font-size:13px;font-weight:700;line-height:1.3;word-break:keep-all}
+  .icon-slot{width:25px;height:25px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;overflow:hidden;background:var(--tint,var(--mist))}
+  .icon-slot > img{width:100%;height:100%;object-fit:contain;display:block}
+  .icon-slot.has-img{background:transparent}
+
+  /* ===== Bottom tab bar ===== */
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid var(--border);box-shadow:0 -4px 18px rgba(120,170,210,.14);display:flex;justify-content:space-around;padding:2px 8px calc(2px + env(safe-area-inset-bottom))}
+  .tab{flex:1;max-width:200px;min-height:49px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--muted);font-size:10px;font-weight:700;position:relative}
+  .tab svg{width:24px;height:24px}
+  .tab.on{color:var(--brand)}
+  .tab .ti{display:flex;padding:2px 16px;border-radius:10px}
+  .tab.on .ti{background:var(--sky)}
+
+  /* ===== Search ===== */
+  .sbox{display:flex;align-items:center;gap:8px;height:48px;border:1px solid var(--border);border-radius:12px;padding:0 12px;background:#fff}
+  .sbox svg{width:20px;height:20px;color:var(--muted);flex-shrink:0}
+  .sbox input{flex:1;border:none;outline:none;font:inherit;font-size:16px;text-overflow:ellipsis;color:var(--text);background:none;min-width:0}
+  .s-res{display:flex;flex-direction:column}
+  .s-item{display:flex;flex-direction:column;gap:3px;padding:12px 2px;border-top:1px solid var(--border);cursor:pointer}
+  .s-item:first-child{border-top:none}
+  .s-item .t{font-weight:700;font-size:13px;line-height:1.45}
+  .s-item .m{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .s-kind{font-size:12px;font-weight:800;color:var(--brand);background:var(--sky);border-radius:6px;padding:0 7px}
+
+  /* ===== Drawer ===== */
+  .scrim{position:fixed;inset:0;background:rgba(15,25,45,.5);opacity:0;pointer-events:none;transition:opacity .25s;z-index:90}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;bottom:0;right:0;width:min(84vw,320px);background:#fff;z-index:100;transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);box-shadow:-8px 0 40px rgba(23,59,99,.18);visibility:hidden}
+  .drawer.on{transform:none;visibility:visible}
+  .drawer-top{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 4px 16px;height:56px;flex-shrink:0}
+  .drawer-top img{height:34px;width:auto;mix-blend-mode:multiply}
+  .me{margin:4px 16px 8px;padding:12px 14px;border-radius:14px;background:var(--mist);display:flex;flex-direction:column;gap:6px}
+  .me-name{font-size:16px;font-weight:800;color:var(--brand-deep)}
+  .me-meta{font-size:13px;color:var(--muted);font-weight:600}
+  .role-badge{display:inline-flex;align-items:center;box-sizing:border-box;padding:1px 7px;border-radius:5px;font-weight:800;font-size:11px;line-height:1.4;white-space:nowrap}
+  .badge-honbu{background:#173B63;color:#fff;border:1px solid #173B63}
+  .badge-sabari{background:#fff;color:#173B63;border:1px solid #173B63}
+  .me-roles{display:flex;gap:6px}
+  .nav{flex:1;overflow-y:auto;padding:4px 10px 12px}
+  .nav a,.nav .nav-btn{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:700;color:var(--text);width:100%;border:none;background:none;text-align:left;cursor:pointer}
+  .nav a:active,.nav .nav-btn:active{background:var(--mist)}
+  .nav svg{width:22px;height:22px;color:var(--muted);flex-shrink:0}
+  .nav .active{background:var(--sky);color:var(--brand)}.nav .active svg{color:var(--brand)}
+  .nav .grow{flex:1}
+  .nav .arrow{width:18px;height:18px;transition:transform .2s}
+  .nav .open .arrow{transform:rotate(180deg)}
+  .sub{display:none;padding-left:22px}.sub.on{display:block}
+  .sub a{font-weight:600;font-size:14px;min-height:44px}
+  .nav-dot{width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:auto}
+  .drawer-foot{padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+  .drawer-foot b{display:block;color:var(--brand-deep);font-size:13px;margin-bottom:2px}
+
+  /* ===== Bottom sheet modal ===== */
+  .sheet-wrap{position:fixed;inset:0;z-index:200;display:none;align-items:flex-end;background:rgba(15,25,45,.55)}
+  .sheet-wrap.on{display:flex}
+  .sheet{background:#fff;border-radius:16px 16px 0 0;position:relative;width:100%;max-height:92dvh;max-height:92vh;display:flex;flex-direction:column;animation:up .25s cubic-bezier(.2,.8,.2,1);max-width:560px;margin:0 auto}
+  @keyframes up{from{transform:translateY(40px);opacity:0}}
+  .sheet::before{content:"";position:absolute;top:6px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#D5E2EC}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;padding:12px 6px 2px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+  .kind{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:700;color:var(--text)}
+  .kind svg{width:20px;height:20px;color:var(--brand)}
+  .sheet-body{overflow-y:auto;padding:12px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+  .sheet-body > .hashtag{align-self:flex-start}
+  .sheet-foot{flex-shrink:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:#fff}
+  .sheet-foot:empty{display:none}
+  .sheet-foot .btn{width:100%;height:40px;gap:6px}
+  .sheet-foot .btn svg{width:16px;height:16px}
+  .sheet-foot .acked{height:40px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--green);font-weight:700;font-size:13px}
+  .sheet-foot .acked svg{width:16px;height:16px}
+  .big-title{font-size:15px;font-weight:700;color:var(--text);line-height:1.5}
+  .sender{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+  .sender #modal-time{flex-basis:100%;font-size:11px}
+  .sender b{color:var(--text)}
+  .rb{display:inline-flex;align-items:center;box-sizing:border-box;padding:0 7px;border-radius:5px;font-weight:700;font-size:11px;line-height:1.4;white-space:nowrap}
+  .role-master{background:#173B63;color:#fff;border:1px solid #173B63}.role-sabari{background:#fff;color:#173B63;border:1px solid #173B63}
+  hr{border:none;border-top:1px solid var(--border)}
+  .body-text{font-size:13px;line-height:1.75;white-space:pre-line;word-break:break-word;color:var(--body-text)}
+  .body-text a{color:var(--brand);text-decoration:underline}
+  .attach{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+  .attach .lb,.taskbox .lb{font-weight:700;font-size:12px;color:var(--muted)}
+  .attach a{color:var(--brand);font-weight:600;font-size:13px;text-decoration:underline;padding:6px 0;word-break:break-all}
+  .taskbox{background:var(--mist);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .req{display:inline-flex;padding:1px 8px;border-radius:5px;font-weight:700;font-size:12px;flex-shrink:0}
+  .req.r{background:#fff0f0;color:var(--red)}.req.o{background:#f3f4f6;color:#4b5563}
+  .task-name{font-weight:700;font-size:13px;display:flex;gap:8px;align-items:flex-start}
+  .due-line{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .due-line svg{width:16px;height:16px}
+  .due-line.red{color:var(--red);font-weight:700}.due-line.amber{color:#B8860B;font-weight:700}
+  .btn{height:36px;border:none;border-radius:8px;background:var(--brand);color:#fff;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 14px;white-space:nowrap}
+  .btn:active{background:var(--ocean)}
+  .btn.line{background:#fff;color:var(--brand);border:1px solid var(--sky-blue);box-shadow:none}
+  .btn-row{display:flex;flex-wrap:wrap;gap:8px}
+  .btn-row .btn{flex:1 1 140px}
+  .submitted{color:var(--green);font-weight:700;font-size:15px;display:none}
+  .link-text{background:none;border:none;color:var(--brand);font-weight:700;font-size:12px;height:28px;text-align:center;cursor:pointer;width:100%;padding:0;margin-top:-2px}
+
+  /* ===== コメント（PC版と同じ仕様：返信は1段・自分のコメントだけ削除） ===== */
+  .cmt-chip{display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 7px;border-radius:10px;background:var(--mist);color:var(--muted);font-size:11px;font-weight:700;flex-shrink:0}
+  .cmt-chip svg{width:12px;height:12px}
+  .cmt-chip.new{background:#FFF0F2;color:#c73646}
+  .cm-box{border-top:1px solid var(--border);padding-top:14px;margin-top:4px;display:flex;flex-direction:column;gap:12px}
+  .cm-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .cm-head h3{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;color:var(--text)}
+  .cm-head h3 svg{width:18px;height:18px;color:var(--brand)}
+  .cm-count{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--sky);color:var(--brand);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+  .cm-scope{flex-basis:100%;font-size:11px;color:var(--muted);font-weight:600;margin-top:-4px}
+  .cm-list{display:flex;flex-direction:column;gap:12px}
+  .cm{display:flex;gap:10px;align-items:flex-start}
+  .cm.reply{margin-left:12px;padding-left:10px;border-left:2px solid var(--sky-blue)}
+  .cm-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .cm-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .cm-top b{font-size:13px;font-weight:700;color:var(--text)}
+  .cm-top time{font-size:11px;color:var(--muted);font-weight:600}
+  .rtag{display:inline-flex;align-items:center;box-sizing:border-box;padding:0 6px;border-radius:5px;font-weight:700;font-size:11px;line-height:1.4;white-space:nowrap}
+  .rtag.honbu{background:#173B63;color:#fff;border:1px solid #173B63}.rtag.sabari{background:#fff;color:#173B63;border:1px solid #173B63}
+  .cm-me{font-size:11px;font-weight:800;padding:0 6px;border-radius:5px;background:var(--sky);color:var(--brand);line-height:1.4}
+  .cm-new{font-size:11px;font-weight:800;padding:0 6px;border-radius:5px;background:#FFF0F2;color:#c73646;line-height:1.4}
+  .cm.is-new .cm-text{font-weight:600}
+  .cm-text{font-size:13px;line-height:1.7;color:var(--body-text);white-space:pre-wrap;word-break:break-word}
+  .cm-text a{color:var(--brand);text-decoration:underline}
+  .cm-act{display:flex;gap:16px}
+  .cm-act button{border:none;background:none;font:inherit;font-size:12px;font-weight:700;color:var(--muted);min-height:32px;padding:0;cursor:pointer}
+  .cm-act button.del:active{color:var(--red)}
+  .cm-replyform{margin-left:12px}
+  .cm-form{display:flex;flex-direction:column;gap:8px}
+  .cm-form textarea{width:100%;resize:none;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;line-height:1.6;color:var(--text);background:var(--bg);outline:none;max-height:160px}
+  .cm-form textarea:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px var(--sky)}
+  .cm-form-row{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+  .cm-form-row .btn{height:36px;padding:0 16px;font-size:13px;gap:6px;flex:0 0 auto}
+  .cm-form-row .btn svg{width:16px;height:16px}
+  .cm-form-row .btn.line{height:36px}
+  .cm-empty{padding:16px;text-align:center;color:var(--muted);font-size:13px;background:var(--bg);border-radius:12px}
+  .dlg-wrap{z-index:260;align-items:center;justify-content:center;padding:0 24px}
+  .dlg{background:#fff;border-radius:16px;width:100%;max-width:340px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:8px;animation:up .2s}
+  .dlg h2{font-size:15px;font-weight:700}
+  .dlg p{font-size:13px;color:var(--body-text);line-height:1.7}
+  .dlg .btn-row{flex-direction:row;gap:8px;margin-top:6px}
+  .dlg .btn{flex:1;height:40px;font-size:13px}
+  .dlg .btn.danger{background:var(--red)}
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1f2a37;color:#fff;padding:12px 22px;border-radius:10px;font-size:15px;font-weight:600;display:none;z-index:300;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <a class="brand" href="index_sp.html" aria-label="POSSE PORT ホーム"><img src="icon/POSSE PORT logo.png" alt="POSSE PORT"></a>
+  <div class="h-right">
+    <button class="icon-btn" id="open-search" type="button" aria-label="検索">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+    </button>
+    <a class="icon-btn" href="Notifications/index.html" aria-label="お知らせ">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
+      <i class="bell-dot" id="bell-dot"></i>
+    </a>
+    <button class="icon-btn" id="open-menu" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="drawer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- Drawer -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-top">
+    <img src="icon/POSSE PORT logo.png" alt="POSSE PORT">
+    <button class="icon-btn" id="close-menu" aria-label="メニューを閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="me" id="me"></div>
+  <nav class="nav">
+    <button class="nav-btn active" id="home-toggle" type="button" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span class="grow">ホーム</span>
+      <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div class="sub" id="sub-home">
+      <a href="Task/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>やること一覧<span class="nav-dot" id="nav-dot-task"></span></a>
+      <a href="Notifications/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>お知らせ一覧<span class="nav-dot" id="nav-dot-notice" style="display:none"></span></a>
+    </div>
+    <a href="Group/honbu.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>グループ</a>
+    <a href="Outbox/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>お知らせ作成</a>
+    <a href="User management/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>ユーザー管理</a>
+    <a href="Login/login_sp.html" id="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>ログアウト</a>
+  </nav>
+  <div class="drawer-foot"><b>Find your next experience.</b>© 2025 POSSE. All rights reserved.</div>
+</aside>
+
+<main class="page">
+  <section class="hero" aria-label="お知らせスライド">
+    <div class="hero-track" id="hero-track"></div>
+    <button class="h-btn prev" id="h-prev" type="button" aria-label="前へ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button class="h-btn next" id="h-next" type="button" aria-label="次へ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+    <div class="h-dots" id="h-dots"></div>
+  </section>
+
+  <section class="sum3" aria-label="件数">
+    <button class="sumc" type="button" data-go="sec-todo">
+      <span class="ibox blue"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg></span>
+      <span class="lb">やること</span><span class="num" id="n-todo">0<small>件</small></span>
+    </button>
+    <button class="sumc" type="button" data-go="sec-mention">
+      <span class="ibox purple"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg></span>
+      <span class="lb">DM</span><span class="num" id="n-mention">0<small>件</small></span>
+    </button>
+    <button class="sumc" type="button" data-go="sec-unread">
+      <span class="ibox green"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></span>
+      <span class="lb">未読のお知らせ</span><span class="num" id="n-unread">0<small>件</small></span>
+    </button>
+  </section>
+
+  <section class="card" id="sec-todo">
+    <div class="sec-head">
+      <span class="sico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg></span>
+      <span class="sec-title">やること</span>
+      <a class="see-all" href="Task/index.html">すべて見る ›</a>
+    </div>
+    <div class="rows" id="todo-list"></div>
+  </section>
+
+  <section class="card" id="sec-mention">
+    <div class="sec-head">
+      <span class="sico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg></span>
+      <span class="sec-title">DM</span>
+      <a class="see-all" href="Notifications/index.html">すべて見る ›</a>
+    </div>
+    <div class="rows" id="mention-list"></div>
+  </section>
+
+  <section class="card" id="sec-unread">
+    <div class="sec-head">
+      <span class="sico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></span>
+      <span class="sec-title">未読のお知らせ</span><span class="count-badge" id="unread-count-badge">0件</span>
+      <a class="see-all" href="Notifications/index.html">すべて見る ›</a>
+    </div>
+    <div class="rows" id="unread-list"></div>
+  </section>
+
+  <section class="card" id="sec-group">
+    <div class="sec-head">
+      <span class="sico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></span>
+      <span class="sec-title">グループ</span>
+      <a class="see-all" href="Group/honbu.html">すべて見る ›</a>
+    </div>
+    <div class="g-row" id="g-row"></div>
+  </section>
+
+</main>
+
+<nav class="tabbar" aria-label="メインメニュー">
+  <a class="tab on" href="index_sp.html"><span class="ti"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>ホーム</a>
+  <a class="tab" href="Group/honbu.html"><span class="ti"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></span>グループ一覧</a>
+  <a class="tab" id="tab-create" href="Outbox/index.html"><span class="ti"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg></span>お知らせ作成</a>
+</nav>
+
+<!-- Search sheet -->
+<div class="sheet-wrap" id="search-modal">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <span class="kind">検索</span>
+      <button class="icon-btn" onclick="closeSheets()" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="sheet-body" style="min-height:60vh">
+      <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="s-input" type="search" placeholder="キーワードで検索" enterkeyhint="search" autocomplete="off"></div>
+      <div class="s-res" id="s-res"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Notice sheet -->
+<div class="sheet-wrap" id="notice-modal">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <span class="kind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>お知らせ</span>
+      <button class="icon-btn" onclick="closeSheets()" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <span class="hashtag" id="modal-tag"></span>
+      <h2 class="big-title" id="modal-title"></h2>
+      <div class="sender"><span>発信者</span><span class="rb" id="modal-role"></span><b id="modal-sender"></b><span id="modal-time"></span></div>
+      <hr>
+      <div class="body-text" id="modal-body"></div>
+      <div id="modal-attachment-wrap"></div>
+      <div id="modal-task-wrap"></div>
+      <div id="modal-comments"></div>
+    </div>
+    <div class="sheet-foot" id="modal-foot"></div>
+  </div>
+</div>
+
+<!-- Task sheet -->
+<div class="sheet-wrap" id="task-modal">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <span class="kind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>やること</span>
+      <button class="icon-btn" onclick="closeSheets()" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <span class="hashtag" id="task-tag"></span>
+      <h2 class="big-title" id="task-title"></h2>
+      <div class="sender"><span>発信者</span><span class="rb" id="task-role"></span><b id="task-sender"></b></div>
+      <hr>
+      <div class="body-text" id="task-body"></div>
+      <div id="task-attach"></div>
+      <div class="taskbox">
+        <div class="task-name"><span class="req" id="task-req"></span><span>提出期限</span></div>
+        <div class="due-line" id="task-due"></div>
+        <div class="btn-row">
+          <a class="btn line" id="task-form" target="_blank" rel="noopener" style="display:none">提出フォームを開く →</a>
+          <button class="btn" id="task-submit" type="button">提出済みにする</button>
+          <span class="submitted" id="task-submitted">✓ 提出済みです</span>
+          <button class="link-text" id="task-notice-link" type="button" style="display:none">お知らせを見る →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Confirm dialog -->
+<div class="sheet-wrap dlg-wrap" id="confirm-modal">
+  <div class="dlg" role="alertdialog" aria-modal="true">
+    <h2 id="cf-title"></h2><p id="cf-msg"></p>
+    <div class="btn-row"><button class="btn line" type="button" id="cf-no">やめる</button><button class="btn danger" type="button" id="cf-ok">削除する</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  /* 表示ルール：当日中は「今日HH:MM」、前日は「昨日」、それより前は「MM/DD」 */
+  function dateSortValue(label) {
+    if (label.startsWith('今日')) {
+      const t = label.replace('今日', '');
+      const m = t.match(/(\d{1,2}):(\d{2})/);
+      return 100000 + (m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : 0);
+    }
+    if (label === '昨日') return 90000;
+    const md = label.match(/^(\d{2})\/(\d{2})/);
+    if (md) return parseInt(md[1], 10) * 100 + parseInt(md[2], 10);
+    return 0;
+  }
+
+
+  const groupsData = [
+    { id:'mu',       name:'MU',          icon:'../icon/group/mu.png',       image:'../image/group/mu.jpg',       color:'#BFE7FA' },
+    { id:'yokomoku', name:'横もく',       icon:'../icon/group/yokomoku.png', image:'../image/group/yokomoku.jpg', color:'#DFF3FF' },
+    { id:'tatemoku', name:'縦もく',       icon:'../icon/group/tatemoku.png', image:'../image/group/tatemoku.jpg', color:'#EAF8F1' },
+    { id:'natsuha',  name:'夏ハッカソン', icon:'../icon/group/natsuha.png',  image:'../image/group/natsuha.jpg',  color:'#B9C8F2' },
+    { id:'hbs',      name:'HBS',         icon:'../icon/group/hbs.png',      image:'../image/group/hbs.jpg',      color:'#FFF7E5' },
+    { id:'dojo',     name:'POSSE道場',    icon:'../icon/group/dojo.png',     image:'../image/group/dojo.jpg',     color:'#F1EDFF' },
+    { id:'job',      name:'JOB交流会',    icon:'../icon/group/job.png',      image:'../image/group/job.jpg',      color:'#8DDBEA' },
+    { id:'event',    name:'イベント',     icon:'../icon/group/event.png',    image:'../image/group/event.jpg',    color:'#F4B7A5' },
+    { id:'archive',  name:'アーカイブ',   icon:'../icon/group/archive.png',  image:'../image/group/archive.jpg',  color:'#EAF5FB' }
+  ];
+
+
+  const noticesData = [
+    { id:'n1', type:'notice', tag:'#全体', tagClass:'tag-all', scope:'所属先：POSSE生全体',
+      title:'【大至急】夏ハッカソンの参加費の振り込みをお願いします',
+      body:'夏ハッカソンの参加費（3,000円）の振り込み期限が明日までとなっています。\n\nまだお振り込みがお済みでない方は、指定口座へのお振込みをお願いします。振込確認が取れ次第、参加証をお送りします。',
+      time:'今日10:24', senderName:'運営 事務局', senderRole:'マスター', senderRoleClass:'role-master',
+      attachments:[], read:false, groupId:'natsuha',
+      taskId:'t2' },
+    { id:'n2', type:'notice', tag:'#MU', tagClass:'tag-mu', scope:'所属先：熱中_③MU（グループ）',
+      title:'MUの欠席回数について',
+      body:'今期のMU欠席回数が規定の回数に近づいています。今後の出席状況について気になる点があれば、メンターまでご相談ください。',
+      time:'昨日', senderName:'高橋 陽子', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      attachments:[], read:false, groupId:'mu', taskId:null },
+    { id:'n3', type:'notice', tag:'#全体', tagClass:'tag-all', scope:'所属先：POSSE生全体',
+      title:'夏ハ参加費振込依頼',
+      body:'夏ハッカソンの参加費振込のご案内です。詳細は本文冒頭のお知らせと同一内容です。',
+      time:'08/10', senderName:'運営 事務局', senderRole:'マスター', senderRoleClass:'role-master',
+      attachments:[], read:true, groupId:'natsuha',
+      taskId:'t2' },
+    { id:'n4', type:'notice', tag:'#締切', tagClass:'tag-deadline', scope:'所属先：POSSE生全体',
+      title:'POSSEフェス 出欠フォームの回答をお願いします！🚨締切：7月19日（日）23:59🚨',
+      body:'来月開催予定のPOSSEフェスについて、出欠フォームへのご回答をお願いします。\n\n未回答の方には個別にリマインドが届きます。フォームは下記URLからご回答ください。\nhttps://forms.gle/possefes-example',
+      time:'07/07', senderName:'運営 事務局', senderRole:'マスター', senderRoleClass:'role-master',
+      attachments:[], read:true, groupId:'event',
+      taskId:'t5' },
+    { id:'n5', type:'notice', tag:'#熱中ターム', tagClass:'tag-nechu', scope:'所属先：熱中ターム',
+      title:'POSSE道場からのお知らせ🥋',
+      body:'今週のPOSSE道場の開催内容が決定しました。参加希望の方は当日直接会場にお越しください。',
+      time:'08/10', senderName:'佐藤 大介', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      attachments:[], read:true, groupId:'dojo', taskId:null },
+    { id:'n6', type:'notice', tag:'#熱中ターム', tagClass:'tag-nechu', scope:'所属先：熱中ターム',
+      title:'JOB交流会のお知らせ',
+      body:'企業の方をお招きしたJOB交流会を開催します。参加を希望する方は、期限までに参加登録をお願いします。',
+      time:'08/18', senderName:'佐藤 大介', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      attachments:[], read:false, groupId:'job',
+      taskId:'t6' },
+    { id:'n7', type:'notice', tag:'#POSSE③', tagClass:'tag-class', scope:'所属先：POSSE③（クラス）',
+      title:'【8/31】夏のDX　直前リマインド🌻',
+      body:'8/31の夏のDXの開催が近づいてきました。持ち物・集合時間の詳細は前回のお知らせをご確認ください。',
+      time:'10/22', senderName:'高橋 陽子', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      attachments:[], read:true, groupId:'event', taskId:null },
+    { id:'n8', type:'notice', tag:'#熱中ターム', tagClass:'tag-nechu', scope:'所属先：熱中ターム（カルチャー局）',
+      title:'【夏デラ集金のお知らせ】',
+      body:'@All\n\n夜分遅くに失礼します(お願いします)\n\nカルチャー局からです‼️\n先日は夏デラにご参加来ていただきありがとうございました(顔文字)\n集金に関して連絡があります！\n\n\n◾️支払い対象者：夏デラ参加者\n※参加予定で当日欠席した方は支払いしなくて大丈夫です\n\n◾️支払い方法：PayPay\n@Kokono へ送金お願いします\n※現金がいいなど相談がある方はお気軽にカルチャー局までご連絡ください\n\n◾️支払い額：702円\n既に支払い済みの人も全員見てください‼️\n\n支払い金額に訂正があります！\nこちら側で加算していない費用があったためMUで告知した時と異なります。混乱させて申し訳ないです(お願いします)\n\nMUで告知→426円\n⚠️訂正後→702円\n\n※既に支払いしてくれた方は差額の276円追加でお支払いしていただきたいです！二度手間になって申し訳ない💦',
+      time:'08/28', senderName:'山田 花子（カルチャー局）', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      attachments:[ { name:'夏デラ参加費　支払いガイド.pdf', url:'#' } ],
+      read:false, groupId:'natsuha',
+      taskId:'t4' },
+    { id:'m1', type:'mention', tag:'#MU', tagClass:'tag-mu', scope:'個人宛メッセージ',
+      title:'田中さんからのメッセージ',
+      body:'今週のMUについて、少しお話ししたいことがあります。お手すきの際にご連絡いただけますでしょうか。',
+      time:'今日11:02', senderName:'田中 花子', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      attachments:[], read:false, groupId:'mu', taskId:null },
+    { id:'m2', type:'mention', tag:'#夏ハッカソン', tagClass:'tag-hack', scope:'個人宛メッセージ',
+      title:'夏ハッカソンのチーム分けについて',
+      body:'チーム分け結果を発表しました！自分のチームメンバーと集合場所をご確認ください。',
+      time:'今日10:02', senderName:'運営 事務局', senderRole:'マスター', senderRoleClass:'role-master',
+      attachments:[], read:false, groupId:'natsuha', taskId:null }
+  ];
+
+  /* due は必ず「MM/DD HH:mm」の具体的な日時を設定する（「追って通知」は使わない）。
+     overdue: 必須タスクが期限超過で未提出 / dueToday: 締切が本日 → どちらもアラート表示にする。
+     body: タスク自身の本文（お知らせの本文とは別。やること一覧・タスクモーダルで表示）。
+     noticeId: このタスクが添付されていた元のお知らせの id（単独のタスクは null）。 */
+  const tasksData = [
+    { id:'t1', name:'JOB交流会', tag:'#熱中ターム', tagClass:'tag-nechu', scope:'所属先：熱中ターム',
+      senderName:'佐藤 大介', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      body:'JOB交流会への参加希望を、期限までにフォームからご登録ください。当日は名刺代わりの自己紹介シートを1枚ご準備いただきます。',
+      due:'09/15 12:00', required:true, formLink:'https://forms.gle/job-example', overdue:false, dueToday:false,
+      attachments:[], submitted:false, noticeId:null },
+    { id:'t2', name:'夏ハッカソン　参加費振り込み', tag:'#全体', tagClass:'tag-all', scope:'所属先：POSSE生全体',
+      senderName:'運営 事務局', senderRole:'マスター', senderRoleClass:'role-master',
+      body:'夏ハッカソンの参加費（3,000円）を指定口座へお振込みください。振込確認が取れ次第、参加証をお送りします。',
+      due:'08/23 23:59', required:true, formLink:'https://forms.gle/hackathon-fee-example', overdue:true, dueToday:false,
+      attachments:[], submitted:false, noticeId:'n1' },
+    { id:'t3', name:'9/7MUライトニングトーク　スライド作成', tag:'#MU', tagClass:'tag-mu', scope:'所属先：熱中_③MU（グループ）',
+      senderName:'佐藤 大介', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      body:'ライトニングトーク発表用のスライドを期限までに作成し、指定フォルダへご提出ください。発表時間は1人5分の予定です。',
+      due:'09/07 23:59', required:true, formLink:'', overdue:false, dueToday:true,
+      attachments:[], submitted:false, noticeId:null },
+    { id:'t4', name:'夏デラ集金の支払い', tag:'#熱中ターム', tagClass:'tag-nechu', scope:'所属先：熱中ターム（カルチャー局）',
+      senderName:'山田 花子（カルチャー局）', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      body:'PayPayにて指定の送金先（@Kokono）へ702円をお支払いください。既にお支払い済みの方も、差額分のお支払いをお願いします。',
+      due:'08/30 23:59', required:true, formLink:'', overdue:true, dueToday:false,
+      attachments:[ { name:'夏デラ参加費　支払いガイド.pdf', url:'#' } ], submitted:false, noticeId:'n8' },
+    { id:'t5', name:'POSSEフェス 出欠フォーム回答', tag:'#締切', tagClass:'tag-deadline', scope:'所属先：POSSE生全体',
+      senderName:'運営 事務局', senderRole:'マスター', senderRoleClass:'role-master',
+      body:'来月開催予定のPOSSEフェスについて、出欠フォームにご回答ください。すでに出席・欠席が確定している場合も、必ずご回答をお願いします。',
+      due:'07/19 23:59', required:true, formLink:'https://forms.gle/possefes-example', overdue:true, dueToday:false,
+      attachments:[], submitted:false, noticeId:'n4' },
+    { id:'t6', name:'JOB交流会　参加登録', tag:'#熱中ターム', tagClass:'tag-nechu', scope:'所属先：熱中ターム',
+      senderName:'佐藤 大介', senderRole:'サバリ', senderRoleClass:'role-sabari',
+      body:'JOB交流会への参加を希望する方は、期限までに参加登録フォームからお申し込みください。当日の持ち物は別途ご案内します。',
+      due:'08/25 12:00', required:true, formLink:'https://forms.gle/job-example', overdue:true, dueToday:false,
+      attachments:[], submitted:false, noticeId:'n6' }
+  ];
+
+
+  const currentUser = {
+    name: '佐藤 大介',
+    roles: ['sabari', 'honbu'],
+    term: '熱中ターム',
+    phase: 'Phase5',
+    posseClass: 'POSSE③'
+  };
+  const ROLE_LABEL = { sabari: 'サバリ', honbu: '本部' };
+
+
+  function groupOf(id) { return groupsData.find(g => g.id === id); }
+  function taskOf(id) { return tasksData.find(t => t.id === id); }
+
+  function excerpt(text, max) {
+    const flat = text.replace(/\n+/g, ' ').trim();
+    return flat.length > max ? flat.slice(0, max) + '…' : flat;
+  }
+
+  function linkify(text) {
+    return text.replace(/(https?:\/\/[^\s\n]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  }
+
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+
+  /* ===== Drawer ===== */
+  const drawer = $('drawer'), scrim = $('scrim');
+  function setMenu(on) {
+    drawer.classList.toggle('on', on); scrim.classList.toggle('on', on);
+    drawer.setAttribute('aria-hidden', String(!on));
+    $('open-menu').setAttribute('aria-expanded', String(on));
+    document.body.classList.toggle('lock', on);
+  }
+  $('open-menu').onclick = () => setMenu(true);
+  $('close-menu').onclick = () => setMenu(false);
+  scrim.onclick = () => setMenu(false);
+  $('home-toggle').onclick = function () {
+    const on = $('sub-home').classList.toggle('on');
+    this.classList.toggle('open', on); this.setAttribute('aria-expanded', String(on));
+  };
+  $('home-toggle').click();
+  $('logout').addEventListener('click', () => { try { localStorage.removeItem('posse-port:session'); sessionStorage.removeItem('posse-port:session'); } catch (e) {} });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { setMenu(false); closeSheets(); } });
+
+
+
+  /* ===== Render ===== */
+  const GLYPH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+  function renderMe() {
+    const badges = (currentUser.roles || []).map(r => `<span class="role-badge badge-${r}">${ROLE_LABEL[r] || r}</span>`).join('');
+    $('me').innerHTML = `<div class="me-name">${esc(currentUser.name)}</div><div class="me-roles">${badges}</div><div class="me-meta">${esc(currentUser.term)}・${esc(currentUser.phase)}・${esc(currentUser.posseClass)}</div>`;
+    $('tab-create').style.display = (currentUser.roles || []).includes('honbu') ? '' : 'none';
+  }
+  function renderTodo() {
+    const visible = tasksData.filter(t => !t.submitted);
+    $('n-todo').innerHTML = visible.length + '<small>件</small>';
+    $('nav-dot-task').style.display = visible.some(t => t.overdue || t.dueToday) ? '' : 'none';
+    const list = $('todo-list');
+    if (!visible.length) { list.innerHTML = '<div class="empty-msg">未提出のタスクはありません</div>'; return; }
+    const order = t => t.overdue ? 0 : (t.dueToday ? 1 : 2);
+    list.innerHTML = [...visible].sort((a, b) => order(a) - order(b)).slice(0, 4).map(t => `
+      <div class="row ${t.overdue || t.dueToday ? 'alert' : ''}" onclick="openTaskModal('${t.id}')">
+        <span class="hashtag ${t.tagClass}">${esc(t.tag)}</span>
+        <span class="r-title">${esc(t.name)}</span><span class="r-date">${t.due.slice(0, 5)}</span><span class="chev">›</span></div>`).join('');
+  }
+  function renderMentions() {
+    const m = noticesData.filter(n => n.type === 'mention' && !n.read);
+    $('n-mention').innerHTML = m.length + '<small>件</small>';
+    const list = $('mention-list');
+    if (!m.length) { list.innerHTML = '<div class="empty-msg">新しいDMはありません</div>'; return; }
+    list.innerHTML = m.slice(0, 4).map(n => `
+      <div class="row ${n.seen ? 'seen' : ''}" onclick="openNoticeModal('${n.id}')">
+        <span class="cdot ${n.seen ? 'off' : ''}"></span>
+        <span class="r-title">${esc(n.title)}</span>${cmtChip(n.id)}<span class="r-date">${n.time.replace('今日', '')}</span><span class="chev">›</span></div>`).join('');
+  }
+  function renderUnread() {
+    const unread = noticesData.filter(n => n.type === 'notice' && !n.read).length;
+    $('n-unread').innerHTML = unread + '<small>件</small>';
+    const anyNew = noticesData.some(n => !n.read && !n.seen) || newComments().length;
+    $('bell-dot').style.display = anyNew ? 'block' : 'none';
+    $('nav-dot-notice').style.display = anyNew ? '' : 'none';
+    const list = noticesData.filter(n => n.type === 'notice' && !n.read);
+    $('unread-count-badge').textContent = list.length + '件';
+    $('unread-list').innerHTML = list.length ? list.slice(0, 4).map(n => `
+      <div class="row ${n.seen ? 'seen' : ''}" onclick="openNoticeModal('${n.id}')">
+        <span class="cdot ${n.seen ? 'off' : ''}" ${n.seen ? '' : 'aria-label="未開封"'}></span><span class="hashtag ${n.tagClass}">${esc(n.tag)}</span>
+        <span class="r-title">${esc(n.title)}</span>${cmtChip(n.id)}<span class="r-date">${n.time.replace('今日', '')}</span><span class="chev">›</span></div>`).join('') : '<div class="empty-msg">未読のお知らせはありません</div>';
+  }
+  function renderGroups() {
+    $('g-row').innerHTML = groupsData.map(g => `<a class="group-tile" href="Group/honbu.html"><span class="icon-slot" style="--tint:${g.color}"><img src="${g.icon.replace('../', '')}" alt="" onload="this.parentElement.classList.add('has-img')" onerror="this.remove()"></span><span class="group-name">${esc(g.name)}</span></a>`).join('');
+  }
+  /* スライド：ヒーロー → 広告バナー → 今週のおすすめ */
+  function renderHero() {
+    const pool = noticesData.filter(n => n.type === 'notice');
+    const picks = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
+    const slides = [`<div class="slide"><img class="bg-img" src="image/hero.jpg" alt="" onerror="this.remove()"><span class="script">New Experience, Next!</span><h2>POSSEの価値に出会い、<br>次の経験へ。</h2><p>あなたに届く情報が、新しい挑戦につながる<br>きっかけになりますように。</p></div>`]
+      .concat([`<div class="slide ad" onclick="location.href='Notifications/index.html'"><img class="bg-img" src="image/banner.jpg" alt="" onerror="this.remove()"><div class="ad-text">あなたの次の経験を、<br>一緒に見つけよう。</div><div class="ad-foot"><span class="ad-logo">POSSE PORT</span><span class="ad-btn">詳しく見る →</span></div></div>`])
+      .concat(picks.map(n => `<div class="slide rec" onclick="openNoticeModal('${n.id}')"><span class="kicker">今週のおすすめ</span><span><span class="hashtag ${n.tagClass}">${esc(n.tag)}</span></span><h2>${esc(n.title)}</h2></div>`));
+    const tr = $('hero-track'); tr.innerHTML = slides.join('');
+    $('h-dots').innerHTML = slides.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('');
+    const sync = () => {
+      const i = Math.round(tr.scrollLeft / tr.clientWidth);
+      [...$('h-dots').children].forEach((d, k) => d.classList.toggle('on', k === i));
+    };
+    tr.addEventListener('scroll', sync, { passive: true });
+    const go = dir => { const i = Math.round(tr.scrollLeft / tr.clientWidth) + dir; tr.scrollTo({ left: ((i + slides.length) % slides.length) * tr.clientWidth, behavior: 'smooth' }); };
+    $('h-prev').onclick = () => go(-1); $('h-next').onclick = () => go(1);
+  }
+
+
+  /* ===== コメントと返信（お知らせごと）＝PC版と同じ仕様 =====
+     ・お知らせの下にコメントでき、コメントには返信できる（返信への返信はなし）
+     ・グループ宛はそのグループの人みんなに見える／個人宛は送った人と受け取った人だけ
+     ・自分のコメントは削除でき、返信もいっしょに消える
+     ・自分が発信したお知らせへのコメントと、自分のコメントへの返信は、開くまで「新着」 */
+  const KEY_CMT = 'posse-port:comments', KEY_CSEEN = 'posse-port:cmt-seen';
+  const memStore = {};
+  const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return k in memStore ? memStore[k] : d; } };
+  const lsSet = (k, v) => { memStore[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const CS = (id, parent, name, role, t, text) => ({ id, parent, name, role, t, text });
+  const CMT_SEED = {
+    n1: [ CS('s1', null, '松本 悠斗', 'メンバー', '09/07 11:05', '振り込みが完了しました。確認をお願いします。'),
+          CS('s2', 's1', '運営 事務局', '本部', '09/07 11:40', '確認できました。ありがとうございます！') ],
+    n2: [ CS('s3', null, '中村 優', 'メンバー', '09/06 19:02', 'メンターへの相談は、どこに連絡すればよいですか？'),
+          CS('s4', 's3', '高橋 陽子', 'サバリ', '09/06 19:30', 'Slackで私宛てにDMをください。いつでも大丈夫です。') ],
+    n8: [ CS('s5', null, '渡辺 さくら', 'メンバー', '08/29 09:12', 'PayPayで送るとき、メッセージに名前を入れたほうがよいですか？'),
+          CS('s6', 's5', '山田 花子（カルチャー局）', 'サバリ', '08/29 10:03', 'はい、お名前を入れてください！確認しやすくなります。'),
+          CS('s7', null, '井上 大和', 'メンバー', '08/29 21:40', '8/30の夜までに間に合わなそうです。少し遅れても大丈夫でしょうか？') ],
+    n6: [ CS('s10', null, '斎藤 陽菜', 'サバリ', '09/06 15:20', '参加登録は、チームで1人がまとめて申し込めばよいですか？') ]
+  };
+  const cmtStore = () => lsGet(KEY_CMT, { add: {}, del: [] });
+  function commentsOf(key) {
+    const st = cmtStore(), del = st.del || [];
+    const all = (CMT_SEED[key] || []).concat((st.add || {})[key] || []).filter(c => !del.includes(c.id));
+    const live = all.filter(c => !c.parent || all.some(p => p.id === c.parent));
+    return { all: live, top: live.filter(c => !c.parent), kids: id => live.filter(c => c.parent === id) };
+  }
+  const cmtCount = key => commentsOf(key).all.length;
+  const nowLabel = () => { const d = new Date(), p = x => String(x).padStart(2, '0'); return '今日' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+  const ICON_CMT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>';
+  const ICON_SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.5.5 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>';
+  const avRole = r => r === '本部' ? 'honbu' : (r === 'サバリ' ? 'sabari' : '');
+  const myRoleLabel = () => (currentUser.roles || []).includes('honbu') ? '本部' : 'サバリ';
+  function newComments() {
+    const seen = lsGet(KEY_CSEEN, []), keys = Object.keys(CMT_SEED).concat(Object.keys(cmtStore().add || {})).filter((k, i, a) => a.indexOf(k) === i), out = [];
+    keys.forEach(key => {
+      const n = noticesData.find(x => x.id === key); if (!n) return;
+      const mine = n.senderName === currentUser.name, { all } = commentsOf(key);
+      all.forEach(c => {
+        if (c.name === currentUser.name || seen.includes(c.id)) return;
+        const par = c.parent && all.find(x => x.id === c.parent);
+        if (mine || (par && par.name === currentUser.name)) out.push({ key, c });
+      });
+    });
+    return out;
+  }
+  function cmtChip(key) {
+    const n = cmtCount(key); if (!n) return '';
+    const nw = newComments().filter(x => x.key === key).length;
+    return `<span class="cmt-chip ${nw ? 'new' : ''}" title="コメント ${n}件">${ICON_CMT}${n}</span>`;
+  }
+  let cmtKey = null, cmtScope = '', cmtReply = null, cmtNewIds = new Set();
+  function renderComments() {
+    const box = $('modal-comments'); if (!cmtKey) { box.innerHTML = ''; return; }
+    const keep = (box.querySelector('#cm-input') || {}).value || '';
+    const { top, kids, all } = commentsOf(cmtKey);
+    const item = (c, reply) => {
+      const mine = c.name === currentUser.name, isNew = cmtNewIds.has(c.id);
+      return `<div class="cm ${reply ? 'reply' : ''} ${isNew ? 'is-new' : ''}" id="cm-${c.id}">
+        <div class="cm-main"><div class="cm-top"><b>${esc(c.name)}</b>${c.role !== 'メンバー' ? `<span class="rtag ${avRole(c.role)}">${c.role}</span>` : ''}${mine ? '<span class="cm-me">自分</span>' : ''}${isNew ? '<span class="cm-new">新着</span>' : ''}<time>${c.t}</time></div>
+          <div class="cm-text">${linkify(esc(c.text))}</div>
+          <div class="cm-act">${reply ? '' : `<button type="button" onclick="cmtReplyTo('${c.id}')">返信する</button>`}${mine ? `<button type="button" class="del" onclick="cmtDelete('${c.id}')">削除</button>` : ''}</div></div></div>`;
+    };
+    const form = (pid, ph, btn) => `<form class="cm-form" onsubmit="cmtSubmit(event, ${pid ? `'${pid}'` : 'null'})"><textarea rows="2" placeholder="${ph}" oninput="cmtGrow(this)" id="${pid ? 'cm-reply-input' : 'cm-input'}"></textarea>
+      <div class="cm-form-row">${pid ? '<button type="button" class="btn line" onclick="cmtReplyTo(null)">やめる</button>' : ''}<button type="submit" class="btn">${ICON_SEND}${btn}</button></div></form>`;
+    box.innerHTML = `<div class="cm-box"><div class="cm-head"><h3>${ICON_CMT}コメント<span class="cm-count">${all.length}</span></h3></div>
+      <div class="cm-list">${top.length ? top.map(c => item(c, false) + kids(c.id).map(k => item(k, true)).join('') + (cmtReply === c.id ? `<div class="cm-replyform">${form(c.id, esc(c.name) + ' さんに返信する', '返信')}</div>` : '')).join('') : '<div class="cm-empty">まだコメントはありません。最初のコメントを書いてみましょう。</div>'}</div>
+      ${form(null, 'このお知らせにコメントする', 'コメントする')}</div>`;
+    if (keep) { const ta = $('cm-input'); ta.value = keep; cmtGrow(ta); }
+    if (cmtReply) { const t = $('cm-reply-input'); if (t) t.focus(); }
+  }
+  function openComments(key, scope) {
+    cmtKey = key; cmtScope = scope; cmtReply = null;
+    const mine = newComments().filter(x => x.key === key); cmtNewIds = new Set(mine.map(x => x.c.id));
+    if (mine.length) { const sn = lsGet(KEY_CSEEN, []); mine.forEach(x => sn.push(x.c.id)); lsSet(KEY_CSEEN, sn); renderMentions(); renderUnread(); }
+    renderComments();
+  }
+  function cmtReplyTo(id) { cmtReply = id; renderComments(); }
+  function cmtGrow(t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 160) + 'px'; }
+  function cmtSubmit(e, pid) {
+    e.preventDefault(); const ta = e.target.querySelector('textarea'), text = ta.value.trim(); if (!text || !cmtKey) return;
+    const st = cmtStore(); st.add = st.add || {}; const id = 'u' + Date.now().toString(36) + Math.floor(Math.random() * 1e3);
+    (st.add[cmtKey] = st.add[cmtKey] || []).push(CS(id, pid || null, currentUser.name, myRoleLabel(), nowLabel(), text));
+    lsSet(KEY_CMT, st); cmtReply = null;
+    if (!pid) { const m = $('cm-input'); if (m) m.value = ''; }
+    renderComments(); renderMentions(); renderUnread();
+    const el = $('cm-' + id); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  function askConfirm(o, ok) {
+    $('cf-title').textContent = o.title; $('cf-msg').textContent = o.msg; $('cf-ok').textContent = o.ok || 'OK';
+    const wrap = $('confirm-modal'), close = () => wrap.classList.remove('on');
+    $('cf-no').onclick = close; $('cf-ok').onclick = () => { close(); ok(); };
+    wrap.onclick = e => { if (e.target === wrap) close(); };
+    wrap.classList.add('on');
+  }
+  function cmtDelete(id) {
+    askConfirm({ title: 'このコメントを削除しますか？', msg: 'このコメントへの返信もいっしょに消えます。', ok: '削除する' }, () => {
+      const st = cmtStore(); st.del = st.del || []; const { all } = commentsOf(cmtKey);
+      [id].concat(all.filter(c => c.parent === id).map(c => c.id)).forEach(x => { if (!st.del.includes(x)) st.del.push(x); });
+      lsSet(KEY_CMT, st); renderComments(); renderMentions(); renderUnread(); showToast('コメントを削除しました');
+    });
+  }
+
+  /* ===== Search ===== */
+  function openSearch() {
+    $('search-modal').classList.add('on'); lock(true); $('s-input').value = ''; doSearch();
+    setTimeout(() => $('s-input').focus(), 60);
+  }
+  function doSearch() {
+    const q = $('s-input').value.trim().toLowerCase(); const out = $('s-res');
+    if (!q) { out.innerHTML = '<div class="empty-msg">キーワードを入力してください</div>'; return; }
+    const hit = (...v) => v.some(x => String(x || '').toLowerCase().includes(q));
+    const n = noticesData.filter(x => hit(x.title, x.body, x.tag, x.senderName)).map(x => ({ k: 'お知らせ', t: x.title, m: x.tag + '・' + x.time, f: `openNoticeModal('${x.id}')` }));
+    const t = tasksData.filter(x => hit(x.name, x.body, x.tag)).map(x => ({ k: 'やること', t: x.name, m: x.tag + '・期限 ' + x.due, f: `openTaskModal('${x.id}')` }));
+    const g = groupsData.filter(x => hit(x.name)).map(x => ({ k: 'グループ', t: x.name, m: '', f: `location.href='Group/honbu.html'` }));
+    const all = [...t, ...n, ...g];
+    out.innerHTML = all.length ? all.map(r => `<div class="s-item" onclick="${r.f}"><span class="t">${esc(r.t)}</span><span class="m"><span class="s-kind">${r.k}</span>${esc(r.m)}</span></div>`).join('') : '<div class="empty-msg">見つかりませんでした</div>';
+  }
+  $('open-search').onclick = openSearch;
+  $('s-input').addEventListener('input', doSearch);
+
+  /* ===== Sheets ===== */
+  function lock(on) { document.body.classList.toggle('lock', on); }
+  function closeSheets() { ['notice-modal','task-modal','search-modal'].forEach(i => $(i).classList.remove('on')); lock(false); cmtKey = null; cmtReply = null; }
+  ['notice-modal', 'task-modal', 'search-modal'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id) closeSheets(); }));
+
+  function openNoticeModal(id) {
+    const n = noticesData.find(x => x.id === id); if (!n) return;
+    if (!n.read && !n.seen) { n.seen = true; renderUnread(); renderMentions(); }
+    $('modal-title').textContent = n.title;
+    $('modal-tag').textContent = n.tag; $('modal-tag').className = 'hashtag ' + n.tagClass;
+    $('modal-role').textContent = n.senderRole; $('modal-role').className = 'rb ' + n.senderRoleClass;
+    $('modal-sender').textContent = n.senderName;
+    $('modal-time').textContent = n.time + ' に受信';
+    $('modal-body').innerHTML = linkify(esc(n.body));
+    $('modal-attachment-wrap').innerHTML = (n.attachments && n.attachments.length) ? `<div class="attach"><span class="lb">添付ファイル</span>${n.attachments.map(a => `<a href="${a.url}" target="_blank" rel="noopener">${esc(a.name)}</a>`).join('')}</div>` : '';
+    const t = n.taskId ? taskOf(n.taskId) : null;
+    $('modal-task-wrap').innerHTML = t ? `<div class="taskbox"><span class="lb">やること</span>
+      <div class="task-name"><span class="req ${t.required ? 'r' : 'o'}">${t.required ? '必須' : '任意'}</span><span>${esc(t.name)}</span></div>
+      <div class="due-line">${CLOCK}提出期限 ${t.due}</div>
+      <div class="btn-row">${t.formLink ? `<a class="btn line" href="${t.formLink}" target="_blank" rel="noopener">提出フォームを開く →</a>` : ''}
+      <button class="btn line" type="button" onclick="openTaskModal('${t.id}')">やることの詳細を見る</button></div></div>` : '';
+    ['task-modal','search-modal'].forEach(i => $(i).classList.remove('on')); $('notice-modal').classList.add('on'); lock(true);
+    $('notice-modal').querySelector('.sheet-body').scrollTop = 0;
+    const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+    $('modal-foot').innerHTML = n.read
+      ? `<div class="acked">${CHECK}確認済みです</div>`
+      : `<button class="btn" type="button" id="ack-btn">${CHECK}読みました</button>`;
+    if (!n.read) $('ack-btn').onclick = () => ackNotice(n.id);
+    openComments(n.id, n.type === 'mention' ? '送った人とあなたのあいだだけに表示されます' : 'このお知らせを受け取ったグループの人が見られます');
+  }
+  /* 「読みました」を押して初めて既読になり、ホーム画面から消える（開いただけでは消えない） */
+  function ackNotice(id) {
+    const n = noticesData.find(x => x.id === id); if (!n) return;
+    n.read = true; renderUnread(); renderMentions(); closeSheets(); showToast('確認しました');
+  }
+  function openTaskModal(id) {
+    const t = taskOf(id); if (!t) return;
+    $('task-title').textContent = t.name;
+    $('task-tag').textContent = t.tag; $('task-tag').className = 'hashtag ' + t.tagClass;
+    $('task-role').textContent = t.senderRole; $('task-role').className = 'rb ' + t.senderRoleClass;
+    $('task-sender').textContent = t.senderName;
+    $('task-body').innerHTML = linkify(esc(t.body));
+    $('task-attach').innerHTML = (t.attachments && t.attachments.length) ? `<div class="attach"><span class="lb">添付ファイル</span>${t.attachments.map(a => `<a href="${a.url}" target="_blank" rel="noopener">${esc(a.name)}</a>`).join('')}</div>` : '';
+    const r = $('task-req'); r.textContent = t.required ? '必須' : '任意'; r.className = 'req ' + (t.required ? 'r' : 'o');
+    const d = $('task-due'); d.innerHTML = CLOCK + t.due + (t.overdue ? '（超過）' : (t.dueToday ? '（本日）' : ''));
+    d.className = 'due-line' + (t.overdue ? ' red' : (t.dueToday ? ' amber' : ''));
+    const f = $('task-form'); f.style.display = t.formLink ? 'flex' : 'none'; if (t.formLink) f.href = t.formLink;
+    $('task-submit').style.display = t.submitted ? 'none' : 'flex';
+    $('task-submitted').style.display = t.submitted ? 'block' : 'none';
+    $('task-submit').onclick = () => { t.submitted = true; renderTodo(); closeSheets(); showToast('提出済みにしました'); };
+    const nl = $('task-notice-link'); nl.style.display = t.noticeId ? 'block' : 'none';
+    nl.onclick = () => openNoticeModal(t.noticeId);
+    ['notice-modal','search-modal'].forEach(i => $(i).classList.remove('on')); $('task-modal').classList.add('on'); lock(true);
+    $('task-modal').querySelector('.sheet-body').scrollTop = 0;
+  }
+  function showToast(msg) {
+    const el = $('toast'); el.textContent = msg; el.style.display = 'block';
+    clearTimeout(window.__tt); window.__tt = setTimeout(() => el.style.display = 'none', 2400);
+  }
+
+  document.querySelectorAll('.chip').forEach(b => b.onclick = () => $(b.dataset.go).scrollIntoView({ behavior: 'smooth', block: 'start' }));
+
+  document.querySelectorAll('.sumc[data-go]').forEach(b => b.onclick = () => $(b.dataset.go).scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  renderMe(); renderTodo(); renderMentions(); renderUnread(); renderGroups(); renderHero();
+</script>
+</body>
+</html>
