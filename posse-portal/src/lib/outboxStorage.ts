@@ -68,3 +68,32 @@ export const saveOutboxRecord = (
   all.unshift(full);
   return lsSet(KEY_OUT, all);
 };
+
+// 広告バナー1件の保存形（元HTML addBanner の rec）。
+export type BannerRecord = {
+  id: string;
+  groupId: number;
+  // リサイズ済み画像（dataURL）。
+  image: string;
+  // 掲載開始日・終了日（YYYY-MM-DD）。
+  from: string;
+  to: string;
+};
+
+// バナー一覧を取得（元HTML ls.get(KEY_BN)）。
+export const getBanners = (): BannerRecord[] => lsGet<BannerRecord>(KEY_BN);
+
+// 新しいバナーを先頭に積む（元HTML addBanner）。id 生成はこの関数内に閉じ込める。
+export const saveBannerRecord = (record: Omit<BannerRecord, "id">): boolean => {
+  const full: BannerRecord = { ...record, id: "bn" + Date.now() };
+  const all = lsGet<BannerRecord>(KEY_BN);
+  all.unshift(full);
+  return lsSet(KEY_BN, all);
+};
+
+// 指定 id のバナーを削除（元HTML delBanner）。削除後の一覧を保存。
+export const deleteBanner = (id: string): BannerRecord[] => {
+  const next = lsGet<BannerRecord>(KEY_BN).filter((b) => b.id !== id);
+  lsSet(KEY_BN, next);
+  return next;
+};
