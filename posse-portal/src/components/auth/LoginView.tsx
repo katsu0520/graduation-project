@@ -1,15 +1,18 @@
-// ログイン画面の本体（L1: ページ構成とレイアウトのみ）。
-// 元デザイン（login.html）の構造を Next.js + Tailwind v4 に移植する。
-// L1 のスコープ: 淡い背景・ロゴ・中央のカード・見出し/説明・フッター。スマホでも崩れない。
-// フォームの入力やログイン操作（L2）、パスワード再設定モーダル（L3）はこの段階では作らない。
-//
-// 配色・角丸・影などの数値は元デザインの値を踏襲し、カラーは globals.css の @theme トークンを使う。
-// ロゴは専用画像アセットがまだ無いため、共通の LogoMark + POSSE/PORT テキストで表現する。
+"use client";
 
+// ログイン画面の本体。
+// L1: ページ構成とレイアウト（背景・ロゴ・カード・見出し/説明・フッター）。
+// L2: フォームとログイン操作（入力・表示切替・状態保持・エラー・処理中/二重送信防止・成功時にホームへ遷移）。
+// L3（パスワード再設定モーダル）は未実装。
+//
+// 認証は lib/auth（localStorage ベース、元デザイン踏襲）を使う。バックエンド接続時に差し替える前提。
+
+import { useEffect, useId, useState } from "react";
+import { useRouter } from "next/navigation";
 import LogoMark from "@/components/common/LogoMark";
+import { ensureDemoUser, isEmail, login } from "@/lib/auth";
 
 // 背景の淡いグラデーション円（元デザインの .bg i を再現）。
-// 固定配置・ぼかし・低い不透明度で、白背景に海と空の青がゆるく流れる印象を作る。
 function BackgroundBlobs() {
   return (
     <div
@@ -17,7 +20,7 @@ function BackgroundBlobs() {
       aria-hidden="true"
     >
       <span
-        className="absolute rounded-full blur-[70px] opacity-75"
+        className="absolute rounded-full opacity-75 blur-[70px]"
         style={{
           width: 560,
           height: 360,
@@ -27,7 +30,7 @@ function BackgroundBlobs() {
         }}
       />
       <span
-        className="absolute rounded-full blur-[70px] opacity-55"
+        className="absolute rounded-full opacity-55 blur-[70px]"
         style={{
           width: 620,
           height: 420,
@@ -37,7 +40,7 @@ function BackgroundBlobs() {
         }}
       />
       <span
-        className="absolute rounded-full blur-[70px] opacity-75"
+        className="absolute rounded-full opacity-75 blur-[70px]"
         style={{
           width: 640,
           height: 380,
@@ -47,7 +50,7 @@ function BackgroundBlobs() {
         }}
       />
       <span
-        className="absolute rounded-full blur-[70px] opacity-50"
+        className="absolute rounded-full opacity-50 blur-[70px]"
         style={{
           width: 380,
           height: 300,
@@ -60,8 +63,7 @@ function BackgroundBlobs() {
   );
 }
 
-// 画面上部に置くロゴ（元デザインの .logo 相当）。
-// 画像アセットが無いため、円形のロゴマーク + POSSE / PORT の2段テキストで構成する。
+// 画面上部のロゴ（画像アセットが無いため LogoMark + テキストで構成）。
 function LoginLogo() {
   return (
     <div className="flex items-center gap-[10px]">
@@ -78,17 +80,153 @@ function LoginLogo() {
   );
 }
 
-function LoginView() {
+// メールアイコン（lucide mail）。
+function MailIcon() {
   return (
-    // 元デザインの body: 中央寄せ・淡い背景・左右の余白。min-h-screen で縦も中央に。
+    <svg
+      className="text-muted pointer-events-none absolute left-[14px] h-[19px] w-[19px]"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect width="20" height="16" x="2" y="4" rx="2" />
+      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+    </svg>
+  );
+}
+
+// 鍵アイコン（lucide lock）。
+function LockIcon() {
+  return (
+    <svg
+      className="text-muted pointer-events-none absolute left-[14px] h-[19px] w-[19px]"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+  );
+}
+
+// 目アイコン（表示中）。
+function EyeIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-[19px] w-[19px]"
+      aria-hidden="true"
+    >
+      <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+// 目アイコン（非表示 / 斜線）。
+function EyeOffIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-[19px] w-[19px]"
+      aria-hidden="true"
+    >
+      <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+      <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+      <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+      <path d="m2 2 20 20" />
+    </svg>
+  );
+}
+
+function LoginView() {
+  const router = useRouter();
+  const emailId = useId();
+  const pwId = useId();
+
+  // フォーム入力。
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [keep, setKeep] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  // 各フィールドのエラーメッセージ（空文字 = エラーなし）。
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  // 認証失敗などのフォーム全体バナー。
+  const [banner, setBanner] = useState("");
+  // 処理中フラグ（二重送信防止・ボタン無効化）。
+  const [submitting, setSubmitting] = useState(false);
+
+  // マウント時にデモアカウントを用意（クライアントのみ）。
+  useEffect(() => {
+    void ensureDemoUser();
+  }, []);
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (submitting) return; // 二重送信防止。
+
+    setBanner("");
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // 未入力・形式のバリデーション。
+    const nextEmailError = !normalizedEmail
+      ? "メールアドレスを入力してください"
+      : !isEmail(normalizedEmail)
+        ? "メールアドレスの形式が正しくありません"
+        : "";
+    const nextPasswordError = !password
+      ? "パスワードを入力してください"
+      : "";
+    setEmailError(nextEmailError);
+    setPasswordError(nextPasswordError);
+    if (nextEmailError || nextPasswordError) return;
+
+    setSubmitting(true);
+    try {
+      const ok = await login(normalizedEmail, password, keep);
+      if (!ok) {
+        setBanner("メールアドレスまたはパスワードが正しくありません。");
+        setSubmitting(false);
+        return;
+      }
+      // 成功: ホームへ遷移。submitting は維持したまま（ボタンを押せない状態で遷移）。
+      router.push("/");
+    } catch {
+      setBanner("ログイン処理でエラーが発生しました。時間をおいて再度お試しください。");
+      setSubmitting(false);
+    }
+  }
+
+  return (
     <div className="text-text relative flex min-h-screen items-center justify-center overflow-x-hidden bg-white px-4 py-8">
       <BackgroundBlobs />
 
-      {/* .wrap: 中央カラム。ロゴ・カード・フッターを縦に並べる */}
       <main className="relative z-10 flex w-full max-w-[480px] flex-col items-center gap-[18px]">
         <LoginLogo />
 
-        {/* .card: すりガラス調の白いカード。見出しと説明を入れる（フォームは L2） */}
         <section
           aria-labelledby="login-title"
           className="border-border flex w-full flex-col gap-[22px] rounded-[22px] border bg-white/95 px-9 py-8 backdrop-blur-[8px] max-[520px]:rounded-[18px] max-[520px]:px-5 max-[520px]:py-6"
@@ -106,19 +244,141 @@ function LoginView() {
             </p>
           </div>
 
-          {/* 新規登録への導線（遷移処理は後続。ここでは構造のみ） */}
+          <form className="flex flex-col gap-[18px]" onSubmit={handleSubmit} noValidate>
+            {/* 認証失敗などのフォーム全体エラーバナー */}
+            {banner && (
+              <div
+                role="alert"
+                className="rounded-[12px] border border-[#F8CACD] bg-[#FDEBEC] px-[14px] py-[11px] text-[13.5px] leading-[1.6] font-bold text-[#B42318]"
+              >
+                {banner}
+              </div>
+            )}
+
+            {/* メールアドレス */}
+            <div className="flex flex-col gap-[7px]">
+              <label
+                htmlFor={emailId}
+                className="text-text text-[13.5px] font-extrabold"
+              >
+                メールアドレス
+              </label>
+              <div className="relative flex items-center">
+                <MailIcon />
+                <input
+                  id={emailId}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  placeholder="example@gmail.com"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (emailError) setEmailError("");
+                  }}
+                  aria-invalid={!!emailError}
+                  className={`h-[48px] w-full rounded-[12px] border bg-white pr-[14px] pl-[44px] text-[15px] outline-none transition-[border-color,box-shadow] focus:border-brand focus:shadow-[0_0_0_4px_var(--color-sky)] ${
+                    emailError
+                      ? "border-red shadow-[0_0_0_4px_#FDEBEC]"
+                      : "border-border"
+                  }`}
+                />
+              </div>
+              {emailError && (
+                <div className="text-red text-[12.5px] leading-[1.5] font-bold">
+                  {emailError}
+                </div>
+              )}
+            </div>
+
+            {/* パスワード */}
+            <div className="flex flex-col gap-[7px]">
+              <label
+                htmlFor={pwId}
+                className="text-text text-[13.5px] font-extrabold"
+              >
+                パスワード
+              </label>
+              <div className="relative flex items-center">
+                <LockIcon />
+                <input
+                  id={pwId}
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  placeholder="パスワード"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (passwordError) setPasswordError("");
+                  }}
+                  aria-invalid={!!passwordError}
+                  className={`h-[48px] w-full rounded-[12px] border bg-white pr-[50px] pl-[44px] text-[15px] outline-none transition-[border-color,box-shadow] focus:border-brand focus:shadow-[0_0_0_4px_var(--color-sky)] ${
+                    passwordError
+                      ? "border-red shadow-[0_0_0_4px_#FDEBEC]"
+                      : "border-border"
+                  }`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "パスワードを隠す" : "パスワードを表示"}
+                  className="text-muted hover:bg-mist hover:text-brand absolute right-[6px] flex h-[38px] w-[38px] items-center justify-center rounded-[10px]"
+                >
+                  {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                </button>
+              </div>
+              {passwordError && (
+                <div className="text-red text-[12.5px] leading-[1.5] font-bold">
+                  {passwordError}
+                </div>
+              )}
+            </div>
+
+            {/* ログイン状態の保持 */}
+            <label className="text-body-text flex cursor-pointer items-center gap-[9px] text-[13.5px] leading-[1.55]">
+              <input
+                type="checkbox"
+                checked={keep}
+                onChange={(e) => setKeep(e.target.checked)}
+                className="accent-brand h-[19px] w-[19px] shrink-0 cursor-pointer"
+              />
+              <span>ログイン状態を保持する</span>
+            </label>
+
+            {/* ログインボタン（処理中は無効化して二重送信を防止） */}
+            <button
+              type="submit"
+              disabled={submitting}
+              aria-busy={submitting}
+              className="bg-brand hover:bg-ocean flex h-[50px] items-center justify-center gap-[8px] rounded-[13px] text-[15.5px] font-extrabold text-white shadow-[0_8px_20px_rgba(22,131,216,.28)] transition-[background,transform] active:translate-y-[1px] disabled:cursor-not-allowed disabled:bg-[#B9D9F2] disabled:shadow-none"
+            >
+              {submitting ? "ログイン中…" : "ログイン"}
+            </button>
+          </form>
+
+          {/* 新規登録への導線（遷移先 /signup は未実装） */}
           <p className="text-body-text text-center text-[14px]">
             はじめての方は{" "}
-            <a
-              href="/signup"
-              className="text-brand font-bold hover:underline"
-            >
+            <a href="/signup" className="text-brand font-bold hover:underline">
               新規登録（招待コードが必要です）
             </a>
           </p>
+
+          {/* デモ用アカウントの案内（元デザイン踏襲） */}
+          <div className="text-muted bg-page border-sky-blue rounded-[10px] border border-dashed px-[12px] py-[9px] text-[12px] leading-[1.7]">
+            デモ用アカウント{"　"}
+            <code className="text-brand-deep border-border rounded-[5px] border bg-white px-[6px] py-[1px] font-mono text-[12px]">
+              sato@example.com
+            </code>{" "}
+            /{" "}
+            <code className="text-brand-deep border-border rounded-[5px] border bg-white px-[6px] py-[1px] font-mono text-[12px]">
+              posse2026
+            </code>
+            <br />
+            新規登録で作ったアカウントでもログインできます。
+          </div>
         </section>
 
-        {/* .foot: コピーライト */}
         <p className="text-muted text-center text-[12px]">
           © 2025 POSSE. All rights reserved.
         </p>
