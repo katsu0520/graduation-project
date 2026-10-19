@@ -8,13 +8,7 @@
 // 表示用の掲載最終日計算は lib/outboxDate の recUntil を使う。
 
 import { useId } from "react";
-import {
-  fmtMD,
-  NOW,
-  recUntil,
-  ymd,
-  type RecWeeks,
-} from "@/lib/outboxDate";
+import { fmtMD, NOW, recUntil, ymd, type RecWeeks } from "@/lib/outboxDate";
 
 type OutboxRecommendCardProps = {
   // DM モードか（true なら無効化 + 注記）。
@@ -78,7 +72,7 @@ function Switch({
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
       />
-      <span className="bg-border peer-checked:bg-brand peer-focus-visible:outline-brand relative h-[24px] w-[42px] shrink-0 rounded-full transition-colors after:absolute after:top-[3px] after:left-[3px] after:h-[18px] after:w-[18px] after:rounded-full after:bg-white after:shadow-[0_1px_3px_rgba(0,0,0,0.2)] after:transition-transform peer-checked:after:translate-x-[18px] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2" />
+      <span className="bg-border peer-checked:bg-brand peer-focus-visible:outline-brand relative h-[24px] w-[42px] shrink-0 rounded-full transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 after:absolute after:top-[3px] after:left-[3px] after:h-[18px] after:w-[18px] after:rounded-full after:bg-white after:shadow-[0_1px_3px_rgba(0,0,0,0.2)] after:transition-transform peer-checked:after:translate-x-[18px]" />
       <span>{label}</span>
     </label>
   );
@@ -131,7 +125,7 @@ function OutboxRecommendCard({
 
   return (
     // 元: #rec-section（.card-section）
-    <section className="border-border flex min-w-0 flex-col gap-[14px] overflow-hidden rounded-[16px] border bg-card p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)]">
+    <section className="border-border bg-card flex min-w-0 flex-col gap-[14px] overflow-hidden rounded-[16px] border p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)]">
       <div className="text-text flex items-center gap-[8px] text-[17px] font-extrabold">
         <StarIcon />
         今週のおすすめ
@@ -152,10 +146,10 @@ function OutboxRecommendCard({
 
         {/* ON のときだけ掲載期間（元: #rec-box hidden 制御） */}
         {enabled && !isDm && (
-          <div className="border-border bg-[#FBFDFF] mt-[14px] flex flex-col gap-[12px] rounded-[12px] border px-[16px] py-[14px]">
+          <div className="border-border mt-[14px] flex flex-col gap-[12px] rounded-[12px] border bg-[#FBFDFF] px-[16px] py-[14px]">
             <div className="text-text flex items-center gap-[8px] text-[14.5px] font-bold">
               掲載する期間
-              <span className="bg-[#FFF0F1] text-red inline-flex h-[20px] items-center rounded-[6px] px-[8px] text-[11.5px] font-bold">
+              <span className="text-red inline-flex h-[20px] items-center rounded-[6px] bg-[#FFF0F1] px-[8px] text-[11.5px] font-bold">
                 必須
               </span>
             </div>

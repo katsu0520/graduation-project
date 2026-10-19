@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "POSSE生向けの情報ポータル",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ja">
       <body>{children}</body>
