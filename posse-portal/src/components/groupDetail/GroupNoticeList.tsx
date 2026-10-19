@@ -6,7 +6,6 @@
 // 各行（元HTML .notice-item）:
 //   題名（未読は赤ドット + 薄い青背景）/ やることチップ / 新着コメントバッジ / 受信日時 / 開閉トグル
 //   展開時: 送信者行（RoleBadge + 送信者名 + 送信日時）/ 本文 / 添付 / 紐づくやることカード
-//   ※ コメント欄は D5 で実装（本 Issue では枠のみ）
 //
 // 件数見出し: 「N 件」＋ 未読があれば「未読 N 件」ピル。
 //
@@ -16,17 +15,15 @@
 import { useEffect, useRef } from "react";
 import RoleBadge from "@/components/common/RoleBadge";
 import AttachmentList from "@/components/common/AttachmentList";
-import {
-  formatNoticeSent,
-  formatNoticeFull,
-  unseenCommentCount,
-  NOW,
-  type GroupNotice,
-  type GroupTask,
-} from "@/lib/dummy/groupDetail.data";
-import { getTaskListStatus, formatTaskDue } from "@/lib/taskStatus";
 import RequiredChip from "@/components/common/RequiredChip";
 import GroupCommentSection from "@/components/groupDetail/GroupCommentSection";
+import { getTaskListStatus, formatTaskDue } from "@/lib/taskStatus";
+import {
+  formatAbsoluteDateTime,
+  formatRelativeDateTime,
+} from "@/lib/formatDate";
+import type { GroupNotice } from "@/types/notice";
+import type { Todo } from "@/types/task";
 
 // シェブロン（開閉トグル。元HTML ICON.chevron）。
 function ChevronIcon() {
@@ -116,19 +113,19 @@ function NoticeTaskCard({
   task,
   onOpenTask,
 }: {
-  task: GroupTask;
-  onOpenTask: (taskId: string) => void;
+  task: Todo;
+  onOpenTask: (taskId: number) => void;
 }) {
-  const status = getTaskListStatus(task.dueAt, task.submitted, NOW);
+  const status = getTaskListStatus(task.dueAt, task.submitted);
   return (
     <div className="bg-mist border-border flex flex-col gap-[10px] rounded-[12px] border px-[20px] py-[16px]">
       <span className="text-muted text-[13px] font-bold">やること</span>
       <div className="flex flex-wrap items-center justify-between gap-[16px]">
         <div className="flex min-w-0 flex-col gap-[8px]">
           <div className="flex items-center gap-[10px]">
-            <RequiredChip required={task.required} />
+            <RequiredChip required={task.isRequired} />
             <span className="text-text text-[15.5px] font-bold">
-              {task.name}
+              {task.title}
             </span>
             <span
               className={`inline-flex rounded-[12px] px-[10px] py-[4px] text-[13px] font-bold whitespace-nowrap ${STATUS_BADGE[status.key]}`}
@@ -142,9 +139,9 @@ function NoticeTaskCard({
             <span>{formatTaskDue(task.dueAt)}</span>
           </div>
         </div>
-        {task.formLink && !task.submitted ? (
+        {task.formUrl && !task.submitted ? (
           <a
-            href={task.formLink}
+            href={task.formUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="border-border text-brand hover:bg-page ml-auto shrink-0 rounded-[8px] border bg-white px-[16px] py-[9px] text-[14px] font-bold whitespace-nowrap"
@@ -168,25 +165,23 @@ function NoticeTaskCard({
 type GroupNoticeListProps = {
   notices: GroupNotice[];
   // やること ID から該当やることを引く（紐づくやることカード表示用）。
-  getTask: (taskId: string) => GroupTask | undefined;
+  getTask: (taskId: number) => Todo | undefined;
   // 開いているお知らせ ID の集合。
-  openIds: Set<string>;
+  openIds: Set<number>;
   // 開閉トグル（開いたら既読化は親で行う）。
-  onToggle: (noticeId: string) => void;
+  onToggle: (noticeId: number) => void;
   // やることカードから詳細を開く。
-  onOpenTask: (taskId: string) => void;
+  onOpenTask: (taskId: number) => void;
   // 「お知らせを見る →」で指定されたお知らせ（スクロール & フラッシュ対象）。
-  flashNoticeId?: string | null;
+  flashNoticeId?: number | null;
   // コメント欄が開いているお知らせ ID の集合（D5）。
-  openCommentIds: Set<string>;
+  openCommentIds: Set<number>;
   // コメント欄の開閉トグル（D5。開いたら親が未確認を seen=true にする）。
-  onToggleComments: (noticeId: string) => void;
+  onToggleComments: (noticeId: number) => void;
   // いいねトグル（D5）。
-  onLikeComment: (noticeId: string, commentId: string) => void;
-  // 返信投稿（D5）。
-  onReplyComment: (noticeId: string, parentId: string, text: string) => void;
+  onLikeComment: (commentId: number, isLiked: boolean) => void;
   // コメント投稿（D5）。
-  onPostComment: (noticeId: string, text: string) => void;
+  onPostComment: (noticeId: number, body: string) => void;
 };
 
 function GroupNoticeList({
@@ -199,10 +194,9 @@ function GroupNoticeList({
   openCommentIds,
   onToggleComments,
   onLikeComment,
-  onReplyComment,
   onPostComment,
 }: GroupNoticeListProps) {
-  const unreadCount = notices.filter((n) => !n.read).length;
+  const unreadCount = notices.filter((notice) => !notice.isRead).length;
 
   // フラッシュ対象の行へスクロールする（元HTML goToNotice の scrollIntoView）。
   const containerRef = useRef<HTMLDivElement>(null);
@@ -237,16 +231,20 @@ function GroupNoticeList({
       <div ref={containerRef} className="flex flex-col gap-[12px]">
         {notices.map((n) => {
           const open = openIds.has(n.id);
-          const task = n.taskId ? getTask(n.taskId) : undefined;
+          const linkedTasks = n.taskIds
+            .map((taskId) => getTask(taskId))
+            .filter((task) => task !== undefined);
           const flashing = flashNoticeId === n.id;
-          const unread = !n.read;
-          const unseen = unseenCommentCount(n);
+          const unread = !n.isRead;
+          const unseen = n.unseenCommentCount;
           return (
             <div
               key={n.id}
               id={`notice-${n.id}`}
               className={`overflow-hidden rounded-[14px] border bg-white transition ${
-                open ? "border-brand shadow-[0_6px_22px_rgba(191,231,250,0.9)]" : "border-border"
+                open
+                  ? "border-brand shadow-[0_6px_22px_rgba(191,231,250,0.9)]"
+                  : "border-border"
               } ${flashing ? "ring-brand ring-2" : ""}`}
             >
               {/* ヘッダー（クリックで開閉） */}
@@ -280,7 +278,7 @@ function GroupNoticeList({
                   </span>
                 )}
                 {/* やることチップ */}
-                {n.taskId && (
+                {linkedTasks.length > 0 && (
                   <span className="bg-sky text-brand inline-flex shrink-0 items-center gap-[4px] rounded-[999px] px-[9px] py-[2px] text-[11.5px] font-bold">
                     <CheckChipIcon />
                     やること
@@ -288,7 +286,7 @@ function GroupNoticeList({
                 )}
                 {/* 受信日時 */}
                 <span className="text-muted shrink-0 text-[13px] whitespace-nowrap">
-                  {formatNoticeSent(n.sentAt)}
+                  {formatRelativeDateTime(n.publishedAt)}
                 </span>
                 {/* 開閉トグル */}
                 <span
@@ -296,7 +294,9 @@ function GroupNoticeList({
                     open ? "bg-sky border-brand" : ""
                   }`}
                 >
-                  <span className={open ? "rotate-180 transition" : "transition"}>
+                  <span
+                    className={open ? "rotate-180 transition" : "transition"}
+                  >
                     <ChevronIcon />
                   </span>
                 </span>
@@ -307,10 +307,10 @@ function GroupNoticeList({
                 <div className="flex flex-col gap-[14px] px-[24px] pt-[20px] pb-[24px]">
                   {/* 送信者行 */}
                   <div className="text-muted flex flex-wrap items-center gap-[8px] text-[14px]">
-                    <RoleBadge role="サバリ" />
-                    <span className="text-text font-bold">{n.senderName}</span>
+                    {n.senderRoleName && <RoleBadge role={n.senderRoleName} />}
+                    <span className="text-text font-bold">{n.authorName}</span>
                     <span className="text-[13px]">
-                      {formatNoticeFull(n.sentAt)} に送信
+                      {formatAbsoluteDateTime(n.publishedAt)} に送信
                     </span>
                   </div>
                   {/* 本文 */}
@@ -320,16 +320,19 @@ function GroupNoticeList({
                   {/* 添付 */}
                   <AttachmentList attachments={n.attachments} />
                   {/* 紐づくやることカード */}
-                  {task && (
-                    <NoticeTaskCard task={task} onOpenTask={onOpenTask} />
-                  )}
+                  {linkedTasks.map((task) => (
+                    <NoticeTaskCard
+                      key={task.id}
+                      task={task}
+                      onOpenTask={onOpenTask}
+                    />
+                  ))}
                   {/* コメント欄（D5） */}
                   <GroupCommentSection
                     notice={n}
                     open={openCommentIds.has(n.id)}
                     onToggle={onToggleComments}
                     onLike={onLikeComment}
-                    onReply={onReplyComment}
                     onPost={onPostComment}
                   />
                 </div>

@@ -15,15 +15,13 @@ import OutboxConfirmModal, {
 } from "@/components/outbox/OutboxConfirmModal";
 import { deleteBanner, type BannerRecord } from "@/lib/outboxStorage";
 import { bannerStatus, type BannerStatus } from "@/lib/outboxDate";
-import {
-  groupById,
-  groupForeground,
-  type OutboxGroup,
-} from "@/lib/dummy/outbox.data";
+import { GROUP_CATEGORY_COLOR } from "@/lib/constants";
+import type { OutboxGroup } from "@/types/outbox";
 
 type OutboxBannerListProps = {
   // 表示するバナー一覧（親が保持）。
   banners: BannerRecord[];
+  groups: OutboxGroup[];
   // 削除後の一覧を親へ返す。
   onChange: (next: BannerRecord[]) => void;
   // 削除完了時のトーストを親へ依頼する。
@@ -66,14 +64,16 @@ function ImageIcon() {
 
 // グループ色からタグのスタイル変数（元HTML gstyle）。
 function groupStyleVars(group: OutboxGroup): React.CSSProperties {
+  const color = GROUP_CATEGORY_COLOR[group.category];
   return {
-    ["--t" as string]: group.color,
-    ["--f" as string]: groupForeground(group.color),
+    ["--t" as string]: color.background,
+    ["--f" as string]: color.foreground,
   };
 }
 
 function OutboxBannerList({
   banners,
+  groups,
   onChange,
   onToast,
 }: OutboxBannerListProps) {
@@ -109,7 +109,7 @@ function OutboxBannerList({
 
   return (
     // 元: .card-section（作成したバナー）
-    <section className="border-border flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border bg-card p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)]">
+    <section className="border-border bg-card flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)]">
       <div className="text-text flex items-center gap-[8px] text-[17px] font-extrabold">
         <ImageIcon />
         作成したバナー
@@ -124,14 +124,12 @@ function OutboxBannerList({
         <div className="flex flex-col gap-[12px]">
           {banners.map((b) => {
             const g =
-              groupById(b.groupId) ??
+              groups.find((group) => group.id === b.groupId) ??
               ({
                 id: b.groupId,
                 name: "?",
-                tag: "?",
-                sabari: false,
-                color: "#DEE4EB",
-                folder: [],
+                hashtag: "?",
+                category: "harbors",
               } satisfies OutboxGroup);
             const status = bannerStatus(b.from, b.to);
             return (
@@ -163,7 +161,7 @@ function OutboxBannerList({
                       style={groupStyleVars(g)}
                       className="inline-flex h-[24px] items-center rounded-[6px] bg-[var(--t)] px-[10px] text-[12px] font-bold text-[var(--f)]"
                     >
-                      #{g.tag}
+                      #{g.hashtag}
                     </span>
                     {/* グループ名 */}
                     <b className="text-text text-[14px]">{g.name}</b>

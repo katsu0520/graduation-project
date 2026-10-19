@@ -5,12 +5,10 @@
 //   kind-badge「やること」
 //   ハッシュタグ(#グループ名) ＋「お知らせを見る →」リンク（紐づくお知らせへ移動。D4）
 //   タイトル（やること名）
-//   送信者行（RoleBadge「サバリ」 + 発信者名）
 //   本文
 //   必須/任意チップ ＋ 提出期限（超過=赤 / 本日=金 で強調）
 //   footer: 提出済みラベル or 提出フォームリンク ＋「提出済みにする」ボタン
 //
-// 状態・期限整形は共通ユーティリティ（lib/taskStatus）に委ね、現在時刻は NOW（デモ用固定）を渡す。
 // 「提出済みにする」は onSubmit で親へ委譲する（提出状態の更新・toast・閉じるは親）。
 
 import Modal from "@/components/common/Modal";
@@ -18,7 +16,7 @@ import Hashtag from "@/components/common/Hashtag";
 import RoleBadge from "@/components/common/RoleBadge";
 import RequiredChip from "@/components/common/RequiredChip";
 import { getTaskListStatus, formatTaskDue } from "@/lib/taskStatus";
-import { NOW, type GroupTask } from "@/lib/dummy/groupDetail.data";
+import type { Todo } from "@/types/task";
 
 // チェックアイコン（kind-badge 用。元HTML ICON.check。18px）。
 function CheckIcon() {
@@ -41,31 +39,31 @@ function CheckIcon() {
 
 type GroupTaskModalProps = {
   // 表示対象のやること。null のときは何も描画しない。
-  task: GroupTask | null;
+  todo: Todo | null;
   // 所属グループのタグ名（ハッシュタグ表示用）。
-  groupTag: string;
+  groupName: string;
   isOpen: boolean;
   onClose: () => void;
   // 「提出済みにする」押下時に呼ぶ（やること ID を渡す）。
-  onSubmit: (taskId: string) => void;
+  onSubmit: (taskId: number) => void;
   // 「お知らせを見る →」押下時に呼ぶ（紐づくお知らせ ID を渡す）。D4 で実装するまでは任意。
-  onGoToNotice?: (noticeId: string) => void;
+  onGoToNotice?: (noticeId: number) => void;
 };
 
 function GroupTaskModal({
-  task,
-  groupTag,
+  todo,
+  groupName,
   isOpen,
   onClose,
   onSubmit,
   onGoToNotice,
 }: GroupTaskModalProps) {
-  if (!task) {
+  if (!todo) {
     return null;
   }
 
-  const status = getTaskListStatus(task.dueAt, task.submitted, NOW);
-  const dueLabel = formatTaskDue(task.dueAt);
+  const status = getTaskListStatus(todo.dueAt, todo.submitted);
+  const dueLabel = formatTaskDue(todo.dueAt);
   const dueClass =
     status.key === "overdue"
       ? "text-red"
@@ -83,11 +81,11 @@ function GroupTaskModal({
 
       {/* ハッシュタグ + 「お知らせを見る →」（元HTML .modal-top-row） */}
       <div className="flex items-center justify-between gap-[12px]">
-        <Hashtag label={groupTag} />
-        {task.noticeId && (
+        <Hashtag label={groupName} />
+        {todo.noticeId && (
           <button
             type="button"
-            onClick={() => onGoToNotice?.(task.noticeId)}
+            onClick={() => onGoToNotice?.(todo.noticeId)}
             className="text-brand text-[13px] font-semibold whitespace-nowrap hover:underline"
           >
             お知らせを見る →
@@ -97,14 +95,15 @@ function GroupTaskModal({
 
       {/* タイトル（元HTML .modal-big-title） */}
       <h2 className="text-brand-deep text-[27px] leading-[1.35] font-extrabold">
-        {task.name}
+        {todo.title}
       </h2>
 
       {/* 送信者行（元HTML .modal-sender-line。発信者はサバリ） */}
       <div className="text-muted flex flex-wrap items-center gap-[8px] text-[14px]">
         <span>発信者</span>
-        <RoleBadge role="サバリ" />
-        <span className="text-text font-bold">{task.senderName}</span>
+
+        {todo.senderRoleName && <RoleBadge role={todo.senderRoleName} />}
+        <span className="text-text font-bold">{todo.authorName}</span>
       </div>
 
       {/* 区切り線（元HTML .modal-divider） */}
@@ -112,12 +111,12 @@ function GroupTaskModal({
 
       {/* 本文（元HTML .modal-body-text。改行保持・折返し） */}
       <div className="text-body-text text-[15px] leading-[1.9] break-words whitespace-pre-line">
-        {task.body}
+        {todo.body}
       </div>
 
       {/* 必須/任意 ＋ 提出期限（元HTML .task-modal-row1） */}
       <div className="text-muted flex flex-wrap items-center gap-[8px] text-[13.5px]">
-        <RequiredChip required={task.required} />
+        <RequiredChip required={todo.isRequired} />
         <span>提出期限</span>
         <span className={`font-bold ${dueClass}`}>{dueLabel}</span>
       </div>
@@ -125,14 +124,14 @@ function GroupTaskModal({
       {/* フッター（元HTML .task-modal-footer）:
           提出済みラベル or 提出フォームリンク ＋「提出済みにする」ボタン */}
       <div className="flex flex-wrap items-center justify-end gap-[12px]">
-        {task.submitted ? (
+        {todo.submitted ? (
           <span className="text-green mr-auto text-[13.5px] font-bold">
             提出済み
           </span>
         ) : null}
-        {task.formLink && (
+        {todo.formUrl && (
           <a
-            href={task.formLink}
+            href={todo.formUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="border-border text-brand hover:bg-page rounded-[8px] border bg-white px-[18px] py-[10px] text-[14.5px] font-bold whitespace-nowrap"
@@ -140,10 +139,10 @@ function GroupTaskModal({
             提出フォームを開く →
           </a>
         )}
-        {!task.submitted && (
+        {!todo.submitted && (
           <button
             type="button"
-            onClick={() => onSubmit(task.id)}
+            onClick={() => onSubmit(todo.id)}
             className="bg-brand hover:bg-ocean rounded-[8px] px-[20px] py-[10px] text-[14.5px] font-bold whitespace-nowrap text-white"
           >
             提出済みにする
