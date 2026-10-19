@@ -72,8 +72,13 @@ for act in cfg.ACTIVITIES:
     zen_id = gid[f"{cfg.ACT_FOLDER[act]}_zentai"]
     check(allp <= members_of[zen_id], f"{act}: 全体グループに全参加者が含まれない")
 
-# ---- §6 チームグループ: メンバー = チーム参加者 ∪ 本部（他チーム参加者は含まない） ----
+# 本部は user_groups に所属しないが、ロールにより全グループを閲覧・投稿できる。
 HONBU = set(cfg.HONBU)
+SABARI = set(cfg.NECCHU_SABARI_ALL) | set(cfg.KESSOKU_SABARI)
+def can_view(user, g_id):
+    return user in HONBU or user in members_of.get(g_id, set())
+
+# ---- §6 チームグループ: メンバー = チーム参加者（他チーム参加者は含まない） ----
 for act in cfg.ACTIVITIES:
     teams = cfg.ACTIVITY_TEAMS[act]
     # この活動の全参加者（どのチームか）
@@ -86,32 +91,31 @@ for act in cfg.ACTIVITIES:
         for t in ("A", "B", "C"):
             gkey = f"{cfg.ACT_FOLDER[act]}_c{c}_{t}"
             g_id = gid[gkey]
-            expected = set(teams[c][t]) | HONBU
+            expected = set(teams[c][t])
             check(members_of[g_id] == expected,
-                  f"{gkey}: メンバーが『チーム参加者∪本部』と一致しない: 余分={members_of[g_id]-expected} 不足={expected-members_of[g_id]}")
-            # 他チームの参加者（本部でない）が混入していないこと
+                  f"{gkey}: メンバーが『チーム参加者』と一致しない: 余分={members_of[g_id]-expected} 不足={expected-members_of[g_id]}")
+            # 他チームの参加者が混入していないこと
             others = {u for u, (cc, tt) in participant_team.items()
-                      if (cc, tt) != (c, t) and u not in HONBU}
+                      if (cc, tt) != (c, t)}
             check(len(members_of[g_id] & others) == 0,
                   f"{gkey}: 他チーム参加者が混入: {members_of[g_id] & others}")
 
-# ---- §6 就活: 投稿者が指定2人のみ・条件を満たす ----
-job_id = gid["posse_shukatsu"]
-check(posters_of[job_id] == {cfg.JOB_POSTER_5, cfg.JOB_POSTER_4},
-      f"就活投稿者が2人でない/不一致: {posters_of[job_id]}")
-check(cfg.JOB_POSTER_5 in cfg.KESSOKU_5 and cfg.JOB_POSTER_5 in cfg.KESSOKU_HONBU,
-      "就活投稿者(5期)が結束5期の本部でない")
-check(cfg.JOB_POSTER_4 in cfg.KESSOKU_4 and cfg.JOB_POSTER_4 in cfg.KESSOKU_HONBU,
-      "就活投稿者(4期)が結束4期の本部でない")
-# 閲覧 = 結束5期 + 投稿担当2人
-check(members_of[job_id] == set(cfg.KESSOKU_5) | {cfg.JOB_POSTER_5, cfg.JOB_POSTER_4},
-      f"就活の閲覧対象が不正: {members_of[job_id]}")
+# ---- 本部は user_groups に所属しない（本部としてだけ入っている行がない） ----
+# 本部の人でも、学生・サバリとして在籍するグループには所属してよい。
+non_honbu_role_members = set(cfg.NECCHU_ALL) | set(cfg.KESSOKU_4) | set(cfg.KESSOKU_5) | SABARI
+for g_id, members in members_of.items():
+    extra = (members & HONBU) - non_honbu_role_members
+    check(len(extra) == 0, f"group {g_id}: 本部としてだけ所属している user がいる: {extra}")
 
-# ---- §6 結束サバリ&本部: 本部兼任しないサバリは閲覧のみ、投稿は結束本部のみ ----
+# ---- §6 就活: 閲覧=結束5期 / 投稿は本部のみ（所属としての投稿者なし） ----
+job_id = gid["posse_shukatsu"]
+check(posters_of[job_id] == set(), f"就活に所属としての投稿者がいる: {posters_of[job_id]}")
+check(members_of[job_id] == set(cfg.KESSOKU_5), f"就活の閲覧対象が不正: {members_of[job_id]}")
+
+# ---- §6 結束サバリ&本部: サバリは閲覧のみ、投稿は本部のみ ----
 ks_id = gid["kessoku_sabari_honbu"]
-check(posters_of[ks_id] == set(cfg.KESSOKU_HONBU), f"結束サバリ&本部: 投稿者が結束本部でない: {posters_of[ks_id]}")
-sabari_not_honbu = set(cfg.KESSOKU_SABARI) - set(cfg.KESSOKU_HONBU)
-for u in sabari_not_honbu:
+check(posters_of[ks_id] == set(), f"結束サバリ&本部: 所属としての投稿者がいる: {posters_of[ks_id]}")
+for u in cfg.KESSOKU_SABARI:
     check(u in members_of[ks_id] and not ug[ks_id][u], f"結束サバリ&本部: サバリ{u}が閲覧のみでない")
 
 # ---- §8 熱中サバリ代表: 本部兼任していない ----
@@ -139,7 +143,7 @@ check(arch_folders == {"act_niha70", "act_niha70_c1", "act_niha70_c2", "act_niha
 # ---- §6 ウェルパ7.0 学生側は7.0期のみ ----
 for cls in (1, 2, 3):
     wid = gid[f"welpa70_{cls}"]
-    students = members_of[wid] - HONBU - set(cfg.NECCHU_SABARI_BY_CLASS[cls])
+    students = members_of[wid] - set(cfg.NECCHU_SABARI_BY_CLASS[cls])
     check(students == set(cfg.NECCHU_PERIOD[cls]["7.0"]),
           f"ウェルパ7.0 class{cls}: 学生が7.0期のみでない: {students}")
 
@@ -148,35 +152,45 @@ def parse_rows(path, pattern):
     text = (SEEDS / path).read_text(encoding="utf-8")
     return re.findall(pattern, text)
 
-# notices: (id, group_id, author_uuid)
+# notices: (id, group_id, author_uuid, role_id)
+# role_id: 1=サバリ / 2=本部
 notice_group = {}
 notice_author = {}
-for m in re.finditer(r"\((\d+),\s*'[^']*',\s*E'.*?',\s*(\d+),\s*'([0-9a-f-]+)'", 
+notice_role = {}
+for m in re.finditer(r"\((\d+),\s*'[^']*',\s*E'.*?',\s*(\d+),\s*'([0-9a-f-]+)',\s*(\d+)",
                      (SEEDS / "10_notices.sql").read_text(encoding="utf-8"), re.S):
-    nid, g_id, author = int(m.group(1)), int(m.group(2)), m.group(3)
+    nid, g_id, author, role = int(m.group(1)), int(m.group(2)), m.group(3), int(m.group(4))
     notice_group[nid] = g_id
     notice_author[nid] = int(author.split("-")[-1])
+    notice_role[nid] = role
 check(len(notice_group) == 18, f"notices 件数が18でない: {len(notice_group)}")
-# author は group のメンバー（かつ投稿者であることが望ましい）
+# 本部として投稿: author が本部ロールを持つ（全グループに投稿可）
+# サバリとして投稿: author がサバリロールを持ち、group の投稿者(can_post=true)
 for nid, g_id in notice_group.items():
     check(g_id in members_of, f"notice {nid}: group {g_id} が存在しない")
     au = notice_author[nid]
-    check(au in members_of.get(g_id, set()), f"notice {nid}: author {au} が group {g_id} のメンバーでない")
-    check(au in posters_of.get(g_id, set()), f"notice {nid}: author {au} が group {g_id} の投稿者でない")
+    role = notice_role[nid]
+    if role == 2:
+        check(au in HONBU, f"notice {nid}: 本部として投稿した author {au} が本部でない")
+    elif role == 1:
+        check(au in SABARI, f"notice {nid}: サバリとして投稿した author {au} がサバリでない")
+        check(au in posters_of.get(g_id, set()), f"notice {nid}: author {au} が group {g_id} の投稿者でない")
+    else:
+        check(False, f"notice {nid}: 発信ロールとして使えない role_id {role}")
 
 # comments: (notice_id, author)
 for m in re.finditer(r"\(\d+,\s*(\d+),\s*'([0-9a-f-]+)'", (SEEDS / "12_notice_comments.sql").read_text(encoding="utf-8")):
     nid, author = int(m.group(1)), int(m.group(2).split("-")[-1])
     g_id = notice_group.get(nid)
     check(g_id is not None, f"comment: notice {nid} が存在しない")
-    check(author in members_of.get(g_id, set()), f"comment on notice {nid}: author {author} が group {g_id} のメンバーでない")
+    check(can_view(author, g_id), f"comment on notice {nid}: author {author} が group {g_id} を閲覧できない")
 
 # reads: (notice_id, user)
 for m in re.finditer(r"\((\d+),\s*'([0-9a-f-]+)'", (SEEDS / "13_notice_reads.sql").read_text(encoding="utf-8")):
     nid, user = int(m.group(1)), int(m.group(2).split("-")[-1])
     g_id = notice_group.get(nid)
     check(g_id is not None, f"read: notice {nid} が存在しない")
-    check(user in members_of.get(g_id, set()), f"read notice {nid}: user {user} が group {g_id} のメンバーでない")
+    check(can_view(user, g_id), f"read notice {nid}: user {user} が group {g_id} を閲覧できない")
 
 # tasks: (id, notice_id)
 task_notice = {}
@@ -188,7 +202,7 @@ for m in re.finditer(r"\((\d+),\s*'([0-9a-f-]+)'", (SEEDS / "15_task_submissions
     nid = task_notice.get(tid)
     check(nid is not None, f"submission: task {tid} が存在しない")
     g_id = notice_group.get(nid)
-    check(user in members_of.get(g_id, set()), f"submission task {tid}: user {user} が group {g_id} のメンバーでない")
+    check(can_view(user, g_id), f"submission task {tid}: user {user} が group {g_id} を閲覧できない")
 
 # ---- user_id FK: 全ての user は 1..80 ----
 all_users = set(range(1, 81))
@@ -207,4 +221,4 @@ else:
     # サマリ
     archived_groups = [g for g in cfg.groups if g["archived"]]
     print(f"folders={len(cfg.folders)} groups={len(cfg.groups)} archived_groups={len(archived_groups)}")
-    print(f"熱中サバリ代表={list(cfg.NECCHU_REP.values())}  就活投稿担当=[{cfg.JOB_POSTER_5}(5期),{cfg.JOB_POSTER_4}(4期)]")
+    print(f"熱中サバリ代表={list(cfg.NECCHU_REP.values())}")

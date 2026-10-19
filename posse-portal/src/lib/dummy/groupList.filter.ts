@@ -8,7 +8,8 @@
 //   種別         … group.type（定例/イベント）が選択に含まれる（本部のみ）
 //   期間         … 指定した期間とグループの期間（from〜to）が重なる
 
-import type { GroupLeaf, GroupType } from "@/lib/dummy/groupList.data";
+import type { GroupType } from "@/types/group";
+import type { GroupLeaf } from "@/types/groupTree";
 
 // 確定した検索条件（元HTML state.applied）。
 export type AppliedFilter = {
@@ -62,8 +63,8 @@ export function matches(leaf: GroupLeaf, applied: AppliedFilter): boolean {
     return false;
   }
   // 期間: 指定期間とグループ期間が重なること（"YYYY/MM/DD" は辞書順比較で日付順になる）。
-  if (applied.from && node.to < applied.from) return false;
-  if (applied.to && node.from > applied.to) return false;
+  // if (applied.from && node.to < applied.from) return false;
+  // if (applied.to && node.from > applied.to) return false;
   // フリーワード: 全語が 名前/説明/タグ/フォルダ名 のいずれかに含まれること。
   if (applied.terms.length) {
     const hay = (

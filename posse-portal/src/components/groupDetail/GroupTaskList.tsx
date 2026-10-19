@@ -10,12 +10,10 @@
 //
 // 件数見出し（元HTML task-count）: 未提出があれば「未提出 N 件」、無ければ
 //   やることが1件以上なら「すべて提出済みです」、0件なら空。
-//
-// 状態・期限整形は共通ユーティリティ（lib/taskStatus）に委ね、現在時刻は NOW（デモ用固定）を渡す。
 
 import RequiredChip from "@/components/common/RequiredChip";
 import { getTaskListStatus, formatTaskDue } from "@/lib/taskStatus";
-import { NOW, type GroupTask } from "@/lib/dummy/groupDetail.data";
+import type { Todo } from "@/types/task";
 
 // 時計アイコン（元HTML ICON.clock。14px）。
 function ClockIcon() {
@@ -72,17 +70,17 @@ const ROW_ACCENT: Record<string, string> = {
 };
 
 type GroupTaskListProps = {
-  tasks: GroupTask[];
+  todos: Todo[];
   // やること行クリック時に詳細モーダルを開く。
-  onOpenTask: (taskId: string) => void;
+  onOpenTask: (taskId: number) => void;
 };
 
-function GroupTaskList({ tasks, onOpenTask }: GroupTaskListProps) {
+function GroupTaskList({ todos, onOpenTask }: GroupTaskListProps) {
   // 未提出（期限昇順）→ 提出済み（期限昇順）。
-  const byDue = (a: GroupTask, b: GroupTask) =>
+  const byDue = (a: Todo, b: Todo) =>
     new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime();
-  const pending = tasks.filter((t) => !t.submitted).sort(byDue);
-  const done = tasks.filter((t) => t.submitted).sort(byDue);
+  const pending = todos.filter((todo) => !todo.submitted).sort(byDue);
+  const done = todos.filter((todo) => todo.submitted).sort(byDue);
   const rows = pending.concat(done);
 
   // 件数見出し。
@@ -111,7 +109,7 @@ function GroupTaskList({ tasks, onOpenTask }: GroupTaskListProps) {
       {rows.length ? (
         <div className="border-border overflow-hidden rounded-[12px] border">
           {rows.map((t) => {
-            const status = getTaskListStatus(t.dueAt, t.submitted, NOW);
+            const status = getTaskListStatus(t.dueAt, t.submitted);
             const nameClass = t.submitted
               ? "text-muted font-medium"
               : status.key === "overdue"
@@ -136,12 +134,12 @@ function GroupTaskList({ tasks, onOpenTask }: GroupTaskListProps) {
                 }}
                 className={`border-border flex cursor-pointer items-center gap-[16px] border-b px-[20px] py-[14px] last:border-b-0 hover:bg-[#fafcff] ${ROW_ACCENT[status.key]}`}
               >
-                <RequiredChip required={t.required} />
+                <RequiredChip required={t.isRequired} />
                 <span
                   className={`min-w-0 flex-1 truncate text-[17px] ${nameClass}`}
-                  title={t.name}
+                  title={t.title}
                 >
-                  {t.name}
+                  {t.title}
                 </span>
                 <span className="w-[108px] shrink-0">
                   <span

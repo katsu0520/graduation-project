@@ -10,7 +10,7 @@
 // 役割を切り替えると選べるグループが変わるため、権限外になった選択を落とす（元HTML setRole）。
 // 個人宛（DM）に切り替えると「今週のおすすめ」は使えないため、ON を強制 OFF にする（元HTML setMode）。
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import OutboxGroupPicker from "@/components/outbox/OutboxGroupPicker";
 import OutboxDmPicker from "@/components/outbox/OutboxDmPicker";
 import OutboxContentCard from "@/components/outbox/OutboxContentCard";
@@ -24,13 +24,6 @@ import OutboxConfirmModal, {
 } from "@/components/outbox/OutboxConfirmModal";
 import Toast from "@/components/common/Toast";
 import {
-  ROLE_NAME,
-  defaultSenderRole,
-  groupById,
-  groupsForRole,
-  senderRoles,
-} from "@/lib/dummy/outbox.data";
-import {
   NOW,
   fmtDateTime,
   fmtMD,
@@ -39,28 +32,30 @@ import {
   ymd,
   type RecWeeks,
 } from "@/lib/outboxDate";
-import { saveOutboxRecord } from "@/lib/outboxStorage";
-import { currentUser } from "@/lib/dummy/userData";
-import type { BadgeRole } from "@/types/user";
+import type { OutboxGroups, SenderRole } from "@/types/outbox";
+import type { MemberCandidate } from "@/types/profile";
+import { HONBU_ROLE_NAME, CURRENT_USER_ID } from "@/lib/constants";
+import { createNoticeAction } from "@/app/createNotice/createNoticeAction";
+import type { CreateTaskInput } from "@/types/notice";
+
+type OutboxNoticeFormProps = {
+  userName: string;
+  senderRoles: SenderRole[];
+  outboxGroups: OutboxGroups;
+  members: MemberCandidate[];
+};
 
 // お知らせの種類（元HTML st.mode）。
 type NoticeMode = "group" | "dm";
 
 // エラーを出す項目キー（元HTML の f-xxx の xxx）。
 type FieldKey =
-  | "group"
-  | "rcpt"
-  | "title"
-  | "body"
-  | "ttitle"
-  | "tbody"
-  | "tdue"
-  | "recdate";
+  "group" | "rcpt" | "title" | "body" | "ttitle" | "tbody" | "tdue" | "recdate";
 
 // 必須ラベル（元HTML .req）。
 function RequiredChip() {
   return (
-    <span className="bg-[#FFF0F1] text-red inline-flex h-[20px] items-center rounded-[6px] px-[8px] text-[11.5px] font-bold">
+    <span className="text-red inline-flex h-[20px] items-center rounded-[6px] bg-[#FFF0F1] px-[8px] text-[11.5px] font-bold">
       必須
     </span>
   );
@@ -126,20 +121,31 @@ function SendIcon() {
   );
 }
 
-function OutboxNoticeForm() {
+function OutboxNoticeForm({
+  userName,
+  senderRoles,
+  outboxGroups,
+  members,
+}: OutboxNoticeFormProps) {
   // 発信ロール（元HTML st.role）。本部優先の初期値。
-  const [role, setRole] = useState<BadgeRole>(defaultSenderRole ?? "sabari");
+  const [roleId, setRoleId] = useState<number | null>(
+    () =>
+      (
+        senderRoles.find((role) => role.name === HONBU_ROLE_NAME) ??
+        senderRoles[0]
+      )?.id ?? null,
+  );
   // お知らせの種類（元HTML st.mode）。
   const [mode, setMode] = useState<NoticeMode>("group");
   // 選択中のグループ id（元HTML st.groupIds）。
-  const [groupIds, setGroupIds] = useState<string[]>([]);
+  const [groupIds, setGroupIds] = useState<number[]>([]);
   // 選択中の DM 相手 id（元HTML rcpt のキー集合）。
   const [rcptIds, setRcptIds] = useState<string[]>([]);
 
   // お知らせの内容（元HTML n-title / n-body / st.files）。
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const [files, setFiles] = useState<string[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
 
   // やること（元HTML st.taskOn / st.task）。
   const [taskOn, setTaskOn] = useState(false);
@@ -157,6 +163,8 @@ function OutboxNoticeForm() {
   const confirmCb = useRef<(() => void) | null>(null);
   // トースト（元HTML showToast）。
   const [toast, setToast] = useState<string | null>(null);
+  // 送信中か（二重送信を防ぐ）。
+  const [sending, setSending] = useState(false);
 
   // スクロール先の参照（最初のエラー項目へスクロールするため。元HTML scrollIntoView）。
   const groupRef = useRef<HTMLDivElement>(null);
@@ -166,7 +174,13 @@ function OutboxNoticeForm() {
   const recRef = useRef<HTMLDivElement>(null);
 
   // 現在の役割で選べるグループ（元HTML groupsFor(st.role)）。
-  const groups = useMemo(() => groupsForRole(role), [role]);
+  const groupsFor = (id: number | null) =>
+    senderRoles.find((r) => r.id === id)?.name === HONBU_ROLE_NAME
+      ? outboxGroups.honbu
+      : outboxGroups.savariOrNoRole;
+  const selectedRole = senderRoles.find((r) => r.id === roleId);
+  const groups = groupsFor(roleId);
+  const dmCandidate = members.filter((m) => m.id !== CURRENT_USER_ID);
 
   // エラー解除（元HTML clearErr）。入力が変わったらその項目のエラーを消す。
   const clearErr = useCallback((key: FieldKey) => {
@@ -181,9 +195,9 @@ function OutboxNoticeForm() {
   const has = (key: FieldKey) => errors.has(key);
 
   // 役割切替（元HTML setRole）。権限外になった選択を落とす。
-  const handleRoleChange = (next: BadgeRole) => {
-    setRole(next);
-    const allowed = new Set(groupsForRole(next).map((g) => g.id));
+  const handleRoleChange = (next: number) => {
+    setRoleId(next);
+    const allowed = new Set(groupsFor(next).map((g) => g.id));
     setGroupIds((prev) => prev.filter((id) => allowed.has(id)));
   };
 
@@ -197,7 +211,7 @@ function OutboxNoticeForm() {
   };
 
   // グループ・DM 選択（選択が変わったらエラー解除）。
-  const handleGroupsChange = (next: string[]) => {
+  const handleGroupsChange = (next: number[]) => {
     setGroupIds(next);
     clearErr("group");
   };
@@ -217,8 +231,8 @@ function OutboxNoticeForm() {
   };
 
   // 添付ファイルの追加・削除（元HTML onFiles / removeFile）。
-  const handleAddFiles = (names: string[]) =>
-    setFiles((prev) => prev.concat(names));
+  const handleAddFiles = (added: File[]) =>
+    setFiles((prev) => prev.concat(added));
   const handleRemoveFile = (index: number) =>
     setFiles((prev) => prev.filter((_, i) => i !== index));
 
@@ -314,13 +328,16 @@ function OutboxNoticeForm() {
     }
     const dm = mode === "dm";
     const gs = groupIds
-      .map((id) => groupById(id))
+      .map((id) => groups.find((g) => g.id === id))
       .filter((g): g is NonNullable<typeof g> => Boolean(g));
     const until = recUntil(recWeeks, recDate);
 
     // 確認モーダルの定義リスト（元HTML rows）。
     const rows: [string, string][] = [
-      ["発信者", `${currentUser.name}（${ROLE_NAME[role]}）`],
+      [
+        "発信者",
+        selectedRole ? `${userName} (${selectedRole.name})` : userName,
+      ],
       [
         "届け先",
         dm
@@ -348,43 +365,51 @@ function OutboxNoticeForm() {
         ok: "発信する",
         cancel: "戻る",
       },
-      () => doSend(dm, gs.map((g) => g.id), gs.map((g) => g.name)),
+      doSend,
     );
   };
 
-  // 実発信（元HTML doSend）。localStorage に積んでトースト → 初期化。
-  const doSend = (dm: boolean, gIds: string[], gNames: string[]) => {
-    const until = recUntil(recWeeks, recDate);
-    const saved = saveOutboxRecord({
-      mode,
-      groupId: dm ? null : gIds[0],
-      groupName: dm ? null : (groupById(gIds[0])?.tag ?? null),
-      groupIds: dm ? null : gIds,
-      groupNames: dm ? null : gNames,
-      asRole: role,
-      sender: currentUser.name,
-      title: title.trim(),
-      body: body.trim(),
-      files: files.slice(),
-      task: taskOn
-        ? {
-            title: task.title.trim(),
-            body: task.body.trim(),
-            due: task.due,
-            form: task.form.trim(),
-            required: task.required,
-          }
-        : null,
-      recipients: dm ? rcptIds.slice() : null,
-      featuredUntil: recOn && !dm && until ? until.toISOString() : null,
-    });
-    setToast(
-      saved
-        ? "発信しました"
-        : "発信しました（このブラウザには保存できませんでした）",
-    );
-    resetAll();
-    window.scrollTo({ top: 0 });
+  // 発信（createNoticeAction を呼ぶ）。成功したら初期化、失敗したらエラーをトーストで出す。
+  const doSend = async () => {
+    const formData = new FormData();
+    formData.append("mode", mode);
+    if (roleId !== null) formData.append("roleId", String(roleId));
+    if (mode === "group") {
+      groupIds.forEach((id) => formData.append("groupIds", String(id)));
+    } else {
+      rcptIds.forEach((id) => formData.append("recipientIds", id));
+    }
+    formData.append("title", title.trim());
+    formData.append("body", body.trim());
+    files.forEach((file) => formData.append("attachments", file));
+    if (taskOn) {
+      const tasks: CreateTaskInput[] = [
+        {
+          title: task.title.trim(),
+          body: task.body.trim() || null,
+          dueAt: new Date(task.due).toISOString(),
+          formUrl: task.form.trim() || null,
+          isRequired: task.required,
+        },
+      ];
+      formData.append("tasks", JSON.stringify(tasks));
+    }
+
+    setSending(true);
+    try {
+      const result = await createNoticeAction(undefined, formData);
+      if (result && "error" in result) {
+        setToast(result.error);
+        return;
+      }
+      setToast("発信しました");
+      resetAll();
+      window.scrollTo({ top: 0 });
+    } catch {
+      setToast("発信に失敗しました");
+    } finally {
+      setSending(false);
+    }
   };
 
   // すべて初期化（元HTML resetNotice / cancelNotice の確定処理）。
@@ -438,7 +463,7 @@ function OutboxNoticeForm() {
             発信者の役割
           </div>
           <div className="text-muted text-[13px]">
-            {ROLE_NAME[senderRoles[0]]}として発信します
+            {senderRoles[0].name}として発信します
           </div>
         </div>
       );
@@ -455,19 +480,19 @@ function OutboxNoticeForm() {
         </div>
         <div className="bg-mist inline-flex flex-wrap gap-[4px] self-start rounded-[12px] p-[4px]">
           {senderRoles.map((r) => {
-            const active = role === r;
+            const active = roleId === r.id;
             return (
               <button
-                key={r}
+                key={r.id}
                 type="button"
-                onClick={() => handleRoleChange(r)}
+                onClick={() => handleRoleChange(r.id)}
                 className={`cursor-pointer rounded-[9px] px-[18px] py-[9px] text-[14px] font-bold ${
                   active
                     ? "text-brand bg-white shadow-[0_2px_8px_rgba(191,231,250,0.9)]"
                     : "text-muted hover:text-brand bg-transparent"
                 }`}
               >
-                {ROLE_NAME[r]}として
+                {r.name}として
               </button>
             );
           })}
@@ -480,101 +505,102 @@ function OutboxNoticeForm() {
     <>
       {/* 元: .card-section.over-hero（届け先カード） */}
       <section className="border-border relative z-[1] flex min-w-0 flex-col gap-[20px] overflow-hidden rounded-[16px] border bg-white/90 p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)] backdrop-blur-[8px]">
-      {/* カード見出し（元: .section-title） */}
-      <div className="text-text flex items-center gap-[8px] text-[17px] font-extrabold">
-        <UsersIcon />
-        届け先
-      </div>
-
-      {/* お知らせの種類（元: mode-seg） */}
-      <div className="flex flex-col gap-[7px]">
-        <div className="text-text flex items-center gap-[8px] text-[14.5px] font-bold">
-          お知らせの種類
-          <RequiredChip />
+        {/* カード見出し（元: .section-title） */}
+        <div className="text-text flex items-center gap-[8px] text-[17px] font-extrabold">
+          <UsersIcon />
+          届け先
         </div>
-        <div className="bg-mist inline-flex flex-wrap gap-[4px] self-start rounded-[12px] p-[4px]">
-          {(
-            [
-              { v: "group", label: "グループに配信" },
-              { v: "dm", label: "個人宛（DM）" },
-            ] as { v: NoticeMode; label: string }[]
-          ).map((m) => {
-            const active = mode === m.v;
-            return (
-              <button
-                key={m.v}
-                type="button"
-                onClick={() => handleModeChange(m.v)}
-                className={`cursor-pointer rounded-[9px] px-[18px] py-[9px] text-[14px] font-bold ${
-                  active
-                    ? "text-brand bg-white shadow-[0_2px_8px_rgba(191,231,250,0.9)]"
-                    : "text-muted hover:text-brand bg-transparent"
-                }`}
-              >
-                {m.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
 
-      {/* 発信者の役割（元: roleBlock） */}
-      {renderRoleBlock()}
-
-      {/* グループに配信（元: #mode-group） */}
-      {mode === "group" && (
-        <div ref={groupRef} className="flex flex-col gap-[7px]">
-          <div className="text-text flex flex-wrap items-center gap-[8px] text-[14.5px] font-bold">
-            配信するグループ
+        {/* お知らせの種類（元: mode-seg） */}
+        <div className="flex flex-col gap-[7px]">
+          <div className="text-text flex items-center gap-[8px] text-[14.5px] font-bold">
+            お知らせの種類
             <RequiredChip />
-            <span className="text-muted text-[12.5px] font-medium">
-              複数選べます。選んだグループのメンバー全員に届きます
-            </span>
           </div>
-          <OutboxGroupPicker
-            role={role}
-            groups={groups}
-            selected={groupIds}
-            onChange={handleGroupsChange}
-            hasError={has("group")}
-          />
-          {has("group") && (
-            <div className="text-red text-[12.5px] font-bold">
-              配信するグループを選んでください
-            </div>
-          )}
+          <div className="bg-mist inline-flex flex-wrap gap-[4px] self-start rounded-[12px] p-[4px]">
+            {(
+              [
+                { v: "group", label: "グループに配信" },
+                { v: "dm", label: "個人宛（DM）" },
+              ] as { v: NoticeMode; label: string }[]
+            ).map((m) => {
+              const active = mode === m.v;
+              return (
+                <button
+                  key={m.v}
+                  type="button"
+                  onClick={() => handleModeChange(m.v)}
+                  className={`cursor-pointer rounded-[9px] px-[18px] py-[9px] text-[14px] font-bold ${
+                    active
+                      ? "text-brand bg-white shadow-[0_2px_8px_rgba(191,231,250,0.9)]"
+                      : "text-muted hover:text-brand bg-transparent"
+                  }`}
+                >
+                  {m.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      )}
 
-      {/* 個人宛（DM）: 相手選び（N3）。 */}
-      {mode === "dm" && (
-        <div className="flex flex-col gap-[16px]">
-          {/* 元: .dm-note */}
-          <div className="flex items-start gap-[10px] rounded-[12px] border border-[#F5E2B0] bg-[#FFF8E6] px-[14px] py-[12px] text-[13.5px] leading-[1.7] text-[#6B4E0E]">
-            <InfoIcon />
-            <span>
-              選んだ人だけに届きます。同じお知らせを複数人に送れますが、受け取った人には「ほかに誰へ送ったか」は表示されません。
-            </span>
-          </div>
-          {/* 送る相手（元: #f-rcpt） */}
-          <div ref={rcptRef} className="flex flex-col gap-[7px]">
-            <div className="text-text flex items-center gap-[8px] text-[14.5px] font-bold">
-              送る相手
+        {/* 発信者の役割（元: roleBlock） */}
+        {renderRoleBlock()}
+
+        {/* グループに配信（元: #mode-group） */}
+        {mode === "group" && (
+          <div ref={groupRef} className="flex flex-col gap-[7px]">
+            <div className="text-text flex flex-wrap items-center gap-[8px] text-[14.5px] font-bold">
+              配信するグループ
               <RequiredChip />
+              <span className="text-muted text-[12.5px] font-medium">
+                複数選べます。選んだグループのメンバー全員に届きます
+              </span>
             </div>
-            <OutboxDmPicker
-              selectedIds={rcptIds}
-              onChange={handleRcptChange}
-              hasError={has("rcpt")}
+            <OutboxGroupPicker
+              roleName={selectedRole?.name ?? null}
+              groups={groups}
+              selected={groupIds}
+              onChange={handleGroupsChange}
+              hasError={has("group")}
             />
-            {has("rcpt") && (
+            {has("group") && (
               <div className="text-red text-[12.5px] font-bold">
-                送る相手を1人以上選んでください
+                配信するグループを選んでください
               </div>
             )}
           </div>
-        </div>
-      )}
+        )}
+
+        {/* 個人宛（DM）: 相手選び（N3）。 */}
+        {mode === "dm" && (
+          <div className="flex flex-col gap-[16px]">
+            {/* 元: .dm-note */}
+            <div className="flex items-start gap-[10px] rounded-[12px] border border-[#F5E2B0] bg-[#FFF8E6] px-[14px] py-[12px] text-[13.5px] leading-[1.7] text-[#6B4E0E]">
+              <InfoIcon />
+              <span>
+                選んだ人だけに届きます。同じお知らせを複数人に送れますが、受け取った人には「ほかに誰へ送ったか」は表示されません。
+              </span>
+            </div>
+            {/* 送る相手（元: #f-rcpt） */}
+            <div ref={rcptRef} className="flex flex-col gap-[7px]">
+              <div className="text-text flex items-center gap-[8px] text-[14.5px] font-bold">
+                送る相手
+                <RequiredChip />
+              </div>
+              <OutboxDmPicker
+                members={dmCandidate}
+                selectedIds={rcptIds}
+                onChange={handleRcptChange}
+                hasError={has("rcpt")}
+              />
+              {has("rcpt") && (
+                <div className="text-red text-[12.5px] font-bold">
+                  送る相手を1人以上選んでください
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* お知らせの内容（元: 2枚目の .card-section） */}
@@ -635,10 +661,11 @@ function OutboxNoticeForm() {
         <button
           type="button"
           onClick={handleSend}
-          className="bg-brand hover:bg-ocean inline-flex h-[46px] items-center gap-[8px] rounded-[12px] px-[28px] text-[15px] font-bold text-white shadow-[0_4px_14px_rgba(22,131,216,0.25)]"
+          disabled={sending}
+          className="bg-brand hover:bg-ocean inline-flex h-[46px] items-center gap-[8px] rounded-[12px] px-[28px] text-[15px] font-bold text-white shadow-[0_4px_14px_rgba(22,131,216,0.25)] disabled:opacity-60"
         >
           <SendIcon />
-          発信する
+          {sending ? "発信中..." : "発信する"}
         </button>
       </div>
 
