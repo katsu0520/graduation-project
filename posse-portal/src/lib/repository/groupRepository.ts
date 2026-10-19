@@ -1,6 +1,5 @@
 import { supabase } from "@/lib/supabase/server";
 import {
-  CURRENT_USER_ID,
   GROUP_CREATER_ROLE_NAMES,
   HONBU_ROLE_NAME,
   SAVARI_ROLE_NAME,
@@ -19,12 +18,14 @@ import type {
   CreateGroupInput,
 } from "@/types/group";
 import type { OutboxGroups } from "@/types/outbox";
+import { getCurrentUserId } from "@/lib/supabase/auth";
 
 export async function getUserGroupIds(): Promise<number[]> {
+  const userId = await getCurrentUserId();
   const { data, error } = await supabase
     .from("user_groups")
     .select("group_id")
-    .eq("user_id", CURRENT_USER_ID);
+    .eq("user_id", userId);
 
   if (error) throw error;
 
@@ -60,6 +61,7 @@ export async function getGroups(): Promise<GroupListItem[]> {
 export async function getMyGroupCards(
   archived: boolean,
 ): Promise<GroupCardItem[]> {
+  const userId = await getCurrentUserId();
   const isHonbu = await hasUserHonbuRole();
   const groupIds = await getUserGroupIds();
   if (groupIds.length === 0) return [];
@@ -80,9 +82,8 @@ export async function getMyGroupCards(
     memberCount: group.user_groups.length,
     canPost:
       isHonbu ||
-      (group.user_groups.find(
-        (userGroup) => userGroup.user_id === CURRENT_USER_ID,
-      )?.can_post ??
+      (group.user_groups.find((userGroup) => userGroup.user_id === userId)
+        ?.can_post ??
         false),
     folderId: group.folder_id,
   }));
@@ -91,6 +92,7 @@ export async function getMyGroupCards(
 export async function getAllGroupCards(
   archived: boolean,
 ): Promise<GroupCardItem[]> {
+  const userId = await getCurrentUserId();
   const isHonbu = await hasUserHonbuRole();
 
   const { data, error } = await supabase
@@ -108,9 +110,8 @@ export async function getAllGroupCards(
     memberCount: group.user_groups.length,
     canPost:
       isHonbu ||
-      (group.user_groups.find(
-        (userGroup) => userGroup.user_id === CURRENT_USER_ID,
-      )?.can_post ??
+      (group.user_groups.find((userGroup) => userGroup.user_id === userId)
+        ?.can_post ??
         false),
     folderId: group.folder_id,
   }));
@@ -170,10 +171,11 @@ export async function getGroupDetail(
 }
 
 export async function getPostableGroups(): Promise<GroupListItem[]> {
+  const userId = await getCurrentUserId();
   const { data, error } = await supabase
     .from("user_groups")
     .select("groups!inner(id, name)")
-    .eq("user_id", CURRENT_USER_ID)
+    .eq("user_id", userId)
     .eq("can_post", true)
     .eq("groups.archived", false);
 
@@ -183,12 +185,13 @@ export async function getPostableGroups(): Promise<GroupListItem[]> {
 }
 
 export async function getOutboxGroups(): Promise<OutboxGroups> {
+  const userId = await getCurrentUserId();
   const [isHonbu, postableResult] = await Promise.all([
     hasUserHonbuRole(),
     supabase
       .from("user_groups")
       .select("groups!inner(id,name, hashtag, category)")
-      .eq("user_id", CURRENT_USER_ID)
+      .eq("user_id", userId)
       .eq("can_post", true),
   ]);
 
@@ -233,10 +236,11 @@ export async function canUserPostToGroup(
 }
 
 export async function canUserCreateGroup(): Promise<boolean> {
+  const userId = await getCurrentUserId();
   const { data, error } = await supabase
     .from("user_roles")
     .select("roles!inner(name)")
-    .eq("user_id", CURRENT_USER_ID)
+    .eq("user_id", userId)
     .in("roles.name", GROUP_CREATER_ROLE_NAMES);
 
   if (error) throw error;
@@ -249,10 +253,11 @@ export async function createGroup(groupInput: CreateGroupInput): Promise<void> {
     throw new Error("グループを作成する権限がありません");
   }
 
+  const userId = await getCurrentUserId();
   const isHonbu = await hasUserHonbuRole();
   const members = [
-    ...(isHonbu ? [] : [{ userId: CURRENT_USER_ID, canPost: true }]),
-    ...groupInput.members.filter((member) => member.userId !== CURRENT_USER_ID),
+    ...(isHonbu ? [] : [{ userId: userId, canPost: true }]),
+    ...groupInput.members.filter((member) => member.userId !== userId),
   ];
 
   if (
@@ -272,7 +277,7 @@ export async function createGroup(groupInput: CreateGroupInput): Promise<void> {
       category: "posse_group",
       starts_on: "2026-04-01",
       ends_on: "2027-03-31",
-      created_by: CURRENT_USER_ID,
+      created_by: userId,
     })
     .select("id")
     .single();

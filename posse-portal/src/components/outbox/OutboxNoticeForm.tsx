@@ -34,7 +34,7 @@ import {
 } from "@/lib/outboxDate";
 import type { OutboxGroups, SenderRole } from "@/types/outbox";
 import type { MemberCandidate } from "@/types/profile";
-import { HONBU_ROLE_NAME, CURRENT_USER_ID } from "@/lib/constants";
+import { HONBU_ROLE_NAME } from "@/lib/constants";
 import { createNoticeAction } from "@/app/createNotice/createNoticeAction";
 import type { CreateTaskInput } from "@/types/notice";
 
@@ -43,6 +43,7 @@ type OutboxNoticeFormProps = {
   senderRoles: SenderRole[];
   outboxGroups: OutboxGroups;
   members: MemberCandidate[];
+  currentUserId: string;
 };
 
 // お知らせの種類（元HTML st.mode）。
@@ -126,6 +127,7 @@ function OutboxNoticeForm({
   senderRoles,
   outboxGroups,
   members,
+  currentUserId,
 }: OutboxNoticeFormProps) {
   // 発信ロール（元HTML st.role）。本部優先の初期値。
   const [roleId, setRoleId] = useState<number | null>(
@@ -180,7 +182,7 @@ function OutboxNoticeForm({
       : outboxGroups.savariOrNoRole;
   const selectedRole = senderRoles.find((r) => r.id === roleId);
   const groups = groupsFor(roleId);
-  const dmCandidate = members.filter((m) => m.id !== CURRENT_USER_ID);
+  const dmCandidate = members.filter((m) => m.id !== currentUserId);
 
   // エラー解除（元HTML clearErr）。入力が変わったらその項目のエラーを消す。
   const clearErr = useCallback((key: FieldKey) => {

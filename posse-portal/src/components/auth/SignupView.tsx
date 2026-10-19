@@ -265,7 +265,11 @@ function InviteCodeForm({ onVerified }: { onVerified: () => void }) {
         </p>
       </div>
 
-      <form className="flex flex-col gap-[14px] sm:gap-[18px]" onSubmit={handleSubmit} noValidate>
+      <form
+        className="flex flex-col gap-[14px] sm:gap-[18px]"
+        onSubmit={handleSubmit}
+        noValidate
+      >
         <div className="flex flex-col gap-[7px]">
           <label
             htmlFor={codeId}
@@ -433,7 +437,9 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
       // 成功: 親に通知して完了画面（ステップ3）へ。
       onSuccess(info);
     } catch {
-      setBanner("登録処理でエラーが発生しました。時間をおいて再度お試しください。");
+      setBanner(
+        "登録処理でエラーが発生しました。時間をおいて再度お試しください。",
+      );
       setSubmitting(false);
     }
   }
@@ -446,7 +452,11 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
         </h1>
       </div>
 
-      <form className="flex flex-col gap-[13px]" onSubmit={handleSubmit} noValidate>
+      <form
+        className="flex flex-col gap-[13px]"
+        onSubmit={handleSubmit}
+        noValidate
+      >
         {/* 姓 */}
         <div className="flex flex-col gap-[5px]">
           <label
@@ -468,7 +478,10 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
                 clearErr("lastName");
               }}
               aria-invalid={!!err("lastName")}
-              className={fieldInputClass(!!err("lastName"), "pr-[12px] pl-[40px] sm:pr-[14px] sm:pl-[44px]")}
+              className={fieldInputClass(
+                !!err("lastName"),
+                "pr-[12px] pl-[40px] sm:pr-[14px] sm:pl-[44px]",
+              )}
             />
           </div>
           <FieldError message={err("lastName")} />
@@ -495,7 +508,10 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
                 clearErr("firstName");
               }}
               aria-invalid={!!err("firstName")}
-              className={fieldInputClass(!!err("firstName"), "pr-[12px] pl-[40px] sm:pr-[14px] sm:pl-[44px]")}
+              className={fieldInputClass(
+                !!err("firstName"),
+                "pr-[12px] pl-[40px] sm:pr-[14px] sm:pl-[44px]",
+              )}
             />
           </div>
           <FieldError message={err("firstName")} />
@@ -523,7 +539,10 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
                 clearErr("email");
               }}
               aria-invalid={!!err("email")}
-              className={fieldInputClass(!!err("email"), "pr-[12px] pl-[40px] sm:pr-[14px] sm:pl-[44px]")}
+              className={fieldInputClass(
+                !!err("email"),
+                "pr-[12px] pl-[40px] sm:pr-[14px] sm:pl-[44px]",
+              )}
             />
           </div>
           <FieldError message={err("email")} />
@@ -629,7 +648,10 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
                 clearErr("password");
               }}
               aria-invalid={!!err("password")}
-              className={fieldInputClass(!!err("password"), "pr-[46px] pl-[40px] sm:pr-[50px] sm:pl-[44px]")}
+              className={fieldInputClass(
+                !!err("password"),
+                "pr-[46px] pl-[40px] sm:pr-[50px] sm:pl-[44px]",
+              )}
             />
             <button
               type="button"
@@ -830,7 +852,7 @@ function SignupView() {
 
         <section
           aria-label="新規登録"
-          className="flex w-full flex-1 flex-col gap-[14px] sm:flex-none sm:gap-[22px] sm:rounded-[22px] sm:border sm:border-border sm:bg-white/95 sm:px-9 sm:py-8 sm:shadow-[0_10px_36px_rgba(191,231,250,.95)] sm:backdrop-blur-[8px]"
+          className="sm:border-border flex w-full flex-1 flex-col gap-[14px] sm:flex-none sm:gap-[22px] sm:rounded-[22px] sm:border sm:bg-white/95 sm:px-9 sm:py-8 sm:shadow-[0_10px_36px_rgba(191,231,250,.95)] sm:backdrop-blur-[8px]"
         >
           <SignupSteps current={step} />
 

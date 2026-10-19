@@ -1,9 +1,10 @@
 import { supabase } from "@/lib/supabase/server";
-import { CURRENT_USER_ID } from "@/lib/constants";
-import { getUserGroupIds } from "./groupRepository";
+import { getUserGroupIds } from "@/lib/repository/groupRepository";
 import type { Todo } from "@/types/task";
+import { getCurrentUserId } from "@/lib/supabase/auth";
 
 export async function getPendingTasks(groupId?: number): Promise<Todo[]> {
+  const userId = await getCurrentUserId();
   const groupIds = await getUserGroupIds();
   const targetGroupIds =
     groupId === undefined ? groupIds : groupIds.filter((id) => id === groupId);
@@ -15,7 +16,7 @@ export async function getPendingTasks(groupId?: number): Promise<Todo[]> {
       "id, notice_id, title, body, due_at, form_url, is_required, task_submissions(user_id), notices!inner(groups!inner(id,name), author:profiles!author_id(name),role:roles!role_id(name))",
     )
     .in("notices.group_id", targetGroupIds)
-    .eq("task_submissions.user_id", CURRENT_USER_ID)
+    .eq("task_submissions.user_id", userId)
     .order("due_at", { ascending: true });
 
   if (error) throw error;
@@ -39,6 +40,7 @@ export async function getPendingTasks(groupId?: number): Promise<Todo[]> {
 }
 
 export async function getAllTodos(groupId?: number): Promise<Todo[]> {
+  const userId = await getCurrentUserId();
   const groupIds = await getUserGroupIds();
   const targetGroupIds =
     groupId === undefined ? groupIds : groupIds.filter((id) => id === groupId);
@@ -50,7 +52,7 @@ export async function getAllTodos(groupId?: number): Promise<Todo[]> {
       "id, notice_id,title, body, due_at, form_url, is_required, task_submissions(submitted_at), notices!inner(groups!inner(id,name), author:profiles!author_id(name), role:roles!role_id(name))",
     )
     .in("notices.group_id", targetGroupIds)
-    .eq("task_submissions.user_id", CURRENT_USER_ID)
+    .eq("task_submissions.user_id", userId)
     .order("due_at", { ascending: true });
 
   if (error) throw error;
@@ -88,6 +90,7 @@ export async function getAllTodos(groupId?: number): Promise<Todo[]> {
 }
 
 export async function submitTask(taskId: number): Promise<void> {
+  const userId = await getCurrentUserId();
   const groupIds = await getUserGroupIds();
 
   const { data: task, error: taskError } = await supabase
@@ -103,7 +106,7 @@ export async function submitTask(taskId: number): Promise<void> {
   const { error } = await supabase
     .from("task_submissions")
     .upsert(
-      { task_id: taskId, user_id: CURRENT_USER_ID },
+      { task_id: taskId, user_id: userId },
       { onConflict: "task_id,user_id", ignoreDuplicates: true },
     );
 

@@ -1,6 +1,5 @@
 import { supabase } from "@/lib/supabase/server";
 import {
-  CURRENT_USER_ID,
   NOTICE_ATTACHMENT_BUCKET,
   NOTICE_ATTACHMENT_URL_EXPIRES_IN,
   HONBU_ROLE_NAME,
@@ -21,11 +20,13 @@ import type {
   NoticeTableItem,
   CreateDirectMessageInput,
 } from "@/types/notice";
+import { getCurrentUserId } from "@/lib/supabase/auth";
 
 import type { Attachment } from "@/types/attachment";
 import { getUserRoleName, isAllUsersActive } from "./profileRepository";
 
 export async function getNotices(): Promise<NoticeTableItem[]> {
+  const userId = await getCurrentUserId();
   const groupIds = await getUserGroupIds();
   if (groupIds.length === 0) return [];
 
@@ -36,8 +37,8 @@ export async function getNotices(): Promise<NoticeTableItem[]> {
     )
     .in("group_id", groupIds)
     .eq("groups.archived", false)
-    .eq("notice_reads.user_id", CURRENT_USER_ID)
-    .eq("notice_favorites.user_id", CURRENT_USER_ID)
+    .eq("notice_reads.user_id", userId)
+    .eq("notice_favorites.user_id", userId)
     .order("created_at", { ascending: false });
 
   if (error) throw error;
@@ -57,6 +58,7 @@ export async function getNotices(): Promise<NoticeTableItem[]> {
 }
 
 export async function getUnreadNotices(): Promise<NoticeListItem[]> {
+  const userId = await getCurrentUserId();
   const groupIds = await getUserGroupIds();
   if (groupIds.length === 0) return [];
 
@@ -65,7 +67,7 @@ export async function getUnreadNotices(): Promise<NoticeListItem[]> {
     .select("id, title, created_at,groups!inner(id,name),notice_reads()")
     .in("group_id", groupIds)
     .eq("show_in_group", true)
-    .eq("notice_reads.user_id", CURRENT_USER_ID)
+    .eq("notice_reads.user_id", userId)
     .is("notice_reads", null)
     .order("created_at", { ascending: false });
 
@@ -81,13 +83,14 @@ export async function getUnreadNotices(): Promise<NoticeListItem[]> {
 }
 
 export async function getUnreadDms(): Promise<DmListItem[]> {
+  const userId = await getCurrentUserId();
   const { data, error } = await supabase
     .from("notices")
     .select(
       "id, title, created_at, direct_messages!inner(recipient_id),notice_reads()",
     )
-    .eq("direct_messages.recipient_id", CURRENT_USER_ID)
-    .eq("notice_reads.user_id", CURRENT_USER_ID)
+    .eq("direct_messages.recipient_id", userId)
+    .eq("notice_reads.user_id", userId)
     .is("notice_reads", null)
     .order("created_at", { ascending: false });
 
@@ -103,6 +106,7 @@ export async function getUnreadDms(): Promise<DmListItem[]> {
 export async function getNoticeDetail(
   noticeId: number,
 ): Promise<NoticeDetail | null> {
+  const userId = await getCurrentUserId();
   const groupIds = await getUserGroupIds();
   if (groupIds.length === 0) return null;
 
@@ -120,7 +124,7 @@ export async function getNoticeDetail(
   const canView =
     data.group_id !== null
       ? groupIds.includes(data.group_id)
-      : data.direct_messages?.recipient_id === CURRENT_USER_ID;
+      : data.direct_messages?.recipient_id === userId;
   if (!canView) return null;
 
   let attachments: Attachment[] = [];
@@ -163,6 +167,7 @@ export async function getNoticeDetail(
 }
 
 export async function getGroupNotices(groupId: number): Promise<GroupNotice[]> {
+  const userId = await getCurrentUserId();
   const groupIds = await getViewableGroupIds();
   if (!groupIds.includes(groupId)) return [];
 
@@ -173,8 +178,8 @@ export async function getGroupNotices(groupId: number): Promise<GroupNotice[]> {
     )
     .eq("group_id", groupId)
     .eq("show_in_group", true)
-    .eq("notice_reads.user_id", CURRENT_USER_ID)
-    .eq("notice_comment_reads.user_id", CURRENT_USER_ID)
+    .eq("notice_reads.user_id", userId)
+    .eq("notice_comment_reads.user_id", userId)
     .order("created_at", { ascending: false })
     .order("created_at", {
       referencedTable: "notice_comments",
@@ -221,13 +226,13 @@ export async function getGroupNotices(groupId: number): Promise<GroupNotice[]> {
       body: comment.body,
       likeCount: comment.notice_comment_likes.length,
       isLiked: comment.notice_comment_likes.some(
-        (like) => like.user_id === CURRENT_USER_ID,
+        (like) => like.user_id === userId,
       ),
     })),
     unseenCommentCount: notice.notice_comments.filter((comment) => {
       const seenAt = notice.notice_comment_reads[0]?.seen_at;
       return (
-        comment.author_id !== CURRENT_USER_ID &&
+        comment.author_id !== userId &&
         (!seenAt || new Date(comment.created_at) > new Date(seenAt))
       );
     }).length,
@@ -238,15 +243,17 @@ export async function createNoticeComment(
   noticeId: number,
   body: string,
 ): Promise<void> {
+  const userId = await getCurrentUserId();
   if (!(await canUserViewNotice(noticeId)))
     throw new Error("このお知らせにコメントできません");
   const { error } = await supabase
     .from("notice_comments")
-    .insert({ notice_id: noticeId, author_id: CURRENT_USER_ID, body });
+    .insert({ notice_id: noticeId, author_id: userId, body });
   if (error) throw error;
 }
 
 export async function addNoticeCommentLike(commentId: number): Promise<void> {
+  const userId = await getCurrentUserId();
   const { data: comment, error: commentError } = await supabase
     .from("notice_comments")
     .select("notice_id")
@@ -259,7 +266,7 @@ export async function addNoticeCommentLike(commentId: number): Promise<void> {
   const { error } = await supabase
     .from("notice_comment_likes")
     .upsert(
-      { comment_id: commentId, user_id: CURRENT_USER_ID },
+      { comment_id: commentId, user_id: userId },
       { onConflict: "comment_id,user_id", ignoreDuplicates: true },
     );
   if (error) throw error;
@@ -268,19 +275,21 @@ export async function addNoticeCommentLike(commentId: number): Promise<void> {
 export async function removeNoticeCommentLike(
   commentId: number,
 ): Promise<void> {
+  const userId = await getCurrentUserId();
   const { error } = await supabase
     .from("notice_comment_likes")
     .delete()
     .eq("comment_id", commentId)
-    .eq("user_id", CURRENT_USER_ID);
+    .eq("user_id", userId);
   if (error) throw error;
 }
 
 export async function markNoticeCommentAsSeen(noticeId: number): Promise<void> {
+  const userId = await getCurrentUserId();
   const { error } = await supabase.from("notice_comment_reads").upsert(
     {
       notice_id: noticeId,
-      user_id: CURRENT_USER_ID,
+      user_id: userId,
       seen_at: new Date().toISOString(),
     },
     { onConflict: "notice_id,user_id" },
@@ -289,10 +298,11 @@ export async function markNoticeCommentAsSeen(noticeId: number): Promise<void> {
 }
 
 export async function markNoticeAsRead(noticeId: number): Promise<void> {
+  const userId = await getCurrentUserId();
   const { error } = await supabase
     .from("notice_reads")
     .upsert(
-      { notice_id: noticeId, user_id: CURRENT_USER_ID },
+      { notice_id: noticeId, user_id: userId },
       { onConflict: "notice_id,user_id", ignoreDuplicates: true },
     );
 
@@ -302,6 +312,7 @@ export async function markNoticeAsRead(noticeId: number): Promise<void> {
 export async function createNotice(
   noticeInput: CreateNoticeInput,
 ): Promise<void> {
+  const userId = await getCurrentUserId();
   if (!(await canUserPostToGroup(noticeInput.groupId, noticeInput.roleId))) {
     throw new Error("このグループには投稿できません");
   }
@@ -310,7 +321,7 @@ export async function createNotice(
     .from("notices")
     .insert({
       group_id: noticeInput.groupId,
-      author_id: CURRENT_USER_ID,
+      author_id: userId,
       role_id: noticeInput.roleId,
       title: noticeInput.title,
       body: noticeInput.body,
@@ -326,6 +337,7 @@ export async function createNotice(
 export async function createDirectMessage(
   dmInput: CreateDirectMessageInput,
 ): Promise<void> {
+  const userId = await getCurrentUserId();
   const roleName = await getUserRoleName(dmInput.roleId);
   if (roleName !== HONBU_ROLE_NAME && roleName !== SAVARI_ROLE_NAME) {
     throw new Error("DMを送る権限がありません");
@@ -338,7 +350,7 @@ export async function createDirectMessage(
     .from("notices")
     .insert({
       group_id: null,
-      author_id: CURRENT_USER_ID,
+      author_id: userId,
       role_id: dmInput.roleId,
       title: dmInput.title,
       body: dmInput.body,
@@ -418,6 +430,7 @@ async function saveNoticeContents(
 }
 
 export async function addNoticeFavorite(noticeId: number): Promise<void> {
+  const userId = await getCurrentUserId();
   if (!(await canUserViewNotice(noticeId))) {
     throw new Error("このお知らせはお気に入りにできません");
   }
@@ -425,7 +438,7 @@ export async function addNoticeFavorite(noticeId: number): Promise<void> {
   const { error } = await supabase
     .from("notice_favorites")
     .upsert(
-      { notice_id: noticeId, user_id: CURRENT_USER_ID },
+      { notice_id: noticeId, user_id: userId },
       { onConflict: "notice_id,user_id", ignoreDuplicates: true },
     );
 
@@ -433,11 +446,12 @@ export async function addNoticeFavorite(noticeId: number): Promise<void> {
 }
 
 export async function removeNoticeFavorite(noticeId: number): Promise<void> {
+  const userId = await getCurrentUserId();
   const { error } = await supabase
     .from("notice_favorites")
     .delete()
     .eq("notice_id", noticeId)
-    .eq("user_id", CURRENT_USER_ID);
+    .eq("user_id", userId);
 
   if (error) throw error;
 }
