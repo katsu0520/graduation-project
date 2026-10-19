@@ -1,69 +1,54 @@
+"use client";
+
 // ホーム画面右カラム下部のバナー。
-// 青系グラデーション背景 + キャッチコピー + バナー画像(フォールバック付き) +
-// 「POSSE PORT」+「詳しく見る →」ボタン。元HTML の .banner を再現する。
+// 仕様:
+//   - バナー画像がある場合: セクションの四角領域いっぱいに画像を表示する（背景グラデ・コピー・ロゴ・ボタンは出さない）。
+//   - バナー画像が無い / 読み込み失敗の場合: セクションごと描画しない（何も表示しない）。
 //
-// 画像は共通の CardImage（画像フォールバック）を再利用。画像が無い/失敗時は
-// 「バナー画像挿入エリア」のプレースホルダを表示する。
-// 遷移先は仕様未定のため、href 省略時はボタン（視覚のみ）として描画する（勝手に URL を決めない）。
+// 画像のロード失敗もセクション非表示に含めるため、ここで失敗状態を自前管理する
+// （CardImage は失敗時にフォールバックを出すため、全面画像＋非表示要件には使わない）。
 
 import Link from "next/link";
-import CardImage from "@/components/home/CardImage";
+import { useState } from "react";
 
 type HomeBannerProps = {
-  // バナー画像の URL。未設定/読み込み失敗時はプレースホルダ表示。
+  // バナー画像の URL。未設定なら何も表示しない（セクションごと非表示）。
   imageSrc?: string;
-  // 「詳しく見る」の遷移先。未設定なら遷移しないボタンとして描画する。
+  // 「詳しく見る」の遷移先。設定時のみ画像全体をリンクにする。
   href?: string;
 };
 
-// 既定の画像パス（public 配下）。未配置なら CardImage のフォールバックが働く。
-const DEFAULT_IMAGE = "/banner.jpg";
+function HomeBanner({ imageSrc, href }: HomeBannerProps) {
+  // 画像読み込みに失敗したら true。以降セクションごと非表示にする。
+  const [failed, setFailed] = useState(false);
 
-// 「詳しく見る →」ボタン共通クラス（白背景 + 濃紺文字 / 元HTML 準拠）。
-const BUTTON_CLASS =
-  "text-brand-deep inline-flex shrink-0 items-center rounded-[8px] bg-white px-[14px] py-[7px] text-[13px] font-bold transition-colors hover:bg-white/90";
+  // 画像が無い / 失敗したらセクションごと描画しない。
+  if (!imageSrc || failed) {
+    return null;
+  }
 
-function HomeBanner({ imageSrc = DEFAULT_IMAGE, href }: HomeBannerProps) {
+  // バナー画像（四角領域いっぱい。元の最低高さ 210px を踏襲）。
+  const image = (
+    // next/image ではなく通常の img を使用（任意の外部/ローカルURLをそのまま許可するため）。
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={imageSrc}
+      alt="POSSE PORT バナー"
+      onError={() => setFailed(true)}
+      className="absolute inset-0 size-full object-cover"
+    />
+  );
+
   return (
-    // .banner: 青系グラデ / 白文字 / border 無し / 角丸 / 最低高さ210px / 縦配置 space-between
-    <section
-      className="flex min-h-[210px] min-w-0 flex-col justify-between gap-[12px] overflow-hidden rounded-[16px] p-[18px] text-white"
-      style={{
-        background:
-          "linear-gradient(160deg, #173B63, #0878BE 60%, #58B8E8 130%)",
-      }}
-    >
-      {/* 上: キャッチコピー（PC で2行） */}
-      <p className="text-[16px] leading-[1.5] font-bold">
-        あなたの次の経験を、
-        <br />
-        一緒に見つけよう。
-      </p>
-
-      {/* 中央: バナー画像領域（flex-1 / 最低80px / 角丸）。画像フォールバックは CardImage に委譲 */}
-      <CardImage
-        image={imageSrc}
-        alt="POSSE PORT バナー"
-        fallbackLabel="バナー画像挿入エリア"
-        color="rgba(255,255,255,0.15)"
-        className="relative min-h-[80px] w-full flex-1 overflow-hidden rounded-[10px]"
-      />
-
-      {/* 下: ブランド名 + 「詳しく見る →」 */}
-      <div className="flex items-center justify-between gap-[8px]">
-        <span className="text-[13px] font-extrabold tracking-[1px]">
-          POSSE PORT
-        </span>
-        {href ? (
-          <Link href={href} className={BUTTON_CLASS}>
-            詳しく見る →
-          </Link>
-        ) : (
-          <button type="button" className={BUTTON_CLASS}>
-            詳しく見る →
-          </button>
-        )}
-      </div>
+    // 四角のセクション（角丸・影は他カードと統一）。中身は画像のみを全面表示する。
+    <section className="shadow-sky relative min-h-[210px] min-w-0 overflow-hidden rounded-[16px]">
+      {href ? (
+        <Link href={href} className="absolute inset-0 block">
+          {image}
+        </Link>
+      ) : (
+        image
+      )}
     </section>
   );
 }

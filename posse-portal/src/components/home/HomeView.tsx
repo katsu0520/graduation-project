@@ -122,8 +122,7 @@ function HomeView({ tasks, dms, notices, groups }: HomeViewProps) {
           {/* グループ */}
           <GroupSection groups={groups} />
           {/* バナー */}
-          {/* TODO: 画像・遷移先の仕様確定後に修正*/}
-          <HomeBanner />
+          <HomeBanner imageSrc="/banner.png" />
         </div>
       </div>
 
