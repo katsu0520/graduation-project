@@ -24,8 +24,7 @@ function OutboxBannerTab({ senderRoles, outboxGroups }: OutboxBannerTabProps) {
   const [banners, setBanners] = useState<BannerRecord[]>(() =>
     typeof window === "undefined" ? [] : getBanners(),
   );
-  // 一覧の再読込トリガー（N7 で使用）。
-  const [, setRefreshKey] = useState(0);
+
   const [toast, setToast] = useState<string | null>(null);
 
   // 追加・削除のあとに localStorage から読み直す（イベント起点なので副作用は effect 不要）。

@@ -14,7 +14,6 @@
 
 import { useId, useState } from "react";
 import OutboxGroupPicker from "@/components/outbox/OutboxGroupPicker";
-import { defaultSenderRole, groupsForRole } from "@/lib/dummy/outbox.data";
 import { resizeImageToDataUrl } from "@/lib/outboxImage";
 import { saveBannerRecord } from "@/lib/outboxStorage";
 import { NOW, ymd } from "@/lib/outboxDate";
