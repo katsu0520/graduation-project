@@ -16,10 +16,11 @@
 // このファイル内に閉じて定義する（共通化は別途）。
 
 import { useId, useState } from "react";
+import Link from "next/link";
 import AuthBackground from "@/components/auth/AuthBackground";
 import AuthLogo from "@/components/auth/AuthLogo";
 import SignupSteps from "@/components/auth/SignupSteps";
-import { isEmail } from "@/lib/auth";
+import { isEmail, registerUser } from "@/lib/auth";
 import { isValidInviteCode } from "@/lib/signupInvite";
 
 // 新規登録で収集するアカウント情報。S4 の登録・完了サマリで使う。
@@ -337,11 +338,11 @@ type AccountInfoFormProps = {
   initial: AccountInfo;
   // 「招待コードの入力に戻る」。
   onBack: () => void;
-  // 全項目バリデーション通過時。収集した情報を渡す。
-  onSubmit: (info: AccountInfo) => void;
+  // 登録成功時。確定した情報を渡す（親が完了画面＝ステップ3へ進める）。
+  onSuccess: (info: AccountInfo) => void;
 };
 
-function AccountInfoForm({ initial, onBack, onSubmit }: AccountInfoFormProps) {
+function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
   const lnId = useId();
   const fnId = useId();
   const emId = useId();
@@ -360,6 +361,10 @@ function AccountInfoForm({ initial, onBack, onSubmit }: AccountInfoFormProps) {
   const [agree, setAgree] = useState(false);
   const [showPw1, setShowPw1] = useState(false);
   const [showPw2, setShowPw2] = useState(false);
+  // 登録失敗（メール重複など）のフォーム全体バナー。
+  const [banner, setBanner] = useState("");
+  // 登録処理中フラグ（二重送信防止・ボタン無効化）。
+  const [submitting, setSubmitting] = useState(false);
 
   // 各フィールドのエラー。
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -372,8 +377,10 @@ function AccountInfoForm({ initial, onBack, onSubmit }: AccountInfoFormProps) {
       return next;
     });
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting) return; // 二重送信防止。
+    setBanner("");
 
     const normalizedEmail = email.trim().toLowerCase();
     const next: Record<string, string> = {};
@@ -397,14 +404,38 @@ function AccountInfoForm({ initial, onBack, onSubmit }: AccountInfoFormProps) {
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
-    onSubmit({
+    const info: AccountInfo = {
       lastName: lastName.trim(),
       firstName: firstName.trim(),
       email: normalizedEmail,
       posse,
       term,
       password,
-    });
+    };
+
+    setSubmitting(true);
+    try {
+      const result = await registerUser({
+        name: `${info.lastName} ${info.firstName}`,
+        email: info.email,
+        password: info.password,
+        posse: info.posse,
+        term: info.term,
+      });
+      if (!result.ok) {
+        // メール重複などの登録失敗。
+        setBanner(
+          "このメールアドレスは、すでに登録されています。ログインしてください。",
+        );
+        setSubmitting(false);
+        return;
+      }
+      // 成功: 親に通知して完了画面（ステップ3）へ。
+      onSuccess(info);
+    } catch {
+      setBanner("登録処理でエラーが発生しました。時間をおいて再度お試しください。");
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -670,23 +701,107 @@ function AccountInfoForm({ initial, onBack, onSubmit }: AccountInfoFormProps) {
           <FieldError message={err("agree")} />
         </div>
 
+        {/* 登録失敗（メール重複など）のバナー */}
+        {banner && (
+          <div
+            role="alert"
+            className="rounded-[12px] border border-[#F8CACD] bg-[#FDEBEC] px-[14px] py-[11px] text-[13.5px] leading-[1.6] font-bold text-[#B42318]"
+          >
+            {banner}
+          </div>
+        )}
+
         {/* 操作ボタン（元デザイン: column-reverse で「登録する」を上に） */}
         <div className="mt-[5px] flex flex-col-reverse gap-[10px]">
           <button
             type="button"
             onClick={onBack}
-            className="border-sky-blue text-brand hover:bg-mist flex h-[50px] items-center justify-center rounded-[13px] border bg-white text-[15.5px] font-extrabold"
+            disabled={submitting}
+            className="border-sky-blue text-brand hover:bg-mist flex h-[50px] items-center justify-center rounded-[13px] border bg-white text-[15.5px] font-extrabold disabled:cursor-not-allowed disabled:opacity-60"
           >
             招待コードの入力に戻る
           </button>
           <button
             type="submit"
-            className="bg-brand hover:bg-ocean flex h-[50px] items-center justify-center gap-[8px] rounded-[13px] text-[15.5px] font-extrabold text-white shadow-[0_8px_20px_rgba(22,131,216,.28)] transition-[background,transform] active:translate-y-[1px]"
+            disabled={submitting}
+            aria-busy={submitting}
+            className="bg-brand hover:bg-ocean flex h-[50px] items-center justify-center gap-[8px] rounded-[13px] text-[15.5px] font-extrabold text-white shadow-[0_8px_20px_rgba(22,131,216,.28)] transition-[background,transform] active:translate-y-[1px] disabled:cursor-not-allowed disabled:bg-[#B9D9F2] disabled:shadow-none"
           >
-            登録する
+            {submitting ? "登録中…" : "登録する"}
           </button>
         </div>
       </form>
+    </>
+  );
+}
+
+// ---- ステップ3: 登録完了画面（S4） ----
+
+// チェックの円アイコン（元デザインの .done-icon）。
+function DoneIcon() {
+  return (
+    <div
+      className="bg-sky text-brand mx-auto flex h-[64px] w-[64px] items-center justify-center rounded-full shadow-[0_8px_24px_rgba(191,231,250,.95)]"
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="h-[32px] w-[32px]"
+      >
+        <path d="M20 6 9 17l-5-5" />
+      </svg>
+    </div>
+  );
+}
+
+function CompletionScreen({ account }: { account: AccountInfo }) {
+  // 完了サマリの行（氏名・メール・所属POSSE・期生）。
+  const rows: Array<[string, string]> = [
+    ["お名前", `${account.lastName} ${account.firstName}`],
+    ["メールアドレス", account.email],
+    ["所属POSSE", `POSSE${account.posse}`],
+    ["期生", account.term],
+  ];
+
+  return (
+    <>
+      <DoneIcon />
+      <div className="text-center">
+        <h1 className="text-brand-deep text-[22px] leading-[1.4] font-extrabold">
+          登録が完了しました
+        </h1>
+        <p className="text-body-text mt-[6px] text-[14px] leading-[1.7]">
+          POSSE PORTへようこそ。次の内容で登録しました。
+        </p>
+      </div>
+
+      {/* サマリ（元デザインの .sum: 2カラムの定義リスト風） */}
+      <div className="border-border bg-page overflow-hidden rounded-[14px] border text-[15px]">
+        {rows.map(([label, value], index) => (
+          <div
+            key={label}
+            className={`border-border grid grid-cols-[7.5em_1fr] items-baseline gap-x-[16px] px-[20px] py-[13px] ${
+              index === 0 ? "" : "border-t"
+            }`}
+          >
+            <span className="text-muted text-[13.5px] font-bold">{label}</span>
+            <b className="text-text font-extrabold break-all">{value}</b>
+          </div>
+        ))}
+      </div>
+
+      {/* ホームへの導線 */}
+      <Link
+        href="/"
+        className="bg-brand hover:bg-ocean flex h-[50px] items-center justify-center gap-[8px] rounded-[13px] text-[15.5px] font-extrabold text-white no-underline shadow-[0_8px_20px_rgba(22,131,216,.28)] transition-[background,transform] active:translate-y-[1px]"
+      >
+        POSSE PORTをはじめる
+      </Link>
     </>
   );
 }
@@ -714,7 +829,7 @@ function SignupView() {
         <AuthLogo />
 
         <section
-          aria-labelledby="signup-title"
+          aria-label="新規登録"
           className="border-border flex w-full flex-col gap-[22px] rounded-[22px] border bg-white/95 px-9 py-8 backdrop-blur-[8px] max-[520px]:rounded-[18px] max-[520px]:px-5 max-[520px]:py-6"
           style={{ boxShadow: "0 10px 36px rgba(191,231,250,.95)" }}
         >
@@ -726,28 +841,15 @@ function SignupView() {
             <AccountInfoForm
               initial={account}
               onBack={() => setStep(1)}
-              onSubmit={(info) => {
+              onSuccess={(info) => {
+                // 登録成功。情報を保持して完了画面（ステップ3）へ。
                 setAccount(info);
-                // S4（登録処理・完了表示）は未実装のためステップ3へ進めるだけ。
                 setStep(3);
               }}
             />
           )}
 
-          {step === 3 && (
-            // S4 未実装のプレースホルダ（登録処理・完了サマリは後続）。
-            <div>
-              <h1
-                id="signup-title"
-                className="text-brand-deep text-[22px] leading-[1.4] font-extrabold"
-              >
-                入力内容を確認しました
-              </h1>
-              <p className="text-body-text mt-[6px] text-[14px] leading-[1.7]">
-                登録処理と完了画面は準備中です。
-              </p>
-            </div>
-          )}
+          {step === 3 && <CompletionScreen account={account} />}
         </section>
 
         <p className="text-muted text-center text-[12px]">
