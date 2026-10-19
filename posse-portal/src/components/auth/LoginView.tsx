@@ -3,13 +3,16 @@
 // ログイン画面の本体。
 // L1: ページ構成とレイアウト（背景・ロゴ・カード・見出し/説明・フッター）。
 // L2: フォームとログイン操作（入力・表示切替・状態保持・エラー・処理中/二重送信防止・成功時にホームへ遷移）。
-// L3（パスワード再設定モーダル）は未実装。
+// L3: パスワード再設定モーダル（開閉・メール入力・入力チェック・送信/完了案内・ログイン欄のメール引き継ぎ）。
 //
 // 認証は lib/auth（localStorage ベース、元デザイン踏襲）を使う。バックエンド接続時に差し替える前提。
+// 完了案内のトーストは共通の Toast コンポーネントを再利用する。小型モーダルは元デザイン（max420px）に
+// 合わせてこのファイル内に実装する（共通 Modal は最大幅980pxの詳細表示用で用途が異なるため）。
 
-import { useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import LogoMark from "@/components/common/LogoMark";
+import Toast from "@/components/common/Toast";
 import { ensureDemoUser, isEmail, login } from "@/lib/auth";
 
 // 背景の淡いグラデーション円（元デザインの .bg i を再現）。
@@ -164,6 +167,7 @@ function LoginView() {
   const router = useRouter();
   const emailId = useId();
   const pwId = useId();
+  const resetEmailId = useId();
 
   // フォーム入力。
   const [email, setEmail] = useState("");
@@ -179,10 +183,55 @@ function LoginView() {
   // 処理中フラグ（二重送信防止・ボタン無効化）。
   const [submitting, setSubmitting] = useState(false);
 
+  // L3: パスワード再設定モーダル関連。
+  const [resetOpen, setResetOpen] = useState(false); // モーダル開閉。
+  const [resetEmail, setResetEmail] = useState(""); // モーダル内メール入力。
+  const [resetError, setResetError] = useState(""); // モーダル内エラー。
+  // 完了案内トーストのメッセージ（null = 非表示、共通 Toast を再利用）。
+  const [toast, setToast] = useState<string | null>(null);
+
   // マウント時にデモアカウントを用意（クライアントのみ）。
   useEffect(() => {
     void ensureDemoUser();
   }, []);
+
+  // モーダルを閉じる（入力・エラーもリセット）。
+  const closeReset = useCallback(() => {
+    setResetOpen(false);
+    setResetError("");
+  }, []);
+
+  // モーダルを開く。ログイン欄のメールを初期値として引き継ぐ。
+  function openReset() {
+    setResetEmail(email);
+    setResetError("");
+    setResetOpen(true);
+  }
+
+  // 再設定リンク送信。未入力・形式チェック後、閉じて完了トーストを出す。
+  function handleResetSubmit() {
+    const value = resetEmail.trim();
+    const nextError = !value
+      ? "メールアドレスを入力してください"
+      : !isEmail(value)
+        ? "メールアドレスの形式が正しくありません"
+        : "";
+    setResetError(nextError);
+    if (nextError) return;
+    closeReset();
+    // 登録の有無を明かさない文言（元デザイン踏襲）。
+    setToast("再設定用のリンクを送りました（登録がある場合）");
+  }
+
+  // Esc キーでモーダルを閉じる。
+  useEffect(() => {
+    if (!resetOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeReset();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [resetOpen, closeReset]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -334,16 +383,25 @@ function LoginView() {
               )}
             </div>
 
-            {/* ログイン状態の保持 */}
-            <label className="text-body-text flex cursor-pointer items-center gap-[9px] text-[13.5px] leading-[1.55]">
-              <input
-                type="checkbox"
-                checked={keep}
-                onChange={(e) => setKeep(e.target.checked)}
-                className="accent-brand h-[19px] w-[19px] shrink-0 cursor-pointer"
-              />
-              <span>ログイン状態を保持する</span>
-            </label>
+            {/* ログイン状態の保持 ＋ パスワード再設定への導線 */}
+            <div className="flex flex-wrap items-center justify-between gap-[12px]">
+              <label className="text-body-text flex cursor-pointer items-center gap-[9px] text-[13.5px] leading-[1.55]">
+                <input
+                  type="checkbox"
+                  checked={keep}
+                  onChange={(e) => setKeep(e.target.checked)}
+                  className="accent-brand h-[19px] w-[19px] shrink-0 cursor-pointer"
+                />
+                <span>ログイン状態を保持する</span>
+              </label>
+              <button
+                type="button"
+                onClick={openReset}
+                className="text-brand text-[14px] font-bold hover:underline"
+              >
+                パスワードをお忘れの方
+              </button>
+            </div>
 
             {/* ログインボタン（処理中は無効化して二重送信を防止） */}
             <button
@@ -383,6 +441,98 @@ function LoginView() {
           © 2025 POSSE. All rights reserved.
         </p>
       </main>
+
+      {/* L3: パスワード再設定モーダル（元デザインの小型モーダル max420px を踏襲） */}
+      {resetOpen && (
+        <div
+          className="fixed inset-0 z-[40] flex items-center justify-center p-4"
+          style={{ background: "rgba(23,50,77,.38)" }}
+          onClick={(e) => {
+            // overlay（枠外）クリックで閉じる。
+            if (e.target === e.currentTarget) closeReset();
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reset-title"
+            className="flex w-full max-w-[420px] flex-col gap-[16px] rounded-[18px] bg-white px-[26px] pt-[26px] pb-[22px] shadow-[0_20px_50px_rgba(23,59,99,.25)]"
+          >
+            <h2
+              id="reset-title"
+              className="text-brand-deep text-[18px] font-extrabold"
+            >
+              パスワードの再設定
+            </h2>
+            <p className="text-body-text text-[14px] leading-[1.7]">
+              登録したメールアドレスに、再設定用のリンクを送ります。
+            </p>
+
+            <div className="flex flex-col gap-[7px]">
+              <label
+                htmlFor={resetEmailId}
+                className="text-text text-[13.5px] font-extrabold"
+              >
+                メールアドレス
+              </label>
+              <div className="relative flex items-center">
+                <MailIcon />
+                <input
+                  id={resetEmailId}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  placeholder="example@gmail.com"
+                  value={resetEmail}
+                  autoFocus
+                  onChange={(e) => {
+                    setResetEmail(e.target.value);
+                    if (resetError) setResetError("");
+                  }}
+                  onKeyDown={(e) => {
+                    // モーダル内 Enter で送信（IME 変換確定の Enter は除外）。
+                    if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      handleResetSubmit();
+                    }
+                  }}
+                  aria-invalid={!!resetError}
+                  className={`h-[48px] w-full rounded-[12px] border bg-white pr-[14px] pl-[44px] text-[15px] outline-none transition-[border-color,box-shadow] focus:border-brand focus:shadow-[0_0_0_4px_var(--color-sky)] ${
+                    resetError
+                      ? "border-red shadow-[0_0_0_4px_#FDEBEC]"
+                      : "border-border"
+                  }`}
+                />
+              </div>
+              {resetError && (
+                <div className="text-red text-[12.5px] leading-[1.5] font-bold">
+                  {resetError}
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-end gap-[10px]">
+              <button
+                type="button"
+                onClick={closeReset}
+                className="border-sky-blue text-brand hover:bg-mist flex h-[44px] items-center justify-center rounded-[13px] border bg-white px-[20px] text-[14.5px] font-extrabold"
+              >
+                キャンセル
+              </button>
+              <button
+                type="button"
+                onClick={handleResetSubmit}
+                className="bg-brand hover:bg-ocean flex h-[44px] items-center justify-center rounded-[13px] px-[20px] text-[14.5px] font-extrabold text-white shadow-[0_8px_20px_rgba(22,131,216,.28)] active:translate-y-[1px]"
+              >
+                リンクを送る
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 完了案内トースト（共通コンポーネントを再利用） */}
+      <Toast message={toast} onDismiss={() => setToast(null)} />
     </div>
   );
 }
