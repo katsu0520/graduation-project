@@ -100,7 +100,6 @@ type SidebarNavItem = {
   icon: SidebarIconKey;
   subItems?: SidebarSubItem[];
   defaultOpen?: boolean;
-  active?: boolean;
 };
 
 // 現在ユーザー（6期生 鈴木 悠真）が所属し、非表示(1,2)でもアーカイブでもないグループ。
@@ -121,7 +120,6 @@ function createSidebarNav(groups: GroupListItem[]): SidebarNavItem[] {
       href: "/",
       icon: "home",
       defaultOpen: true,
-      active: true,
       subItems: [
         { label: "やること一覧", href: "/todo", icon: "check", dot: true },
         { label: "お知らせ一覧", href: "/notices", icon: "bell" },
@@ -211,11 +209,29 @@ function ToggleArrow({
 function SidebarMenuItem({ item }: { item: SidebarNavItem }) {
   const pathname = usePathname();
   const hasSub = item.subItems !== undefined;
-  const [open, setOpen] = useState(item.defaultOpen ?? false);
 
-  // href が実パスなら usePathname 一致で判定、未設定(#)の間は config の active を使う。
-  const isActive =
-    (item.href !== "#" && pathname === item.href) || item.active === true;
+  // パスのアクティブ判定。
+  //   ルート "/" は完全一致のみ（前方一致だと全ページが該当してしまうため）。
+  //   それ以外は前方一致（例: "/group" は "/group" と "/group/123" の両方で true）。
+  //   "#"（リンク未設定）は常に非アクティブ。
+  const matchPath = (href: string) => {
+    if (href === "#") return false;
+    if (href === "/") return pathname === "/";
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
+  // 自身（親）のパス一致。親の水色ハイライトはこれだけで判定する。
+  //   サブ項目（やること一覧/お知らせ一覧など）に居るときは、親ではなく
+  //   該当サブ項目側を水色にするため、親はハイライトしない。
+  const selfActive = matchPath(item.href);
+  // サブ項目のいずれかが現在ページか（親メニューの自動展開に使う）。
+  const activeSubHref = item.subItems?.find((sub) => matchPath(sub.href))?.href;
+  const isActive = selfActive;
+
+  // サブ項目が現在ページのときは親メニューを開いた状態にする（defaultOpen も尊重）。
+  const [open, setOpen] = useState(
+    (item.defaultOpen ?? false) || activeSubHref !== undefined,
+  );
 
   const itemBase =
     "flex items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-[15px] font-semibold transition-colors duration-150";
@@ -260,32 +276,40 @@ function SidebarMenuItem({ item }: { item: SidebarNavItem }) {
           id={submenuId}
           className="border-sky mt-[2px] mr-0 mb-[6px] ml-[20px] flex flex-col gap-[2px] border-l-2 pl-[12px]"
         >
-          {item.subItems!.map((sub) => (
-            <Link
-              key={sub.href}
-              href={sub.href}
-              className="text-muted hover:bg-mist hover:text-brand flex items-center gap-[8px] rounded-[8px] px-[8px] py-[6px] text-[14px] font-medium"
-            >
-              {sub.icon && (
-                <SidebarIcon
-                  name={sub.icon}
-                  className="size-[18px] shrink-0 opacity-75"
-                />
-              )}
-              {/* グループの丸カラーアイコン */}
-              {sub.colorDot && (
-                <span
-                  className="size-[18px] shrink-0 rounded-full"
-                  style={{ background: sub.colorDot }}
-                />
-              )}
-              <span className="flex-1">{sub.label}</span>
-              {/* .nav-dot: 6px 円 red */}
-              {sub.dot && (
-                <span className="bg-red ml-[4px] size-[6px] shrink-0 rounded-full" />
-              )}
-            </Link>
-          ))}
+          {item.subItems!.map((sub) => {
+            const subActive = matchPath(sub.href);
+            return (
+              <Link
+                key={sub.href}
+                href={sub.href}
+                aria-current={subActive ? "page" : undefined}
+                className={`flex items-center gap-[8px] rounded-[8px] px-[8px] py-[6px] text-[14px] font-medium ${
+                  subActive
+                    ? "bg-sky text-brand"
+                    : "text-muted hover:bg-mist hover:text-brand"
+                }`}
+              >
+                {sub.icon && (
+                  <SidebarIcon
+                    name={sub.icon}
+                    className="size-[18px] shrink-0 opacity-75"
+                  />
+                )}
+                {/* グループの丸カラーアイコン */}
+                {sub.colorDot && (
+                  <span
+                    className="size-[18px] shrink-0 rounded-full"
+                    style={{ background: sub.colorDot }}
+                  />
+                )}
+                <span className="flex-1">{sub.label}</span>
+                {/* .nav-dot: 6px 円 red */}
+                {sub.dot && (
+                  <span className="bg-red ml-[4px] size-[6px] shrink-0 rounded-full" />
+                )}
+              </Link>
+            );
+          })}
         </div>
       )}
     </div>

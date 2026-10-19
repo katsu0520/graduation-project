@@ -2,9 +2,18 @@
 
 import { getHeaderProfile } from "@/lib/repository/profileRepository";
 
-const ROLE_BADGES: Record<string, { label: string; color: string }> = {
-  サバリ: { label: "サバリ", color: "bg-purple" },
-  本部: { label: "本部", color: "bg-ocean" },
+// ロールバッジの配色（背景 / 文字 / 枠を個別指定）。
+//   本部 : 薄い青灰背景 #EEF3F8 / 灰青文字 #4F6A85 / 薄枠 #D6E0EA
+//   サバリ: 白地 #FFFFFF    / 灰色文字 #6C8097 / 薄枠 #DCE5EE
+const ROLE_BADGES: Record<string, { label: string; className: string }> = {
+  サバリ: {
+    label: "サバリ",
+    className: "border border-[#DCE5EE] bg-white text-[#6C8097]",
+  },
+  本部: {
+    label: "本部",
+    className: "border border-[#D6E0EA] bg-[#EEF3F8] text-[#4F6A85]",
+  },
 };
 
 const TERM_LABELS: Record<"necchu" | "kessoku", string> = {
@@ -67,7 +76,7 @@ async function Header() {
           {badgeRoleNames.map((roleName) => (
             <span
               key={roleName}
-              className={`inline-flex items-center rounded-[6px] px-[8px] py-[2px] text-[11px] font-extrabold text-white ${ROLE_BADGES[roleName].color}`}
+              className={`inline-flex items-center rounded-[6px] px-[8px] py-[2px] text-[11px] font-extrabold ${ROLE_BADGES[roleName].className}`}
             >
               {ROLE_BADGES[roleName].label}
             </span>

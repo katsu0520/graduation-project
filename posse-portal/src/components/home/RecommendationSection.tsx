@@ -8,49 +8,10 @@
 
 import Link from "next/link";
 import CardImage from "@/components/home/CardImage";
+import { recoCards, excerpt } from "@/components/home/recommendations";
 
-// 「すべて見る」リンク先。お知らせ一覧ページは未作成のため既存ルーティング同様プレースホルダ。
-const NOTICE_LIST_HREF = "#";
-
-// 直書きするおすすめ（タグ / タイトル / 本文抜粋 / 画像 / 画像フォールバック色）。
-// image を設定すると写真が表示される。未設定 or 読み込み失敗時は color（既定: 水色）。
-type RecoCard = {
-  tag: string;
-  title: string;
-  desc: string;
-  // 写真の URL（例: "/recommend/xxx.png"）。未設定なら color フォールバック。
-  image?: string;
-  // 写真が無い/失敗時の背景色（グループカラー想定。未設定は既定の水色）。
-  color?: string;
-};
-const recoCards: RecoCard[] = [
-  {
-    tag: "POSSE道場2026春",
-    title: "POSSE道場からのお知らせ🥋",
-    desc: "今週のPOSSE道場の開催内容が決定しました。参加希望の方は当日直接会場にお越しください。",
-  },
-  {
-    tag: "夏ハ2026_全体",
-    title: "夏ハ参加費振込依頼",
-    desc: "夏ハッカソンの参加費振込のご案内です。詳細は最新のお知らせと同一内容です。",
-  },
-  {
-    tag: "JOB交流会2026春",
-    title: "JOB交流会のお知らせ",
-    desc: "企業の方をお招きしたJOB交流会を開催します。参加を希望する方は、期限までに参加登録をお願いします。",
-  },
-  {
-    tag: "POSSEフェス2026_全体",
-    title: "POSSEフェス 出欠フォームの回答をお願いします！",
-    desc: "来月開催予定のPOSSEフェスについて、出欠フォームへのご回答をお願いします。未回答の方には個別にリマインドが届きます。",
-  },
-];
-
-// 本文抜粋: 改行をスペース化→trim→42文字超は切って「…」付与（元HTML の処理を移植）。
-function excerpt(text: string, max = 42): string {
-  const flat = text.replace(/\n+/g, " ").trim();
-  return flat.length > max ? `${flat.slice(0, max)}…` : flat;
-}
+// 「すべて見る」リンク先（お知らせ一覧ページ）。
+const NOTICE_LIST_HREF = "/notices";
 
 // おすすめ用アイコン（星）。
 function StarIcon() {
@@ -97,12 +58,12 @@ function ArrowBadge() {
 
 function RecommendationSection() {
   return (
-    <section className="border-border shadow-sky flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border bg-white p-[22px]">
+    <section className="border-border shadow-sky flex min-w-0 flex-col gap-[10px] overflow-hidden rounded-[16px] border bg-white p-[14px] lg:gap-[16px] lg:p-[22px]">
       {/* ヘッダー: 左にアイコン+タイトル+件数バッジ、右に「すべて見る →」 */}
       <div className="flex items-center justify-between">
         <div className="text-text flex items-center gap-[8px]">
           <StarIcon />
-          <h2 className="text-[16px] font-bold">今週のおすすめ</h2>
+          <h2 className="text-[15px] font-bold lg:text-[16px]">今週のおすすめ</h2>
           {/* 件数バッジ（水色系。表示件数から算出） */}
           <span className="bg-sky text-brand inline-flex items-center rounded-[10px] px-[8px] py-[2px] text-[12px] font-bold">
             {recoCards.length}件
