@@ -15,6 +15,7 @@ import AuthBackground from "@/components/auth/AuthBackground";
 import AuthLogo from "@/components/auth/AuthLogo";
 import { isEmail } from "@/lib/auth";
 import { loginAction } from "@/app/(auth)/login/loginAction";
+import { unstable_rethrow } from "next/navigation";
 
 // メールアイコン（lucide mail）。
 function MailIcon() {
@@ -184,7 +185,8 @@ function LoginView() {
         setBanner(result.error);
         setSubmitting(false);
       }
-    } catch {
+    } catch (error) {
+      unstable_rethrow(error);
       setBanner(
         "ログイン処理でエラーが発生しました。時間をおいて再度お試しください。",
       );

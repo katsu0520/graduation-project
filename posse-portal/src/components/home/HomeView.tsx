@@ -34,7 +34,12 @@ import Toast from "@/components/common/Toast";
 import { getNoticeDetailAction } from "@/app/getNoticeDetailAction";
 import { submitTaskAction } from "@/app/submitTaskAction";
 import type { Todo } from "@/types/task";
-import type { DmListItem, NoticeDetail, NoticeListItem } from "@/types/notice";
+import type {
+  DmListItem,
+  NoticeDetail,
+  NoticeListItem,
+  RecommendedNoticeItem,
+} from "@/types/notice";
 import type { GroupListItem } from "@/types/group";
 
 type HomeViewProps = {
@@ -42,9 +47,16 @@ type HomeViewProps = {
   dms: DmListItem[];
   notices: NoticeListItem[];
   groups: GroupListItem[];
+  recommendedNotices: RecommendedNoticeItem[];
 };
 
-function HomeView({ tasks, dms, notices, groups }: HomeViewProps) {
+function HomeView({
+  tasks,
+  dms,
+  notices,
+  groups,
+  recommendedNotices,
+}: HomeViewProps) {
   // 開いているお知らせのid。nullのときは、モーダルを閉じる。
   const [openNoticeId, setOpenNoticeId] = useState<number | null>(null);
   // 取得したお知らせの詳細。取得中・取得失敗時はnull。
@@ -140,9 +152,8 @@ function HomeView({ tasks, dms, notices, groups }: HomeViewProps) {
             />
           </div>
           {/* 今週のおすすめ（SP ではヒーロースライダーに内包するため PC のみ表示） */}
-          {/* TODO: 選定ロジック・画像の仕様確定後に修正*/}
           <div className="hidden lg:block">
-            <RecommendationSection />
+            <RecommendationSection notices={recommendedNotices} />
           </div>
 
           {/* グループ（SP は横スクロール版。左カラム末尾に配置して縦積みの流れに乗せる） */}
