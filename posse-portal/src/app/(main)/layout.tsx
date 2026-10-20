@@ -3,6 +3,7 @@ import Sidebar from "@/components/layout/Sidebar";
 import MobileNav from "@/components/layout/MobileNav";
 import { getGroups } from "@/lib/repository/groupRepository";
 import { getHeaderProfile } from "@/lib/repository/profileRepository";
+import { HONBU_ROLE_NAME } from "@/lib/constants";
 
 // アプリ本体（ホーム・やること・お知らせ・グループ等）の共通レイアウト。
 // PC（lg 以上）: サイドバー＋ヘッダーの「外枠（クローム）」を付与する。
@@ -14,11 +15,13 @@ export default async function MainLayout({ children }: LayoutProps<"/">) {
     getHeaderProfile(),
   ]);
 
+  const isHonbu = profile.roleNames.includes(HONBU_ROLE_NAME);
+
   return (
     <div className="flex min-h-screen">
       {/* PC 用サイドバー（SP では非表示） */}
       <div className="hidden lg:block">
-        <Sidebar groups={groups} />
+        <Sidebar groups={groups} isHonbu={isHonbu} />
       </div>
 
       <div className="min-w-0 flex-1">
@@ -29,7 +32,7 @@ export default async function MainLayout({ children }: LayoutProps<"/">) {
 
         {/* SP 用ナビ（ヘッダー＋ドロワー＋下部タブバー）。PC では非表示。 */}
         <div className="lg:hidden">
-          <MobileNav profile={profile} groups={groups} />
+          <MobileNav profile={profile} groups={groups} isHonbu={isHonbu} />
         </div>
 
         {/* SP は下部タブバー分の余白を確保（PC では余白なし） */}

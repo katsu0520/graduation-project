@@ -47,7 +47,9 @@ function UnreadNoticeSection({
       {/* ヘッダー: 左にアイコン+タイトル+件数バッジ、右に「すべて見る →」 */}
       <div className="flex items-center justify-between">
         <div className="text-text flex items-center gap-[8px]">
-          <h2 className="text-[15px] font-bold lg:text-[16px]">未読のお知らせ</h2>
+          <h2 className="text-[15px] font-bold lg:text-[16px]">
+            未読のお知らせ
+          </h2>
           {/* 未読件数バッジ（水色系。既存トークン bg-sky / text-brand を使用） */}
           <span className="bg-sky text-brand inline-flex items-center rounded-[10px] px-[8px] py-[2px] text-[12px] font-bold">
             {notices.length}件

@@ -42,12 +42,12 @@ function GroupScrollSection({ groups }: GroupScrollSectionProps) {
           参加しているグループはありません
         </p>
       ) : (
-        <div className="-mx-[14px] flex items-stretch gap-[8px] overflow-x-auto px-[14px] pt-[2px] pb-[2px] [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="-mx-[14px] flex [scrollbar-width:none] items-stretch gap-[8px] overflow-x-auto px-[14px] pt-[2px] pb-[2px] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {groups.map((group) => (
             <Link
               key={group.id}
               href={`/group/${group.id}`}
-              className="border-border flex w-[84px] shrink-0 flex-col items-center gap-[6px] rounded-[12px] border px-[6px] py-[12px] text-center active:border-brand"
+              className="border-border active:border-brand flex w-[84px] shrink-0 flex-col items-center gap-[6px] rounded-[12px] border px-[6px] py-[12px] text-center"
             >
               {/* アイコン: タイル上部に固定（justify-center をやめたため全タイルで縦位置が揃う） */}
               <span

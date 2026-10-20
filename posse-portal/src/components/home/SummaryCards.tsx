@@ -42,7 +42,7 @@ function SummaryCard({
     <button
       type="button"
       onClick={() => scrollToSection(targetId)}
-      className="border-border shadow-sky grid min-w-0 grid-cols-[auto_1fr] items-center gap-x-[6px] gap-y-[2px] rounded-[16px] border bg-white p-[8px] text-left active:bg-page"
+      className="border-border shadow-sky active:bg-page grid min-w-0 grid-cols-[auto_1fr] items-center gap-x-[6px] gap-y-[2px] rounded-[16px] border bg-white p-[8px] text-left"
       style={{ gridTemplateAreas: '"i n" "l l"' }}
     >
       <span

@@ -63,7 +63,9 @@ function RecommendationSection() {
       <div className="flex items-center justify-between">
         <div className="text-text flex items-center gap-[8px]">
           <StarIcon />
-          <h2 className="text-[15px] font-bold lg:text-[16px]">今週のおすすめ</h2>
+          <h2 className="text-[15px] font-bold lg:text-[16px]">
+            今週のおすすめ
+          </h2>
           {/* 件数バッジ（水色系。表示件数から算出） */}
           <span className="bg-sky text-brand inline-flex items-center rounded-[10px] px-[8px] py-[2px] text-[12px] font-bold">
             {recoCards.length}件
