@@ -13,6 +13,13 @@ export const NOTICE_ATTACHMENT_MIME_TYPES = [
   "image/jpeg",
 ];
 
+export const SIGNUP_DEFAULT_GROUP_CATEGORIES: GroupCategory[] = [
+  "mu",
+  "yokomoku_group",
+  "harbors",
+  "posse_group",
+];
+
 export const GROUP_CREATER_ROLE_NAMES = ["サバリ", "本部"];
 
 export const GROUP_CATEGORY_COLOR: Record<

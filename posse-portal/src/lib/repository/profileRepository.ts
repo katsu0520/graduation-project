@@ -1,9 +1,58 @@
 import { supabase } from "@/lib/supabase/server";
 import type { MemberCandidate } from "@/types/profile";
 import { HONBU_ROLE_NAME, SAVARI_ROLE_NAME } from "@/lib/constants";
-import type { HeaderProfile } from "@/types/profile";
 import type { SenderRole } from "@/types/outbox";
 import { getCurrentUserId } from "@/lib/supabase/auth";
+import type {
+  CreateProfileInput,
+  SignupOptions,
+  HeaderProfile,
+} from "@/types/profile";
+
+export async function getSignupOptions(): Promise<SignupOptions> {
+  const [periodsResult, classRoomsResult] = await Promise.all([
+    supabase
+      .from("periods")
+      .select("period_number,term")
+      .not("term", "is", null)
+      .order("period_number", { ascending: true }),
+    supabase
+      .from("class_rooms")
+      .select("id, name")
+      .order("id", { ascending: true }),
+  ]);
+
+  if (periodsResult.error) throw periodsResult.error;
+  if (classRoomsResult.error) throw classRoomsResult.error;
+
+  return {
+    periods: periodsResult.data.flatMap((period) =>
+      period.term
+        ? [{ periodNumber: period.period_number, term: period.term }]
+        : [],
+    ),
+    classRooms: classRoomsResult.data,
+  };
+}
+
+export async function createProfile(
+  profileInput: CreateProfileInput,
+): Promise<void> {
+  const { error } = await supabase.from("profiles").insert({
+    id: profileInput.id,
+    name: profileInput.name,
+    period_id: profileInput.periodId,
+    class_room_id: profileInput.classRoomId,
+  });
+
+  if (error) throw error;
+}
+
+export async function deleteUser(userId: string): Promise<void> {
+  const { error } = await supabase.auth.admin.deleteUser(userId);
+
+  if (error) throw error;
+}
 
 export async function getHeaderProfile(): Promise<HeaderProfile> {
   const userId = await getCurrentUserId();
