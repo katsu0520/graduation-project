@@ -3,6 +3,7 @@
 // S1 ではページ構成とステップ表示のみを担当し、本体は SignupView を描画するだけにする。
 import type { Metadata } from "next";
 import SignupView from "@/components/auth/SignupView";
+import { getSignupOptions } from "@/lib/repository/profileRepository";
 
 export const metadata: Metadata = {
   title: "新規登録 | POSSE PORT",
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
     "POSSE PORT のアカウントを新規登録します（招待コードが必要です）。",
 };
 
-export default function SignupPage() {
-  return <SignupView />;
+export default async function SignupPage() {
+  const options = await getSignupOptions();
+  return <SignupView options={options} />;
 }

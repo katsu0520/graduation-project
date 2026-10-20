@@ -91,6 +91,7 @@ export type Database = {
           id: number;
           name: string;
           parent_id: number | null;
+          term: Database["public"]["Enums"]["term"] | null;
         };
         Insert: {
           archived?: boolean;
@@ -98,6 +99,7 @@ export type Database = {
           id?: number;
           name: string;
           parent_id?: number | null;
+          term?: Database["public"]["Enums"]["term"] | null;
         };
         Update: {
           archived?: boolean;
@@ -105,6 +107,7 @@ export type Database = {
           id?: number;
           name?: string;
           parent_id?: number | null;
+          term?: Database["public"]["Enums"]["term"] | null;
         };
         Relationships: [
           {
