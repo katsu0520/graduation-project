@@ -25,16 +25,16 @@ type DmSectionProps = {
   onDmClick: (noticeId: number) => void;
 };
 
-// 「すべて見る」リンク先。お知らせ一覧ページは未作成のため既存ルーティング同様プレースホルダ。
-const NOTICE_LIST_HREF = "#";
+// 「すべて見る」リンク先（お知らせ一覧ページ）。
+const NOTICE_LIST_HREF = "/notices";
 
 function DmSection({ dms, onDmClick }: DmSectionProps) {
   return (
-    <section className="border-border shadow-sky flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border bg-white p-[22px]">
+    <section className="border-border shadow-sky flex min-w-0 flex-col gap-[10px] overflow-hidden rounded-[16px] border bg-white p-[14px] lg:gap-[16px] lg:p-[22px]">
       {/* ヘッダー: 左にアイコン+タイトル、右に「すべて見る →」 */}
       <div className="flex items-center justify-between">
         <div className="text-text flex items-center gap-[8px]">
-          <h2 className="text-[16px] font-bold">DM</h2>
+          <h2 className="text-[15px] font-bold lg:text-[16px]">DM</h2>
         </div>
         <Link
           href={NOTICE_LIST_HREF}
@@ -44,10 +44,10 @@ function DmSection({ dms, onDmClick }: DmSectionProps) {
         </Link>
       </div>
 
-      {/* 本文: 左に件数ブロック、右にお知らせ一覧（「やること」と同一レイアウト） */}
+      {/* 本文: 左に件数ブロック（SP は上部サマリに集約するため非表示）、右にお知らせ一覧 */}
       <div className="flex gap-[16px]">
-        {/* 左: 未読お知らせ件数（元: width:108px / border-right / padding-right:14px） */}
-        <div className="border-border flex w-[108px] shrink-0 flex-col justify-start border-r pr-[14px]">
+        {/* 左: 未読お知らせ件数（元: width:108px / border-right / padding-right:14px）。SP は非表示。 */}
+        <div className="border-border hidden w-[108px] shrink-0 flex-col justify-start border-r pr-[14px] lg:flex">
           <span className="text-text text-[28px] leading-none font-extrabold">
             {dms.length}件
           </span>

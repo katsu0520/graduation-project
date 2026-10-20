@@ -17,12 +17,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import LogoMark from "@/components/common/LogoMark";
-
-// 元: linear-gradient（120deg の水色〜紫〜ピンク）+ 薄い白の radial-gradient ×2。
-const heroBackground =
-  "radial-gradient(circle at 85% 30%, rgba(255,255,255,.35), transparent 45%)," +
-  "radial-gradient(circle at 70% 90%, rgba(255,255,255,.2), transparent 55%)," +
-  "linear-gradient(120deg, #58B8E8 0%, #8DDBEA 40%, #B9C8F2 75%, #F4B7A5 100%)";
+import { heroBackground } from "@/components/home/recommendations";
 
 function HeroSection() {
   // 画像の読み込みに失敗したらグラデーションのみ表示に切り替える。
@@ -30,7 +25,7 @@ function HeroSection() {
 
   return (
     <section
-      className="relative isolate min-h-[210px] overflow-hidden rounded-[16px] px-[34px] py-[30px]"
+      className="relative isolate min-h-[150px] overflow-hidden rounded-[16px] px-[18px] py-[18px] lg:min-h-[210px] lg:px-[34px] lg:py-[30px]"
       style={{ background: heroBackground }}
     >
       {/* 背景画像（元: Hero 右側約48%に敷かれる画像）。読み込み失敗時は描画しない。 */}
@@ -59,9 +54,9 @@ function HeroSection() {
         />
       )}
 
-      {/* 右上の装飾テキスト（元: .hero-note、手書き風・わずかに傾ける） */}
+      {/* 右上の装飾テキスト（元: .hero-note、手書き風・わずかに傾ける）。SP では小さめ。 */}
       <span
-        className="absolute top-[14px] right-[6%] text-[16px] text-white/85 italic select-none"
+        className="absolute top-[10px] right-[5%] text-[12px] text-white/85 italic select-none lg:top-[14px] lg:right-[6%] lg:text-[16px]"
         style={{ transform: "rotate(-4deg)" }}
       >
         New Experience, Next!
@@ -73,15 +68,15 @@ function HeroSection() {
         <span className="text-[15px] font-bold tracking-[1px]">POSSE PORT</span>
       </div>
 
-      {/* メインコピー（PC表示で2行） */}
-      <h1 className="mt-[16px] max-w-[52%] text-[26px] leading-[1.4] font-extrabold text-white">
+      {/* メインコピー。SP は全幅・17px、PC は max-w-[52%]・26px。 */}
+      <h1 className="mt-[12px] max-w-[72%] text-[17px] leading-[1.4] font-extrabold text-white lg:mt-[16px] lg:max-w-[52%] lg:text-[26px]">
         POSSEの価値に出会い、
         <br />
         次の経験へ。
       </h1>
 
-      {/* サブコピー */}
-      <p className="mt-[10px] max-w-[48%] text-[14px] leading-[1.7] text-white/90">
+      {/* サブコピー。SP は全幅・12.5px、PC は max-w-[48%]・14px。 */}
+      <p className="mt-[6px] max-w-[88%] text-[12.5px] leading-[1.6] text-white/90 lg:mt-[10px] lg:max-w-[48%] lg:text-[14px] lg:leading-[1.7]">
         あなたに届く情報が、
         <br />
         新しい挑戦につながるきっかけになりますように。

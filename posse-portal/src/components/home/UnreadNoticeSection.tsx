@@ -15,8 +15,8 @@ type UnreadNoticeSectionProps = {
   onNoticeClick?: (noticeId: number) => void;
 };
 
-// 「すべて見る」リンク先。お知らせ一覧ページは未作成のため既存ルーティング同様プレースホルダ。
-const NOTICE_LIST_HREF = "#";
+// 「すべて見る」リンク先（お知らせ一覧ページ）。
+const NOTICE_LIST_HREF = "/notices";
 
 // 右向き矢印（元HTML の "›" / chevron-right 相当。プロジェクトは inline SVG 方式）。
 function ChevronRightIcon() {
@@ -43,11 +43,11 @@ function UnreadNoticeSection({
   onNoticeClick,
 }: UnreadNoticeSectionProps) {
   return (
-    <section className="border-border shadow-sky flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border bg-white p-[22px]">
+    <section className="border-border shadow-sky flex min-w-0 flex-col gap-[10px] overflow-hidden rounded-[16px] border bg-white p-[14px] lg:gap-[16px] lg:p-[22px]">
       {/* ヘッダー: 左にアイコン+タイトル+件数バッジ、右に「すべて見る →」 */}
       <div className="flex items-center justify-between">
         <div className="text-text flex items-center gap-[8px]">
-          <h2 className="text-[16px] font-bold">未読のお知らせ</h2>
+          <h2 className="text-[15px] font-bold lg:text-[16px]">未読のお知らせ</h2>
           {/* 未読件数バッジ（水色系。既存トークン bg-sky / text-brand を使用） */}
           <span className="bg-sky text-brand inline-flex items-center rounded-[10px] px-[8px] py-[2px] text-[12px] font-bold">
             {notices.length}件
