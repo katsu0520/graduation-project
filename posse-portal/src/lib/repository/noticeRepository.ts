@@ -19,6 +19,7 @@ import type {
   NoticeListItem,
   NoticeTableItem,
   CreateDirectMessageInput,
+  RecommendedNoticeItem,
 } from "@/types/notice";
 import { getCurrentUserId } from "@/lib/supabase/auth";
 
@@ -66,7 +67,6 @@ export async function getUnreadNotices(): Promise<NoticeListItem[]> {
     .from("notices")
     .select("id, title, created_at,groups!inner(id,name),notice_reads()")
     .in("group_id", groupIds)
-    .eq("show_in_group", true)
     .eq("notice_reads.user_id", userId)
     .is("notice_reads", null)
     .order("created_at", { ascending: false });
@@ -79,6 +79,31 @@ export async function getUnreadNotices(): Promise<NoticeListItem[]> {
     groupName: notice.groups.name,
     title: notice.title,
     publishedAt: notice.created_at,
+  }));
+}
+
+export async function getRecommendedNotices(): Promise<
+  RecommendedNoticeItem[]
+> {
+  const groupIds = await getUserGroupIds();
+  if (groupIds.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from("notices")
+    .select("id, title, body, groups!inner(id, hashtag,category)")
+    .in("group_id", groupIds)
+    .gt("recommended_until", new Date().toISOString())
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  return data.map((notice) => ({
+    id: notice.id,
+    groupId: notice.groups.id,
+    title: notice.title,
+    body: notice.body ?? "",
+    groupHashtag: notice.groups.hashtag,
+    groupCategory: notice.groups.category,
   }));
 }
 
@@ -177,7 +202,6 @@ export async function getGroupNotices(groupId: number): Promise<GroupNotice[]> {
       "id, title, body, created_at, author:profiles!author_id(name),role:roles!role_id(name),notice_reads(user_id), notice_attachments(path, file_name), tasks(id), notice_comments(id, body, created_at, author_id, author:profiles!author_id(name, user_roles(roles(name))), notice_comment_likes(user_id)), notice_comment_reads(seen_at)",
     )
     .eq("group_id", groupId)
-    .eq("show_in_group", true)
     .eq("notice_reads.user_id", userId)
     .eq("notice_comment_reads.user_id", userId)
     .order("created_at", { ascending: false })
@@ -325,6 +349,7 @@ export async function createNotice(
       role_id: noticeInput.roleId,
       title: noticeInput.title,
       body: noticeInput.body,
+      recommended_until: noticeInput.recommendedUntil,
     })
     .select("id")
     .single();

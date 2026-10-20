@@ -402,8 +402,8 @@ export type Database = {
           created_at: string;
           group_id: number | null;
           id: number;
+          recommended_until: string | null;
           role_id: number | null;
-          show_in_group: boolean;
           title: string;
           updated_at: string;
         };
@@ -413,8 +413,8 @@ export type Database = {
           created_at?: string;
           group_id?: number | null;
           id?: number;
+          recommended_until?: string | null;
           role_id?: number | null;
-          show_in_group?: boolean;
           title: string;
           updated_at?: string;
         };
@@ -424,8 +424,8 @@ export type Database = {
           created_at?: string;
           group_id?: number | null;
           id?: number;
+          recommended_until?: string | null;
           role_id?: number | null;
-          show_in_group?: boolean;
           title?: string;
           updated_at?: string;
         };

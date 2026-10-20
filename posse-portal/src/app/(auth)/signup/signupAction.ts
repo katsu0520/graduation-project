@@ -80,7 +80,7 @@ export async function signupAction(
       await deleteUser(userId);
       throw error;
     }
-  } catch (error) {
+  } catch {
     return {
       error: "登録処理でエラーが発生しました。時間をおいて再度お試しください",
     };
