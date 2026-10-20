@@ -9,12 +9,14 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import LogoMark from "@/components/common/LogoMark";
 import type { GroupListItem } from "@/types/group";
+import { logoutAction } from "@/app/logoutAction";
 
 /* ========================================================================
  * アイコン（元デザインの lucide SVG をそのまま再現。stroke=currentColor）
  * ====================================================================== */
 
-type SidebarIconKey = "home" | "check" | "bell" | "folder" | "pen" | "users";
+type SidebarIconKey =
+  "home" | "check" | "bell" | "folder" | "pen" | "users" | "logout";
 
 const iconBaseProps = {
   width: 24,
@@ -72,6 +74,13 @@ function SidebarIcon({
         <circle cx="6" cy="4" r="2" />
       </>
     ),
+    logout: (
+      <>
+        <path d="m16 17 5-5-5-5" />
+        <path d="M21 12H9" />
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      </>
+    ),
   };
 
   return (
@@ -106,14 +115,17 @@ type SidebarNavItem = {
 // 丸アイコンはデザイン装飾用の水色 (--sky-blue) #BFE7FA を使う。
 const GROUP_DOT_COLOR = "#BFE7FA";
 
-function createSidebarNav(groups: GroupListItem[]): SidebarNavItem[] {
+function createSidebarNav(
+  groups: GroupListItem[],
+  isHonbu: boolean,
+): SidebarNavItem[] {
   const myGroupItems: SidebarSubItem[] = groups.map((group) => ({
     label: group.name,
     href: `/group/${group.id}`,
     colorDot: GROUP_DOT_COLOR,
   }));
 
-  return [
+  const nav: SidebarNavItem[] = [
     {
       key: "home",
       label: "ホーム",
@@ -138,13 +150,17 @@ function createSidebarNav(groups: GroupListItem[]): SidebarNavItem[] {
       href: "/outbox",
       icon: "pen",
     },
-    {
+  ];
+  if (isHonbu) {
+    nav.push({
       key: "users",
       label: "ユーザー管理",
       href: "#",
       icon: "users",
-    },
-  ];
+    });
+  }
+
+  return nav;
 }
 
 /* ========================================================================
@@ -315,6 +331,20 @@ function SidebarMenuItem({ item }: { item: SidebarNavItem }) {
     </div>
   );
 }
+// ログアウトボタンの実装
+function SidebarLogoutButton() {
+  return (
+    <form action={logoutAction}>
+      <button
+        type="submit"
+        className="text-text hover:bg-mist flex w-full items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-[15px] font-semibold transition-colors duration-150"
+      >
+        <SidebarIcon name="logout" className="size-[22px] opacity-75" />
+        <span className="flex-1 text-left whitespace-nowrap">ログアウト</span>
+      </button>
+    </form>
+  );
+}
 
 /* ========================================================================
  * フッター（元: SidebarFooter.tsx）
@@ -349,10 +379,11 @@ function SidebarFooter() {
 
 type SidebarProps = {
   groups: GroupListItem[];
+  isHonbu: boolean;
 };
 
-function Sidebar({ groups }: SidebarProps) {
-  const sidebarNav = createSidebarNav(groups);
+function Sidebar({ groups, isHonbu }: SidebarProps) {
+  const sidebarNav = createSidebarNav(groups, isHonbu);
   return (
     // .sidebar: w:250px, bg:#fff, border-right:1px, flex-col, justify-between,
     //           padding:22px 14px, shrink-0, h:100vh, sticky top:0
@@ -365,6 +396,7 @@ function Sidebar({ groups }: SidebarProps) {
           {sidebarNav.map((item) => (
             <SidebarMenuItem key={item.key} item={item} />
           ))}
+          <SidebarLogoutButton />
         </nav>
       </div>
       <SidebarFooter />

@@ -15,10 +15,14 @@ import { useEffect, useState } from "react";
 import LogoMark from "@/components/common/LogoMark";
 import type { HeaderProfile } from "@/types/profile";
 import type { GroupListItem } from "@/types/group";
+import { logoutAction } from "@/app/logoutAction";
 
 const ROLE_BADGES: Record<string, { label: string; className: string }> = {
   本部: { label: "本部", className: "bg-brand-deep text-white" },
-  サバリ: { label: "サバリ", className: "border border-brand-deep text-brand-deep" },
+  サバリ: {
+    label: "サバリ",
+    className: "border border-brand-deep text-brand-deep",
+  },
 };
 
 const TERM_LABELS: Record<"necchu" | "kessoku", string> = {
@@ -112,9 +116,10 @@ function NavIcon({ name, className }: { name: IconKey; className?: string }) {
 type MobileNavProps = {
   profile: HeaderProfile;
   groups: GroupListItem[];
+  isHonbu: boolean;
 };
 
-function MobileNav({ profile, groups }: MobileNavProps) {
+function MobileNav({ profile, groups, isHonbu }: MobileNavProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   // 「ホーム」サブメニューの開閉（元SP見本は既定で開く）。
@@ -139,7 +144,11 @@ function MobileNav({ profile, groups }: MobileNavProps) {
     <>
       {/* ===== SP ヘッダー（sticky top）===== */}
       <header className="border-border sticky top-0 z-50 flex h-[52px] items-center justify-between border-b bg-white pr-[4px] pl-[14px]">
-        <Link href="/" aria-label="POSSE PORT ホーム" className="flex items-center gap-[8px]">
+        <Link
+          href="/"
+          aria-label="POSSE PORT ホーム"
+          className="flex items-center gap-[8px]"
+        >
           <LogoMark size={26} />
           <div className="flex flex-col leading-none">
             <span className="text-brand-deep text-[15px] font-extrabold tracking-[0.5px]">
@@ -246,7 +255,10 @@ function MobileNav({ profile, groups }: MobileNavProps) {
               onClick={() => setMenuOpen(false)}
               className="flex min-h-[48px] min-w-0 flex-1 items-center gap-[12px]"
             >
-              <NavIcon name="home" className="text-muted size-[22px] shrink-0" />
+              <NavIcon
+                name="home"
+                className="text-muted size-[22px] shrink-0"
+              />
               <span className="flex-1 text-left">ホーム</span>
             </Link>
             <button
@@ -284,7 +296,10 @@ function MobileNav({ profile, groups }: MobileNavProps) {
                     : "text-text hover:bg-mist active:bg-mist"
                 }`}
               >
-                <NavIcon name="check" className="text-muted size-[20px] shrink-0" />
+                <NavIcon
+                  name="check"
+                  className="text-muted size-[20px] shrink-0"
+                />
                 やること一覧
               </Link>
               <Link
@@ -297,7 +312,10 @@ function MobileNav({ profile, groups }: MobileNavProps) {
                     : "text-text hover:bg-mist active:bg-mist"
                 }`}
               >
-                <NavIcon name="bell" className="text-muted size-[20px] shrink-0" />
+                <NavIcon
+                  name="bell"
+                  className="text-muted size-[20px] shrink-0"
+                />
                 お知らせ一覧
               </Link>
             </div>
@@ -312,7 +330,10 @@ function MobileNav({ profile, groups }: MobileNavProps) {
                 : "text-text hover:bg-mist active:bg-mist"
             }`}
           >
-            <NavIcon name="folder" className="text-muted size-[22px] shrink-0" />
+            <NavIcon
+              name="folder"
+              className="text-muted size-[22px] shrink-0"
+            />
             グループ
           </Link>
           <Link
@@ -327,26 +348,35 @@ function MobileNav({ profile, groups }: MobileNavProps) {
             <NavIcon name="pen" className="text-muted size-[22px] shrink-0" />
             お知らせ作成
           </Link>
-          <Link
-            href="#"
-            onClick={() => setMenuOpen(false)}
-            className="text-text hover:bg-mist active:bg-mist flex min-h-[48px] items-center gap-[12px] rounded-[12px] px-[12px] text-[15px] font-bold"
-          >
-            <NavIcon name="users" className="text-muted size-[22px] shrink-0" />
-            ユーザー管理
-          </Link>
-          <Link
-            href="/login"
-            onClick={() => setMenuOpen(false)}
-            className="text-text hover:bg-mist active:bg-mist flex min-h-[48px] items-center gap-[12px] rounded-[12px] px-[12px] text-[15px] font-bold"
-          >
-            <NavIcon name="logout" className="text-muted size-[22px] shrink-0" />
-            ログアウト
-          </Link>
-
+          {isHonbu && (
+            <Link
+              href="#"
+              onClick={() => setMenuOpen(false)}
+              className="text-text hover:bg-mist active:bg-mist flex min-h-[48px] items-center gap-[12px] rounded-[12px] px-[12px] text-[15px] font-bold"
+            >
+              <NavIcon
+                name="users"
+                className="text-muted size-[22px] shrink-0"
+              />
+              ユーザー管理
+            </Link>
+          )}
+          <form action={logoutAction}>
+            <button
+              type="submit"
+              onClick={() => setMenuOpen(false)}
+              className="text-text hover:bg-mist active:bg-mist flex min-h-[48px] items-center gap-[12px] rounded-[12px] px-[12px] text-[15px] font-bold"
+            >
+              <NavIcon
+                name="logout"
+                className="text-muted size-[22px] shrink-0"
+              />
+              ログアウト
+            </button>
+          </form>
           {/* 所属グループ（Sidebar と同じ一覧） */}
           {groups.length > 0 && (
-            <div className="mt-[8px] border-t border-border pt-[8px]">
+            <div className="border-border mt-[8px] border-t pt-[8px]">
               <p className="text-muted px-[12px] pb-[4px] text-[12px] font-bold">
                 参加グループ
               </p>
@@ -355,7 +385,9 @@ function MobileNav({ profile, groups }: MobileNavProps) {
                   key={group.id}
                   href={`/group/${group.id}`}
                   onClick={() => setMenuOpen(false)}
-                  aria-current={isActive(`/group/${group.id}`) ? "page" : undefined}
+                  aria-current={
+                    isActive(`/group/${group.id}`) ? "page" : undefined
+                  }
                   className={`flex min-h-[44px] items-center gap-[10px] rounded-[12px] px-[12px] text-[14px] font-medium ${
                     isActive(`/group/${group.id}`)
                       ? "bg-sky text-brand"
@@ -422,7 +454,9 @@ function TabLink({
         active ? "text-brand" : "text-muted"
       }`}
     >
-      <span className={`flex rounded-[10px] px-[16px] py-[2px] ${active ? "bg-sky" : ""}`}>
+      <span
+        className={`flex rounded-[10px] px-[16px] py-[2px] ${active ? "bg-sky" : ""}`}
+      >
         <NavIcon name={icon} className="size-[24px]" />
       </span>
       {label}

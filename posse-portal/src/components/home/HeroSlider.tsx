@@ -89,12 +89,15 @@ function HeroSlider() {
   };
 
   return (
-    <section className="shadow-sky relative overflow-hidden rounded-[18px]" aria-label="お知らせスライド">
+    <section
+      className="shadow-sky relative overflow-hidden rounded-[18px]"
+      aria-label="お知らせスライド"
+    >
       {/* スライドトラック（横スクロール + scroll-snap）。各スライドは 100% 幅。 */}
       <div
         ref={trackRef}
         onScroll={handleScroll}
-        className="flex snap-x snap-mandatory overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
       >
         {/* 1) ヒーロー */}
         <div
