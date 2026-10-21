@@ -16,7 +16,7 @@
 //
 // 詳細モーダルはホームと共通の NoticeDetailModal を再利用する。
 
-import { useState, useTransition, useCallback } from "react";
+import { useState, useTransition, useCallback, useEffect } from "react";
 import Toast from "@/components/common/Toast";
 import NoticeListHero from "@/components/notices/NoticeListHero";
 import NoticeResultsTable from "@/components/notices/NoticeResultsTable";
@@ -28,6 +28,7 @@ import {
 } from "@/types/noticeFilter";
 import { getNoticeDetailAction } from "@/app/getNoticeDetailAction";
 import { toggleNoticeFavoriteAction } from "@/app/toggleNoticeFavoriteAction";
+import { markNoticeAsReadAction } from "@/app/markNoticeAsReadAction";
 import type { GroupListItem } from "@/types/group";
 import type { NoticeDetail, NoticeTableItem } from "@/types/notice";
 
@@ -90,6 +91,14 @@ function NoticeListView({ groups, notices }: NoticeListViewProps) {
     setOpenNoticeId(null);
     setNoticeDetail(null);
   };
+
+  //詳細を表示したあとで既読にする（表示を既読化・ホーム再描画の完了待ちにしないため）。
+  useEffect(() => {
+    if (!noticeDetail) return;
+    markNoticeAsReadAction(noticeDetail.id).then((result) => {
+      if (result?.error) setToastMessage(result.error);
+    });
+  }, [noticeDetail]);
 
   return (
     // 元: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px / min-w:0 / overflow-x:hidden )
