@@ -17,7 +17,7 @@
 //          ├─ 左カラム col-stack ( 未読のお知らせ / 今週のおすすめ )
 //          └─ 右カラム col-stack ( グループ / バナー )
 
-import { useState, useTransition, useCallback, useEffect } from "react";
+import { useState, useTransition, useCallback } from "react";
 import HeroSection from "@/components/home/HeroSection";
 import HeroSlider from "@/components/home/HeroSlider";
 import TodoSection from "@/components/home/TodoSection";
@@ -33,7 +33,6 @@ import SummaryCards from "@/components/home/SummaryCards";
 import Toast from "@/components/common/Toast";
 import { getNoticeDetailAction } from "@/app/getNoticeDetailAction";
 import { submitTaskAction } from "@/app/submitTaskAction";
-import { markNoticeAsReadAction } from "@/app/markNoticeAsReadAction";
 import type { Todo } from "@/types/task";
 import type {
   DmListItem,
@@ -90,14 +89,6 @@ function HomeView({
     setOpenNoticeId(null);
     setNoticeDetail(null);
   };
-
-  //詳細を表示したあとで既読にする（表示を既読化・ホーム再描画の完了待ちにしないため）。
-  useEffect(() => {
-    if (!noticeDetail) return;
-    markNoticeAsReadAction(noticeDetail.id).then((result) => {
-      if (result?.error) setToastMessage(result.error);
-    });
-  }, [noticeDetail]);
 
   const handleTodoSubmit = (todoId: number) => {
     startTodoSubmitTransition(async () => {

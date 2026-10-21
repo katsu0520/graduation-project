@@ -1,14 +1,27 @@
 "use server";
 
-import { getNoticeDetail } from "@/lib/repository/noticeRepository";
+import { revalidatePath } from "next/cache";
+import {
+  getNoticeDetail,
+  markNoticeAsRead,
+} from "@/lib/repository/noticeRepository";
 import type { NoticeDetail } from "@/types/notice";
 
-// 詳細を返すだけ。既読化は表示後に markNoticeAsReadAction で行う。
 export async function getNoticeDetailAction(
   noticeId: number,
 ): Promise<NoticeDetail | null> {
   try {
-    return await getNoticeDetail(noticeId);
+    const detail = await getNoticeDetail(noticeId);
+    if (!detail) return null;
+
+    // 詳細を開いたら既読にする
+    await markNoticeAsRead(noticeId);
+
+    // ホーム・お知らせ一覧を再取得し、未読表示を更新する
+    revalidatePath("/");
+    revalidatePath("/notices");
+
+    return detail;
   } catch {
     return null;
   }
