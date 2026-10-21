@@ -238,7 +238,7 @@ function GroupDetailView({ group, tasks, notices }: GroupDetailViewProps) {
       {/* やること詳細モーダル（D3）。「お知らせを見る →」で D4 のお知らせへ移動 */}
       <GroupTaskModal
         todo={openTask}
-        groupName={group.name}
+        groupHashtag={group.hashtag}
         isOpen={openTaskId !== null}
         onClose={handleCloseTask}
         onSubmit={handleSubmitTask}

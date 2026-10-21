@@ -117,7 +117,7 @@ function createSidebarNav(
   isHonbu: boolean,
 ): SidebarNavItem[] {
   const myGroupItems: SidebarSubItem[] = groups.map((group) => ({
-    label: group.name,
+    label: group.hashtag,
     href: `/group/${group.id}`,
     colorDot: GROUP_CATEGORY_COLOR[group.category].background,
   }));

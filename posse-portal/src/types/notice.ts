@@ -4,7 +4,7 @@ import type { GroupCategory } from "@/types/group";
 export type NoticeListItem = {
   id: number;
   groupId: number;
-  groupName: string;
+  groupHashtag: string;
   groupCategory: GroupCategory;
   title: string;
   publishedAt: string;
@@ -20,7 +20,7 @@ export type NoticeTableItem = NoticeListItem & {
 
 export type NoticeDetail = {
   id: number;
-  groupName: string | null;
+  groupHashtag: string | null;
   groupCategory: GroupCategory | null;
   title: string;
   body: string;

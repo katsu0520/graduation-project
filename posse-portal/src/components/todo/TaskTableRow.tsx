@@ -93,9 +93,9 @@ function TaskTableRow({ todo, onOpen }: TaskTableRowProps) {
             background: GROUP_CATEGORY_COLOR[todo.groupCategory].background,
             color: GROUP_CATEGORY_COLOR[todo.groupCategory].foreground,
           }}
-          title={todo.groupName}
+          title={todo.groupHashtag}
         >
-          #{todo.groupName}
+          #{todo.groupHashtag}
         </span>
       </div>
 

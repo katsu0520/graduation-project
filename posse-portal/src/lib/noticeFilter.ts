@@ -49,7 +49,7 @@ export function matchesNoticeFilter(
   if (keyword.length > 0) {
     const terms = keyword.split(/\s+/).filter(Boolean);
     const haystack =
-      `${notice.title} ${notice.body} ${notice.authorName} ${notice.groupName}`.toLowerCase();
+      `${notice.title} ${notice.body} ${notice.authorName} ${notice.groupHashtag}`.toLowerCase();
     if (!terms.every((term) => haystack.includes(term))) {
       return false;
     }

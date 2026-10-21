@@ -13,7 +13,7 @@ export async function getPendingTasks(groupId?: number): Promise<Todo[]> {
   const { data, error } = await supabase
     .from("tasks")
     .select(
-      "id, notice_id, title, body, due_at, form_url, is_required, task_submissions(user_id), notices!inner(groups!inner(id,name,category), author:profiles!author_id(name),role:roles!role_id(name))",
+      "id, notice_id, title, body, due_at, form_url, is_required, task_submissions(user_id), notices!inner(groups!inner(id,hashtag,category), author:profiles!author_id(name),role:roles!role_id(name))",
     )
     .in("notices.group_id", targetGroupIds)
     .eq("task_submissions.user_id", userId)
@@ -27,7 +27,7 @@ export async function getPendingTasks(groupId?: number): Promise<Todo[]> {
       id: task.id,
       noticeId: task.notice_id,
       groupId: task.notices.groups.id,
-      groupName: task.notices.groups.name,
+      groupHashtag: task.notices.groups.hashtag,
       groupCategory: task.notices.groups.category,
       title: task.title,
       body: task.body ?? "",
@@ -50,7 +50,7 @@ export async function getAllTodos(groupId?: number): Promise<Todo[]> {
   const { data, error } = await supabase
     .from("tasks")
     .select(
-      "id, notice_id,title, body, due_at, form_url, is_required, task_submissions(submitted_at), notices!inner(groups!inner(id,name, category), author:profiles!author_id(name), role:roles!role_id(name))",
+      "id, notice_id,title, body, due_at, form_url, is_required, task_submissions(submitted_at), notices!inner(groups!inner(id,hashtag, category), author:profiles!author_id(name), role:roles!role_id(name))",
     )
     .in("notices.group_id", targetGroupIds)
     .eq("task_submissions.user_id", userId)
@@ -62,7 +62,7 @@ export async function getAllTodos(groupId?: number): Promise<Todo[]> {
     id: todo.id,
     noticeId: todo.notice_id,
     groupId: todo.notices.groups.id,
-    groupName: todo.notices.groups.name,
+    groupHashtag: todo.notices.groups.hashtag,
     groupCategory: todo.notices.groups.category,
     title: todo.title,
     body: todo.body ?? "",

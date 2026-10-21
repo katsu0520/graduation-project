@@ -402,7 +402,7 @@ function MobileNav({ profile, groups, isHonbu }: MobileNavProps) {
                         GROUP_CATEGORY_COLOR[group.category].background,
                     }}
                   />
-                  <span className="flex-1 truncate">{group.name}</span>
+                  <span className="flex-1 truncate">{group.hashtag}</span>
                 </Link>
               ))}
             </div>

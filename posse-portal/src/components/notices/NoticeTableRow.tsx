@@ -103,9 +103,9 @@ function NoticeTableRow({
             background: GROUP_CATEGORY_COLOR[notice.groupCategory].background,
             color: GROUP_CATEGORY_COLOR[notice.groupCategory].foreground,
           }}
-          title={notice.groupName}
+          title={notice.groupHashtag}
         >
-          #{notice.groupName}
+          #{notice.groupHashtag}
         </span>
       </span>
 
