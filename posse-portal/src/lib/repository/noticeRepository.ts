@@ -135,17 +135,17 @@ export async function getUnreadDms(): Promise<DmListItem[]> {
 export async function getNoticeDetail(
   noticeId: number,
 ): Promise<NoticeDetail | null> {
-  const userId = await getCurrentUserId();
-  const groupIds = await getUserGroupIds();
-  if (groupIds.length === 0) return null;
-
-  const { data, error } = await supabase
-    .from("notices")
-    .select(
-      "id, group_id, author_id, title, body, created_at, groups(hashtag, category), direct_messages(recipient_id),author:profiles!author_id(name),role:roles!role_id(name),notice_attachments(path, file_name), tasks(id, title, due_at, form_url, is_required)",
-    )
-    .eq("id", noticeId)
-    .maybeSingle();
+  const [userId, groupIds, { data, error }] = await Promise.all([
+    getCurrentUserId(),
+    getUserGroupIds(),
+    supabase
+      .from("notices")
+      .select(
+        "id, group_id, author_id, title, body, created_at, groups(hashtag, category), direct_messages(recipient_id),author:profiles!author_id(name),role:roles!role_id(name),notice_attachments(path, file_name), tasks(id, title, due_at, form_url, is_required)",
+      )
+      .eq("id", noticeId)
+      .maybeSingle(),
+  ]);
 
   if (error) throw error;
   if (!data) return null;
