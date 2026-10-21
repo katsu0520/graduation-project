@@ -1,6 +1,5 @@
 --
--- 熱中①②③MU のお知らせ。group_id は 08_groups.sql、author は投稿者(can_post=true)。
--- role_id はすべてサバリ(1)として投稿。show_in_group=true。
+-- 熱中MU のお知らせ。
 --
--- 現在データなし。
+-- 現在データなし（4人構成では未使用）。
 --

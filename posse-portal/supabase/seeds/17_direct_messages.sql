@@ -1,6 +1,5 @@
 --
--- 個人宛（DM）のお知らせ。宛先1人ごとに notices を1件(group_id=null)。宛先は direct_messages。
--- role_id は発信ロール(1=サバリ / 2=本部)。
+-- 個人宛（DM）のお知らせ。宛先1人ごとに notices を1件(group_id=null)、宛先は direct_messages。
 --
--- 現在データなし。
+-- 現在データなし（4人構成では未使用）。
 --
