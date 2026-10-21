@@ -20,8 +20,9 @@
   button{font-family:inherit}
 
   /* ===== Header ===== */
-  .header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);padding:env(safe-area-inset-top) 4px 0 8px;display:flex;align-items:center;justify-content:space-between;height:calc(44px + env(safe-area-inset-top))}
-  .header .brand img{height:50px;width:auto;display:block;mix-blend-mode:multiply}
+  .header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);padding:env(safe-area-inset-top) 4px 0 8px;display:flex;align-items:center;justify-content:space-between;height:calc(48px + env(safe-area-inset-top))}
+  .header .brand{display:block;line-height:0}
+  .header .brand img{height:50px;width:auto;display:block;mix-blend-mode:multiply;margin-left:-2px}
   .h-right{display:flex;align-items:center}
   .icon-btn{width:44px;height:44px;border:none;background:none;border-radius:12px;color:var(--brand-deep);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;position:relative}
   .icon-btn:active{background:rgba(255,255,255,.7)}
@@ -268,7 +269,7 @@
   .seg button[hidden]{display:none}
   .seg button.active{background:#fff;color:var(--brand);box-shadow:0 1px 6px rgba(120,170,210,.25)}
   .seg .cnt{min-width:20px;height:18px;padding:0 6px;border-radius:9px;background:var(--sky);color:var(--brand);font-size:11px;display:inline-flex;align-items:center;justify-content:center}
-  .card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sky);padding:4px 14px;display:flex;flex-direction:column;min-width:0}
+  .card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sky);padding:4px 18px;display:flex;flex-direction:column;min-width:0}
   .filter-toggle{display:flex;align-items:center;gap:8px;min-height:44px;width:100%;border:none;background:none;font:inherit;color:var(--text);cursor:pointer;text-align:left;padding:0}
   .filter-toggle > svg{width:20px;height:20px;flex-shrink:0}
   .ft-title{flex:1;font-size:15px;font-weight:700}
@@ -339,7 +340,7 @@
   .page-btn.active{background:var(--brand);border-color:var(--brand);color:#fff}
   .page-btn:disabled{opacity:.4;cursor:default}
   .page-ellipsis{display:inline-flex;align-items:center;color:var(--muted);padding:0 2px}
-  .gsearch{display:none;position:sticky;top:calc(44px + env(safe-area-inset-top));z-index:45;background:#fff;border-bottom:1px solid var(--border);padding:8px 12px}
+  .gsearch{display:none;position:sticky;top:calc(48px + env(safe-area-inset-top));z-index:45;background:#fff;border-bottom:1px solid var(--border);padding:8px 12px}
   .gsearch.on{display:block}
   .gsearch .sbox{height:40px}
   .tagline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -393,6 +394,9 @@
     .sheet-head{position:sticky;top:0;background:#fff;z-index:3}
     .sheet-foot{position:sticky;bottom:0;z-index:3}
   }
+  .nrow .nl1 .tt{font-size:14px}
+  .nrow .nl2 .sn{font-size:10.5px;font-weight:500}
+  .nrow .nl2 .rb{font-size:10px;padding:0 5px;height:17px}
 </style>
 </head>
 <body>
@@ -428,10 +432,10 @@
       <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
     </button>
     <div class="sub" id="sub-home">
-      <a href="../Task/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>やること一覧<span class="nav-dot" id="nav-dot-task"></span></a>
+      <a href="../Task/index_sp.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>やること一覧<span class="nav-dot" id="nav-dot-task"></span></a>
       <a class="active" href="index_sp.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>お知らせ一覧<span class="nav-dot" id="nav-dot-notice" style="display:none"></span></a>
     </div>
-    <a href="../Group/honbu.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>グループ</a>
+    <a href="../Group/index_sp.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>グループ</a>
     <a href="../Outbox/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>お知らせ作成</a>
     <a href="../User management/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>ユーザー管理</a>
     <a href="../Login/login_sp.html" id="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>ログアウト</a>
@@ -501,7 +505,7 @@
 
 <nav class="tabbar" aria-label="メインメニュー">
   <a class="tab" href="../index_sp.html"><span class="ti"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>ホーム</a>
-  <a class="tab" href="../Group/honbu.html"><span class="ti"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></span>グループ一覧</a>
+  <a class="tab" href="../Group/index_sp.html"><span class="ti"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></span>グループ一覧</a>
   <a class="tab" id="tab-create" href="../Outbox/index.html"><span class="ti"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg></span>お知らせ作成</a>
 </nav>
 
