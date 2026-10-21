@@ -1,26 +1,9 @@
 "use client";
 
-// グループ 1 件のカード（元HTML .gcard.group と groupCard()）。
-// 上から: サムネイル（画像 or 色面）→ 本文（タイトル・説明・所属パス・メタ）→ フッター（矢印）。
-//
-// 元HTML 対応:
-//   .gcard.group  { border / radius:14px / overflow:hidden / 白背景 / hover で shadow + 持ち上げ }
-//   .gthumb       { h:112px / padding:10px / 上寄せ両端 / 背景 = tint（画像があれば画像を敷く） }
-//   .gthumb .hashtag  { 半透明白 / 文字色 = STYLE.fg / #タグ }
-//   .view-only    { 「閲覧のみ」ピル（muted / 半透明白） }
-//   .unread-dot   { 赤ドット（未読のお知らせあり） }
-//   .gbody        { padding:12px 14px 4px / flex-col / gap:6px }
-//   .gtitle       { 800 / 15.5px / 1行省略 }
-//   .gdesc        { 12.5px / muted / 2行省略（最小2行分の高さ確保） }
-//   .gpath        { 所属フォルダのパス（sky 背景 / brand）。トップ階層では出さない }
-//   .gmeta        { users「N人が閲覧できます」/ cal「期間 from 〜 to」 }
-//   .gfoot        { 右下に go-mark（丸い矢印。hover で brand 反転） }
-//
-// 画像は public 配下 /group/<img||style>.jpg を試み、無ければ tint 色面で成立する。
-
 import Link from "next/link";
 import { useState } from "react";
-import { GROUP_STYLE, type GroupNode } from "@/types/group";
+import { GROUP_CATEGORY_COLOR, ARCHIVED_GROUP_COLOR } from "@/lib/constants";
+import type { GroupNode } from "@/types/group";
 
 type GroupCardProps = {
   node: GroupNode;
@@ -87,9 +70,10 @@ function ArrowIcon() {
 }
 
 function GroupCard({ node, trail }: GroupCardProps) {
-  const style = GROUP_STYLE[node.style] ?? GROUP_STYLE.archive;
-  // 画像パス（元HTML: /image/group/<img||style>.jpg → public 配下 /group/<img||style>.jpg）。
-  const imageSrc = `/group/${node.img ?? node.style}.jpg`;
+  const color = node.archived
+    ? ARCHIVED_GROUP_COLOR
+    : GROUP_CATEGORY_COLOR[node.category];
+  const imageSrc = `/group/${node.img ?? node.category}.jpg`;
   // 画像読み込み失敗時は tint 色面にフォールバックする。
   const [imageFailed, setImageFailed] = useState(false);
   const showImage = !imageFailed;
@@ -105,7 +89,7 @@ function GroupCard({ node, trail }: GroupCardProps) {
       {/* サムネイル（元: .gthumb。背景 = tint、画像があれば上に敷く） */}
       <div
         className="relative flex h-[112px] items-start justify-between gap-[8px] overflow-hidden p-[10px]"
-        style={{ background: style.tint }}
+        style={{ background: color.background }}
       >
         {showImage && (
           // 任意のローカル画像をそのまま使うため通常の img を使用（CardImage と同方針）。
@@ -121,7 +105,7 @@ function GroupCard({ node, trail }: GroupCardProps) {
         {/* タグ（元: .gthumb .hashtag。半透明白 + STYLE.fg の文字色） */}
         <span
           className="relative z-[1] inline-flex max-w-[calc(100%-64px)] items-center justify-center overflow-hidden rounded-[6px] bg-white/90 px-[10px] py-[3px] text-[12px] font-semibold overflow-ellipsis whitespace-nowrap"
-          style={{ color: style.fg }}
+          style={{ color: color.foreground }}
         >
           #{node.tag}
         </span>
