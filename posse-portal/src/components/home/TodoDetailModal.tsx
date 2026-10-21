@@ -74,7 +74,7 @@ function TodoDetailModal({
     >
       {/* メタ行: 所属グループ名のハッシュタグ + 所属先ラベル（元HTML .modal-meta-row） */}
       <div className="flex flex-wrap items-center gap-[8px]">
-        <Hashtag label={todo.groupName} category={todo.groupCategory} />
+        <Hashtag label={todo.groupHashtag} category={todo.groupCategory} />
       </div>
 
       {/* 送信者行: ロールバッジ（ロール有時のみ） + 送信者名（元HTML .modal-sender-row） */}

@@ -58,7 +58,7 @@ function GroupMemberModal({ group, isOpen, onClose }: GroupMemberModalProps) {
 
       {/* タイトル行: ハッシュタグ + 「{グループ名} のメンバー」（元HTML .member-title-row） */}
       <div className="flex flex-wrap items-center gap-[12px]">
-        <Hashtag label={group.name} category={group.category} />
+        <Hashtag label={group.hashtag} category={group.category} />
         <h2 className="text-brand-deep text-[27px] leading-[1.35] font-extrabold">
           {group.name} のメンバー
         </h2>
