@@ -6,6 +6,7 @@ export type GroupCategory = Database["public"]["Enums"]["group_category"];
 export type GroupListItem = {
   id: number;
   name: string;
+  hashtag: string;
   category: GroupCategory;
 };
 
@@ -20,6 +21,7 @@ export type GroupDetailMember = {
 export type GroupDetail = {
   id: number;
   name: string;
+  hashtag: string;
   category: GroupCategory;
   description: string;
   typeLabel: string;
@@ -45,6 +47,7 @@ export type CreateGroupInput = {
 export type GroupCardItem = {
   id: number;
   name: string;
+  hashtag: string;
   category: GroupCategory;
   description: string;
   memberCount: number;

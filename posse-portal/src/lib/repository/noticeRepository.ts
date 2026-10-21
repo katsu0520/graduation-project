@@ -34,7 +34,7 @@ export async function getNotices(): Promise<NoticeTableItem[]> {
   const { data, error } = await supabase
     .from("notices")
     .select(
-      "id, title, body,created_at, groups!inner(id, name, category), author:profiles!author_id(name),role:roles!role_id(name), notice_reads(user_id), notice_favorites(user_id)",
+      "id, title, body,created_at, groups!inner(id, hashtag,category), author:profiles!author_id(name),role:roles!role_id(name), notice_reads(user_id), notice_favorites(user_id)",
     )
     .in("group_id", groupIds)
     .eq("groups.archived", false)
@@ -47,7 +47,7 @@ export async function getNotices(): Promise<NoticeTableItem[]> {
   return data.map((notice) => ({
     id: notice.id,
     groupId: notice.groups.id,
-    groupName: notice.groups.name,
+    groupHashtag: notice.groups.hashtag,
     groupCategory: notice.groups.category,
     title: notice.title,
     body: notice.body ?? "",
@@ -67,7 +67,7 @@ export async function getUnreadNotices(): Promise<NoticeListItem[]> {
   const { data, error } = await supabase
     .from("notices")
     .select(
-      "id, title, created_at,groups!inner(id,name, category),notice_reads()",
+      "id, title, created_at,groups!inner(id,hashtag, category),notice_reads()",
     )
     .in("group_id", groupIds)
     .eq("notice_reads.user_id", userId)
@@ -79,7 +79,7 @@ export async function getUnreadNotices(): Promise<NoticeListItem[]> {
   return data.map((notice) => ({
     id: notice.id,
     groupId: notice.groups.id,
-    groupName: notice.groups.name,
+    groupHashtag: notice.groups.hashtag,
     groupCategory: notice.groups.category,
     title: notice.title,
     publishedAt: notice.created_at,
@@ -142,7 +142,7 @@ export async function getNoticeDetail(
   const { data, error } = await supabase
     .from("notices")
     .select(
-      "id, group_id, author_id, title, body, created_at, groups(name, category), direct_messages(recipient_id),author:profiles!author_id(name),role:roles!role_id(name),notice_attachments(path, file_name), tasks(id, title, due_at, form_url, is_required)",
+      "id, group_id, author_id, title, body, created_at, groups(hashtag, category), direct_messages(recipient_id),author:profiles!author_id(name),role:roles!role_id(name),notice_attachments(path, file_name), tasks(id, title, due_at, form_url, is_required)",
     )
     .eq("id", noticeId)
     .maybeSingle();
@@ -178,7 +178,7 @@ export async function getNoticeDetail(
 
   return {
     id: data.id,
-    groupName: data.groups?.name ?? null,
+    groupHashtag: data.groups?.hashtag ?? null,
     groupCategory: data.groups?.category ?? null,
     title: data.title,
     body: data.body ?? "",

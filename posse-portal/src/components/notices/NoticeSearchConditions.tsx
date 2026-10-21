@@ -213,7 +213,7 @@ function NoticeSearchConditions({
                         />
                         {/* 元: .chip-check span（未選択は白/ミュート、選択で sky 背景 + brand） */}
                         <span className="border-border text-muted peer-checked:bg-sky peer-checked:border-brand peer-checked:text-brand hover:border-sky-blue peer-focus-visible:outline-brand inline-flex items-center gap-[6px] rounded-full border bg-white px-[13px] py-[6px] text-[13px] font-semibold transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
-                          #{group.name}
+                          #{group.hashtag}
                         </span>
                       </label>
                     );

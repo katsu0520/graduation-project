@@ -56,7 +56,7 @@ function toGroupNode(group: GroupCardItem): GroupNode {
     kind: "group",
     id: String(group.id),
     category: group.category,
-    tag: group.name,
+    tag: group.hashtag,
     name: group.name,
     desc: group.description,
     members: group.memberCount,
@@ -109,7 +109,6 @@ function toArchiveGroupNode(group: GroupCardItem): GroupNode {
   return {
     ...toGroupNode(group),
     archived: true,
-    tag: "アーカイブ",
     viewOnly: true,
   };
 }

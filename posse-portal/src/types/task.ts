@@ -4,7 +4,7 @@ export type Todo = {
   id: number;
   noticeId: number;
   groupId: number;
-  groupName: string;
+  groupHashtag: string;
   groupCategory: GroupCategory;
   title: string;
   body: string;

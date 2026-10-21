@@ -41,7 +41,7 @@ type GroupTaskModalProps = {
   // 表示対象のやること。null のときは何も描画しない。
   todo: Todo | null;
   // 所属グループのタグ名（ハッシュタグ表示用）。
-  groupName: string;
+  groupHashtag: string;
   isOpen: boolean;
   onClose: () => void;
   // 「提出済みにする」押下時に呼ぶ（やること ID を渡す）。
@@ -52,7 +52,7 @@ type GroupTaskModalProps = {
 
 function GroupTaskModal({
   todo,
-  groupName,
+  groupHashtag,
   isOpen,
   onClose,
   onSubmit,
@@ -81,7 +81,7 @@ function GroupTaskModal({
 
       {/* ハッシュタグ + 「お知らせを見る →」（元HTML .modal-top-row） */}
       <div className="flex items-center justify-between gap-[12px]">
-        <Hashtag label={groupName} category={todo.groupCategory} />
+        <Hashtag label={groupHashtag} category={todo.groupCategory} />
         {todo.noticeId && (
           <button
             type="button"

@@ -51,7 +51,7 @@ export async function getGroups(): Promise<GroupListItem[]> {
 
   const { data, error } = await supabase
     .from("groups")
-    .select("id, name, category")
+    .select("id, name, hashtag,category")
     .in("id", groupIds)
     .eq("archived", false)
     .order("id", { ascending: true });
@@ -72,7 +72,7 @@ export async function getMyGroupCards(
   const { data, error } = await supabase
     .from("groups")
     .select(
-      "id, name, category,description, folder_id, user_groups(user_id, can_post)",
+      "id, name, hashtag,category,description, folder_id, user_groups(user_id, can_post)",
     )
     .in("id", groupIds)
     .eq("archived", archived)
@@ -83,6 +83,7 @@ export async function getMyGroupCards(
   return data.map((group) => ({
     id: group.id,
     name: group.name,
+    hashtag: group.hashtag,
     category: group.category,
     description: group.description,
     memberCount: group.user_groups.length,
@@ -104,7 +105,7 @@ export async function getAllGroupCards(
   const { data, error } = await supabase
     .from("groups")
     .select(
-      "id, name, category,description, folder_id,user_groups(user_id, can_post)",
+      "id, name, hashtag,category,description, folder_id,user_groups(user_id, can_post)",
     )
     .eq("archived", archived)
     .order("id", { ascending: true });
@@ -113,6 +114,7 @@ export async function getAllGroupCards(
 
   return data.map((group) => ({
     id: group.id,
+    hashtag: group.hashtag,
     category: group.category,
     name: group.name,
     description: group.description,
@@ -150,7 +152,7 @@ export async function getGroupDetail(
   const { data, error } = await supabase
     .from("groups")
     .select(
-      "id, name, description, category, image_path, starts_on, ends_on, user_groups(can_post, profiles(id, name, period_id, class_rooms(name)))",
+      "id, name, hashtag,description, category, image_path, starts_on, ends_on, user_groups(can_post, profiles(id, name, period_id, class_rooms(name)))",
     )
     .eq("id", groupId)
     .eq("archived", false)
@@ -162,6 +164,7 @@ export async function getGroupDetail(
   return {
     id: data.id,
     name: data.name,
+    hashtag: data.hashtag,
     category: data.category,
     description: data.description,
     typeLabel: data.category.startsWith("temporary_")
@@ -184,7 +187,7 @@ export async function getPostableGroups(): Promise<GroupListItem[]> {
   const userId = await getCurrentUserId();
   const { data, error } = await supabase
     .from("user_groups")
-    .select("groups!inner(id, name, category)")
+    .select("groups!inner(id, name, hashtag,category)")
     .eq("user_id", userId)
     .eq("can_post", true)
     .eq("groups.archived", false);
