@@ -326,6 +326,7 @@ export async function markNoticeCommentAsSeen(noticeId: number): Promise<void> {
   if (error) throw error;
 }
 
+// 自分のグループのお知らせ、または自分宛ての DM なら true（getNoticeDetail と同じ判定）。
 export async function canUserReadNotice(noticeId: number): Promise<boolean> {
   const userId = await getCurrentUserId();
   const groupIds = await getUserGroupIds();

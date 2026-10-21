@@ -5,6 +5,8 @@
 //
 // やること／あなたへのお知らせ／未読のお知らせの各行クリックで詳細モーダルを開く。
 // お知らせモーダル・やること（todo）モーダルともに中身込みで表示する。
+// お知らせは開いただけでは既読にせず、モーダルの「既読」ボタンで既読にして
+// モーダルを閉じ、toast を出す（ホーム・お知らせ一覧の未読表示も更新される）。
 // やることモーダルの「提出済みにする」は、該当タスクの submitted を true に更新して
 // 一覧（件数・リスト）へ反映し、モーダルを閉じて toast を出す（元HTML markTaskSubmitted）。
 // 開閉状態・提出状態・toast は useState で管理し、DOM の直接操作は使わない。
@@ -93,6 +95,7 @@ function HomeView({
     setNoticeDetail(null);
   };
 
+  // 「既読」: 既読にしてモーダルを閉じ、toast を出す。
   const handleNoticeConfirmed = (noticeId: number) => {
     startNoticeConfirmTransition(async () => {
       const result = await confirmNoticeReadAction(noticeId);

@@ -6,7 +6,7 @@
 //   送信者行（RoleBadge（全ロール） + 送信者名）
 //   本文（素テキスト。改行は保持。URL リンク化は今は行わない）
 //   添付ファイル（AttachmentList：あるときのみ）
-// footer は「閉じる」ボタンのみ（元HTML .btn-modal-close）。
+// footer は「閉じる」ボタン（元HTML .btn-modal-close）と、onConfirmRead が渡されたときだけ「既読」ボタン。
 // 開閉は isOpen / onClose（Props）で制御する。詳細は親がクリック時に取得して渡す。
 
 import Modal from "@/components/common/Modal";
@@ -53,6 +53,7 @@ function NoticeDetailModal({
           >
             閉じる
           </button>
+          {/* 詳細を表示できていて、既読化の処理が渡されたときだけ表示 */}
           {notice && onConfirmRead && (
             <button
               type="button"

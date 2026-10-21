@@ -15,6 +15,7 @@
 //   openNotice    : 開いているお知らせ（紐づくタスク込み）。null で閉じる
 //
 // 詳細モーダルはホームと共通の NoticeDetailModal を再利用する。
+// 未読のお知らせを開いたときだけ「既読」ボタンを出し、押したら既読にする。
 
 import { useState, useTransition, useCallback } from "react";
 import Toast from "@/components/common/Toast";
@@ -49,6 +50,7 @@ function NoticeListView({ groups, notices }: NoticeListViewProps) {
   const [page, setPage] = useState(1);
   // 開いているお知らせのid。nullのときは、モーダルを閉じる。
   const [openNoticeId, setOpenNoticeId] = useState<number | null>(null);
+  // 既読の保存中かどうか。
   const [isNoticeConfirming, startNoticeConfirmTransition] = useTransition();
   // 取得したお知らせの詳細。取得中・失敗時はnull。
   const [noticeDetail, setNoticeDetail] = useState<NoticeDetail | null>(null);
@@ -93,10 +95,11 @@ function NoticeListView({ groups, notices }: NoticeListViewProps) {
     setNoticeDetail(null);
   };
 
+  // 開いているお知らせが未読か（未読のときだけ「既読」ボタンを出す）。
   const isOpenNoticeUnread =
     notices.find((notice) => notice.id === openNoticeId)?.isRead === false;
 
-  // 「既読を確認しました」: 既読にしてモーダルを閉じ、toast を出す。
+  // 「既読」: 既読にしてモーダルを閉じ、toast を出す。
   const handleNoticeConfirmRead = (noticeId: number) => {
     startNoticeConfirmTransition(async () => {
       const result = await confirmNoticeReadAction(noticeId);
