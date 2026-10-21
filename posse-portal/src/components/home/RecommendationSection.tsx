@@ -1,11 +1,8 @@
 "use client";
 // ホーム画面左カラム「今週のおすすめ」セクション。
-// カード構造（ヘッダー: アイコン+タイトル+件数バッジ / 右:すべて見る、本文: カードグリッド）を再現。
-//
-// ※ 現状は .ts のダミーデータ抽選ではなく、おすすめ4件を直書きしている。
-//   バックエンド接続時に、この直書き部分を notices/groups 由来のおすすめ一覧へ差し替える想定。
-//   画像はグループ画像カラムが無いため color フォールバック（グループセクションと同じ方針）。
-//   カードのクリック遷移/詳細モーダルは未実装のため、リンク/ハンドラは後続 Issue で接続。
+// 所属グループの、掲載期間中のお知らせ（notices.recommended_until）を表示する。
+// 4 件を超えたら横スクロール（矢印で 1 枚ずつ移動）。カードを押すとグループ詳細へ移動する。
+// 画像はグループ画像カラムが無いため、category の色でフォールバックする。
 
 import { useRef } from "react";
 import Link from "next/link";
@@ -140,7 +137,7 @@ function RecommendationSection({ notices }: RecommendationSectionProps) {
         </div>
       </div>
 
-      {/* 本文: カードグリッド（div に直書き）。auto-fit/minmax でホーム幅に応じて 1〜2列に並ぶ。 */}
+      {/* 本文: 横スクロールのトラック（4 枚表示、超えたら矢印で移動） */}
       {notices.length === 0 ? (
         <p className="text-muted text-[13px]">おすすめのお知らせはありません</p>
       ) : (
