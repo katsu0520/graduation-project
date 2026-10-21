@@ -5,6 +5,7 @@
 // PC では GroupSection（3 列グリッド）を使うため、このコンポーネントは SP 表示専用。
 
 import Link from "next/link";
+import { GROUP_CATEGORY_COLOR } from "@/lib/constants";
 import type { GroupListItem } from "@/types/group";
 
 type GroupScrollSectionProps = {
@@ -13,9 +14,6 @@ type GroupScrollSectionProps = {
 
 // 「すべて見る」/詳細リンク先。グループ一覧・詳細ページは未作成のためプレースホルダ。
 const GROUP_LIST_HREF = "/group";
-
-// アイコン（画像が無いため color プレースホルダ）の既定色。
-const GROUP_ICON_COLOR = "#BFE7FA";
 
 function GroupScrollSection({ groups }: GroupScrollSectionProps) {
   return (
@@ -52,7 +50,9 @@ function GroupScrollSection({ groups }: GroupScrollSectionProps) {
               {/* アイコン: タイル上部に固定（justify-center をやめたため全タイルで縦位置が揃う） */}
               <span
                 className="size-[25px] shrink-0 rounded-[6px]"
-                style={{ background: GROUP_ICON_COLOR }}
+                style={{
+                  background: GROUP_CATEGORY_COLOR[group.category].background,
+                }}
                 aria-hidden="true"
               />
               {/* グループ名領域: 2行分の高さを固定確保し、全タイルの高さ・アイコン位置を揃える。

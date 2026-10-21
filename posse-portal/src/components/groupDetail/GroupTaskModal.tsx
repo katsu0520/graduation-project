@@ -81,7 +81,7 @@ function GroupTaskModal({
 
       {/* ハッシュタグ + 「お知らせを見る →」（元HTML .modal-top-row） */}
       <div className="flex items-center justify-between gap-[12px]">
-        <Hashtag label={groupName} />
+        <Hashtag label={groupName} category={todo.groupCategory} />
         {todo.noticeId && (
           <button
             type="button"

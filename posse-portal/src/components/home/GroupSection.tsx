@@ -1,9 +1,9 @@
 // ホーム画面右カラム「グループ」セクション。
 // 親から参加グループを受け取る(getGroups)。
 // カード構造（ヘッダー: タイトル+件数バッジ / 右:すべて見る、本文: 3列グリッド）を再現。
-// タイルのリンク先（/groups/[groupId] 想定）は未作成のため既存セクション同様 "#"。
 
 import Link from "next/link";
+import { GROUP_CATEGORY_COLOR } from "@/lib/constants";
 import type { GroupListItem } from "@/types/group";
 
 type GroupSectionProps = {
@@ -12,9 +12,6 @@ type GroupSectionProps = {
 
 // 「すべて見る」リンク先（グループ一覧ページ）。
 const GROUP_LIST_HREF = "/group";
-
-// アイコン（画像が無いため color プレースホルダ）の既定色。
-const GROUP_ICON_COLOR = "#BFE7FA";
 
 // タイル共通クラス（縦並び中央揃え / 薄border / 角丸 / hover でブランド色border＋shadow）。
 const TILE_CLASS =
@@ -58,7 +55,9 @@ function GroupSection({ groups }: GroupSectionProps) {
               {/* アイコン（画像が無いため color プレースホルダ。約25px 相当の四角＝HTML .icon-slot.s-25 は border-radius:0） */}
               <span
                 className="size-[25px] shrink-0 rounded-none"
-                style={{ background: GROUP_ICON_COLOR }}
+                style={{
+                  background: GROUP_CATEGORY_COLOR[group.category].background,
+                }}
                 aria-hidden="true"
               />
               {/* グループ名（長名は1行省略せず改行して全文表示する） */}

@@ -51,7 +51,7 @@ export async function getGroups(): Promise<GroupListItem[]> {
 
   const { data, error } = await supabase
     .from("groups")
-    .select("id, name")
+    .select("id, name, category")
     .in("id", groupIds)
     .eq("archived", false)
     .order("id", { ascending: true });
@@ -71,7 +71,9 @@ export async function getMyGroupCards(
 
   const { data, error } = await supabase
     .from("groups")
-    .select("id, name, description, folder_id, user_groups(user_id, can_post)")
+    .select(
+      "id, name, category,description, folder_id, user_groups(user_id, can_post)",
+    )
     .in("id", groupIds)
     .eq("archived", archived)
     .order("id", { ascending: true });
@@ -81,6 +83,7 @@ export async function getMyGroupCards(
   return data.map((group) => ({
     id: group.id,
     name: group.name,
+    category: group.category,
     description: group.description,
     memberCount: group.user_groups.length,
     canPost:
@@ -100,7 +103,9 @@ export async function getAllGroupCards(
 
   const { data, error } = await supabase
     .from("groups")
-    .select("id, name, description, folder_id,user_groups(user_id, can_post)")
+    .select(
+      "id, name, category,description, folder_id,user_groups(user_id, can_post)",
+    )
     .eq("archived", archived)
     .order("id", { ascending: true });
 
@@ -108,6 +113,7 @@ export async function getAllGroupCards(
 
   return data.map((group) => ({
     id: group.id,
+    category: group.category,
     name: group.name,
     description: group.description,
     memberCount: group.user_groups.length,
@@ -156,6 +162,7 @@ export async function getGroupDetail(
   return {
     id: data.id,
     name: data.name,
+    category: data.category,
     description: data.description,
     typeLabel: data.category.startsWith("temporary_")
       ? "臨時グループ"
@@ -177,7 +184,7 @@ export async function getPostableGroups(): Promise<GroupListItem[]> {
   const userId = await getCurrentUserId();
   const { data, error } = await supabase
     .from("user_groups")
-    .select("groups!inner(id, name)")
+    .select("groups!inner(id, name, category)")
     .eq("user_id", userId)
     .eq("can_post", true)
     .eq("groups.archived", false);

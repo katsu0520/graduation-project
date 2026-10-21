@@ -78,7 +78,10 @@ function UnreadNoticeSection({
                 {/* 左の赤い未読丸 */}
                 <span className="bg-red size-[8px] shrink-0 rounded-full" />
                 {/* グループ名のハッシュタグ */}
-                <Hashtag label={notice.groupName} />
+                <Hashtag
+                  label={notice.groupName}
+                  category={notice.groupCategory}
+                />
                 {/* タイトル（1行省略） */}
                 <span className="text-text min-w-0 flex-1 overflow-hidden text-[14px] font-medium text-ellipsis whitespace-nowrap">
                   {notice.title}
