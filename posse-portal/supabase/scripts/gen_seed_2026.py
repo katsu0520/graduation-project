@@ -163,9 +163,11 @@ for i, (key, *_rest) in enumerate(folders, start=1):
 #   投稿者は閲覧も持つ（view に自動合流）。重複は user_groups 生成時に排除。
 # =====================================================================
 groups = []  # dict
-def G(key, name, folder_key, view, post, archived=False):
+def G(key, name, folder_key, view, post, archived=False, hashtag=None):
+    # hashtag 既定は name。届け分けの単位に合わせて簡略化したいものは hashtag= で明示。
     groups.append({
-        "key": key, "name": name + SUFFIX, "hashtag": name, "folder": folder_key,
+        "key": key, "name": name + SUFFIX, "hashtag": hashtag if hashtag is not None else name,
+        "folder": folder_key,
         "archived": archived, "view": set(view), "post": set(post),
     })
 
@@ -186,8 +188,8 @@ for key, name, fol in (
 KESSOKU_VIEW = KESSOKU_4 + KESSOKU_5 + KESSOKU_SABARI
 KESSOKU_POST = KESSOKU_SABARI
 G("kessoku_zentai", "結束全体", "kessoku", KESSOKU_VIEW, KESSOKU_POST)
-G("kessoku_mu_zen", "結束MU前半", "kessoku_mu", KESSOKU_VIEW, KESSOKU_POST)
-G("kessoku_mu_kou", "結束MU後半", "kessoku_mu", KESSOKU_VIEW, KESSOKU_POST)
+G("kessoku_mu_zen", "結束MU前半", "kessoku_mu", KESSOKU_VIEW, KESSOKU_POST, hashtag="MU")
+G("kessoku_mu_kou", "結束MU後半", "kessoku_mu", KESSOKU_VIEW, KESSOKU_POST, hashtag="MU")
 for key, name in (
     ("kessoku_fuyu", "結束冬バケ"), ("kessoku_haru", "結束春バケ"),
     ("kessoku_welpa", "結束ウェルパ"), ("kessoku_natsu", "結束夏バケ"),
@@ -211,7 +213,7 @@ G("kessoku_sabari_honbu", "結束サバリ&本部", "kessoku_sabari", KESSOKU_SA
 
 # ---- 横もく: 閲覧=全熱中生+熱中サバリ / 投稿=本部のみ ----
 YOKOMOKU_VIEW = NECCHU_ALL + NECCHU_SABARI_ALL
-G("yokomoku", "横もく", "necchu_common", YOKOMOKU_VIEW, [])
+G("yokomoku", "横もく", "necchu_common", YOKOMOKU_VIEW, [], hashtag="横もく")
 
 # ---- 入学式7.0 / 7.5: 閲覧=該当期の熱中生+熱中サバリ / 投稿=本部のみ ----
 NY70 = NECCHU_PERIOD[1]["7.0"] + NECCHU_PERIOD[2]["7.0"] + NECCHU_PERIOD[3]["7.0"]
