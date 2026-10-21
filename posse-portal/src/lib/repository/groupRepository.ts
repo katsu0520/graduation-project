@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { supabase } from "@/lib/supabase/server";
 import { getCurrentUserId } from "@/lib/supabase/auth";
 import {
@@ -22,7 +23,7 @@ import type {
 import type { OutboxGroups } from "@/types/outbox";
 import type { Term } from "@/types/profile";
 
-export async function getUserGroupIds(): Promise<number[]> {
+export const getUserGroupIds = cache(async (): Promise<number[]> => {
   const userId = await getCurrentUserId();
   const { data, error } = await supabase
     .from("user_groups")
@@ -32,7 +33,7 @@ export async function getUserGroupIds(): Promise<number[]> {
   if (error) throw error;
 
   return data.map((userGroup) => userGroup.group_id);
-}
+});
 
 export async function getViewableGroupIds(): Promise<number[]> {
   if (!(await hasUserHonbuRole())) return getUserGroupIds();
