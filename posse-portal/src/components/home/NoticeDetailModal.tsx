@@ -25,6 +25,10 @@ type NoticeDetailModalProps = {
   // 詳細を取得中か。
   isLoading: boolean;
   onClose: () => void;
+  // 渡されたときだけ「既読」ボタンを表示する。
+  onConfirmRead?: (noticeId: number) => void;
+  // 既読の保存中か。
+  isConfirming?: boolean;
 };
 
 function NoticeDetailModal({
@@ -32,6 +36,8 @@ function NoticeDetailModal({
   notice,
   isLoading,
   onClose,
+  onConfirmRead,
+  isConfirming = false,
 }: NoticeDetailModalProps) {
   return (
     <Modal
@@ -39,13 +45,25 @@ function NoticeDetailModal({
       title={notice?.title ?? ""}
       onClose={onClose}
       footer={
-        <button
-          type="button"
-          onClick={onClose}
-          className="border-border rounded-[6px] border bg-white px-[26px] py-[10px] text-[15px] font-semibold"
-        >
-          閉じる
-        </button>
+        <>
+          <button
+            type="button"
+            onClick={onClose}
+            className="border-border rounded-[6px] border bg-white px-[26px] py-[10px] text-[15px] font-semibold"
+          >
+            閉じる
+          </button>
+          {notice && onConfirmRead && (
+            <button
+              type="button"
+              onClick={() => onConfirmRead(notice.id)}
+              disabled={isConfirming}
+              className="bg-brand ml-[12px] rounded-[6px] px-[24px] py-[10px] text-[15px] font-bold text-white"
+            >
+              {isConfirming ? "保存中..." : "既読"}
+            </button>
+          )}
+        </>
       }
     >
       {isLoading ? (

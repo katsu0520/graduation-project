@@ -33,6 +33,7 @@ import SummaryCards from "@/components/home/SummaryCards";
 import Toast from "@/components/common/Toast";
 import { getNoticeDetailAction } from "@/app/getNoticeDetailAction";
 import { submitTaskAction } from "@/app/submitTaskAction";
+import { confirmNoticeReadAction } from "@/app/confirmNoticeReadAction";
 import type { Todo } from "@/types/task";
 import type {
   DmListItem,
@@ -63,6 +64,8 @@ function HomeView({
   const [noticeDetail, setNoticeDetail] = useState<NoticeDetail | null>(null);
   // 詳細の取得中かどうか。
   const [isNoticeLoading, startNoticeTransition] = useTransition();
+  // 既読の保存中かどうか。
+  const [isNoticeConfirming, startNoticeConfirmTransition] = useTransition();
   // 開いているやることのid。nullのときは、モーダルを閉じる。
   const [openTodoId, setOpenTodoId] = useState<number | null>(null);
   // やることの提出処理中かどうか。
@@ -88,6 +91,18 @@ function HomeView({
   const handleNoticeClose = () => {
     setOpenNoticeId(null);
     setNoticeDetail(null);
+  };
+
+  const handleNoticeConfirmed = (noticeId: number) => {
+    startNoticeConfirmTransition(async () => {
+      const result = await confirmNoticeReadAction(noticeId);
+      if (result?.error) {
+        setToastMessage(result.error);
+        return;
+      }
+      handleNoticeClose();
+      setToastMessage("既読にしました");
+    });
   };
 
   const handleTodoSubmit = (todoId: number) => {
@@ -177,6 +192,8 @@ function HomeView({
         notice={noticeDetail}
         isLoading={isNoticeLoading}
         onClose={handleNoticeClose}
+        onConfirmRead={handleNoticeConfirmed}
+        isConfirming={isNoticeConfirming}
       />
 
       {/* やること詳細モーダル（中身込み。提出で submitted を更新して閉じ、toast を出す） */}
