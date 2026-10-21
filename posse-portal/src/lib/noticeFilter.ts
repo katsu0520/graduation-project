@@ -74,20 +74,6 @@ export function formatNoticeSent(
   return `${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${hm}`;
 }
 
-// タグ（グループ名）の配色クラス（元HTML tag-blue/green/purple/amber/gray）。
-// groups テーブルに色が無いため、グループ ID から決定的に 5 色のいずれかへ割り当てる。
-const TAG_PALETTES = [
-  "bg-[#EAF6FF] text-[#0f5fa8]", // tag-blue
-  "bg-[#EAF8F1] text-[#1f7a56]", // tag-green
-  "bg-[#F1EDFF] text-[#5f45b8]", // tag-purple
-  "bg-[#FFF7E5] text-[#8a6500]", // tag-amber
-  "bg-[#F1F4F7] text-[#5b6b7c]", // tag-gray
-] as const;
-
-export function noticeTagClass(groupId: number): string {
-  return TAG_PALETTES[groupId % TAG_PALETTES.length];
-}
-
 // ページネーションの表示要素を生成する（元HTML pageItems）。
 // 総ページが 7 以下なら全ページ番号、超える場合は現在ページ周辺＋先頭/末尾を出し、
 // 間を省略記号 "…" で表す。戻り値は number（ページ番号）または "…"（省略）の配列。

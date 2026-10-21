@@ -42,7 +42,6 @@ import type {
   GroupNode,
   GroupTab,
   GroupMode,
-  GroupStyleKey,
   TreeNode,
 } from "@/types/group";
 import {
@@ -72,22 +71,11 @@ const HERO_DESC: Record<string, string> = {
     "本部生として、過去のグループをフォルダ階層からすべて閲覧できます。",
 };
 
-// カードの配色。groups テーブルに色が無いため、グループ id から決める。
-const STYLE_KEYS: GroupStyleKey[] = [
-  "mu",
-  "yokomoku",
-  "hbs",
-  "sabari",
-  "posse",
-  "tmpHq",
-  "tmpSabari",
-];
-
 function toGroupNode(group: GroupCardItem): GroupNode {
   return {
     kind: "group",
     id: String(group.id),
-    style: STYLE_KEYS[group.id % STYLE_KEYS.length],
+    category: group.category,
     tag: group.name,
     name: group.name,
     desc: group.description,
@@ -101,7 +89,7 @@ function toGroupNode(group: GroupCardItem): GroupNode {
 function toArchiveGroupNode(group: GroupCardItem): GroupNode {
   return {
     ...toGroupNode(group),
-    style: "archive",
+    archived: true,
     tag: "アーカイブ",
     viewOnly: true,
   };

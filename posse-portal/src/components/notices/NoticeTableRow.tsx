@@ -11,8 +11,9 @@
 // お気に入りトグルと行クリック（モーダル）は issue4 で接続する。
 // 本 issue では onToggleFavorite / onOpen は任意で受け取り、未指定なら操作は無効のまま表示する。
 
+import { GROUP_CATEGORY_COLOR } from "@/lib/constants";
 import RoleBadge from "@/components/common/RoleBadge";
-import { formatNoticeSent, noticeTagClass } from "@/lib/noticeFilter";
+import { formatNoticeSent } from "@/lib/noticeFilter";
 import type { NoticeTableItem } from "@/types/notice";
 
 type NoticeTableRowProps = {
@@ -97,9 +98,11 @@ function NoticeTableRow({
       {/* 列: グループ（元: .col-group 96px / hashtag） */}
       <span className="w-[96px] shrink-0">
         <span
-          className={`inline-flex w-[96px] items-center justify-center overflow-hidden rounded-[6px] px-[6px] py-[2px] text-[12px] font-semibold text-ellipsis whitespace-nowrap ${noticeTagClass(
-            notice.groupId,
-          )} ${fadedWhenRead}`}
+          className={`inline-flex w-[96px] items-center justify-center overflow-hidden rounded-[6px] px-[6px] py-[2px] text-[12px] font-semibold text-ellipsis whitespace-nowrap ${fadedWhenRead}`}
+          style={{
+            background: GROUP_CATEGORY_COLOR[notice.groupCategory].background,
+            color: GROUP_CATEGORY_COLOR[notice.groupCategory].foreground,
+          }}
           title={notice.groupName}
         >
           #{notice.groupName}

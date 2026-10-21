@@ -1,10 +1,11 @@
 import type { Attachment } from "@/types/attachment";
-import type { GroupCategory } from "@/types/outbox";
+import type { GroupCategory } from "@/types/group";
 
 export type NoticeListItem = {
   id: number;
   groupId: number;
   groupName: string;
+  groupCategory: GroupCategory;
   title: string;
   publishedAt: string;
 };
@@ -20,6 +21,7 @@ export type NoticeTableItem = NoticeListItem & {
 export type NoticeDetail = {
   id: number;
   groupName: string | null;
+  groupCategory: GroupCategory | null;
   title: string;
   body: string;
   authorName: string;

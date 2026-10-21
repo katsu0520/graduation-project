@@ -111,7 +111,7 @@ function TodoListDetailModal({
 
       {/* 上段: ハッシュタグ + お知らせを見る（元: .modal-top-row） */}
       <div className="flex items-center justify-between gap-[12px]">
-        <Hashtag label={todo.groupName} />
+        <Hashtag label={todo.groupName} category={todo.groupCategory} />
         <button
           type="button"
           onClick={() => onViewNotice(todo.noticeId)}

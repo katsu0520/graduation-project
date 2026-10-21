@@ -12,6 +12,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { GROUP_CATEGORY_COLOR } from "@/lib/constants";
 import LogoMark from "@/components/common/LogoMark";
 import type { HeaderProfile } from "@/types/profile";
 import type { GroupListItem } from "@/types/group";
@@ -396,7 +397,10 @@ function MobileNav({ profile, groups, isHonbu }: MobileNavProps) {
                 >
                   <span
                     className="size-[18px] shrink-0 rounded-full"
-                    style={{ background: "#BFE7FA" }}
+                    style={{
+                      background:
+                        GROUP_CATEGORY_COLOR[group.category].background,
+                    }}
                   />
                   <span className="flex-1 truncate">{group.name}</span>
                 </Link>

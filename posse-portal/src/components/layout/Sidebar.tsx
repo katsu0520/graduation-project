@@ -7,6 +7,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { GROUP_CATEGORY_COLOR } from "@/lib/constants";
 import LogoMark from "@/components/common/LogoMark";
 import type { GroupListItem } from "@/types/group";
 import { logoutAction } from "@/app/logoutAction";
@@ -111,10 +112,6 @@ type SidebarNavItem = {
   defaultOpen?: boolean;
 };
 
-// 現在ユーザー（6期生 鈴木 悠真）が所属し、非表示(1,2)でもアーカイブでもないグループ。
-// 丸アイコンはデザイン装飾用の水色 (--sky-blue) #BFE7FA を使う。
-const GROUP_DOT_COLOR = "#BFE7FA";
-
 function createSidebarNav(
   groups: GroupListItem[],
   isHonbu: boolean,
@@ -122,7 +119,7 @@ function createSidebarNav(
   const myGroupItems: SidebarSubItem[] = groups.map((group) => ({
     label: group.name,
     href: `/group/${group.id}`,
-    colorDot: GROUP_DOT_COLOR,
+    colorDot: GROUP_CATEGORY_COLOR[group.category].background,
   }));
 
   const nav: SidebarNavItem[] = [
