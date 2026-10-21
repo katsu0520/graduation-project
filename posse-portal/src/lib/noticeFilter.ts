@@ -1,5 +1,5 @@
-// お知らせ一覧の絞り込み・日時表示・タグ色のユーティリティ（issue3 テーブル表示で使用）。
-// 元HTML の matches() / formatSent() / tag-* クラスに対応する。
+// お知らせ一覧の絞り込み・日時表示のユーティリティ（issue3 テーブル表示で使用）。
+// 元HTML の matches() / formatSent() に対応する。
 //
 // データは project の Notice（lib/dummy/noticeData.ts）を使う。
 // Notice には favorite が無いため、お気に入り絞り込み（favoriteOnly）は

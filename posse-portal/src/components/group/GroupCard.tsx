@@ -74,7 +74,7 @@ function GroupCard({ node, trail }: GroupCardProps) {
     ? ARCHIVED_GROUP_COLOR
     : GROUP_CATEGORY_COLOR[node.category];
   const imageSrc = `/group/${node.img ?? node.category}.jpg`;
-  // 画像読み込み失敗時は tint 色面にフォールバックする。
+  // 画像読み込み失敗時は background 色面にフォールバックする。
   const [imageFailed, setImageFailed] = useState(false);
   const showImage = !imageFailed;
 
@@ -86,7 +86,7 @@ function GroupCard({ node, trail }: GroupCardProps) {
       href={node.href}
       className="group border-border relative flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-[14px] border bg-white text-left transition hover:-translate-y-px hover:shadow-[0_6px_22px_rgba(191,231,250,0.9)]"
     >
-      {/* サムネイル（元: .gthumb。背景 = tint、画像があれば上に敷く） */}
+      {/* サムネイル（元: .gthumb。背景 = category の background（アーカイブは灰色）、画像があれば上に敷く） */}
       <div
         className="relative flex h-[112px] items-start justify-between gap-[8px] overflow-hidden p-[10px]"
         style={{ background: color.background }}
@@ -102,7 +102,7 @@ function GroupCard({ node, trail }: GroupCardProps) {
           />
         )}
 
-        {/* タグ（元: .gthumb .hashtag。半透明白 + STYLE.fg の文字色） */}
+        {/* タグ（元: .gthumb .hashtag。半透明白 + category の foreground の文字色） */}
         <span
           className="relative z-[1] inline-flex max-w-[calc(100%-64px)] items-center justify-center overflow-hidden rounded-[6px] bg-white/90 px-[10px] py-[3px] text-[12px] font-semibold overflow-ellipsis whitespace-nowrap"
           style={{ color: color.foreground }}

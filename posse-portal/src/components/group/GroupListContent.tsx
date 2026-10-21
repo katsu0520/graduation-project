@@ -4,7 +4,7 @@
 //
 // 2 つの表示モード:
 //   通常（isSearching=false）… 現在階層のノードを描画（元HTML renderNodes）
-//       section ノード（POSSE 生の 定例 / 臨時）… 見出し + グリッド
+//       section ノード（POSSE 生の 定例 / サバリ / 臨時）… 見出し + グリッド
 //       それ以外（folder / group）… 見出しなしの 1 グリッド
 //       ノードが空           … 空状態メッセージ（元HTML empty-state）
 //   検索（isSearching=true） … 検索結果を描画（元HTML renderSearch）
@@ -105,7 +105,7 @@ function GroupListContent({
 
   return (
     <div>
-      {/* セクション（見出し付きグループ束 = POSSE 生の 定例 / 臨時） */}
+      {/* セクション（見出し付きグループ束 = POSSE 生の 定例 / サバリ / 臨時） */}
       {sections.map((section) => {
         if (section.kind !== "section") return null;
         return (

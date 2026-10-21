@@ -1,7 +1,6 @@
 // ホーム画面右カラム「グループ」セクション。
 // 親から参加グループを受け取る(getGroups)。
 // カード構造（ヘッダー: タイトル+件数バッジ / 右:すべて見る、本文: 3列グリッド）を再現。
-// タイルのリンク先（/groups/[groupId] 想定）は未作成のため既存セクション同様 "#"。
 
 import Link from "next/link";
 import { GROUP_CATEGORY_COLOR } from "@/lib/constants";
