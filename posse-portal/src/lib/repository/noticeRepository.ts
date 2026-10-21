@@ -326,6 +326,25 @@ export async function markNoticeCommentAsSeen(noticeId: number): Promise<void> {
   if (error) throw error;
 }
 
+// 自分のグループのお知らせ、または自分宛ての DM なら true（getNoticeDetail と同じ判定）。
+export async function canUserReadNotice(noticeId: number): Promise<boolean> {
+  const userId = await getCurrentUserId();
+  const groupIds = await getUserGroupIds();
+
+  const { data, error } = await supabase
+    .from("notices")
+    .select("group_id, direct_messages(recipient_id)")
+    .eq("id", noticeId)
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) return false;
+
+  return data.group_id !== null
+    ? groupIds.includes(data.group_id)
+    : data.direct_messages?.recipient_id === userId;
+}
+
 export async function markNoticeAsRead(noticeId: number): Promise<void> {
   const userId = await getCurrentUserId();
   const { error } = await supabase

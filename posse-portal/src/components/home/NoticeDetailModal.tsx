@@ -6,7 +6,7 @@
 //   送信者行（RoleBadge（全ロール） + 送信者名）
 //   本文（素テキスト。改行は保持。URL リンク化は今は行わない）
 //   添付ファイル（AttachmentList：あるときのみ）
-// footer は「閉じる」ボタンのみ（元HTML .btn-modal-close）。
+// footer は「閉じる」ボタン（元HTML .btn-modal-close）と、onConfirmRead が渡されたときだけ「既読」ボタン。
 // 開閉は isOpen / onClose（Props）で制御する。詳細は親がクリック時に取得して渡す。
 
 import Modal from "@/components/common/Modal";
@@ -25,6 +25,10 @@ type NoticeDetailModalProps = {
   // 詳細を取得中か。
   isLoading: boolean;
   onClose: () => void;
+  // 渡されたときだけ「既読」ボタンを表示する。
+  onConfirmRead?: (noticeId: number) => void;
+  // 既読の保存中か。
+  isConfirming?: boolean;
 };
 
 function NoticeDetailModal({
@@ -32,6 +36,8 @@ function NoticeDetailModal({
   notice,
   isLoading,
   onClose,
+  onConfirmRead,
+  isConfirming = false,
 }: NoticeDetailModalProps) {
   return (
     <Modal
@@ -39,13 +45,26 @@ function NoticeDetailModal({
       title={notice?.title ?? ""}
       onClose={onClose}
       footer={
-        <button
-          type="button"
-          onClick={onClose}
-          className="border-border rounded-[6px] border bg-white px-[26px] py-[10px] text-[15px] font-semibold"
-        >
-          閉じる
-        </button>
+        <>
+          <button
+            type="button"
+            onClick={onClose}
+            className="border-border rounded-[6px] border bg-white px-[26px] py-[10px] text-[15px] font-semibold"
+          >
+            閉じる
+          </button>
+          {/* 詳細を表示できていて、既読化の処理が渡されたときだけ表示 */}
+          {notice && onConfirmRead && (
+            <button
+              type="button"
+              onClick={() => onConfirmRead(notice.id)}
+              disabled={isConfirming}
+              className="bg-brand ml-[12px] rounded-[6px] px-[24px] py-[10px] text-[15px] font-bold text-white"
+            >
+              {isConfirming ? "保存中..." : "既読"}
+            </button>
+          )}
+        </>
       }
     >
       {isLoading ? (
