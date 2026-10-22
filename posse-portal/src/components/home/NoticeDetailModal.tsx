@@ -22,8 +22,6 @@ type NoticeDetailModalProps = {
   isOpen: boolean;
   // 取得したお知らせの詳細。取得中・取得失敗時は null。
   notice: NoticeDetail | null;
-  // 詳細を取得中か。
-  isLoading: boolean;
   onClose: () => void;
   // 渡されたときだけ「既読」ボタンを表示する。
   onConfirmRead?: (noticeId: number) => void;
@@ -34,7 +32,6 @@ type NoticeDetailModalProps = {
 function NoticeDetailModal({
   isOpen,
   notice,
-  isLoading,
   onClose,
   onConfirmRead,
   isConfirming = false,
@@ -67,11 +64,7 @@ function NoticeDetailModal({
         </>
       }
     >
-      {isLoading ? (
-        <p className="text-muted text-[14px]">読み込み中...</p>
-      ) : !notice ? (
-        <p className="text-muted text-[14px]">お知らせを表示できませんでした</p>
-      ) : (
+      {notice && (
         <>
           {/* メタ行: グループ名のハッシュタグ + 受信時刻（元HTML .modal-meta-row / gap:8px / flex-wrap） */}
           <div className="flex flex-wrap items-center gap-[8px]">

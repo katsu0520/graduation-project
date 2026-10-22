@@ -60,12 +60,10 @@ function HomeView({
   groups,
   recommendedNotices,
 }: HomeViewProps) {
-  // 開いているお知らせのid。nullのときは、モーダルを閉じる。
-  const [openNoticeId, setOpenNoticeId] = useState<number | null>(null);
   // 取得したお知らせの詳細。取得中・取得失敗時はnull。
   const [noticeDetail, setNoticeDetail] = useState<NoticeDetail | null>(null);
   // 詳細の取得中かどうか。
-  const [isNoticeLoading, startNoticeTransition] = useTransition();
+  const [, startNoticeTransition] = useTransition();
   // 既読の保存中かどうか。
   const [isNoticeConfirming, startNoticeConfirmTransition] = useTransition();
   // 開いているやることのid。nullのときは、モーダルを閉じる。
@@ -80,18 +78,17 @@ function HomeView({
 
   // お知らせ行クリック: モーダルを開き、詳細をServer Actionで取得する。
   const handleNoticeClickById = (noticeId: number) => {
-    setOpenNoticeId(noticeId);
-    // 前に開いたお知らせの内容が一瞬見えないように消しておく。
-    setNoticeDetail(null);
     startNoticeTransition(async () => {
       const detail = await getNoticeDetailAction(noticeId);
+      if (!detail) {
+        setToastMessage("お知らせを表示できませんでした");
+      }
       setNoticeDetail(detail);
     });
   };
 
   // お知らせモーダルを閉じる。
   const handleNoticeClose = () => {
-    setOpenNoticeId(null);
     setNoticeDetail(null);
   };
 
@@ -191,9 +188,8 @@ function HomeView({
 
       {/* お知らせ詳細モーダル（紐づくタスク込みで中身を表示） */}
       <NoticeDetailModal
-        isOpen={openNoticeId !== null}
+        isOpen={noticeDetail !== null}
         notice={noticeDetail}
-        isLoading={isNoticeLoading}
         onClose={handleNoticeClose}
         onConfirmRead={handleNoticeConfirmed}
         isConfirming={isNoticeConfirming}

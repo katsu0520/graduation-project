@@ -60,10 +60,17 @@ function toGroupNode(group: GroupCardItem): GroupNode {
     name: group.name,
     desc: group.description,
     members: group.memberCount,
+    from: group.startsOn.replaceAll("-", "/"),
+    to: group.endsOn.replaceAll("-", "/"),
     href: `/group/${group.id}`,
     type: "regular",
     viewOnly: !group.canPost,
   };
+}
+
+// 本部モードでない通常タブのカードは、表示名もハッシュタグにする。
+function toMyGroupNode(group: GroupCardItem): GroupNode {
+  return { ...toGroupNode(group), name: group.hashtag };
 }
 
 const GROUP_SECTIONS: {
@@ -101,7 +108,7 @@ function toGroupSections(groups: GroupCardItem[]): SectionNode[] {
     desc: section.desc,
     children: groups
       .filter((group) => section.categories.includes(group.category))
-      .map(toGroupNode),
+      .map(toMyGroupNode),
   })).filter((section) => section.children.length > 0);
 }
 
