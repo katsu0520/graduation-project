@@ -56,9 +56,15 @@ type GroupDetailViewProps = {
   group: GroupDetail | null;
   tasks: Todo[];
   notices: GroupNotice[];
+  isHqMode: boolean;
 };
 
-function GroupDetailView({ group, tasks, notices }: GroupDetailViewProps) {
+function GroupDetailView({
+  group,
+  tasks,
+  notices,
+  isHqMode,
+}: GroupDetailViewProps) {
   // メンバー一覧モーダルの開閉（元HTML openMemberModal / closeMemberModal）。
   const [memberOpen, setMemberOpen] = useState(false);
   // 開いているやること詳細の ID（null で閉じている）。
@@ -72,6 +78,10 @@ function GroupDetailView({ group, tasks, notices }: GroupDetailViewProps) {
   const [, startSubmitTransition] = useTransition();
   const [, startReadTransition] = useTransition();
 
+  // アーカイブ済みのグループは閲覧のみ（既読・コメント・いいね・提出は行わない）。
+  const isArchived = group?.archived ?? false;
+  const ARCHIVED_MESSAGE = "アーカイブされたグループでは操作できません";
+
   const openTask = tasks.find((task) => task.id === openTaskId) ?? null;
 
   // やることを開く。
@@ -80,6 +90,10 @@ function GroupDetailView({ group, tasks, notices }: GroupDetailViewProps) {
   const handleCloseTask = () => setOpenTaskId(null);
   // 「提出済みにする」: DBに保存し、成功したら閉じて toastを出す
   const handleSubmitTask = (taskId: number) => {
+    if (isArchived) {
+      setToast(ARCHIVED_MESSAGE);
+      return;
+    }
     startSubmitTransition(async () => {
       const result = await submitTaskAction(taskId);
       if (result?.error) {
@@ -96,6 +110,7 @@ function GroupDetailView({ group, tasks, notices }: GroupDetailViewProps) {
 
   // 未読のお知らせを既読としてDBに保存する。
   const markAsRead = (noticeId: number) => {
+    if (isArchived) return;
     const notice = notices.find((notice) => notice.id === noticeId);
     if (!notice || notice.isRead) return;
     startReadTransition(async () => {
@@ -145,7 +160,7 @@ function GroupDetailView({ group, tasks, notices }: GroupDetailViewProps) {
       }
       return next;
     });
-    if (isOpening) {
+    if (isOpening && !isArchived) {
       startCommentTransition(async () => {
         const result = await markNoticeCommentAsSeenAction(noticeId);
         if (result?.error) setToast(result.error);
@@ -155,6 +170,10 @@ function GroupDetailView({ group, tasks, notices }: GroupDetailViewProps) {
 
   // いいねのトグル（親・返信どちらも対象。元HTML toggleLike）。
   const handleLikeComment = (commentId: number, isLikeId: boolean) => {
+    if (isArchived) {
+      setToast(ARCHIVED_MESSAGE);
+      return;
+    }
     startCommentTransition(async () => {
       const result = await toggleNoticeCommentLikeAction(commentId, isLikeId);
       if (result?.error) setToast(result.error);
@@ -162,6 +181,10 @@ function GroupDetailView({ group, tasks, notices }: GroupDetailViewProps) {
   };
 
   const handlePostComment = (noticeId: number, body: string) => {
+    if (isArchived) {
+      setToast(ARCHIVED_MESSAGE);
+      return;
+    }
     startCommentTransition(async () => {
       const result = await postNoticeCommentAction(noticeId, body);
       if (result?.error) setToast(result.error);
@@ -194,7 +217,7 @@ function GroupDetailView({ group, tasks, notices }: GroupDetailViewProps) {
     <div className="flex min-w-0 flex-col gap-[22px] overflow-x-hidden px-[32px] pt-[22px] pb-[40px]">
       {/* ヒーロー: グループ名 + サブタイトル。背景はグループ画像（無ければグラデ） */}
       <PageHero
-        title={group.name}
+        title={isHqMode || group.archived ? group.name : group.hashtag}
         description={group.typeLabel}
         imageSrc={group.imagePath ?? undefined}
       />

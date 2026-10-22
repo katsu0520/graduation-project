@@ -156,10 +156,9 @@ export async function getGroupDetail(
   const { data, error } = await supabase
     .from("groups")
     .select(
-      "id, name, hashtag,description, category, image_path, starts_on, ends_on, user_groups(can_post, profiles(id, name, period_id, class_rooms(name)))",
+      "id, name, hashtag, archived,description, category, image_path, starts_on, ends_on, user_groups(can_post, profiles(id, name, period_id, class_rooms(name)))",
     )
     .eq("id", groupId)
-    .eq("archived", false)
     .maybeSingle();
 
   if (error) throw error;
@@ -169,6 +168,7 @@ export async function getGroupDetail(
     id: data.id,
     name: data.name,
     hashtag: data.hashtag,
+    archived: data.archived,
     category: data.category,
     description: data.description,
     typeLabel: data.category.startsWith("temporary_")
