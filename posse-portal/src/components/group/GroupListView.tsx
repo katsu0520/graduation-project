@@ -73,6 +73,11 @@ function toMyGroupNode(group: GroupCardItem): GroupNode {
   return { ...toGroupNode(group), name: group.hashtag };
 }
 
+// 本部生モードのカードは、詳細のタイトルを name にするため mode=hq を付けて開く。
+function toHqGroupNode(group: GroupCardItem): GroupNode {
+  return { ...toGroupNode(group), href: `/group/${group.id}?mode=hq` };
+}
+
 const GROUP_SECTIONS: {
   id: string;
   name: string;
@@ -159,7 +164,7 @@ function GroupListView({
           archive: toFolderTree(myArchivedGroups, toArchiveGroupNode),
         }
       : {
-          groups: toFolderTree(allGroups, toGroupNode),
+          groups: toFolderTree(allGroups, toHqGroupNode),
           archive: toFolderTree(allArchivedGroups, toArchiveGroupNode),
         };
   // タブの件数（元HTML renderTabs の countGroups）。
