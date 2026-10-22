@@ -20,6 +20,7 @@ export type NoticeTableItem = NoticeListItem & {
 
 export type NoticeDetail = {
   id: number;
+  groupId: number | null;
   groupHashtag: string | null;
   groupCategory: GroupCategory | null;
   title: string;

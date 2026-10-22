@@ -59,6 +59,8 @@ type GroupDetailViewProps = {
   tasks: Todo[];
   notices: GroupNotice[];
   isHqMode: boolean;
+  // URL の ?notice= で指定されたお知らせ。開いた状態でスクロール・ハイライトする。
+  initialNoticeId: number | null;
 };
 
 function GroupDetailView({
@@ -66,15 +68,20 @@ function GroupDetailView({
   tasks,
   notices,
   isHqMode,
+  initialNoticeId,
 }: GroupDetailViewProps) {
   // メンバー一覧モーダルの開閉（元HTML openMemberModal / closeMemberModal）。
   const [memberOpen, setMemberOpen] = useState(false);
   // 開いているやること詳細の ID（null で閉じている）。
   const [openTaskId, setOpenTaskId] = useState<number | null>(null);
   // 開いているお知らせのID。
-  const [openNoticeIds, setOpenNoticeIds] = useState<Set<number>>(new Set());
+  const [openNoticeIds, setOpenNoticeIds] = useState<Set<number>>(
+    () => new Set(initialNoticeId ? [initialNoticeId] : []),
+  );
   // 「お知らせを見る →」で指定され、スクロール/ハイライトする対象
-  const [flashNoticeId, setFlashNoticeId] = useState<number | null>(null);
+  const [flashNoticeId, setFlashNoticeId] = useState<number | null>(
+    initialNoticeId,
+  );
   // toast メッセージ（null で非表示）。
   const [toast, setToast] = useState<string | null>(null);
   const [, startSubmitTransition] = useTransition();

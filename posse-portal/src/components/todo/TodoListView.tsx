@@ -15,12 +15,11 @@
 //   toastMessage: 一時通知（null で非表示）
 //
 // 「提出済みにする」で submitted を true に更新 → 一覧へ反映 → モーダルを閉じて toast。
-// 「お知らせを見る」は /notices?id=<noticeId> へ遷移する。
+// 「お知らせを見る」は /group/<groupId>?notice=<noticeId> へ遷移し、グループ詳細で該当お知らせを開く。
 //
 // ヘッダー・サイドバーは app/layout.tsx が全ルート共通で付与するため、ここでは本体のみ。
 
 import { useState, useCallback, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import PageHero from "@/components/common/PageHero";
 import Toast from "@/components/common/Toast";
 import TodoListDetailModal from "@/components/todo/TodoListDetailModal";
@@ -39,7 +38,6 @@ const PAGE_SIZE = 10;
 
 function TodoListView({ todos }: TodoListViewProps) {
   const [currentTab, setCurrentTab] = useState<TodoTabKey>("not-submitted");
-  const router = useRouter();
   // 開いているやることのid。nullのときは、モーダルを閉じる。
   const [openTaskId, setOpenTaskId] = useState<number | null>(null);
   // 現在ページ（1 始まり）。
@@ -87,10 +85,6 @@ function TodoListView({ todos }: TodoListViewProps) {
       setOpenTaskId(null);
       setToastMessage("提出済みにしました");
     });
-  };
-  // 「お知らせを見る」: 紐づくお知らせのページへ遷移する。
-  const handleViewNotice = (noticeId: number) => {
-    router.push(`/notices?id=${noticeId}`);
   };
 
   const handleToastDismiss = useCallback(() => setToastMessage(null), []);
@@ -176,7 +170,6 @@ function TodoListView({ todos }: TodoListViewProps) {
         isOpen={openTask !== null}
         onClose={() => setOpenTaskId(null)}
         onSubmit={handleSubmit}
-        onViewNotice={handleViewNotice}
         isSubmitting={isSubmitting}
       />
 

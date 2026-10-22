@@ -16,7 +16,7 @@ export default async function GroupDetailPage({
   const { id } = await params;
   const groupId = Number(id);
   // 本部生モードの一覧から開いたときは ?mode=hq が付く（タイトルを name にする）。
-  const { mode } = await searchParams;
+  const { mode, notice } = await searchParams;
 
   const [group, tasks, notices] = await Promise.all([
     getGroupDetail(groupId),
@@ -29,6 +29,7 @@ export default async function GroupDetailPage({
       tasks={tasks}
       notices={notices}
       isHqMode={mode === "hq"}
+      initialNoticeId={Number(notice) || null}
     />
   );
 }
