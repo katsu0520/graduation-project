@@ -32,6 +32,7 @@ import {
 
 type GroupListViewProps = {
   hasHonbuRole: boolean;
+  canCreateGroup: boolean;
   myGroups: GroupCardItem[];
   myArchivedGroups: GroupCardItem[];
   allGroups: GroupCardItem[];
@@ -127,6 +128,7 @@ function toArchiveGroupNode(group: GroupCardItem): GroupNode {
 
 function GroupListView({
   hasHonbuRole,
+  canCreateGroup,
   myGroups,
   myArchivedGroups,
   allGroups,
@@ -252,6 +254,7 @@ function GroupListView({
         <GroupListToolbar
           mode={mode}
           hasHonbuRole={hasHonbuRole}
+          canCreateGroup={canCreateGroup}
           onModeChange={handleModeChange}
         />
         <GroupListTabs

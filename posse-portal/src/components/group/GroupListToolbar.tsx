@@ -25,6 +25,7 @@ type GroupListToolbarProps = {
   mode: GroupMode;
   // 本部権限の有無。false のときモード切替セグメントを隠す（元HTML .mode-segment.hidden）。
   hasHonbuRole: boolean;
+  canCreateGroup: boolean;
   // モード切替。
   onModeChange: (mode: GroupMode) => void;
 };
@@ -40,6 +41,7 @@ const MODE_TABS: { key: GroupMode; label: string }[] = [
 function GroupListToolbar({
   mode,
   hasHonbuRole,
+  canCreateGroup,
   onModeChange,
 }: GroupListToolbarProps) {
   return (
@@ -77,26 +79,28 @@ function GroupListToolbar({
       )}
 
       {/* 新規グループ作成ボタン（元: .btn-create / margin-left:auto で右端へ） */}
-      <Link
-        href={GROUP_CREATE_HREF}
-        className="bg-brand hover:bg-ocean ml-auto inline-flex shrink-0 items-center gap-[8px] rounded-[10px] px-[20px] py-[10px] text-[14px] font-bold whitespace-nowrap text-white shadow-[0_4px_14px_rgba(22,131,216,0.25)] transition hover:-translate-y-px"
-      >
-        {/* プラスアイコン（元: .btn-create svg 16px / stroke-width 2.6） */}
-        <svg
-          className="h-[16px] w-[16px]"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2.6}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
+      {canCreateGroup && (
+        <Link
+          href={GROUP_CREATE_HREF}
+          className="bg-brand hover:bg-ocean ml-auto inline-flex shrink-0 items-center gap-[8px] rounded-[10px] px-[20px] py-[10px] text-[14px] font-bold whitespace-nowrap text-white shadow-[0_4px_14px_rgba(22,131,216,0.25)] transition hover:-translate-y-px"
         >
-          <path d="M5 12h14" />
-          <path d="M12 5v14" />
-        </svg>
-        新規グループ作成
-      </Link>
+          {/* プラスアイコン（元: .btn-create svg 16px / stroke-width 2.6） */}
+          <svg
+            className="h-[16px] w-[16px]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14" />
+            <path d="M12 5v14" />
+          </svg>
+          新規グループ作成
+        </Link>
+      )}
     </div>
   );
 }
