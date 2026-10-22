@@ -48,14 +48,12 @@ function NoticeListView({ groups, notices }: NoticeListViewProps) {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   // 現在ページ（1 始まり）。
   const [page, setPage] = useState(1);
-  // 開いているお知らせのid。nullのときは、モーダルを閉じる。
-  const [openNoticeId, setOpenNoticeId] = useState<number | null>(null);
   // 既読の保存中かどうか。
   const [isNoticeConfirming, startNoticeConfirmTransition] = useTransition();
   // 取得したお知らせの詳細。取得中・失敗時はnull。
   const [noticeDetail, setNoticeDetail] = useState<NoticeDetail | null>(null);
   // 詳細の取得中かどうか。
-  const [isNoticeLoading, startNoticeTransition] = useTransition();
+  const [, startNoticeTransition] = useTransition();
 
   // 検索条件の確定：条件を更新し、ページを先頭へ戻す（元HTML applyFilters の page=1）。
   const handleApplyFilter = (criteria: NoticeFilterCriteria) => {
@@ -82,22 +80,22 @@ function NoticeListView({ groups, notices }: NoticeListViewProps) {
 
   // 行クリック：詳細をServer Actionで取得してモーダルを開く。
   const handleOpenNotice = (noticeId: number) => {
-    setOpenNoticeId(noticeId);
-    setNoticeDetail(null);
     startNoticeTransition(async () => {
       const detail = await getNoticeDetailAction(noticeId);
+      if (!detail) {
+        setToastMessage("お知らせを表示できませんでした");
+      }
       setNoticeDetail(detail);
     });
   };
 
   const handleNoticeClose = () => {
-    setOpenNoticeId(null);
     setNoticeDetail(null);
   };
 
   // 開いているお知らせが未読か（未読のときだけ「既読」ボタンを出す）。
   const isOpenNoticeUnread =
-    notices.find((notice) => notice.id === openNoticeId)?.isRead === false;
+    notices.find((notice) => notice.id === noticeDetail?.id)?.isRead === false;
 
   // 「既読」: 既読にしてモーダルを閉じ、toast を出す。
   const handleNoticeConfirmRead = (noticeId: number) => {
@@ -134,8 +132,7 @@ function NoticeListView({ groups, notices }: NoticeListViewProps) {
       {/* お知らせ詳細モーダル（ホームと共通の NoticeDetailModal を再利用） */}
       <NoticeDetailModal
         notice={noticeDetail}
-        isOpen={openNoticeId !== null}
-        isLoading={isNoticeLoading}
+        isOpen={noticeDetail !== null}
         onClose={handleNoticeClose}
         onConfirmRead={isOpenNoticeUnread ? handleNoticeConfirmRead : undefined}
         isConfirming={isNoticeConfirming}

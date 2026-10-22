@@ -62,7 +62,7 @@ function GroupSection({ groups }: GroupSectionProps) {
               />
               {/* グループ名（長名は1行省略せず改行して全文表示する） */}
               <span className="text-text w-full text-[13px] leading-tight font-bold break-words">
-                {group.name}
+                {group.hashtag}
               </span>
             </Link>
           ))}
