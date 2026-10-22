@@ -86,9 +86,9 @@ function GroupCard({ node, trail }: GroupCardProps) {
       href={node.href}
       className="group border-border relative flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-[14px] border bg-white text-left transition hover:-translate-y-px hover:shadow-[0_6px_22px_rgba(191,231,250,0.9)]"
     >
-      {/* サムネイル（元: .gthumb。背景 = category の background（アーカイブは灰色）、画像があれば上に敷く） */}
+      {/* サムネイル（元: .gthumb / 元SP .gcover。SP は aspect 236:112、PC は高さ112固定） */}
       <div
-        className="relative flex h-[112px] items-start justify-between gap-[8px] overflow-hidden p-[10px]"
+        className="relative flex aspect-[236/112] items-start justify-between gap-[8px] overflow-hidden p-[6px] lg:aspect-auto lg:h-[112px] lg:p-[10px]"
         style={{ background: color.background }}
       >
         {showImage && (
@@ -102,61 +102,61 @@ function GroupCard({ node, trail }: GroupCardProps) {
           />
         )}
 
-        {/* タグ（元: .gthumb .hashtag。半透明白 + category の foreground の文字色） */}
+        {/* タグ（元: .gthumb .hashtag / 元SP .gcover .gtag。SP 10px / PC 12px） */}
         <span
-          className="relative z-[1] inline-flex max-w-[calc(100%-64px)] items-center justify-center overflow-hidden rounded-[6px] bg-white/90 px-[10px] py-[3px] text-[12px] font-semibold overflow-ellipsis whitespace-nowrap"
+          className="relative z-[1] inline-flex max-w-[calc(100%-44px)] items-center justify-center overflow-hidden rounded-[6px] bg-white/90 px-[7px] py-[1px] text-[10px] font-semibold overflow-ellipsis whitespace-nowrap lg:max-w-[calc(100%-64px)] lg:px-[10px] lg:py-[3px] lg:text-[12px]"
           style={{ color: color.foreground }}
         >
           #{node.tag}
         </span>
 
-        {/* 右上: 閲覧のみ / 未読ドット（元: .gthumb-right） */}
-        <span className="relative z-[1] ml-auto flex items-center gap-[6px]">
+        {/* 右上: 閲覧のみ / 未読ドット（元: .gthumb-right / 元SP .tr） */}
+        <span className="relative z-[1] ml-auto flex items-center gap-[4px] lg:gap-[6px]">
           {node.viewOnly && (
-            <span className="text-muted rounded-full bg-white/90 px-[8px] py-[2px] text-[11px] font-bold whitespace-nowrap">
+            <span className="text-muted rounded-full bg-white/90 px-[5px] py-[1px] text-[9.5px] font-bold whitespace-nowrap lg:px-[8px] lg:py-[2px] lg:text-[11px]">
               閲覧のみ
             </span>
           )}
           {node.unread && (
             <span
-              className="bg-red h-[10px] w-[10px] rounded-full shadow-[0_0_0_2px_#fff]"
+              className="bg-red h-[11px] w-[11px] rounded-full shadow-[0_0_0_2px_#fff] lg:h-[10px] lg:w-[10px]"
               title="未読のお知らせがあります"
             />
           )}
         </span>
       </div>
 
-      {/* 本文（元: .gbody） */}
-      <div className="flex min-w-0 flex-1 flex-col gap-[6px] px-[14px] pt-[12px] pb-[4px]">
+      {/* 本文（元: .gbody / 元SP .gbody。SP は小さめ） */}
+      <div className="flex min-w-0 flex-1 flex-col gap-[3px] px-[10px] pt-[9px] pb-[10px] lg:gap-[6px] lg:px-[14px] lg:pt-[12px] lg:pb-[4px]">
         {/* タイトル（元: .gtitle。1行省略） */}
         <div
-          className="text-text overflow-hidden text-[15.5px] leading-[1.35] font-extrabold overflow-ellipsis whitespace-nowrap"
+          className="text-text overflow-hidden text-[13px] leading-[1.35] font-bold overflow-ellipsis whitespace-nowrap lg:text-[15.5px] lg:font-extrabold"
           title={node.name}
         >
           {node.name}
         </div>
         {/* 説明（元: .gdesc。2行省略 / 最小2行分の高さ確保） */}
-        <div className="text-muted line-clamp-2 min-h-[calc(1.55em*2)] overflow-hidden text-[12.5px] leading-[1.55]">
+        <div className="text-muted line-clamp-2 min-h-[calc(1.5em*2)] overflow-hidden text-[11px] leading-[1.5] lg:min-h-[calc(1.55em*2)] lg:text-[12.5px] lg:leading-[1.55]">
           {node.desc}
         </div>
 
         {/* 所属パス（元: .gpath。トップ階層では非表示） */}
         {pathText && (
           <span
-            className="bg-sky text-brand max-w-full self-start overflow-hidden rounded-[6px] px-[8px] py-[2px] text-[11.5px] font-bold overflow-ellipsis whitespace-nowrap"
+            className="bg-sky text-brand max-w-full self-start overflow-hidden rounded-[6px] px-[8px] py-[2px] text-[11px] font-bold overflow-ellipsis whitespace-nowrap lg:text-[11.5px]"
             title={pathText}
           >
             {pathText}
           </span>
         )}
 
-        {/* メタ（元: .gmeta。人数 / 期間） */}
-        <div className="text-muted mt-[4px] flex flex-col gap-[3px] text-[12px] font-semibold">
+        {/* メタ（元: .gmeta。人数 / 期間。SP は人数のみ・期間は PC のみ） */}
+        <div className="text-muted mt-auto flex flex-col gap-[3px] pt-[4px] text-[10.5px] font-semibold lg:mt-[4px] lg:text-[12px]">
           <span className="flex min-w-0 items-center gap-[6px] whitespace-nowrap">
             <UsersIcon />
             {node.members}人が閲覧できます
           </span>
-          <span className="flex min-w-0 items-center gap-[6px] whitespace-nowrap">
+          <span className="hidden min-w-0 items-center gap-[6px] whitespace-nowrap lg:flex">
             <CalIcon />
             <span className="text-disabled font-semibold">期間</span>
             {node.from} 〜 {node.to}
@@ -164,8 +164,8 @@ function GroupCard({ node, trail }: GroupCardProps) {
         </div>
       </div>
 
-      {/* フッター（元: .gfoot。右下の丸い矢印） */}
-      <div className="flex justify-end px-[14px] pb-[12px]">
+      {/* フッター（元: .gfoot。右下の丸い矢印。SP では省略） */}
+      <div className="hidden justify-end px-[14px] pb-[12px] lg:flex">
         <span className="bg-sky text-brand group-hover:bg-brand flex h-[26px] w-[26px] items-center justify-center rounded-full transition-colors group-hover:text-white">
           <ArrowIcon />
         </span>

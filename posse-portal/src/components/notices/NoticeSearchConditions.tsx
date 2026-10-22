@@ -193,7 +193,7 @@ function NoticeSearchConditions({
           >
             {/* 行: グループ（chips） */}
             <div className="flex flex-col gap-[6px] lg:flex-row lg:items-start lg:gap-[24px]">
-              <div className="text-muted text-[12px] font-bold lg:text-text lg:w-[104px] lg:shrink-0 lg:pt-[7px] lg:text-[14px]">
+              <div className="text-muted lg:text-text text-[12px] font-bold lg:w-[104px] lg:shrink-0 lg:pt-[7px] lg:text-[14px]">
                 グループ
               </div>
               <div className="min-w-0 flex-1">
@@ -228,7 +228,7 @@ function NoticeSearchConditions({
             <div className="flex flex-col gap-[6px] lg:flex-row lg:items-start lg:gap-[24px]">
               <label
                 htmlFor={keywordId}
-                className="text-muted text-[12px] font-bold lg:text-text lg:w-[104px] lg:shrink-0 lg:pt-[7px] lg:text-[14px]"
+                className="text-muted lg:text-text text-[12px] font-bold lg:w-[104px] lg:shrink-0 lg:pt-[7px] lg:text-[14px]"
               >
                 フリーワード
               </label>
@@ -248,7 +248,7 @@ function NoticeSearchConditions({
 
             {/* 行: 発信日（date レンジ） */}
             <div className="flex flex-col gap-[6px] lg:flex-row lg:items-start lg:gap-[24px]">
-              <div className="text-muted text-[12px] font-bold lg:text-text lg:w-[104px] lg:shrink-0 lg:pt-[7px] lg:text-[14px]">
+              <div className="text-muted lg:text-text text-[12px] font-bold lg:w-[104px] lg:shrink-0 lg:pt-[7px] lg:text-[14px]">
                 発信日
               </div>
               <div className="min-w-0 flex-1">
@@ -281,7 +281,7 @@ function NoticeSearchConditions({
 
             {/* 行: その他（未読のみ / お気に入りのみ） */}
             <div className="flex flex-col gap-[6px] lg:flex-row lg:items-start lg:gap-[24px]">
-              <div className="text-muted text-[12px] font-bold lg:text-text lg:w-[104px] lg:shrink-0 lg:pt-[7px] lg:text-[14px]">
+              <div className="text-muted lg:text-text text-[12px] font-bold lg:w-[104px] lg:shrink-0 lg:pt-[7px] lg:text-[14px]">
                 その他
               </div>
               <div className="flex min-w-0 flex-1 flex-wrap gap-[6px] lg:gap-[8px]">
@@ -343,11 +343,11 @@ function NoticeSearchConditions({
             </div>
 
             {/* アクション（元SP .filter-actions: クリア flex-1 / 検索 flex-2。PC は右寄せ + 上border） */}
-            <div className="flex gap-[8px] lg:justify-end lg:gap-[10px] lg:border-t lg:border-border lg:pt-[18px]">
+            <div className="lg:border-border flex gap-[8px] lg:justify-end lg:gap-[10px] lg:border-t lg:pt-[18px]">
               <button
                 type="button"
                 onClick={handleClear}
-                className="border-sky-blue text-brand h-[38px] flex-1 rounded-[10px] border bg-white text-[13px] font-bold lg:border-border lg:text-text lg:hover:bg-mist lg:h-auto lg:flex-none lg:rounded-[8px] lg:px-[20px] lg:py-[9px] lg:text-[14px]"
+                className="border-sky-blue text-brand lg:border-border lg:text-text lg:hover:bg-mist h-[38px] flex-1 rounded-[10px] border bg-white text-[13px] font-bold lg:h-auto lg:flex-none lg:rounded-[8px] lg:px-[20px] lg:py-[9px] lg:text-[14px]"
               >
                 条件をクリア
               </button>

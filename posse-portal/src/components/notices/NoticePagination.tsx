@@ -56,7 +56,7 @@ function NoticePagination({
             aria-label="前のページ"
             disabled={currentPage === 1}
             onClick={() => onPageChange(currentPage - 1)}
-            className={`${pageBtnBase} bg-white enabled:hover:bg-mist disabled:cursor-default disabled:opacity-40`}
+            className={`${pageBtnBase} enabled:hover:bg-mist bg-white disabled:cursor-default disabled:opacity-40`}
           >
             ‹
           </button>
@@ -80,7 +80,7 @@ function NoticePagination({
                 className={
                   item === currentPage
                     ? `${pageBtnBase} border-brand bg-brand font-extrabold text-white shadow-[0_2px_8px_rgba(22,131,216,0.35)]`
-                    : `${pageBtnBase} bg-white hover:bg-mist`
+                    : `${pageBtnBase} hover:bg-mist bg-white`
                 }
               >
                 {item}
@@ -94,7 +94,7 @@ function NoticePagination({
             aria-label="次のページ"
             disabled={currentPage === totalPages}
             onClick={() => onPageChange(currentPage + 1)}
-            className={`${pageBtnBase} bg-white enabled:hover:bg-mist disabled:cursor-default disabled:opacity-40`}
+            className={`${pageBtnBase} enabled:hover:bg-mist bg-white disabled:cursor-default disabled:opacity-40`}
           >
             ›
           </button>

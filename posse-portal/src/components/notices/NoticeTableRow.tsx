@@ -62,7 +62,7 @@ function NoticeTableRow({
     <>
       {/* ===== SP（lg 未満）: カード行（元SP HTML .nrow） ===== */}
       <div
-        className={`flex cursor-pointer items-center gap-[8px] border-t border-border py-[10px] first:border-t-0 active:bg-[#F8FBFE] lg:hidden ${
+        className={`border-border flex cursor-pointer items-center gap-[8px] border-t py-[10px] first:border-t-0 active:bg-[#F8FBFE] lg:hidden ${
           isUnread ? "" : ""
         }`}
         onClick={() => onOpen?.(notice.id)}

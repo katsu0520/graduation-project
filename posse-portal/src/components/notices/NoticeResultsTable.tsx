@@ -76,8 +76,7 @@ function NoticeResultsTable({
             {hasActiveCondition ? "検索結果" : "すべてのお知らせ"}
           </span>
           <span className="text-muted flex flex-wrap items-center gap-[6px] text-[12px] font-semibold lg:text-[14px]">
-            {total} 件
-            <span className="hidden lg:inline">が該当しました</span>
+            {total} 件<span className="hidden lg:inline">が該当しました</span>
             {unreadCount > 0 && (
               // 未読ピル（元: .unread-pill 赤系ピル + 先頭に赤丸）
               <span className="inline-flex items-center gap-[6px] rounded-full bg-[#FFF0F2] px-[8px] py-[1px] text-[11px] font-bold text-[#c73646]">

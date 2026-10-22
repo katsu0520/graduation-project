@@ -35,40 +35,73 @@ function GroupListTabs({
   ];
 
   return (
-    // 元: .tab-bar（flex / gap:4px / 下border / 全幅）
-    <div
-      className="border-border flex w-full gap-[4px] border-b"
-      role="tablist"
-    >
-      {tabs.map((tab) => {
-        const isActive = tab.key === activeTab;
-        return (
-          <button
-            key={tab.key}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            onClick={() => onChange(tab.key)}
-            // 元: .tab-btn / .tab-btn.active（margin-bottom:-1px で下 border を重ねる）
-            className={`-mb-px flex items-center gap-[8px] border-b-2 px-[16px] py-[11px] text-[15px] font-bold ${
-              isActive
-                ? "border-brand text-brand"
-                : "text-muted hover:text-brand border-transparent"
-            }`}
-          >
-            {tab.label}
-            {/* 件数ピル（元: .count-pill。active 時は sky 背景 + brand） */}
-            <span
-              className={`inline-flex items-center rounded-full px-[9px] py-px text-[12px] font-bold ${
-                isActive ? "bg-sky text-brand" : "bg-mist text-muted"
+    <>
+      {/* ===== SP（lg 未満）: ピル型タブ（元SP .subtabs） ===== */}
+      <div className="flex min-w-0 gap-[6px] lg:hidden" role="tablist">
+        {tabs.map((tab) => {
+          const isActive = tab.key === activeTab;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => onChange(tab.key)}
+              className={`inline-flex h-[34px] items-center gap-[6px] rounded-[17px] border px-[12px] text-[13px] font-bold whitespace-nowrap ${
+                isActive
+                  ? "bg-sky border-brand text-brand"
+                  : "border-border text-muted bg-white"
               }`}
             >
-              {tab.count}
-            </span>
-          </button>
-        );
-      })}
-    </div>
+              {tab.label}
+              {/* 件数ピル（元SP .count-pill: min-w18 / h18 / 角丸9） */}
+              <span
+                className={`inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[9px] px-[5px] text-[11px] ${
+                  isActive ? "text-brand bg-white" : "bg-mist text-muted"
+                }`}
+              >
+                {tab.count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ===== PC（lg 以上）: 下線タブ（元: .tab-bar / .tab-btn） ===== */}
+      <div
+        className="border-border hidden w-full gap-[4px] border-b lg:flex"
+        role="tablist"
+      >
+        {tabs.map((tab) => {
+          const isActive = tab.key === activeTab;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => onChange(tab.key)}
+              // 元: .tab-btn / .tab-btn.active（margin-bottom:-1px で下 border を重ねる）
+              className={`-mb-px flex items-center gap-[8px] border-b-2 px-[16px] py-[11px] text-[15px] font-bold ${
+                isActive
+                  ? "border-brand text-brand"
+                  : "text-muted hover:text-brand border-transparent"
+              }`}
+            >
+              {tab.label}
+              {/* 件数ピル（元: .count-pill。active 時は sky 背景 + brand） */}
+              <span
+                className={`inline-flex items-center rounded-full px-[9px] py-px text-[12px] font-bold ${
+                  isActive ? "bg-sky text-brand" : "bg-mist text-muted"
+                }`}
+              >
+                {tab.count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </>
   );
 }
 

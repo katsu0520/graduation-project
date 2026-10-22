@@ -18,7 +18,12 @@ type TodoTabBarProps = {
   onChange: (tab: TodoTabKey) => void;
 };
 
-type TabDef = { key: TodoTabKey; label: string; spLabel: string; count: number };
+type TabDef = {
+  key: TodoTabKey;
+  label: string;
+  spLabel: string;
+  count: number;
+};
 
 function TodoTabBar({
   activeTab,

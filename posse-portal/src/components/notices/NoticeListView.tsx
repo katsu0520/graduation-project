@@ -114,7 +114,7 @@ function NoticeListView({ groups, notices }: NoticeListViewProps) {
     // 元PC: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px )
     // SP  : 元SP .page ( flex-col / gap:10px / padding:10px 12px / max-w:560px / 中央 )
     //       ※ 下部タブバー分の余白は (main)/layout.tsx が付与するためここでは持たない。
-    <div className="mx-auto flex min-w-0 max-w-[560px] flex-col gap-[10px] overflow-x-hidden px-[12px] pt-[10px] pb-0 lg:mx-0 lg:max-w-none lg:gap-[22px] lg:px-[32px] lg:pt-[22px] lg:pb-[40px]">
+    <div className="mx-auto flex max-w-[560px] min-w-0 flex-col gap-[10px] overflow-x-hidden px-[12px] pt-[10px] pb-0 lg:mx-0 lg:max-w-none lg:gap-[22px] lg:px-[32px] lg:pt-[22px] lg:pb-[40px]">
       {/* ===== SP（lg 未満）: ヒーロー（元SP HTML .phero） ===== */}
       <section
         className="relative overflow-hidden rounded-[16px] px-[16px] py-[14px] text-white lg:hidden"
