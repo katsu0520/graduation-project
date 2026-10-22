@@ -32,6 +32,7 @@ import {
 
 type GroupListViewProps = {
   hasHonbuRole: boolean;
+  canCreateGroup: boolean;
   myGroups: GroupCardItem[];
   myArchivedGroups: GroupCardItem[];
   allGroups: GroupCardItem[];
@@ -71,6 +72,11 @@ function toGroupNode(group: GroupCardItem): GroupNode {
 // 本部モードでない通常タブのカードは、表示名もハッシュタグにする。
 function toMyGroupNode(group: GroupCardItem): GroupNode {
   return { ...toGroupNode(group), name: group.hashtag };
+}
+
+// 本部生モードのカードは、詳細のタイトルを name にするため mode=hq を付けて開く。
+function toHqGroupNode(group: GroupCardItem): GroupNode {
+  return { ...toGroupNode(group), href: `/group/${group.id}?mode=hq` };
 }
 
 const GROUP_SECTIONS: {
@@ -122,6 +128,7 @@ function toArchiveGroupNode(group: GroupCardItem): GroupNode {
 
 function GroupListView({
   hasHonbuRole,
+  canCreateGroup,
   myGroups,
   myArchivedGroups,
   allGroups,
@@ -159,7 +166,7 @@ function GroupListView({
           archive: toFolderTree(myArchivedGroups, toArchiveGroupNode),
         }
       : {
-          groups: toFolderTree(allGroups, toGroupNode),
+          groups: toFolderTree(allGroups, toHqGroupNode),
           archive: toFolderTree(allArchivedGroups, toArchiveGroupNode),
         };
   // タブの件数（元HTML renderTabs の countGroups）。
@@ -247,6 +254,7 @@ function GroupListView({
         <GroupListToolbar
           mode={mode}
           hasHonbuRole={hasHonbuRole}
+          canCreateGroup={canCreateGroup}
           onModeChange={handleModeChange}
         />
         <GroupListTabs

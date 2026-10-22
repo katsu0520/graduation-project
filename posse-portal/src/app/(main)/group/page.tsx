@@ -6,18 +6,19 @@ import {
   getMyGroupCards,
   getAllGroupCards,
   getFolders,
+  canUserCreateGroup,
 } from "@/lib/repository/groupRepository";
 import { hasUserHonbuRole } from "@/lib/repository/profileRepository";
 
 export default async function GroupPage() {
-  const [hasHonbuRole, myGroups, myArchivedGroups, folders] = await Promise.all(
-    [
+  const [hasHonbuRole, canCreateGroup, myGroups, myArchivedGroups, folders] =
+    await Promise.all([
       hasUserHonbuRole(),
+      canUserCreateGroup(),
       getMyGroupCards(false),
       getMyGroupCards(true),
       getFolders(),
-    ],
-  );
+    ]);
 
   const [allGroups, allArchivedGroups] = hasHonbuRole
     ? await Promise.all([getAllGroupCards(false), getAllGroupCards(true)])
@@ -26,6 +27,7 @@ export default async function GroupPage() {
   return (
     <GroupListView
       hasHonbuRole={hasHonbuRole}
+      canCreateGroup={canCreateGroup}
       myGroups={myGroups}
       myArchivedGroups={myArchivedGroups}
       allGroups={allGroups}
