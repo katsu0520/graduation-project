@@ -1,8 +1,11 @@
+import { cache } from "react";
 import { supabase } from "@/lib/supabase/server";
+import { getCurrentUserId } from "@/lib/supabase/auth";
 import {
   GROUP_CREATER_ROLE_NAMES,
   HONBU_ROLE_NAME,
   SAVARI_ROLE_NAME,
+  SIGNUP_DEFAULT_GROUP_CATEGORIES,
 } from "@/lib/constants";
 import {
   hasUserHonbuRole,
@@ -18,9 +21,9 @@ import type {
   CreateGroupInput,
 } from "@/types/group";
 import type { OutboxGroups } from "@/types/outbox";
-import { getCurrentUserId } from "@/lib/supabase/auth";
+import type { Term } from "@/types/profile";
 
-export async function getUserGroupIds(): Promise<number[]> {
+export const getUserGroupIds = cache(async (): Promise<number[]> => {
   const userId = await getCurrentUserId();
   const { data, error } = await supabase
     .from("user_groups")
@@ -30,7 +33,7 @@ export async function getUserGroupIds(): Promise<number[]> {
   if (error) throw error;
 
   return data.map((userGroup) => userGroup.group_id);
-}
+});
 
 export async function getViewableGroupIds(): Promise<number[]> {
   if (!(await hasUserHonbuRole())) return getUserGroupIds();
@@ -48,7 +51,7 @@ export async function getGroups(): Promise<GroupListItem[]> {
 
   const { data, error } = await supabase
     .from("groups")
-    .select("id, name")
+    .select("id, name, category")
     .in("id", groupIds)
     .eq("archived", false)
     .order("id", { ascending: true });
@@ -68,7 +71,9 @@ export async function getMyGroupCards(
 
   const { data, error } = await supabase
     .from("groups")
-    .select("id, name, description, folder_id, user_groups(user_id, can_post)")
+    .select(
+      "id, name, category,description, folder_id, user_groups(user_id, can_post)",
+    )
     .in("id", groupIds)
     .eq("archived", archived)
     .order("id", { ascending: true });
@@ -78,6 +83,7 @@ export async function getMyGroupCards(
   return data.map((group) => ({
     id: group.id,
     name: group.name,
+    category: group.category,
     description: group.description,
     memberCount: group.user_groups.length,
     canPost:
@@ -97,7 +103,9 @@ export async function getAllGroupCards(
 
   const { data, error } = await supabase
     .from("groups")
-    .select("id, name, description, folder_id,user_groups(user_id, can_post)")
+    .select(
+      "id, name, category,description, folder_id,user_groups(user_id, can_post)",
+    )
     .eq("archived", archived)
     .order("id", { ascending: true });
 
@@ -105,6 +113,7 @@ export async function getAllGroupCards(
 
   return data.map((group) => ({
     id: group.id,
+    category: group.category,
     name: group.name,
     description: group.description,
     memberCount: group.user_groups.length,
@@ -153,6 +162,7 @@ export async function getGroupDetail(
   return {
     id: data.id,
     name: data.name,
+    category: data.category,
     description: data.description,
     typeLabel: data.category.startsWith("temporary_")
       ? "臨時グループ"
@@ -174,7 +184,7 @@ export async function getPostableGroups(): Promise<GroupListItem[]> {
   const userId = await getCurrentUserId();
   const { data, error } = await supabase
     .from("user_groups")
-    .select("groups!inner(id, name)")
+    .select("groups!inner(id, name, category)")
     .eq("user_id", userId)
     .eq("can_post", true)
     .eq("groups.archived", false);
@@ -304,4 +314,68 @@ export async function createGroup(groupInput: CreateGroupInput): Promise<void> {
     await supabase.from("groups").delete().eq("id", group.id);
     throw error;
   }
+}
+
+export async function getSignupDefaultGroupIds(
+  term: Term,
+  classRoomId: number,
+): Promise<number[]> {
+  const [foldersResult, groupsResult] = await Promise.all([
+    supabase.from("folders").select("id, parent_id, class_room_id, term"),
+    supabase
+      .from("groups")
+      .select("id, folder_id")
+      .in("category", SIGNUP_DEFAULT_GROUP_CATEGORIES)
+      .eq("archived", false),
+  ]);
+
+  if (foldersResult.error) throw foldersResult.error;
+  if (groupsResult.error) throw groupsResult.error;
+
+  const folderById = new Map(
+    foldersResult.data.map((folder) => [folder.id, folder]),
+  );
+
+  // 親フォルダをたどり、最も近いフォルダに設定された term / class_room_id を引き継ぐ
+  const resolveFolder = (folderId: number | null) => {
+    let resolvedTerm: Term | null = null;
+    let resolvedClassRoomId: number | null = null;
+    let folder = folderId === null ? undefined : folderById.get(folderId);
+    while (folder) {
+      resolvedTerm ??= folder.term;
+      resolvedClassRoomId ??= folder.class_room_id;
+      folder =
+        folder.parent_id === null
+          ? undefined
+          : folderById.get(folder.parent_id);
+    }
+    return { term: resolvedTerm, classRoomId: resolvedClassRoomId };
+  };
+
+  return groupsResult.data
+    .filter((group) => {
+      const folder = resolveFolder(group.folder_id);
+      return (
+        (folder.term === null || folder.term === term) &&
+        (folder.classRoomId === null || folder.classRoomId === classRoomId)
+      );
+    })
+    .map((group) => group.id);
+}
+
+export async function addUserToGroups(
+  userId: string,
+  groupIds: number[],
+): Promise<void> {
+  if (groupIds.length === 0) return;
+
+  const { error } = await supabase.from("user_groups").insert(
+    groupIds.map((groupId) => ({
+      user_id: userId,
+      group_id: groupId,
+      can_post: false,
+    })),
+  );
+
+  if (error) throw error;
 }

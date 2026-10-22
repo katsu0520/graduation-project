@@ -19,6 +19,7 @@ import type {
   NoticeListItem,
   NoticeTableItem,
   CreateDirectMessageInput,
+  RecommendedNoticeItem,
 } from "@/types/notice";
 import { getCurrentUserId } from "@/lib/supabase/auth";
 
@@ -33,7 +34,7 @@ export async function getNotices(): Promise<NoticeTableItem[]> {
   const { data, error } = await supabase
     .from("notices")
     .select(
-      "id, title, body,created_at, groups!inner(id, name), author:profiles!author_id(name),role:roles!role_id(name), notice_reads(user_id), notice_favorites(user_id)",
+      "id, title, body,created_at, groups!inner(id, name, category), author:profiles!author_id(name),role:roles!role_id(name), notice_reads(user_id), notice_favorites(user_id)",
     )
     .in("group_id", groupIds)
     .eq("groups.archived", false)
@@ -47,6 +48,7 @@ export async function getNotices(): Promise<NoticeTableItem[]> {
     id: notice.id,
     groupId: notice.groups.id,
     groupName: notice.groups.name,
+    groupCategory: notice.groups.category,
     title: notice.title,
     body: notice.body ?? "",
     authorName: notice.author.name,
@@ -64,9 +66,10 @@ export async function getUnreadNotices(): Promise<NoticeListItem[]> {
 
   const { data, error } = await supabase
     .from("notices")
-    .select("id, title, created_at,groups!inner(id,name),notice_reads()")
+    .select(
+      "id, title, created_at,groups!inner(id,name, category),notice_reads()",
+    )
     .in("group_id", groupIds)
-    .eq("show_in_group", true)
     .eq("notice_reads.user_id", userId)
     .is("notice_reads", null)
     .order("created_at", { ascending: false });
@@ -77,8 +80,34 @@ export async function getUnreadNotices(): Promise<NoticeListItem[]> {
     id: notice.id,
     groupId: notice.groups.id,
     groupName: notice.groups.name,
+    groupCategory: notice.groups.category,
     title: notice.title,
     publishedAt: notice.created_at,
+  }));
+}
+
+export async function getRecommendedNotices(): Promise<
+  RecommendedNoticeItem[]
+> {
+  const groupIds = await getUserGroupIds();
+  if (groupIds.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from("notices")
+    .select("id, title, body, groups!inner(id, hashtag,category)")
+    .in("group_id", groupIds)
+    .gt("recommended_until", new Date().toISOString())
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  return data.map((notice) => ({
+    id: notice.id,
+    groupId: notice.groups.id,
+    title: notice.title,
+    body: notice.body ?? "",
+    groupHashtag: notice.groups.hashtag,
+    groupCategory: notice.groups.category,
   }));
 }
 
@@ -113,7 +142,7 @@ export async function getNoticeDetail(
   const { data, error } = await supabase
     .from("notices")
     .select(
-      "id, group_id, author_id, title, body, created_at, groups(name), direct_messages(recipient_id),author:profiles!author_id(name),role:roles!role_id(name),notice_attachments(path, file_name), tasks(id, title, due_at, form_url, is_required)",
+      "id, group_id, author_id, title, body, created_at, groups(name, category), direct_messages(recipient_id),author:profiles!author_id(name),role:roles!role_id(name),notice_attachments(path, file_name), tasks(id, title, due_at, form_url, is_required)",
     )
     .eq("id", noticeId)
     .maybeSingle();
@@ -150,6 +179,7 @@ export async function getNoticeDetail(
   return {
     id: data.id,
     groupName: data.groups?.name ?? null,
+    groupCategory: data.groups?.category ?? null,
     title: data.title,
     body: data.body ?? "",
     authorName: data.author.name,
@@ -177,7 +207,6 @@ export async function getGroupNotices(groupId: number): Promise<GroupNotice[]> {
       "id, title, body, created_at, author:profiles!author_id(name),role:roles!role_id(name),notice_reads(user_id), notice_attachments(path, file_name), tasks(id), notice_comments(id, body, created_at, author_id, author:profiles!author_id(name, user_roles(roles(name))), notice_comment_likes(user_id)), notice_comment_reads(seen_at)",
     )
     .eq("group_id", groupId)
-    .eq("show_in_group", true)
     .eq("notice_reads.user_id", userId)
     .eq("notice_comment_reads.user_id", userId)
     .order("created_at", { ascending: false })
@@ -325,6 +354,7 @@ export async function createNotice(
       role_id: noticeInput.roleId,
       title: noticeInput.title,
       body: noticeInput.body,
+      recommended_until: noticeInput.recommendedUntil,
     })
     .select("id")
     .single();

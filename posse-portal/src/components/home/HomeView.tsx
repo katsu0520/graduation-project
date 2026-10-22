@@ -19,19 +19,27 @@
 
 import { useState, useTransition, useCallback } from "react";
 import HeroSection from "@/components/home/HeroSection";
+import HeroSlider from "@/components/home/HeroSlider";
 import TodoSection from "@/components/home/TodoSection";
 import UnreadNoticeSection from "@/components/home/UnreadNoticeSection";
 import GroupSection from "@/components/home/GroupSection";
+import GroupScrollSection from "@/components/home/GroupScrollSection";
 import RecommendationSection from "@/components/home/RecommendationSection";
 import HomeBanner from "@/components/home/HomeBanner";
 import NoticeDetailModal from "@/components/home/NoticeDetailModal";
 import TodoDetailModal from "@/components/home/TodoDetailModal";
 import DmSection from "@/components/home/DmSection";
+import SummaryCards from "@/components/home/SummaryCards";
 import Toast from "@/components/common/Toast";
 import { getNoticeDetailAction } from "@/app/getNoticeDetailAction";
 import { submitTaskAction } from "@/app/submitTaskAction";
 import type { Todo } from "@/types/task";
-import type { DmListItem, NoticeDetail, NoticeListItem } from "@/types/notice";
+import type {
+  DmListItem,
+  NoticeDetail,
+  NoticeListItem,
+  RecommendedNoticeItem,
+} from "@/types/notice";
 import type { GroupListItem } from "@/types/group";
 
 type HomeViewProps = {
@@ -39,9 +47,16 @@ type HomeViewProps = {
   dms: DmListItem[];
   notices: NoticeListItem[];
   groups: GroupListItem[];
+  recommendedNotices: RecommendedNoticeItem[];
 };
 
-function HomeView({ tasks, dms, notices, groups }: HomeViewProps) {
+function HomeView({
+  tasks,
+  dms,
+  notices,
+  groups,
+  recommendedNotices,
+}: HomeViewProps) {
   // 開いているお知らせのid。nullのときは、モーダルを閉じる。
   const [openNoticeId, setOpenNoticeId] = useState<number | null>(null);
   // 取得したお知らせの詳細。取得中・取得失敗時はnull。
@@ -90,35 +105,65 @@ function HomeView({ tasks, dms, notices, groups }: HomeViewProps) {
   const handleToastDismiss = useCallback(() => setToastMessage(null), []);
 
   return (
-    // 元: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px / min-w:0 / overflow-x:hidden )
-    <div className="flex min-w-0 flex-col gap-[22px] overflow-x-hidden px-[32px] pt-[22px] pb-[40px]">
-      {/* Hero */}
-      <HeroSection />
-
-      {/* 元: .equal-row ( grid 1fr 1fr / gap:22px ) */}
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[22px]">
-        {/* やること */}
-        <TodoSection tasks={tasks} onTaskClick={setOpenTodoId} />
-        {/* DM */}
-        <DmSection dms={dms} onDmClick={handleNoticeClickById} />
+    // 元: .scroll-area ( flex-col / gap:22px / min-w:0 / overflow-x:hidden )
+    // SP（lg 未満）: 外側 padding を小さく、要素間 gap も詰める。
+    // PC（lg 以上）: 元の padding:22px 32px 40px / gap:22px を踏襲。
+    <div className="flex min-w-0 flex-col gap-[10px] overflow-x-hidden px-[12px] pt-[4px] pb-[24px] lg:gap-[22px] lg:px-[32px] lg:pt-[22px] lg:pb-[40px]">
+      {/* Hero
+          SP（lg 未満）: ヒーロー＋バナー広告＋おすすめを横スワイプで見られるスライダー。
+          PC（lg 以上）: 従来のヒーロー（おすすめ・バナーは下部に別セクションで表示）。 */}
+      <div className="lg:hidden">
+        <HeroSlider />
+      </div>
+      <div className="hidden lg:block">
+        <HeroSection />
       </div>
 
-      {/* 元: .dual-row ( grid 2fr 1fr / gap:22px / align-items:start ) */}
-      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-[22px]">
+      {/* SP 専用の件数サマリ 3 枚（PC では非表示） */}
+      <div className="lg:hidden">
+        <SummaryCards
+          todoCount={tasks.length}
+          dmCount={dms.length}
+          unreadCount={notices.length}
+        />
+      </div>
+
+      {/* 元: .equal-row ( grid 1fr 1fr / gap:22px )。SP は 1 カラム縦積み。 */}
+      <div className="flex flex-col gap-[10px] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-[22px]">
+        {/* やること */}
+        <div id="sec-todo" className="scroll-mt-[60px] lg:scroll-mt-0">
+          <TodoSection tasks={tasks} onTaskClick={setOpenTodoId} />
+        </div>
+        {/* DM */}
+        <div id="sec-dm" className="scroll-mt-[60px] lg:scroll-mt-0">
+          <DmSection dms={dms} onDmClick={handleNoticeClickById} />
+        </div>
+      </div>
+
+      {/* 元: .dual-row ( grid 2fr 1fr / gap:22px / align-items:start )。SP は 1 カラム縦積み。 */}
+      <div className="flex flex-col gap-[10px] lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-[22px]">
         {/* 左カラム 元: .col-stack ( flex-col / gap:22px / min-w:0 ) */}
-        <div className="flex min-w-0 flex-col gap-[22px]">
+        <div className="flex min-w-0 flex-col gap-[10px] lg:gap-[22px]">
           {/* 未読のお知らせ */}
-          <UnreadNoticeSection
-            notices={notices}
-            onNoticeClick={handleNoticeClickById}
-          />
-          {/* 今週のおすすめ */}
-          {/* TODO: 選定ロジック・画像の仕様確定後に修正*/}
-          <RecommendationSection />
+          <div id="sec-unread" className="scroll-mt-[60px] lg:scroll-mt-0">
+            <UnreadNoticeSection
+              notices={notices}
+              onNoticeClick={handleNoticeClickById}
+            />
+          </div>
+          {/* 今週のおすすめ（SP ではヒーロースライダーに内包するため PC のみ表示） */}
+          <div className="hidden lg:block">
+            <RecommendationSection notices={recommendedNotices} />
+          </div>
+
+          {/* グループ（SP は横スクロール版。左カラム末尾に配置して縦積みの流れに乗せる） */}
+          <div className="lg:hidden">
+            <GroupScrollSection groups={groups} />
+          </div>
         </div>
 
-        {/* 右カラム 元: .col-stack */}
-        <div className="flex min-w-0 flex-col gap-[22px]">
+        {/* 右カラム 元: .col-stack（PC のみ: グループ 3 列グリッド + バナー） */}
+        <div className="hidden min-w-0 flex-col gap-[10px] lg:flex lg:gap-[22px]">
           {/* グループ */}
           <GroupSection groups={groups} />
           {/* バナー */}

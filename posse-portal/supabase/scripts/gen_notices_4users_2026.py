@@ -20,7 +20,8 @@ def esc(s): return s.replace("'", "''")
 # グループID（08_groups.sql と一致）
 G = dict(posse1=1, posse2=2, posse3=3, zentai=4, yoko_zen=5, yoko_kou=6, harbors=7, fes=8,
          mu1_zen=9, mu1_kou=10, mu2_zen=11, mu2_kou=12, mu3_zen=13, mu3_kou=14,
-         kadai70_1=15, kadai75_1=16, kadai70_2=17, kadai75_2=18, kadai70_3=19, kadai75_3=20)
+         kadai70_1=15, kadai75_1=16, kadai70_2=17, kadai75_2=18, kadai70_3=19, kadai75_3=20,
+         dx1=21, dx2=22, dx3=23)
 # 各POSSEの学生(閲覧者)
 STU = {1: 1, 2: 2, 3: 3}
 
@@ -47,9 +48,6 @@ n = N("POSSEへようこそ！",
       G["zentai"], "2026-05-03 10:00:00+09")
 reads += [(n, 1, "2026-05-03 10:30:00+09"), (n, 2, "2026-05-03 12:00:00+09")]
 comments += [(n, 1, "よろしくお願いします！今年度も頑張ります🔥", "2026-05-03 11:00:00+09")]
-N("今月の全体スケジュールについて",
-  "今月の全体スケジュールを共有します。\\n各種イベントの日程を確認しておいてください。",
-  G["zentai"], "2026-09-12 09:00:00+09")
 
 # ============ 横もく 前期(5) / 後期(6) ============
 def yokomoku(g, created_base, kou=False):
@@ -86,9 +84,6 @@ hb2 = N("HarborSに置いている荷物を確認してください",
 hb3 = N("10/5〜10/7｜オフィス利用制限のお知らせ",
         "ISMS審査のため、2026/10/5(月)〜10/7(水)は社員以外の入室ができません（終日不可）。\\n前日10/4(日)利用者は帰宅時に原状復帰をお願いします。\\n代替作業場所は確定しだい案内します📌",
         G["harbors"], "2026-09-18 16:30:00+09")
-hb4 = N("10/5〜10/7｜代替作業場所のご案内",
-        "利用制限に伴う代替場所を案内します🙌\\n■対象日\\n2026/10/5〜10/7\\n■利用時間\\n各日17:00〜20:00\\n■会場\\n渋谷共同作業スペースA（シード用の仮設定）\\nアクセス：%s\\n退室時は机椅子を戻し、私物やごみを残さないでください。" % form("harbors/temporary-space"),
-        G["harbors"], "2026-10-02 12:00:00+09")
 reads += [(hb1, 1, "2026-09-01 13:00:00+09"), (hb3, 2, "2026-09-18 18:00:00+09"), (hb2, 3, "2026-09-07 18:45:00+09")]
 comments += [
     (hb1, 1, "MUに10人ほどで対面参加したいのですが、事前に確認した方がいいですか？", "2026-09-02 10:00:00+09"),
@@ -106,14 +101,11 @@ f2 = N("POSSEフェス｜動画制作メンバー募集",
        "オープニング/クロージング動画を一緒につくる人を募集します🎬\\n■対象\\n6期生・7期生\\n■応募期限\\n9/30(水)23:59\\n■フォーム\\n%s" % form("posse-fes/movie-staff"),
        G["fes"], "2026-09-25 12:00:00+09")
 f3 = N("POSSEフェス動画制作｜アンケート・動画提出のお願い",
-       "オープニング動画のアンケート(〜10/12)と、クロージング動画の素材提出(〜10/15)にご協力ください🎥\\n■アンケート\\n%s\\n■動画提出（テーマ動画＝必須/自由動画＝任意）\\n%s" % (form("posse-fes/opening-survey"), form("posse-fes/closing-movie")),
+       "オープニング動画のアンケート(〜10/12)と、クロージング動画の素材提出にご協力ください🎥\\n■アンケート\\n%s\\n■動画提出（テーマ動画＝必須/自由動画＝任意）\\nテーマ動画・自由動画ともに：10/24(土)23:59まで\\n%s" % (form("posse-fes/opening-survey"), form("posse-fes/closing-movie")),
        G["fes"], "2026-10-05 21:00:00+09")
-f4 = N("POSSEフェス｜動画提出は10/15まで！",
-       "クロージング動画の提出期限が近づいています🙇\\n①テーマ動画 ②自由動画（任意）\\n■期限\\n10/15(木)23:59\\n■フォーム\\n%s" % form("posse-fes/closing-movie"),
+f4 = N("POSSEフェス｜動　画画提出は10/15まで！",
+       "クロージング動画の提出期限が近づいています🙇\\n①テーマ動画（必須） ②自由動画（任意）\\n■期限\\nどちらも10/24(土)23:59まで\\n■フォーム\\n%s" % form("posse-fes/closing-movie"),
        G["fes"], "2026-10-13 12:00:00+09")
-f5 = N("POSSE社会人ハッカソン｜最終発表を見に来ませんか？",
-       "フェス当日の午前に社会人ハッカソンの最終発表があります💻\\n■日時\\n10/24(土)10:00〜11:30\\n■場所\\nビジョンセンター京橋 8階 803（メイン会場809とは別室）\\n見学は任意です！",
-       G["fes"], "2026-10-19 19:30:00+09")
 f6 = N("POSSEフェス2026｜当日の集合・タイムテーブル",
        "いよいよ10/24(土)はPOSSEフェスです！🎉\\n■日時\\n13:00開始/17:30終了予定\\n■集合\\n運営・準備メンバーは12:00、その他は12:30\\n■場所\\nビジョンセンター京橋 8階 809\\n■タイムテーブル\\n13:00 オープニング / 13:10 熱中企画 / 14:30 卒制発表 / 16:25 卒業生送り出し / 17:25 クロージング",
        G["fes"], "2026-10-19 21:00:00+09")
@@ -121,8 +113,8 @@ f6 = N("POSSEフェス2026｜当日の集合・タイムテーブル",
 t_shu = T(f1, "POSSEフェスの出欠を回答する", "出欠フォームから回答してください（未定も可）。", "2026-09-30 23:59:00+09", form("posse-fes/attendance"), True)
 t_app = T(f2, "POSSEフェスの動画制作メンバーに応募する", "6期生・7期生で希望する人が対象。", "2026-09-30 23:59:00+09", form("posse-fes/movie-staff"), False)
 t_sur = T(f3, "オープニング動画のアンケートに回答する", "アンケートに回答してください。", "2026-10-12 23:59:00+09", form("posse-fes/opening-survey"), True)
-t_the = T(f3, "「あなたにとってPOSSEとは？」の動画を提出する", "テーマ動画をフォームの該当欄から提出してください。", "2026-10-15 23:59:00+09", form("posse-fes/closing-movie"), True)
-t_fre = T(f3, "POSSEライフが伝わる自由動画を提出する", "自由動画をフォームの自由欄から提出してください（任意）。", "2026-10-15 23:59:00+09", form("posse-fes/closing-movie"), False)
+t_the = T(f3, "「あなたにとってPOSSEとは？」の動画を提出する", "テーマ動画をフォームの該当欄から提出してください。", "2026-10-24 23:59:00+09", form("posse-fes/closing-movie"), True)
+t_fre = T(f3, "POSSEライフが伝わる自由動画を提出する", "自由動画をフォームの自由欄から提出してください（任意）。", "2026-10-24 23:59:00+09", form("posse-fes/closing-movie"), False)
 # フェス 既読/コメント/提出（全員向け: 01/02/03, 本部90）
 reads += [(f1, 1, "2026-09-24 13:00:00+09"), (f6, 2, "2026-10-19 21:40:00+09"), (f1, 2, "2026-09-25 09:00:00+09"), (f3, 3, "2026-10-05 22:00:00+09")]
 comments += [
@@ -157,21 +149,20 @@ def mu(gz, gk, p, posse_label):
             "初回MU参加ありがとうございました🙌\\nスライド：%s\\n確認フォーム(必須,〜10/11)：%s" % (form("slides/mu/%d/kickoff" % p), form("mu/%d/kakunin" % p)),
             gk, "2026-10-06 18:00:00+09")
     k3 = N("今週のMU・カリキュラムの進め方",
-            "今日はカリキュラムの進め方を扱います📚\\n■開催\\n2026/10/19(月)19:30〜22:30\\n■集合\\n自POSSE%d Zoom(%s)\\n■振り返り\\nMU終了後にフォーム提出(必須,〜10/21)：%s" % (p, z, form("mu/%d/kouki-furikaeri" % p)),
+            "今日はカリキュラムの進め方を扱います📚\\n■開催\\n2026/10/19(月)19:30〜22:30\\n■集合\\n自POSSE%d Zoom(%s)\\n■振り返り\\nMU終了後、横もくで取り組んだことと次の目標を共有しましょう。" % (p, z),
             gk, "2026-10-19 13:00:00+09")
-    # タスク: 前期③(振り返り,必須), 後期②(確認,必須), 後期③(振り返り,必須), 前期①(感想,任意)
+    # タスク: 前期③(振り返り,必須), 後期②(確認,必須), 前期①(感想,任意)。後期③(今週のMU振り返り)はタスクなし。
     tz1 = T(z1, "先輩LT・交流会の感想を回答する", "感想フォームから回答（任意）。", "2026-09-08 23:59:00+09", form("mu/%d/kansou" % p), False)
     tz3 = T(z3, "ワークショップの振り返りを提出する", "振り返りフォームから提出（必須）。", "2026-09-29 23:59:00+09", form("mu/%d/furikaeri" % p), True)
     tk2 = T(k2, "初回MUの確認フォームに回答する", "スライド確認後、確認フォームに回答（必須）。", "2026-10-11 23:59:00+09", form("mu/%d/kakunin" % p), True)
-    tk3 = T(k3, "今週のMUの振り返りを提出する", "MU終了後に振り返りフォームから提出（必須）。", "2026-10-21 23:59:00+09", form("mu/%d/kouki-furikaeri" % p), True)
-    # 既読/コメント/提出（該当POSSE生のみ）
+    # 既読/コメント/提出（該当POSSE生のみ）。最新MU(k3)は未読のまま残す（既読を付けない）。
     reads += [(z1, stu, "2026-09-07 19:40:00+09"), (z3, stu, "2026-09-28 19:05:00+09"),
-              (k2, stu, "2026-10-06 21:00:00+09"), (k3, stu, "2026-10-19 18:00:00+09")]
+              (k2, stu, "2026-10-06 21:00:00+09")]
     comments += [(z1, stu, "授業が長引くため20時ごろから参加します！", "2026-09-07 18:40:00+09"),
                  (z1, A, "了解です！入室したら合流してください🙌", "2026-09-07 19:05:00+09"),
                  (k2, stu, "初回を欠席した場合もフォームは回答した方がいいですか？", "2026-10-06 19:30:00+09"),
                  (k2, A, "はい！スライドを確認してから回答をお願いします！", "2026-10-06 20:10:00+09")]
-    subs += [(tz3, stu, "2026-09-29 21:30:00+09"), (tk3, stu, "2026-10-19 22:45:00+09")]  # 必須提出済み（期限内/期限前）
+    subs += [(tz3, stu, "2026-09-29 21:30:00+09")]  # 前期③ワークショップ振り返り（提出済み）。k3は未読のため提出なし。
 mu(G["mu1_zen"], G["mu1_kou"], 1, "①")
 mu(G["mu2_zen"], G["mu2_kou"], 2, "②")
 mu(G["mu3_zen"], G["mu3_kou"], 3, "③")
@@ -198,11 +189,43 @@ kadai(G["kadai70_1"], G["kadai75_1"], 1)
 kadai(G["kadai70_2"], G["kadai75_2"], 2)
 kadai(G["kadai70_3"], G["kadai75_3"], 3)
 
+# ============ 冬のDX ①②③（参加可否フォーム, 締切11/15, 全員未着手）============
+def winter_dx(g, p):
+    stu = STU[p]
+    n = N("冬のDX%s｜参加可否の回答をお願いします" % {1: "①", 2: "②", 3: "③"}[p],
+          "冬のDXを開催します！❄️\\n参加・不参加にかかわらず、下記フォームから回答をお願いします。\\n\\n■回答期限\\n2026/11/15(土) 23:59\\n\\n■参加可否フォーム\\n%s\\n\\n不明点があればコメントでどうぞ💬" % form("winter-dx/%d/attendance" % p),
+          g, "2026-10-15 12:00:00+09")
+    T(n, "冬のDXの参加可否を回答する",
+      "冬のDXの参加可否を、参加可否フォームから回答してください（参加・不参加どちらでも回答）。",
+      "2026-11-15 23:59:00+09", form("winter-dx/%d/attendance" % p), True)
+    # お知らせは該当POSSE生が既読（タスクは全員未着手＝提出なし）
+    reads.append((n, stu, "2026-10-15 13:00:00+09"))
+winter_dx(G["dx1"], 1)
+winter_dx(G["dx2"], 2)
+winter_dx(G["dx3"], 3)
+
 # ===================== 書き出し =====================
 def wn():
-    lines = ["--", "-- お知らせ（4人構成で復活）。全て本部 admin01(90) が投稿(role_id=2)。group_id は 08_groups.sql。", "--",
-             "insert into public.notices (id, title, body, show_in_group, group_id, author_id, role_id, created_at, updated_at) values"]
-    rows = ["    (%d, '%s', E'%s', true, %d, %s, 2, '%s', '%s')" % (nid, esc(t), b, g, uid(A), c, c) for (nid, t, b, g, c) in notices]
+    # notice_recommend（おすすめ＝「今週のお知らせ」）として 10/24 時点で表示する3系統に
+    # recommended_until を設定（それ以外は null）。
+    REC_UNTIL = "2026-10-24 23:59:59+09"
+    RECOMMENDED = {
+        (8,  "POSSEフェス2026｜当日の集合・タイムテーブル"),  # フェス当日
+        (16, "かだサポ｜バックエンドの仕組みを学ぼう"),        # かだサポ① 最新
+        (18, "かだサポ｜バックエンドの仕組みを学ぼう"),        # かだサポ② 最新
+        (20, "かだサポ｜バックエンドの仕組みを学ぼう"),        # かだサポ③ 最新
+        (21, "冬のDX①｜参加可否の回答をお願いします"),         # 冬のDX①
+        (22, "冬のDX②｜参加可否の回答をお願いします"),         # 冬のDX②
+        (23, "冬のDX③｜参加可否の回答をお願いします"),         # 冬のDX③
+    }
+    lines = ["--", "-- お知らせ（4人構成）。全て本部 admin01(90) が投稿(role_id=2)。group_id は 08_groups.sql。",
+             "-- recommended_until は「今週のお知らせ（おすすめ）」として 10/24 まで表示する3系統のみ設定。",
+             "--",
+             "insert into public.notices (id, title, body, group_id, author_id, role_id, recommended_until, created_at, updated_at) values"]
+    rows = []
+    for (nid, t, b, g, c) in notices:
+        rec = ("'%s'" % REC_UNTIL) if (g, t) in RECOMMENDED else "null"
+        rows.append("    (%d, '%s', E'%s', %d, %s, 2, %s, '%s', '%s')" % (nid, esc(t), b, g, uid(A), rec, c, c))
     lines.append(",\n".join(rows) + ";")
     lines.append("")
     lines.append("select setval(pg_get_serial_sequence('public.notices', 'id'), (select max(id) from public.notices));")
@@ -235,5 +258,55 @@ def ws():
     rows = ["    (%d, %s, '%s')" % (tid, uid(u), at) for (tid, u, at) in subs]
     lines.append(",\n".join(rows) + ";")
     (S / "15_task_submissions.sql").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+# ===== user01 の既読を補完（未読を数件だけ残す）=====
+# user01 が閲覧できるグループ
+U1_GROUPS = {1, 4, 5, 6, 7, 8, 9, 10, 15, 16, 21}
+# 未読のまま残すお知らせ（group, title）: MUは最新1件のみ、他はデモ用
+U1_KEEP_UNREAD = {
+    (10, "今週のMU・カリキュラムの進め方"),            # 熱中①MU後期 の最新MU
+    (8,  "POSSEフェス2026｜当日の集合・タイムテーブル"),  # フェス 当日案内
+    (16, "かだサポ｜GitHubの操作を一緒に確認しよう"),     # 課題サポ7.5① GitHub
+}
+_existing_u1_reads = {nid for (nid, u, _at) in reads if u == 1}
+for (nid, title, body, g, created) in notices:
+    if g in U1_GROUPS and (g, title) not in U1_KEEP_UNREAD and nid not in _existing_u1_reads:
+        # 既読日時は投稿日時の少し後（当日〜翌日）。基準日2026-10-19を超えないよう丸める。
+        at = created  # 投稿直後に既読とみなす（投稿日時=既読日時で単純化）
+        reads.append((nid, 1, at))
+        _existing_u1_reads.add(nid)
+
+# ===== user01 のタスク提出を補完（未着手=4件だけ残す）=====
+# 未着手(未提出)のまま残すタスク（notice-group, task-title）:
+#   アンケート(10/12,24日前) / テーマ動画(10/24,24日まで) / 自由動画(10/25,24日以降) / MU最新振り返り(10/21,24日前)
+U1_KEEP_UNSUBMITTED = {
+    (8, "オープニング動画のアンケートに回答する"),
+    (8, "「あなたにとってPOSSEとは？」の動画を提出する"),
+    (21, "冬のDXの参加可否を回答する"),
+}
+notice_group = {nid: g for (nid, title, body, g, created) in notices}
+notice_created = {nid: created for (nid, title, body, g, created) in notices}
+_existing_u1_subs = {tid for (tid, u, _at) in subs if u == 1}
+for (tid, nid, title, body, due, f, req) in tasks:
+    g = notice_group.get(nid)
+    if g not in U1_GROUPS:
+        continue
+    if (g, title) in U1_KEEP_UNSUBMITTED:
+        continue
+    if tid in _existing_u1_subs:
+        continue
+    # 提出日時: 公開後・締切以前・基準日2026-10-19以前。安全に「公開日 or 10-15」の早い方の後、かつ締切前。
+    created = notice_created[nid]
+    at = "2026-10-15 12:00:00+09"
+    if created > at:
+        at = created  # 公開がそれより後ならその時刻
+    if at > "2026-10-19":
+        at = created  # 念のため基準日超なら公開時刻
+    # 締切前チェック（due は 'YYYY-MM-DD ...'）。at>due なら due当日の少し前に。
+    if at[:10] > due[:10]:
+        at = due[:10] + " 09:00:00+09"
+    subs.append((tid, 1, at))
+    _existing_u1_subs.add(tid)
+
 wn(); wt(); wc(); wr(); ws()
 print("notices=%d tasks=%d comments=%d reads=%d subs=%d" % (len(notices), len(tasks), len(comments), len(reads), len(subs)))

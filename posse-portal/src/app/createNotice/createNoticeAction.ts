@@ -41,6 +41,9 @@ export async function createNoticeAction(
 
     const roleId = result.notice.roleId;
     if (roleId === null) return { error: "DMは発信ロールを選択してください" };
+    if (result.notice.recommendedUntil !== null) {
+      return { error: "DMはおすすめに載せられません" };
+    }
 
     try {
       for (const recipientId of recipientIds) {

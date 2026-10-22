@@ -20,28 +20,22 @@ import Link from "next/link";
 import AuthBackground from "@/components/auth/AuthBackground";
 import AuthLogo from "@/components/auth/AuthLogo";
 import SignupSteps from "@/components/auth/SignupSteps";
-import { isEmail, registerUser } from "@/lib/auth";
+import { isEmail, isStrongPassword } from "@/lib/auth";
 import { isValidInviteCode } from "@/lib/signupInvite";
+import { signupAction } from "@/app/(auth)/signup/signupAction";
+import type { SignupOptions } from "@/types/profile";
 
 // 新規登録で収集するアカウント情報。S4 の登録・完了サマリで使う。
 export type AccountInfo = {
   lastName: string;
   firstName: string;
   email: string;
-  posse: "①" | "②" | "③" | "";
-  term: string;
+  classRoomId: number | null;
+  periodId: number | null;
   password: string;
 };
 
-// 所属POSSE の選択肢。
-const POSSE_OPTIONS: Array<"①" | "②" | "③"> = ["①", "②", "③"];
-// 期生の選択肢（元デザイン踏襲）。
-const TERM_OPTIONS = ["3.0期生", "3.5期生", "4.0期生", "4.5期生", "5.0期生"];
-
-// パスワード強度ルール（元HTMLの rules 踏襲）: 8文字以上 かつ 英字と数字を両方含む。
-function isStrongPassword(pw: string): boolean {
-  return pw.length >= 8 && /[A-Za-z]/.test(pw) && /\d/.test(pw);
-}
+const periodLabel = (periodNumber: number) => `${periodNumber.toFixed(1)}期生`;
 
 // ---- 入力欄アイコン（装飾） ----
 
@@ -223,8 +217,11 @@ function FieldError({ message }: { message: string }) {
 }
 
 // ---- ステップ1: 招待コードの入力と確認フォーム（S2） ----
+type InviteCodeFormProps = {
+  onVerified: (inviteCode: string) => void;
+};
 
-function InviteCodeForm({ onVerified }: { onVerified: () => void }) {
+function InviteCodeForm({ onVerified }: InviteCodeFormProps) {
   const codeId = useId();
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
@@ -249,7 +246,7 @@ function InviteCodeForm({ onVerified }: { onVerified: () => void }) {
     setError("");
     setChecking(true);
     window.setTimeout(() => {
-      onVerified();
+      onVerified(value);
       setChecking(false);
     }, 400);
   }
@@ -338,6 +335,8 @@ function InviteCodeForm({ onVerified }: { onVerified: () => void }) {
 // ---- ステップ2: アカウント情報の入力フォーム（S3） ----
 
 type AccountInfoFormProps = {
+  options: SignupOptions;
+  inviteCode: string;
   // 前回入力値（戻る→再入時に復元）。
   initial: AccountInfo;
   // 「招待コードの入力に戻る」。
@@ -346,7 +345,13 @@ type AccountInfoFormProps = {
   onSuccess: (info: AccountInfo) => void;
 };
 
-function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
+function AccountInfoForm({
+  options,
+  inviteCode,
+  initial,
+  onBack,
+  onSuccess,
+}: AccountInfoFormProps) {
   const lnId = useId();
   const fnId = useId();
   const emId = useId();
@@ -358,8 +363,8 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
   const [lastName, setLastName] = useState(initial.lastName);
   const [firstName, setFirstName] = useState(initial.firstName);
   const [email, setEmail] = useState(initial.email);
-  const [posse, setPosse] = useState<AccountInfo["posse"]>(initial.posse);
-  const [term, setTerm] = useState(initial.term);
+  const [classRoomId, setClassRoomId] = useState(initial.classRoomId);
+  const [periodId, setPeriodId] = useState(initial.periodId);
   const [password, setPassword] = useState(initial.password);
   const [passwordConfirm, setPasswordConfirm] = useState("");
   const [agree, setAgree] = useState(false);
@@ -394,8 +399,8 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
     if (!normalizedEmail) next.email = "メールアドレスを入力してください";
     else if (!isEmail(normalizedEmail))
       next.email = "メールアドレスの形式が正しくありません";
-    if (!posse) next.posse = "所属POSSEを選んでください";
-    if (!term) next.term = "期生を選んでください";
+    if (classRoomId === null) next.posse = "所属POSSEを選んでください";
+    if (periodId === null) next.term = "期生を選んでください";
     if (!password) next.password = "パスワードを入力してください";
     else if (!isStrongPassword(password))
       next.password = "パスワードは、8文字以上で英字と数字を含めてください";
@@ -406,31 +411,35 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
     if (!agree) next.agree = "同意にチェックを入れてください";
 
     setErrors(next);
-    if (Object.keys(next).length > 0) return;
+    if (
+      Object.keys(next).length > 0 ||
+      classRoomId === null ||
+      periodId === null
+    )
+      return;
 
     const info: AccountInfo = {
       lastName: lastName.trim(),
       firstName: firstName.trim(),
       email: normalizedEmail,
-      posse,
-      term,
+      classRoomId,
+      periodId,
       password,
     };
 
     setSubmitting(true);
     try {
-      const result = await registerUser({
-        name: `${info.lastName} ${info.firstName}`,
+      const result = await signupAction({
+        inviteCode,
+        lastName: info.lastName,
+        firstName: info.firstName,
         email: info.email,
         password: info.password,
-        posse: info.posse,
-        term: info.term,
+        periodId,
+        classRoomId,
       });
-      if (!result.ok) {
-        // メール重複などの登録失敗。
-        setBanner(
-          "このメールアドレスは、すでに登録されています。ログインしてください。",
-        );
+      if (result?.error) {
+        setBanner(result.error);
         setSubmitting(false);
         return;
       }
@@ -561,17 +570,17 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
             aria-labelledby={posseLabelId}
             className="grid grid-cols-3 gap-[10px]"
           >
-            {POSSE_OPTIONS.map((value) => {
-              const selected = posse === value;
+            {options.classRooms.map((classRoom) => {
+              const selected = classRoomId === classRoom.id;
               return (
-                <label key={value} className="relative cursor-pointer">
+                <label key={classRoom.id} className="relative cursor-pointer">
                   <input
                     type="radio"
                     name="posse"
-                    value={value}
+                    value={classRoom.id}
                     checked={selected}
                     onChange={() => {
-                      setPosse(value);
+                      setClassRoomId(classRoom.id);
                       clearErr("posse");
                     }}
                     className="absolute inset-0 cursor-pointer opacity-0"
@@ -583,7 +592,7 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
                         : "border-border text-body-text hover:border-sky-blue hover:bg-page bg-white"
                     }`}
                   >
-                    POSSE{value}
+                    {classRoom.name}
                   </span>
                 </label>
               );
@@ -604,9 +613,9 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
             <TermIcon />
             <select
               id={termId}
-              value={term}
+              value={periodId ?? ""}
               onChange={(e) => {
-                setTerm(e.target.value);
+                setPeriodId(e.target.value ? Number(e.target.value) : null);
                 clearErr("term");
               }}
               aria-invalid={!!err("term")}
@@ -616,9 +625,9 @@ function AccountInfoForm({ initial, onBack, onSuccess }: AccountInfoFormProps) {
               )}
             >
               <option value="">選択してください</option>
-              {TERM_OPTIONS.map((t) => (
-                <option key={t} value={t}>
-                  {t}
+              {options.periods.map((period) => (
+                <option key={period.periodNumber} value={period.periodNumber}>
+                  {periodLabel(period.periodNumber)}
                 </option>
               ))}
             </select>
@@ -781,13 +790,21 @@ function DoneIcon() {
   );
 }
 
-function CompletionScreen({ account }: { account: AccountInfo }) {
+type CompletionScreenProps = {
+  account: AccountInfo;
+  options: SignupOptions;
+};
+
+function CompletionScreen({ account, options }: CompletionScreenProps) {
+  const className =
+    options.classRooms.find((classRoom) => classRoom.id === account.classRoomId)
+      ?.name ?? "";
   // 完了サマリの行（氏名・メール・所属POSSE・期生）。
   const rows: Array<[string, string]> = [
     ["お名前", `${account.lastName} ${account.firstName}`],
     ["メールアドレス", account.email],
-    ["所属POSSE", `POSSE${account.posse}`],
-    ["期生", account.term],
+    ["所属POSSE", className],
+    ["期生", account.periodId === null ? "" : periodLabel(account.periodId)],
   ];
 
   return (
@@ -832,14 +849,20 @@ const EMPTY_ACCOUNT: AccountInfo = {
   lastName: "",
   firstName: "",
   email: "",
-  posse: "",
-  term: "",
+  classRoomId: null,
+  periodId: null,
   password: "",
 };
 
-function SignupView() {
+type SignupViewProps = {
+  options: SignupOptions;
+};
+
+function SignupView({ options }: SignupViewProps) {
   // 現在のステップ（1: 招待コード / 2: 情報入力 / 3: 完了）。
   const [step, setStep] = useState<1 | 2 | 3>(1);
+
+  const [inviteCode, setInviteCode] = useState("");
   // 入力済みのアカウント情報（戻る→再入時の復元、S4 の完了サマリ用）。
   const [account, setAccount] = useState<AccountInfo>(EMPTY_ACCOUNT);
 
@@ -856,10 +879,19 @@ function SignupView() {
         >
           <SignupSteps current={step} />
 
-          {step === 1 && <InviteCodeForm onVerified={() => setStep(2)} />}
+          {step === 1 && (
+            <InviteCodeForm
+              onVerified={(code) => {
+                setInviteCode(code);
+                setStep(2);
+              }}
+            />
+          )}
 
           {step === 2 && (
             <AccountInfoForm
+              options={options}
+              inviteCode={inviteCode}
               initial={account}
               onBack={() => setStep(1)}
               onSuccess={(info) => {
@@ -870,7 +902,9 @@ function SignupView() {
             />
           )}
 
-          {step === 3 && <CompletionScreen account={account} />}
+          {step === 3 && (
+            <CompletionScreen account={account} options={options} />
+          )}
         </section>
 
         <p className="text-muted text-center text-[12px]">

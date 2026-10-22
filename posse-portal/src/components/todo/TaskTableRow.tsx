@@ -12,9 +12,9 @@
 //
 // 行クリックで詳細モーダルを開く（issue4 で接続）。本 issue では onOpen は任意。
 
+import { GROUP_CATEGORY_COLOR } from "@/lib/constants";
 import TaskStatusBadge from "@/components/todo/TaskStatusBadge";
 import { getTaskListStatus, formatTaskDue } from "@/lib/taskStatus";
-import { noticeTagClass } from "@/lib/noticeFilter";
 import type { Todo } from "@/types/task";
 
 type TaskTableRowProps = {
@@ -88,9 +88,11 @@ function TaskTableRow({ todo, onOpen }: TaskTableRowProps) {
       {/* 列: グループ（元: .col-tag 96px / hashtag 90px） */}
       <div className="w-[96px] shrink-0">
         <span
-          className={`inline-flex w-[90px] items-center justify-center overflow-hidden rounded-[6px] px-[6px] py-[2px] text-[12px] font-semibold text-ellipsis whitespace-nowrap ${noticeTagClass(
-            todo.groupId,
-          )} ${tagFaded}`}
+          className={`inline-flex w-[90px] items-center justify-center overflow-hidden rounded-[6px] px-[6px] py-[2px] text-[12px] font-semibold text-ellipsis whitespace-nowrap ${tagFaded}`}
+          style={{
+            background: GROUP_CATEGORY_COLOR[todo.groupCategory].background,
+            color: GROUP_CATEGORY_COLOR[todo.groupCategory].foreground,
+          }}
           title={todo.groupName}
         >
           #{todo.groupName}
