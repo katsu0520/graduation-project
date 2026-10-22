@@ -59,24 +59,67 @@ function NoticeTableRow({
   const fadedWhenRead = isUnread ? "" : "opacity-70";
 
   return (
-    // 元: .notice-row（relative / flex / padding:14px 24px 14px 46px / gap:24px / border-bottom）
-    //   未読は bg #F4FAFF、hover は #EAF5FD。最後の行の border はテーブル側で丸められるため個別対応不要。
-    <div
-      className={`border-border relative flex cursor-pointer items-center gap-[24px] border-b py-[14px] pr-[24px] pl-[46px] transition-colors last:border-b-0 hover:bg-[#EAF5FD] ${
-        isUnread ? "bg-[#F4FAFF]" : ""
-      }`}
-      onClick={() => onOpen?.(notice.id)}
-    >
-      {/* 未読の赤ドット（元: .notice-row.unread::before / left:24px / 8px / リング影） */}
-      {isUnread && (
-        <span
-          aria-hidden="true"
-          className="bg-red absolute top-1/2 left-[24px] h-[8px] w-[8px] -translate-y-1/2 rounded-full shadow-[0_0_0_3px_rgba(240,91,104,0.15)]"
-        />
-      )}
+    <>
+      {/* ===== SP（lg 未満）: カード行（元SP HTML .nrow） ===== */}
+      <div
+        className={`flex cursor-pointer items-center gap-[8px] border-t border-border py-[10px] first:border-t-0 active:bg-[#F8FBFE] lg:hidden ${
+          isUnread ? "" : ""
+        }`}
+        onClick={() => onOpen?.(notice.id)}
+      >
+        {/* 未開封ドット枠（元SP .nslot 8px） */}
+        <span className="flex w-[8px] shrink-0 justify-center">
+          {isUnread && (
+            <span
+              aria-hidden="true"
+              className="bg-red h-[8px] w-[8px] rounded-full"
+            />
+          )}
+        </span>
 
-      {/* 列: お気に入り（元: .col-fav 28px） */}
-      <span className="flex w-[28px] shrink-0 items-center">
+        {/* 本文（元SP .nbody） */}
+        <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
+          {/* 1段目: ハッシュタグ + 題名（元SP .nl1） */}
+          <div className="flex min-w-0 items-center gap-[6px]">
+            <span
+              className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[5px] px-[6px] py-[1px] text-[11px] font-bold text-ellipsis whitespace-nowrap ${fadedWhenRead}`}
+              style={{
+                background:
+                  GROUP_CATEGORY_COLOR[notice.groupCategory].background,
+                color: GROUP_CATEGORY_COLOR[notice.groupCategory].foreground,
+              }}
+              title={notice.groupHashtag}
+            >
+              #{notice.groupHashtag}
+            </span>
+            <span
+              className={`min-w-0 flex-1 overflow-hidden text-[14px] text-ellipsis whitespace-nowrap ${
+                isUnread ? "text-text font-bold" : "text-body-text font-medium"
+              }`}
+              title={notice.title}
+            >
+              {isUnread && <span className="sr-only">未読：</span>}
+              {notice.title}
+            </span>
+          </div>
+
+          {/* 2段目: ロール + 発信者 + 受信日時（元SP .nl2） */}
+          <div className="text-muted flex min-w-0 items-center gap-[6px] overflow-hidden text-[10.5px] font-medium whitespace-nowrap">
+            {notice.senderRoleName && (
+              <span className={`shrink-0 ${fadedWhenRead}`}>
+                <RoleBadge role={notice.senderRoleName} />
+              </span>
+            )}
+            <span className="min-w-0 overflow-hidden text-ellipsis">
+              {notice.authorName}
+            </span>
+            <span className="ml-auto shrink-0">
+              {formatNoticeSent(notice.publishedAt)}
+            </span>
+          </div>
+        </div>
+
+        {/* お気に入り（元SP .star-btn） */}
         <button
           type="button"
           aria-label={isFavorite ? "お気に入りを解除" : "お気に入りに登録"}
@@ -85,61 +128,96 @@ function NoticeTableRow({
             e.stopPropagation();
             onToggleFavorite?.(notice.id);
           }}
-          className={`hover:bg-sky hover:text-brand inline-flex h-[28px] w-[28px] items-center justify-center rounded-[8px] ${
+          className={`-mr-[6px] inline-flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-[10px] ${
             isFavorite
-              ? "text-brand [&_svg]:fill-current"
-              : "text-[#B9CBDD] [&_svg]:fill-none"
+              ? "text-amber [&_svg]:fill-current"
+              : "text-[#B7C4D1] [&_svg]:fill-none"
           } [&_svg]:stroke-current [&_svg]:stroke-2`}
         >
           <StarIcon />
         </button>
-      </span>
+      </div>
 
-      {/* 列: グループ（元: .col-group 96px / hashtag） */}
-      <span className="w-[96px] shrink-0">
-        <span
-          className={`inline-flex w-[96px] items-center justify-center overflow-hidden rounded-[6px] px-[6px] py-[2px] text-[12px] font-semibold text-ellipsis whitespace-nowrap ${fadedWhenRead}`}
-          style={{
-            background: GROUP_CATEGORY_COLOR[notice.groupCategory].background,
-            color: GROUP_CATEGORY_COLOR[notice.groupCategory].foreground,
-          }}
-          title={notice.groupHashtag}
-        >
-          #{notice.groupHashtag}
+      {/* ===== PC（lg 以上）: 表の 1 行（従来） ===== */}
+      {/* 元: .notice-row（relative / flex / padding:14px 24px 14px 46px / gap:24px / border-bottom） */}
+      <div
+        className={`border-border relative hidden cursor-pointer items-center gap-[24px] border-b py-[14px] pr-[24px] pl-[46px] transition-colors last:border-b-0 hover:bg-[#EAF5FD] lg:flex ${
+          isUnread ? "bg-[#F4FAFF]" : ""
+        }`}
+        onClick={() => onOpen?.(notice.id)}
+      >
+        {/* 未読の赤ドット（元: .notice-row.unread::before / left:24px / 8px / リング影） */}
+        {isUnread && (
+          <span
+            aria-hidden="true"
+            className="bg-red absolute top-1/2 left-[24px] h-[8px] w-[8px] -translate-y-1/2 rounded-full shadow-[0_0_0_3px_rgba(240,91,104,0.15)]"
+          />
+        )}
+
+        {/* 列: お気に入り（元: .col-fav 28px） */}
+        <span className="flex w-[28px] shrink-0 items-center">
+          <button
+            type="button"
+            aria-label={isFavorite ? "お気に入りを解除" : "お気に入りに登録"}
+            aria-pressed={isFavorite}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleFavorite?.(notice.id);
+            }}
+            className={`hover:bg-sky hover:text-brand inline-flex h-[28px] w-[28px] items-center justify-center rounded-[8px] ${
+              isFavorite
+                ? "text-brand [&_svg]:fill-current"
+                : "text-[#B9CBDD] [&_svg]:fill-none"
+            } [&_svg]:stroke-current [&_svg]:stroke-2`}
+          >
+            <StarIcon />
+          </button>
         </span>
-      </span>
 
-      {/* 列: 題名（元: .col-title flex / 1行省略） */}
-      <span
-        className={`min-w-0 flex-1 overflow-hidden text-[15px] text-ellipsis whitespace-nowrap ${titleClass}`}
-        title={notice.title}
-      >
-        {isUnread && <span className="sr-only">未読：</span>}
-        {notice.title}
-      </span>
+        {/* 列: グループ（元: .col-group 96px / hashtag） */}
+        <span className="w-[96px] shrink-0">
+          <span
+            className={`inline-flex w-[96px] items-center justify-center overflow-hidden rounded-[6px] px-[6px] py-[2px] text-[12px] font-semibold text-ellipsis whitespace-nowrap ${fadedWhenRead}`}
+            style={{
+              background: GROUP_CATEGORY_COLOR[notice.groupCategory].background,
+              color: GROUP_CATEGORY_COLOR[notice.groupCategory].foreground,
+            }}
+            title={notice.groupHashtag}
+          >
+            #{notice.groupHashtag}
+          </span>
+        </span>
 
-      {/* 列: ロール。長いロール名（例: 夏ハッカソン運営2026）がはみ出して発信者列と
-          かぶらないよう、列幅を確保しつつバッジを列内で省略させる。
-          ([&>span] で内側の RoleBadge の span に truncate を効かせる) */}
-      <span
-        className={`flex w-[132px] shrink-0 overflow-hidden [&>span]:max-w-full [&>span]:truncate ${fadedWhenRead}`}
-      >
-        {notice.senderRoleName && <RoleBadge role={notice.senderRoleName} />}
-      </span>
+        {/* 列: 題名（元: .col-title flex / 1行省略） */}
+        <span
+          className={`min-w-0 flex-1 overflow-hidden text-[15px] text-ellipsis whitespace-nowrap ${titleClass}`}
+          title={notice.title}
+        >
+          {isUnread && <span className="sr-only">未読：</span>}
+          {notice.title}
+        </span>
 
-      {/* 列: 発信者（短めに。1行省略で列内に収める） */}
-      <span
-        className={`w-[132px] shrink-0 overflow-hidden text-[14px] text-ellipsis whitespace-nowrap ${senderClass}`}
-        title={notice.authorName}
-      >
-        {notice.authorName}
-      </span>
+        {/* 列: ロール */}
+        <span
+          className={`flex w-[132px] shrink-0 overflow-hidden [&>span]:max-w-full [&>span]:truncate ${fadedWhenRead}`}
+        >
+          {notice.senderRoleName && <RoleBadge role={notice.senderRoleName} />}
+        </span>
 
-      {/* 列: 受信日時 */}
-      <span className="text-muted w-[96px] shrink-0 text-[13px] whitespace-nowrap">
-        {formatNoticeSent(notice.publishedAt)}
-      </span>
-    </div>
+        {/* 列: 発信者（短めに。1行省略で列内に収める） */}
+        <span
+          className={`w-[132px] shrink-0 overflow-hidden text-[14px] text-ellipsis whitespace-nowrap ${senderClass}`}
+          title={notice.authorName}
+        >
+          {notice.authorName}
+        </span>
+
+        {/* 列: 受信日時 */}
+        <span className="text-muted w-[96px] shrink-0 text-[13px] whitespace-nowrap">
+          {formatNoticeSent(notice.publishedAt)}
+        </span>
+      </div>
+    </>
   );
 }
 

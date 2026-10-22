@@ -66,20 +66,21 @@ function NoticeResultsTable({
   const pageItems = results.slice(startIndex, startIndex + PAGE_SIZE);
 
   return (
-    // 元: .card-section #results-card（白 / 角丸16 / shadow-sky / padding22 / gap16）
-    <section className="border-border flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border bg-white p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)]">
-      {/* 結果ヘッダー（元: .results-header / 左にタイトル + 件数） */}
-      <div className="flex w-full items-center justify-between">
-        <div className="flex items-baseline gap-[8px]">
-          <span className="text-[17px] font-bold">
+    // 元PC: .card-section #results-card（白 / 角丸16 / shadow-sky / padding22 / gap16）
+    // SP  : 元SP .card（白 / 角丸16 / shadow-sky / padding:4px 18px）
+    <section className="border-border relative flex min-w-0 flex-col overflow-hidden rounded-[16px] border bg-white px-[18px] py-[4px] shadow-[0_6px_22px_rgba(191,231,250,0.9)] lg:gap-[16px] lg:p-[22px]">
+      {/* 結果ヘッダー（元: .results-header / 左にタイトル + 件数）。SP は 15px。 */}
+      <div className="flex min-h-[44px] w-full flex-wrap items-center gap-[8px] lg:justify-between">
+        <div className="flex flex-wrap items-baseline gap-[8px]">
+          <span className="text-[15px] font-bold lg:text-[17px]">
             {hasActiveCondition ? "検索結果" : "すべてのお知らせ"}
           </span>
-          <span className="text-muted text-[14px]">
-            {total} 件が該当しました
+          <span className="text-muted flex flex-wrap items-center gap-[6px] text-[12px] font-semibold lg:text-[14px]">
+            {total} 件
+            <span className="hidden lg:inline">が該当しました</span>
             {unreadCount > 0 && (
               // 未読ピル（元: .unread-pill 赤系ピル + 先頭に赤丸）
-              <span className="text-red ml-[10px] inline-flex items-center gap-[6px] rounded-full bg-[#FFF0F1] px-[10px] py-[2px] text-[12px] font-bold">
-                <span className="bg-red h-[6px] w-[6px] rounded-full" />
+              <span className="inline-flex items-center gap-[6px] rounded-full bg-[#FFF0F2] px-[8px] py-[1px] text-[11px] font-bold text-[#c73646]">
                 未読 {unreadCount} 件
               </span>
             )}
@@ -87,8 +88,27 @@ function NoticeResultsTable({
         </div>
       </div>
 
-      {/* テーブル（元: .results-table / 枠 + 角丸12 + overflow hidden） */}
-      <div className="border-border w-full overflow-hidden rounded-[12px] border">
+      {/* ===== SP（lg 未満）: カード行リスト（元SP #notice-table-body / .nrow） ===== */}
+      <div className="lg:hidden">
+        {total > 0 ? (
+          pageItems.map((notice) => (
+            <NoticeTableRow
+              key={notice.id}
+              notice={notice}
+              isFavorite={notice.isFavorite}
+              onToggleFavorite={onToggleFavorite}
+              onOpen={onOpen}
+            />
+          ))
+        ) : (
+          <div className="text-muted py-[24px] text-center text-[13px]">
+            条件に一致するお知らせはありません
+          </div>
+        )}
+      </div>
+
+      {/* ===== PC（lg 以上）: 表レイアウト（元: .results-table） ===== */}
+      <div className="border-border hidden w-full overflow-hidden rounded-[12px] border lg:block">
         {/* 表頭（元: .table-head / mist 背景 / padding:12px 24px 12px 46px / gap:24px） */}
         <div className="bg-mist border-border flex items-center gap-[24px] border-b py-[12px] pr-[24px] pl-[46px]">
           <HeadCell className="flex w-[28px] shrink-0 items-center" />
@@ -117,7 +137,7 @@ function NoticeResultsTable({
         )}
       </div>
 
-      {/* ページネーション（元: .pagination-row） */}
+      {/* ページネーション（元: .pagination-row / 元SP .pagination） */}
       <NoticePagination
         currentPage={safePage}
         totalItems={total}
