@@ -15,8 +15,9 @@
 //                   / フッター: 「提出済み」ラベル（提出済み時） or 「提出済みにする」ボタン
 //
 // 提出期限の色はステータス（超過=赤 / 本日=#B8860B / それ以外=既定）で切替。
-// 「お知らせを見る」は onViewNotice、「提出済みにする」は onSubmit で親へ委譲する。
+// 「お知らせを見る」はグループ詳細の該当お知らせへ移動する。「提出済みにする」は onSubmit で親へ委譲する。
 
+import Link from "next/link";
 import Modal from "@/components/common/Modal";
 import Hashtag from "@/components/common/Hashtag";
 import RoleBadge from "@/components/common/RoleBadge";
@@ -31,8 +32,6 @@ type TodoListDetailModalProps = {
   onClose: () => void;
   // 「提出済みにする」押下時に呼ばれる。
   onSubmit: (taskId: number) => void;
-  // 「お知らせを見る →」押下時に呼ばれる（紐づくお知らせの ID を渡す）。
-  onViewNotice: (noticeId: number) => void;
   // 提出処理中かどうか
   isSubmitting: boolean;
 };
@@ -82,7 +81,6 @@ function TodoListDetailModal({
   isOpen,
   onClose,
   onSubmit,
-  onViewNotice,
   isSubmitting,
 }: TodoListDetailModalProps) {
   if (!todo) {
@@ -112,13 +110,12 @@ function TodoListDetailModal({
       {/* 上段: ハッシュタグ + お知らせを見る（元: .modal-top-row） */}
       <div className="flex items-center justify-between gap-[12px]">
         <Hashtag label={todo.groupHashtag} category={todo.groupCategory} />
-        <button
-          type="button"
-          onClick={() => onViewNotice(todo.noticeId)}
-          className="text-brand text-[13px] font-semibold whitespace-nowrap hover:underline"
+        <Link
+          href={`/group/${todo.groupId}?notice=${todo.noticeId}`}
+          className="text-brand ml-auto text-[13px] font-semibold whitespace-nowrap hover:underline"
         >
           お知らせを見る →
-        </button>
+        </Link>
       </div>
 
       {/* 大タイトル（元: .modal-big-title 27px/800 / 元SP .big-title 15px/700） */}

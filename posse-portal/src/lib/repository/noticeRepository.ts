@@ -178,6 +178,7 @@ export async function getNoticeDetail(
 
   return {
     id: data.id,
+    groupId: data.group_id,
     groupHashtag: data.groups?.hashtag ?? null,
     groupCategory: data.groups?.category ?? null,
     title: data.title,
