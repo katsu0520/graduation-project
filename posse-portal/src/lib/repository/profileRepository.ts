@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { supabase } from "@/lib/supabase/server";
 import type { MemberCandidate } from "@/types/profile";
 import { HONBU_ROLE_NAME, SAVARI_ROLE_NAME } from "@/lib/constants";
@@ -54,7 +55,7 @@ export async function deleteUser(userId: string): Promise<void> {
   if (error) throw error;
 }
 
-export async function getHeaderProfile(): Promise<HeaderProfile> {
+export const getHeaderProfile = cache(async (): Promise<HeaderProfile> => {
   const userId = await getCurrentUserId();
   const { data, error } = await supabase
     .from("profiles")
@@ -73,7 +74,7 @@ export async function getHeaderProfile(): Promise<HeaderProfile> {
     className: data.class_rooms.name,
     periodLabel: `${data.period_id.toFixed(1)}期生`,
   };
-}
+});
 
 export async function getMemberCandidates(): Promise<MemberCandidate[]> {
   const { data, error } = await supabase
@@ -105,7 +106,7 @@ export async function isAllUsersActive(userIds: string[]): Promise<boolean> {
   return data.length === userIds.length;
 }
 
-export async function hasUserHonbuRole(): Promise<boolean> {
+export const hasUserHonbuRole = cache(async (): Promise<boolean> => {
   const userId = await getCurrentUserId();
   const { data, error } = await supabase
     .from("user_roles")
@@ -116,7 +117,7 @@ export async function hasUserHonbuRole(): Promise<boolean> {
   if (error) throw error;
 
   return data.length > 0;
-}
+});
 
 export async function getUserRoleName(roleId: number): Promise<string | null> {
   const userId = await getCurrentUserId();
