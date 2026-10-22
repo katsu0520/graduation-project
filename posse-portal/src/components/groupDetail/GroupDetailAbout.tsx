@@ -85,14 +85,14 @@ type GroupDetailAboutProps = {
 function GroupDetailAbout({ group, onOpenMembers }: GroupDetailAboutProps) {
   return (
     // 元: .about-body（説明＋メタの2カラム。狭い画面では縦積み）
-    <div className="flex flex-wrap items-start gap-[32px]">
+    <div className="flex flex-col gap-[14px] lg:flex-row lg:flex-wrap lg:items-start lg:gap-[32px]">
       {/* 左: 見出し + 説明文 */}
-      <div className="min-w-[280px] flex-1">
-        <div className="text-text flex items-center gap-[8px] text-[17px] font-extrabold">
+      <div className="min-w-0 flex-1 lg:min-w-[280px]">
+        <div className="text-text flex items-center gap-[7px] text-[15px] font-bold lg:gap-[8px] lg:text-[17px] lg:font-extrabold">
           <InfoIcon />
           グループについて
         </div>
-        <p className="text-body-text mt-[10px] text-[14.5px] leading-[1.9]">
+        <p className="text-body-text mt-[8px] text-[13px] leading-[1.8] lg:mt-[10px] lg:text-[14.5px] lg:leading-[1.9]">
           {group.description}
         </p>
       </div>
