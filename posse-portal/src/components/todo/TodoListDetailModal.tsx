@@ -31,8 +31,9 @@ type TodoListDetailModalProps = {
   onClose: () => void;
   // 「提出済みにする」押下時に呼ばれる。
   onSubmit: (taskId: number) => void;
-  // 「お知らせを見る →」押下時に呼ばれる（紐づくお知らせの ID を渡す）。
-  onViewNotice: (noticeId: number) => void;
+  // 「お知らせを見る →」押下時に呼ばれる。紐づくお知らせをグループ詳細で開くため、
+  // noticeId と groupId の両方を渡す。
+  onViewNotice: (noticeId: number, groupId: number) => void;
   // 提出処理中かどうか
   isSubmitting: boolean;
 };
@@ -114,7 +115,7 @@ function TodoListDetailModal({
         <Hashtag label={todo.groupHashtag} category={todo.groupCategory} />
         <button
           type="button"
-          onClick={() => onViewNotice(todo.noticeId)}
+          onClick={() => onViewNotice(todo.noticeId, todo.groupId)}
           className="text-brand text-[13px] font-semibold whitespace-nowrap hover:underline"
         >
           お知らせを見る →

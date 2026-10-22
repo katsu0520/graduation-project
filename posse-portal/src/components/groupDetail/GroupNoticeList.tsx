@@ -199,14 +199,54 @@ function GroupNoticeList({
   const unreadCount = notices.filter((notice) => !notice.isRead).length;
 
   // フラッシュ対象の行へスクロールする（元HTML goToNotice の scrollIntoView）。
+  // トグルが「開いた状態」になってから中央寄せするため、対象が open になるのを待つ。
+  //
+  // 他画面からの遷移（?notice=<id>）では、スクロール実行の直後にブラウザ/Next の
+  // スクロール位置復元が走ってトップへ戻され、中央寄せが打ち消されることがある。
+  // これを防ぐため、1 回だけの scrollIntoView ではなく、複数フレーム（約 500ms 間）に
+  // わたって「対象が画面中央から大きくズレていたら中央へ寄せ直す」リトライを行う。
+  // 復元が済んで位置が安定したら自動的に何もしなくなる。
   const containerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!flashNoticeId) return;
-    const el = containerRef.current?.querySelector(
-      `#notice-${flashNoticeId}`,
-    ) as HTMLElement | null;
-    el?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [flashNoticeId]);
+    // 対象のトグルがまだ開いていなければ、open になった後の再実行を待つ。
+    if (!openIds.has(flashNoticeId)) return;
+
+    let rafId = 0;
+    let canceled = false;
+    const start = performance.now();
+    // 約 500ms の間、毎フレーム中央に寄せ直す。これより短いと復元に負けることがある。
+    const DURATION_MS = 500;
+    // 中央からの許容ズレ（px）。これ以内なら既に中央にあるとみなして何もしない。
+    const TOLERANCE_PX = 4;
+
+    const tick = () => {
+      if (canceled) return;
+      const el = containerRef.current?.querySelector(
+        `#notice-${flashNoticeId}`,
+      ) as HTMLElement | null;
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        const targetCenter = window.innerHeight / 2;
+        const elCenter = rect.top + rect.height / 2;
+        // 中央から TOLERANCE_PX 以上ズレているときだけ、即時（auto）で中央へ寄せる。
+        // smooth はスクロール復元と競合して打ち消されやすいため auto を使う。
+        if (Math.abs(elCenter - targetCenter) > TOLERANCE_PX) {
+          el.scrollIntoView({ behavior: "auto", block: "center" });
+        }
+      }
+      if (performance.now() - start < DURATION_MS) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+    // 展開本文の高さが反映された次フレームから開始する。
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      canceled = true;
+      cancelAnimationFrame(rafId);
+    };
+  }, [flashNoticeId, openIds]);
 
   return (
     <>

@@ -20,6 +20,8 @@ export type NoticeTableItem = NoticeListItem & {
 
 export type NoticeDetail = {
   id: number;
+  // 所属グループの id。DM（個人宛）のときは null。「グループを見る」導線の出し分けに使う。
+  groupId: number | null;
   groupHashtag: string | null;
   groupCategory: GroupCategory | null;
   title: string;

@@ -15,7 +15,7 @@
 //   toastMessage: 一時通知（null で非表示）
 //
 // 「提出済みにする」で submitted を true に更新 → 一覧へ反映 → モーダルを閉じて toast。
-// 「お知らせを見る」は /notices?id=<noticeId> へ遷移する。
+// 「お知らせを見る」は /group/<groupId>?notice=<noticeId> へ遷移し、グループ詳細のお知らせ欄で開く。
 //
 // ヘッダー・サイドバーは app/layout.tsx が全ルート共通で付与するため、ここでは本体のみ。
 
@@ -89,8 +89,8 @@ function TodoListView({ todos }: TodoListViewProps) {
     });
   };
   // 「お知らせを見る」: 紐づくお知らせのページへ遷移する。
-  const handleViewNotice = (noticeId: number) => {
-    router.push(`/notices?id=${noticeId}`);
+  const handleViewNotice = (noticeId: number, groupId: number) => {
+    router.push(`/group/${groupId}?notice=${noticeId}`);
   };
 
   const handleToastDismiss = useCallback(() => setToastMessage(null), []);

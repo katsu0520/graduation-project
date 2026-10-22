@@ -1,25 +1,28 @@
 "use client";
 
-// やること（todo）詳細モーダル。元HTML の openTaskModal が組み立てる内容を再現する。
-// 表示順（元HTML タスクモーダル #task-modal の構成）:
-//   メタ行     : Hashtag（所属グループ名）
-//   送信者行   : RoleBadge（全ロール） + 送信者名
-//   本文       : タスク本文（改行保持・折返し）
-//   タスクカード: 提出期限（超過/本日フラグ付き） + 必須/任意チップ + 提出フォームリンク
-//   footer     : 「閉じる」+ 「提出済みにする」
+// やること（todo）詳細モーダル。元HTML タスクモーダル（#task-modal）の構成を再現する。
+// 表示順:
+//   種別バッジ「やること」
+//   ハッシュタグ（所属グループ名）
+//   大タイトル（やること名 / 27px）
+//   発信者行（発信者 + RoleBadge + 送信者名）
+//   区切り線
+//   本文（改行保持・折返し）
+//   タスク情報（必須/任意 + 提出期限 + 提出フォームリンク）
+//   footer: 提出済みラベル or「提出済みにする」ボタン
 //
 // 期限アラート（超過/本日）は lib/taskStatus で算出する。
-// 「提出済みにする」押下は onSubmit で親へ委譲し、提出処理・toast・閉じるは親が行う。
+// PC は共通 Modal（title 無し = X のみ）、SP は元HTML のボトムシートで表示する。
 
 import Modal from "@/components/common/Modal";
 import Hashtag from "@/components/common/Hashtag";
 import RoleBadge from "@/components/common/RoleBadge";
 import RequiredChip from "@/components/common/RequiredChip";
-import { getTaskDueStatus, formatTaskDue } from "@/lib/taskStatus";
+import { getTaskListStatus, formatTaskDue } from "@/lib/taskStatus";
 import type { Todo } from "@/types/task";
 
 type TodoDetailModalProps = {
-  // 表示対象のやること（紐づくお知らせ込み）。null のときは何も描画しない。
+  // 表示対象のやること。null のときは何も描画しない。
   todo: Todo | null;
   isOpen: boolean;
   onClose: () => void;
@@ -27,7 +30,50 @@ type TodoDetailModalProps = {
   onSubmit: (todoId: number) => void;
   // 提出処理中か(二重送信を防ぐため)
   isSubmitting: boolean;
+  // 渡され、かつ紐づくお知らせ（noticeId）があるときだけ「お知らせを見る →」を表示する。
+  // お知らせはグループ詳細のお知らせ欄で開くため、noticeId と groupId の両方を渡す。
+  onViewNotice?: (noticeId: number, groupId: number) => void;
 };
+
+// 種別バッジ / シートヘッダーのチェックアイコン（元HTML ICON.check）。
+function CheckBadgeIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className ?? "h-[18px] w-[18px]"}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21.801 10A10 10 0 1 1 17 3.335" />
+      <path d="m9 11 3 3L22 4" />
+    </svg>
+  );
+}
+
+// 発信者アイコン（元HTML .sender-icon）。
+function SenderIcon() {
+  return (
+    <span className="text-muted h-[17px] w-[17px] shrink-0">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="9" cy="7" r="4" />
+        <path d="M1 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1" />
+        <circle cx="19" cy="7" r="3" />
+      </svg>
+    </span>
+  );
+}
 
 function TodoDetailModal({
   todo,
@@ -35,96 +81,201 @@ function TodoDetailModal({
   onClose,
   onSubmit,
   isSubmitting,
+  onViewNotice,
 }: TodoDetailModalProps) {
-  // 対象が無ければ描画しない（Modal 側も isOpen=false で閉じるが二重に防ぐ）。
+  // 対象が無ければ描画しない。
   if (!todo) {
     return null;
   }
 
-  // 期限アラート（超過/本日）と期限整形は共通ユーティリティで算出する。
-  const { isAlert, flagText } = getTaskDueStatus(todo.dueAt);
+  // ステータス（超過/本日/未提出/提出済み）と期限整形。
+  const status = getTaskListStatus(todo.dueAt, todo.submitted);
   const dueLabel = formatTaskDue(todo.dueAt);
+  // 提出期限の文字色（元HTML openTaskModal の dueEl.style.color）。
+  const dueColorClass =
+    status.key === "overdue"
+      ? "text-red"
+      : status.key === "dueToday"
+        ? "text-[#B8860B]"
+        : "text-text";
 
-  return (
-    <Modal
-      isOpen={isOpen}
-      title={todo.title}
-      onClose={onClose}
-      footer={
-        <>
-          {/* 元HTML .btn-modal-close */}
-          <button
-            type="button"
-            onClick={onClose}
-            className="border-border rounded-[6px] border bg-white px-[26px] py-[10px] text-[15px] font-semibold"
-          >
-            閉じる
-          </button>
-          {/* 元HTML .btn-submit-task（左に 12px マージン） */}
-          <button
-            type="button"
-            onClick={() => onSubmit(todo.id)}
-            disabled={isSubmitting}
-            className="bg-brand ml-[12px] rounded-[6px] px-[24px] py-[10px] text-[15px] font-bold text-white"
-          >
-            {isSubmitting ? "提出中..." : "提出済みにする"}
-          </button>
-        </>
-      }
-    >
-      {/* メタ行: 所属グループ名のハッシュタグ + 所属先ラベル（元HTML .modal-meta-row） */}
-      <div className="flex flex-wrap items-center gap-[8px]">
+  // 紐づくお知らせがあり、ハンドラが渡されたときだけ「お知らせを見る →」を出す。
+  const canViewNotice = Boolean(onViewNotice && todo.noticeId);
+
+  // 本文（SP/PC 共通）。
+  const detailBody = (
+    <>
+      {/* 種別バッジ「やること」（元: .modal-kind-badge。PC のみ。SP はシートヘッダーに表示） */}
+      <div className="text-brand hidden items-center gap-[7px] text-[15px] font-extrabold lg:flex">
+        <CheckBadgeIcon />
+        <span>やること</span>
+      </div>
+
+      {/* ハッシュタグ + 「お知らせを見る →」（元: .modal-top-row） */}
+      <div className="flex items-center justify-between gap-[12px]">
         <Hashtag label={todo.groupHashtag} category={todo.groupCategory} />
+        {canViewNotice && (
+          <button
+            type="button"
+            onClick={() => onViewNotice?.(todo.noticeId, todo.groupId)}
+            className="text-brand text-[13px] font-semibold whitespace-nowrap hover:underline"
+          >
+            お知らせを見る →
+          </button>
+        )}
       </div>
 
-      {/* 送信者行: ロールバッジ（ロール有時のみ） + 送信者名（元HTML .modal-sender-row） */}
-      <div className="flex flex-wrap items-center gap-[8px] text-[15px]">
+      {/* 大タイトル（元: .modal-big-title 27px/800 / 元SP .big-title 15px/700） */}
+      <h2 className="text-brand-deep text-[15px] leading-[1.5] font-bold lg:text-[27px] lg:leading-[1.35] lg:font-extrabold">
+        {todo.title}
+      </h2>
+
+      {/* 発信者行（元: .modal-sender-line） */}
+      <div className="text-muted flex flex-wrap items-center gap-[8px] text-[12px] lg:text-[14px]">
+        <SenderIcon />
+        <span>発信者</span>
         {todo.senderRoleName && <RoleBadge role={todo.senderRoleName} />}
-        <span className="font-bold">{todo.authorName}</span>
+        <span className="text-text font-bold">{todo.authorName}</span>
       </div>
 
-      {/* 本文（元HTML .modal-body-text 相当。改行保持・折返し） */}
-      <div className="text-body-text text-[15px] leading-[1.9] break-words whitespace-pre-line">
+      {/* 区切り線（元: .modal-divider） */}
+      <hr className="border-border my-[2px] border-t" />
+
+      {/* 本文（元: .modal-body-text。改行保持・折返し） */}
+      <div className="text-body-text text-[13px] leading-[1.75] break-words whitespace-pre-line lg:text-[15px] lg:leading-[1.9]">
         {todo.body}
       </div>
 
-      {/* タスクカード（元HTML #task-modal 内の .task-card）
-          提出期限（超過/本日フラグ付き）＋必須/任意チップ＋提出フォームリンク */}
-      <div className="bg-page border-border flex flex-col gap-[10px] rounded-[10px] border px-[18px] py-[16px]">
-        {/* 提出期限 + 必須/任意（元HTML .task-card-row）。アラート時は赤・太字で強調。 */}
-        <div className="flex flex-wrap items-center gap-[8px] text-[14px] text-[#6b7280]">
-          <span
-            className={
-              isAlert ? "text-red flex items-center gap-[6px] font-bold" : ""
-            }
-          >
-            {flagText && (
-              <span className="bg-red rounded-[6px] px-[7px] py-[1px] text-[11px] font-extrabold text-white">
-                {flagText}
-              </span>
-            )}
-            提出期限: {dueLabel}
-          </span>
+      {/* 提出について（元SP .taskbox / 元PC .task-plain-row） */}
+      <div className="border-border flex flex-col gap-[8px] rounded-[12px] border bg-[var(--color-mist)] p-[12px] lg:gap-[10px] lg:border-0 lg:bg-transparent lg:p-0">
+        <span className="text-muted text-[12px] font-bold lg:hidden">
+          提出について
+        </span>
+        {/* 必須/任意 + 提出期限（元: .task-info-row1） */}
+        <div className="text-muted flex flex-wrap items-center gap-[8px] text-[12px] lg:text-[13.5px]">
           <RequiredChip required={todo.isRequired} />
+          <span>提出期限</span>
+          <span className={`font-bold ${dueColorClass}`}>{dueLabel}</span>
         </div>
 
-        {/* 提出フォームリンク（formUrl があるときのみ。無ければ案内文を出す / 元HTML 準拠） */}
-        {todo.formUrl ? (
+        {/* 提出フォームリンク（任意） */}
+        {todo.formUrl && (
           <a
             href={todo.formUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-brand w-fit text-[14px] font-semibold underline"
+            className="border-sky-blue text-brand inline-flex h-[36px] items-center justify-center rounded-[8px] border bg-white px-[14px] text-[13px] font-bold lg:hidden"
           >
             提出フォームを開く →
           </a>
-        ) : (
-          <span className="text-muted text-[13px]">
-            このタスクにはフォームリンクがありません（提出方法は本文をご確認ください）
-          </span>
         )}
+
+        {/* PC のみ: 本文内フッター（提出済みラベル or 提出ボタン）。SP はシート下部に出す。 */}
+        <div className="hidden flex-wrap items-center justify-end gap-[12px] lg:flex">
+          {todo.formUrl && (
+            <a
+              href={todo.formUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="border-border text-brand hover:bg-page rounded-[8px] border bg-white px-[18px] py-[10px] text-[14.5px] font-bold whitespace-nowrap"
+            >
+              提出フォームを開く →
+            </a>
+          )}
+          {todo.submitted ? (
+            <span className="text-green text-[14.5px] font-bold">提出済み</span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onSubmit(todo.id)}
+              disabled={isSubmitting}
+              className="bg-brand hover:bg-ocean rounded-[8px] px-[20px] py-[10px] text-[14.5px] font-bold whitespace-nowrap text-white"
+            >
+              {isSubmitting ? "提出中..." : "提出済みにする"}
+            </button>
+          )}
+        </div>
       </div>
-    </Modal>
+    </>
+  );
+
+  return (
+    <>
+      {/* ===== SP（lg 未満）: ボトムシート ===== */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-[200] flex items-end lg:hidden"
+          style={{ background: "rgba(15,25,45,0.55)" }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+        >
+          <div className="relative mx-auto flex max-h-[92dvh] w-full max-w-[560px] flex-col rounded-t-[16px] bg-white">
+            {/* つまみ */}
+            <span className="absolute top-[6px] left-1/2 -ml-[18px] h-[4px] w-[36px] rounded-[2px] bg-[#D5E2EC]" />
+
+            {/* ヘッダー */}
+            <div className="border-border flex shrink-0 items-center justify-between border-b py-[12px] pr-[6px] pl-[16px]">
+              <span className="text-text inline-flex items-center gap-[7px] text-[15px] font-bold">
+                <CheckBadgeIcon className="text-brand h-[20px] w-[20px]" />
+                やること
+              </span>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="閉じる"
+                className="text-brand-deep flex h-[44px] w-[44px] items-center justify-center rounded-[12px]"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width={22}
+                  height={22}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.2}
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+              </button>
+            </div>
+
+            {/* 本文（スクロール） */}
+            <div className="flex min-h-0 flex-col gap-[10px] overflow-y-auto px-[16px] pt-[12px] pb-[18px]">
+              {detailBody}
+            </div>
+
+            {/* フッター: 提出済みラベル or 提出ボタン */}
+            <div className="border-border shrink-0 border-t bg-white px-[16px] py-[10px]">
+              {todo.submitted ? (
+                <div className="text-green flex h-[40px] items-center justify-center gap-[6px] text-[13px] font-bold">
+                  <CheckBadgeIcon className="h-[16px] w-[16px]" />
+                  提出済みです
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onSubmit(todo.id)}
+                  disabled={isSubmitting}
+                  className="bg-brand active:bg-ocean flex h-[40px] w-full items-center justify-center gap-[6px] rounded-[8px] text-[13px] font-bold text-white"
+                >
+                  <CheckBadgeIcon className="h-[16px] w-[16px]" />
+                  {isSubmitting ? "提出中..." : "提出済みにする"}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ===== PC（lg 以上）: 中央ダイアログ（共通 Modal。title 無し = X のみ） ===== */}
+      <div className="hidden lg:block">
+        <Modal isOpen={isOpen} title="" onClose={onClose}>
+          {detailBody}
+        </Modal>
+      </div>
+    </>
   );
 }
 

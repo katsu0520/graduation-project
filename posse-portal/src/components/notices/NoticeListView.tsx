@@ -18,6 +18,7 @@
 // 未読のお知らせを開いたときだけ「既読」ボタンを出し、押したら既読にする。
 
 import { useState, useTransition, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import Toast from "@/components/common/Toast";
 import NoticeListHero from "@/components/notices/NoticeListHero";
 import NoticeResultsTable from "@/components/notices/NoticeResultsTable";
@@ -55,6 +56,9 @@ function NoticeListView({ groups, notices }: NoticeListViewProps) {
   // 詳細の取得中かどうか。
   const [, startNoticeTransition] = useTransition();
 
+  // お知らせモーダルからグループ詳細へ遷移するために使う。
+  const router = useRouter();
+
   // 検索条件の確定：条件を更新し、ページを先頭へ戻す（元HTML applyFilters の page=1）。
   const handleApplyFilter = (criteria: NoticeFilterCriteria) => {
     setAppliedFilter(criteria);
@@ -87,6 +91,11 @@ function NoticeListView({ groups, notices }: NoticeListViewProps) {
       }
       setNoticeDetail(detail);
     });
+  };
+
+  // お知らせモーダル「グループを見る →」: そのお知らせをグループ詳細のお知らせ欄で開く。
+  const handleViewGroup = (groupId: number, noticeId: number) => {
+    router.push(`/group/${groupId}?notice=${noticeId}`);
   };
 
   const handleNoticeClose = () => {
@@ -156,6 +165,7 @@ function NoticeListView({ groups, notices }: NoticeListViewProps) {
         onClose={handleNoticeClose}
         onConfirmRead={isOpenNoticeUnread ? handleNoticeConfirmRead : undefined}
         isConfirming={isNoticeConfirming}
+        onViewGroup={handleViewGroup}
       />
 
       <Toast message={toastMessage} onDismiss={handleToastDismiss} />

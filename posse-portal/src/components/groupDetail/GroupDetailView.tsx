@@ -19,7 +19,7 @@
 //
 // レイアウト（Sidebar / Header）は app/layout.tsx が全ルート共通で付与する。
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect, useRef } from "react";
 import Link from "next/link";
 import PageHero from "@/components/common/PageHero";
 import Toast from "@/components/common/Toast";
@@ -56,9 +56,16 @@ type GroupDetailViewProps = {
   group: GroupDetail | null;
   tasks: Todo[];
   notices: GroupNotice[];
+  // ?notice=<id> で指定された、初期表示で開くお知らせ ID（無ければ null）。
+  initialOpenNoticeId?: number | null;
 };
 
-function GroupDetailView({ group, tasks, notices }: GroupDetailViewProps) {
+function GroupDetailView({
+  group,
+  tasks,
+  notices,
+  initialOpenNoticeId = null,
+}: GroupDetailViewProps) {
   // メンバー一覧モーダルの開閉（元HTML openMemberModal / closeMemberModal）。
   const [memberOpen, setMemberOpen] = useState(false);
   // 開いているやること詳細の ID（null で閉じている）。
@@ -119,15 +126,42 @@ function GroupDetailView({ group, tasks, notices }: GroupDetailViewProps) {
     if (isOpening) markAsRead(noticeId);
   };
 
-  // やること詳細の「お知らせを見る →」: 紐づくお知らせを開き、スクロール&ハイライト（元HTML goToNotice）。
+  // やること詳細の「お知らせを見る →」や、他画面からの遷移で、紐づくお知らせを開き
+  // スクロール&ハイライトする（元HTML goToNotice）。
   const handleGoToNotice = (noticeId: number) => {
     setOpenTaskId(null);
     setOpenNoticeIds((prev) => new Set(prev).add(noticeId));
     markAsRead(noticeId);
-    // いったん解除してから設定し、同じ対象でも再度フラッシュ/スクロールされるようにする。
-    setFlashNoticeId(null);
-    requestAnimationFrame(() => setFlashNoticeId(noticeId));
+    // すでに同じ対象をフラッシュ中のときは、いったん解除してから設定し、
+    // 再度フラッシュ/スクロールされるようにする（同一対象の再トリガー対応）。
+    // 別対象（null 含む）からの変化なら、そのまま設定すれば useEffect が発火する。
+    setFlashNoticeId((prev) => {
+      if (prev === noticeId) {
+        // 同一対象: 次フレームで再設定して再スクロールさせる。
+        requestAnimationFrame(() => setFlashNoticeId(noticeId));
+        return null;
+      }
+      return noticeId;
+    });
   };
+
+  // 他画面のモーダル「お知らせを見る / グループを見る」から ?notice=<id> で来たとき、
+  // そのお知らせを開いて画面中央までスクロールする（GroupNoticeList 側で block:"center"）。
+  // 1 度成功するまでリトライできるよう、notices が揃ってから開く。
+  const openedNoticeParamRef = useRef(false);
+  useEffect(() => {
+    if (openedNoticeParamRef.current) return;
+    if (initialOpenNoticeId == null) return;
+    // notices がまだ揃っていない（存在しない）間は開かず、次の描画で再試行する。
+    if (!notices.some((n) => n.id === initialOpenNoticeId)) return;
+    openedNoticeParamRef.current = true;
+    // ナビゲーション直後のスクロール復元や初期レイアウト確定の後に開く。
+    const raf = requestAnimationFrame(() =>
+      handleGoToNotice(initialOpenNoticeId),
+    );
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notices, initialOpenNoticeId]);
 
   // コメント欄が開いているお知らせ ID の集合。
   const [openCommentIds, setOpenCommentIds] = useState<Set<number>>(new Set());

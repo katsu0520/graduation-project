@@ -12,8 +12,8 @@
 import Modal from "@/components/common/Modal";
 import Hashtag from "@/components/common/Hashtag";
 import RoleBadge from "@/components/common/RoleBadge";
+import RequiredChip from "@/components/common/RequiredChip";
 import AttachmentList from "@/components/common/AttachmentList";
-import AttachedTaskCard from "@/components/common/AttachedTaskCard";
 import { formatRelativeDateTime } from "@/lib/formatDate";
 import { formatTaskDue } from "@/lib/taskStatus";
 import { NoticeDetail } from "@/types/notice";
@@ -27,7 +27,48 @@ type NoticeDetailModalProps = {
   onConfirmRead?: (noticeId: number) => void;
   // 既読の保存中か。
   isConfirming?: boolean;
+  // 渡され、かつ DM でない（groupId あり）ときだけ「グループを見る →」を表示する。
+  // 遷移先のグループ詳細で「このお知らせ」を開いた状態にするため、groupId と noticeId を渡す。
+  onViewGroup?: (groupId: number, noticeId: number) => void;
 };
+
+// お知らせベルアイコン（kind-badge / シートヘッダー用）。
+function BellIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className ?? "h-[18px] w-[18px]"}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+      <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+    </svg>
+  );
+}
+
+// 時計アイコン（お知らせ内タスクカードの提出期限）。
+function ClockIcon() {
+  return (
+    <svg
+      className="h-[15px] w-[15px] shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  );
+}
 
 function NoticeDetailModal({
   isOpen,
@@ -35,26 +76,55 @@ function NoticeDetailModal({
   onClose,
   onConfirmRead,
   isConfirming = false,
+  onViewGroup,
 }: NoticeDetailModalProps) {
-  // 本文（SP/PC 共通の中身）。
+  // DM でない（groupId あり）かつハンドラがあるとき「グループを見る →」を出す。
+  const canViewGroup = Boolean(onViewGroup && notice && notice.groupId !== null);
+
+  // 本文（SP/PC 共通の中身）。元HTML お知らせモーダル（#notice-modal）の構成に合わせる:
+  //   種別バッジ → ハッシュタグ(+グループを見る) → 大タイトル → 発信者行 → 区切り → 本文 → 添付 → タスク情報カード
   const detailBody = notice && (
     <>
-      {/* メタ行: グループ名のハッシュタグ + 受信時刻（元HTML .modal-meta-row / gap:8px / flex-wrap） */}
-      <div className="flex flex-wrap items-center gap-[8px]">
+      {/* 種別バッジ（元: .modal-kind-badge。PC のみ。SP はシートヘッダーに表示） */}
+      <div className="text-brand hidden items-center gap-[7px] text-[15px] font-extrabold lg:flex">
+        <BellIcon />
+        <span>お知らせ</span>
+      </div>
+
+      {/* ハッシュタグ + 「グループを見る →」（元: .modal-top-row。DM では右側を出さない） */}
+      <div className="flex items-center justify-between gap-[12px]">
         <Hashtag
           label={notice.groupHashtag ?? "個人宛"}
           category={notice.groupCategory}
         />
-        <span className="text-muted text-[12px] lg:text-[13px]">
+        {canViewGroup && notice.groupId !== null && (
+          <button
+            type="button"
+            onClick={() => onViewGroup?.(notice.groupId as number, notice.id)}
+            className="text-brand text-[13px] font-semibold whitespace-nowrap hover:underline"
+          >
+            グループを見る →
+          </button>
+        )}
+      </div>
+
+      {/* 大タイトル（元: .modal-big-title 27px/800/brand-deep） */}
+      <h2 className="text-brand-deep text-[15px] leading-[1.5] font-bold lg:text-[27px] lg:leading-[1.35] lg:font-extrabold">
+        {notice.title}
+      </h2>
+
+      {/* 発信者行（元: .modal-sender-line。発信者 + ロール + 名前 + 受信時刻） */}
+      <div className="text-muted flex flex-wrap items-center gap-[8px] text-[12px] lg:text-[14px]">
+        <span>発信者</span>
+        {notice.senderRoleName && <RoleBadge role={notice.senderRoleName} />}
+        <span className="text-text font-bold">{notice.authorName}</span>
+        <span className="text-[11px] lg:text-[13px]">
           {formatRelativeDateTime(notice.publishedAt)} に受信
         </span>
       </div>
 
-      {/* 送信者行: ロールバッジ（ロール有時のみ） + 送信者名 */}
-      <div className="flex flex-wrap items-center gap-[8px] text-[13px] lg:text-[15px]">
-        {notice.senderRoleName && <RoleBadge role={notice.senderRoleName} />}
-        <span className="font-bold">{notice.authorName}</span>
-      </div>
+      {/* 区切り線（元: .modal-divider） */}
+      <hr className="border-border my-[2px] border-t" />
 
       {/* 本文（改行保持・折返し） */}
       <div className="text-body-text text-[13px] leading-[1.75] break-words whitespace-pre-line lg:text-[15px] lg:leading-[1.9]">
@@ -64,15 +134,44 @@ function NoticeDetailModal({
       {/* 添付ファイル（あるときのみ。AttachmentList 側で空なら null） */}
       <AttachmentList attachments={notice.attachments} />
 
-      {/* 紐づくタスクカード（task があるときのみ） */}
+      {/* 紐づくタスク情報カード（元: .task-info-card。mist 背景・インライン表示） */}
       {notice.tasks.map((task) => (
-        <AttachedTaskCard
+        <div
           key={task.id}
-          name={task.title}
-          due={formatTaskDue(task.dueAt)}
-          required={task.isRequired}
-          formUrl={task.formUrl}
-        />
+          className="bg-mist border-border flex flex-col gap-[10px] rounded-[12px] border px-[16px] py-[14px] lg:px-[20px] lg:py-[16px]"
+        >
+          <span className="text-muted text-[12px] font-bold lg:text-[13px]">
+            やること
+          </span>
+          <div className="flex flex-wrap items-center justify-between gap-[12px]">
+            <div className="flex min-w-0 flex-col gap-[8px]">
+              {/* 必須/任意 + タスク名（元: .task-info-row1） */}
+              <div className="flex flex-wrap items-center gap-[10px]">
+                <RequiredChip required={task.isRequired} />
+                <span className="text-text text-[14px] font-bold lg:text-[15.5px]">
+                  {task.title}
+                </span>
+              </div>
+              {/* 提出期限（元: .task-info-row2） */}
+              <div className="text-muted flex items-center gap-[6px] text-[12px] lg:text-[13.5px]">
+                <ClockIcon />
+                <span>提出期限</span>
+                <span>{formatTaskDue(task.dueAt)}</span>
+              </div>
+            </div>
+            {/* 提出フォームリンク（元: .task-form-link。あるときのみ） */}
+            {task.formUrl && (
+              <a
+                href={task.formUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="border-border text-brand hover:bg-page ml-auto shrink-0 rounded-[8px] border bg-white px-[14px] py-[9px] text-[13px] font-bold whitespace-nowrap lg:text-[14px]"
+              >
+                提出フォームを開く →
+              </a>
+            )}
+          </div>
+        </div>
       ))}
     </>
   );
@@ -95,19 +194,7 @@ function NoticeDetailModal({
             {/* ヘッダー（元SP .sheet-head: 種別「お知らせ」+ 閉じる） */}
             <div className="border-border flex shrink-0 items-center justify-between border-b py-[12px] pr-[6px] pl-[16px]">
               <span className="text-text inline-flex items-center gap-[7px] text-[15px] font-bold">
-                <svg
-                  className="text-brand h-[20px] w-[20px]"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M10.268 21a2 2 0 0 0 3.464 0" />
-                  <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
-                </svg>
+                <BellIcon className="text-brand h-[20px] w-[20px]" />
                 お知らせ
               </span>
               <button
@@ -131,11 +218,8 @@ function NoticeDetailModal({
               </button>
             </div>
 
-            {/* 本文（スクロール）（元SP .sheet-body）。題名はここに大きく出す。 */}
+            {/* 本文（スクロール）（元SP .sheet-body） */}
             <div className="flex min-h-0 flex-col gap-[10px] overflow-y-auto px-[16px] pt-[12px] pb-[18px]">
-              <h2 className="text-text text-[15px] leading-[1.5] font-bold">
-                {notice?.title}
-              </h2>
               {detailBody}
             </div>
 
@@ -168,11 +252,11 @@ function NoticeDetailModal({
         </div>
       )}
 
-      {/* ===== PC（lg 以上）: 中央ダイアログ（共通 Modal） ===== */}
+      {/* ===== PC（lg 以上）: 中央ダイアログ（共通 Modal。title 無し = X のみ） ===== */}
       <div className="hidden lg:block">
         <Modal
           isOpen={isOpen}
-          title={notice?.title ?? ""}
+          title=""
           onClose={onClose}
           footer={
             <>

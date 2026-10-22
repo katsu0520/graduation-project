@@ -20,6 +20,7 @@
 //          └─ 右カラム col-stack ( グループ / バナー )
 
 import { useState, useTransition, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import HeroSection from "@/components/home/HeroSection";
 import HeroSlider from "@/components/home/HeroSlider";
 import TodoSection from "@/components/home/TodoSection";
@@ -73,6 +74,9 @@ function HomeView({
   // toastメッセージ。nullのときは非表示。
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  // お知らせ→グループ / やること→お知らせ のページ遷移に使う。
+  const router = useRouter();
+
   // 開いているやること。 一覧(tasks)からidで探す。
   const openTodo = tasks.find((todo) => todo.id === openTodoId) ?? null;
 
@@ -118,6 +122,15 @@ function HomeView({
   };
 
   const handleToastDismiss = useCallback(() => setToastMessage(null), []);
+
+  // お知らせモーダル「グループを見る →」: そのお知らせをグループ詳細のお知らせ欄で開く。
+  const handleViewGroup = (groupId: number, noticeId: number) => {
+    router.push(`/group/${groupId}?notice=${noticeId}`);
+  };
+  // やることモーダル「お知らせを見る →」: 紐づくお知らせをグループ詳細のお知らせ欄で開く。
+  const handleViewNotice = (noticeId: number, groupId: number) => {
+    router.push(`/group/${groupId}?notice=${noticeId}`);
+  };
 
   return (
     // 元: .scroll-area ( flex-col / gap:22px / min-w:0 / overflow-x:hidden )
@@ -193,6 +206,7 @@ function HomeView({
         onClose={handleNoticeClose}
         onConfirmRead={handleNoticeConfirmed}
         isConfirming={isNoticeConfirming}
+        onViewGroup={handleViewGroup}
       />
 
       {/* やること詳細モーダル（中身込み。提出で submitted を更新して閉じ、toast を出す） */}
@@ -202,6 +216,7 @@ function HomeView({
         onClose={() => setOpenTodoId(null)}
         onSubmit={handleTodoSubmit}
         isSubmitting={isTodoSubmitting}
+        onViewNotice={handleViewNotice}
       />
 
       {/* 提出完了などの一時通知（元HTML .toast / showToast */}
