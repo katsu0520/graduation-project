@@ -93,13 +93,13 @@ function GroupTaskList({ todos, onOpenTask }: GroupTaskListProps) {
   return (
     <>
       {/* 見出し + 件数 */}
-      <div className="flex flex-wrap items-center gap-[10px]">
-        <div className="text-text flex items-center gap-[8px] text-[17px] font-extrabold">
+      <div className="flex flex-wrap items-center gap-[8px] lg:gap-[10px]">
+        <div className="text-text flex items-center gap-[7px] text-[15px] font-bold lg:gap-[8px] lg:text-[17px] lg:font-extrabold">
           <CheckIcon />
           やること
         </div>
         {countLabel && (
-          <span className="text-muted text-[13px] font-semibold">
+          <span className="text-muted text-[12px] font-semibold lg:text-[13px]">
             {countLabel}
           </span>
         )}
@@ -132,34 +132,40 @@ function GroupTaskList({ todos, onOpenTask }: GroupTaskListProps) {
                 onKeyDown={(e) => {
                   if (e.key === "Enter") onOpenTask(t.id);
                 }}
-                className={`border-border flex cursor-pointer items-center gap-[16px] border-b px-[20px] py-[14px] last:border-b-0 hover:bg-[#fafcff] ${ROW_ACCENT[status.key]}`}
+                className={`border-border flex cursor-pointer items-center gap-[12px] border-b px-[16px] py-[12px] last:border-b-0 hover:bg-[#fafcff] lg:gap-[16px] lg:px-[20px] lg:py-[14px] ${ROW_ACCENT[status.key]}`}
               >
-                <RequiredChip required={t.isRequired} />
+                {/* 必須/任意（SP では省略し、タイトルを優先） */}
+                <span className="hidden lg:inline-flex">
+                  <RequiredChip required={t.isRequired} />
+                </span>
                 <span
-                  className={`min-w-0 flex-1 truncate text-[17px] ${nameClass}`}
+                  className={`line-clamp-2 min-w-0 flex-1 text-[13px] leading-[1.5] lg:line-clamp-none lg:truncate lg:text-[17px] ${nameClass}`}
                   title={t.title}
                 >
                   {t.title}
                 </span>
-                <span className="w-[108px] shrink-0">
-                  <span
-                    className={`inline-flex rounded-[12px] px-[10px] py-[4px] text-[13px] font-bold whitespace-nowrap ${STATUS_BADGE[status.key]}`}
-                  >
-                    {status.label}
+                {/* SP: ステータス + 期限を右に縦積み（元SP .gt-r） / PC: 横並び固定幅列 */}
+                <div className="flex shrink-0 flex-col items-end gap-[5px] lg:contents">
+                  <span className="lg:w-[108px] lg:shrink-0">
+                    <span
+                      className={`inline-flex rounded-[9px] px-[8px] py-[1px] text-[10.5px] font-bold whitespace-nowrap lg:rounded-[12px] lg:px-[10px] lg:py-[4px] lg:text-[13px] ${STATUS_BADGE[status.key]}`}
+                    >
+                      {status.label}
+                    </span>
                   </span>
-                </span>
-                <span
-                  className={`inline-flex w-[150px] shrink-0 items-center gap-[5px] text-[13.5px] font-bold whitespace-nowrap ${dueClass}`}
-                >
-                  <ClockIcon />
-                  {formatTaskDue(t.dueAt)}
-                </span>
+                  <span
+                    className={`inline-flex items-center gap-[4px] text-[12px] font-bold whitespace-nowrap lg:w-[150px] lg:shrink-0 lg:gap-[5px] lg:text-[13.5px] ${dueClass}`}
+                  >
+                    <ClockIcon />
+                    {formatTaskDue(t.dueAt)}
+                  </span>
+                </div>
               </div>
             );
           })}
         </div>
       ) : (
-        <div className="text-muted px-[20px] py-[30px] text-center text-[14px]">
+        <div className="text-muted px-[16px] py-[24px] text-center text-[13px] lg:px-[20px] lg:py-[30px] lg:text-[14px]">
           このグループのやることはありません
         </div>
       )}
