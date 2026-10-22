@@ -50,6 +50,8 @@ export type GroupCardItem = {
   hashtag: string;
   category: GroupCategory;
   description: string;
+  startsOn: string;
+  endsOn: string;
   memberCount: number;
   canPost: boolean;
   folderId: number | null;
@@ -80,8 +82,8 @@ export type GroupNode = {
   name: string;
   desc: string;
   members: number;
-  from?: string; // "YYYY/MM/DD"
-  to?: string; // "YYYY/MM/DD"
+  from: string;
+  to: string;
   href: string;
   type: GroupType;
   unread?: boolean;

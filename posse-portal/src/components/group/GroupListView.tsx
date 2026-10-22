@@ -60,6 +60,8 @@ function toGroupNode(group: GroupCardItem): GroupNode {
     name: group.name,
     desc: group.description,
     members: group.memberCount,
+    from: group.startsOn.replaceAll("-", "/"),
+    to: group.endsOn.replaceAll("-", "/"),
     href: `/group/${group.id}`,
     type: "regular",
     viewOnly: !group.canPost,
