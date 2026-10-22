@@ -9,6 +9,7 @@
 // footer は「閉じる」ボタン（元HTML .btn-modal-close）と、onConfirmRead が渡されたときだけ「既読」ボタン。
 // 開閉は isOpen / onClose（Props）で制御する。詳細は親がクリック時に取得して渡す。
 
+import Link from "next/link";
 import Modal from "@/components/common/Modal";
 import Hashtag from "@/components/common/Hashtag";
 import RoleBadge from "@/components/common/RoleBadge";
@@ -48,6 +49,14 @@ function NoticeDetailModal({
         <span className="text-muted text-[12px] lg:text-[13px]">
           {formatRelativeDateTime(notice.publishedAt)} に受信
         </span>
+        {notice.groupId !== null && (
+          <Link
+            href={`/group/${notice.groupId}?notice=${notice.id}`}
+            className="text-brand ml-auto text-[13px] font-semibold whitespace-nowrap hover:underline"
+          >
+            グループで見る →
+          </Link>
+        )}
       </div>
 
       {/* 送信者行: ロールバッジ（ロール有時のみ） + 送信者名 */}
