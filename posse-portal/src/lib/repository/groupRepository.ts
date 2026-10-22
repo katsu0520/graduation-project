@@ -35,7 +35,7 @@ export const getUserGroupIds = cache(async (): Promise<number[]> => {
   return data.map((userGroup) => userGroup.group_id);
 });
 
-export async function getViewableGroupIds(): Promise<number[]> {
+export const getViewableGroupIds = cache(async (): Promise<number[]> => {
   if (!(await hasUserHonbuRole())) return getUserGroupIds();
 
   const { data, error } = await supabase.from("groups").select("id");
@@ -43,9 +43,9 @@ export async function getViewableGroupIds(): Promise<number[]> {
   if (error) throw error;
 
   return data.map((group) => group.id);
-}
+});
 
-export async function getGroups(): Promise<GroupListItem[]> {
+export const getGroups = cache(async (): Promise<GroupListItem[]> => {
   const groupIds = await getUserGroupIds();
   if (groupIds.length === 0) return [];
 
@@ -59,7 +59,7 @@ export async function getGroups(): Promise<GroupListItem[]> {
   if (error) throw error;
 
   return data;
-}
+});
 
 export async function getMyGroupCards(
   archived: boolean,
