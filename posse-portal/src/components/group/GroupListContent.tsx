@@ -131,7 +131,9 @@ function GroupListContent({
 
       {/* セクション以外（folder / group）を見出しなしの 1 グリッドで（元: rest） */}
       {rest.length > 0 && (
-        <div className={sections.length > 0 ? "mt-[18px] lg:mt-[26px]" : undefined}>
+        <div
+          className={sections.length > 0 ? "mt-[18px] lg:mt-[26px]" : undefined}
+        >
           <div className={GRID_CLASS}>
             {rest.map((node) => renderCard(node, onOpenFolder))}
           </div>

@@ -25,6 +25,7 @@ type GroupListToolbarProps = {
   mode: GroupMode;
   // 本部権限の有無。false のときモード切替セグメントを隠す（元HTML .mode-segment.hidden）。
   hasHonbuRole: boolean;
+  canCreateGroup: boolean;
   // モード切替。
   onModeChange: (mode: GroupMode) => void;
 };
@@ -40,6 +41,7 @@ const MODE_TABS: { key: GroupMode; label: string }[] = [
 function GroupListToolbar({
   mode,
   hasHonbuRole,
+  canCreateGroup,
   onModeChange,
 }: GroupListToolbarProps) {
   return (
@@ -77,27 +79,29 @@ function GroupListToolbar({
         </div>
       )}
 
-      {/* 新規グループ作成ボタン（SP: 全幅 .create-link h-44 / PC: .btn-create インライン右端） */}
-      <Link
-        href={GROUP_CREATE_HREF}
-        className="bg-brand hover:bg-ocean flex h-[44px] items-center justify-center gap-[8px] rounded-[12px] text-[13.5px] font-bold whitespace-nowrap text-white shadow-[0_3px_10px_rgba(22,131,216,0.18)] transition lg:ml-auto lg:inline-flex lg:h-auto lg:shrink-0 lg:gap-[8px] lg:rounded-[10px] lg:px-[20px] lg:py-[10px] lg:text-[14px] lg:shadow-[0_4px_14px_rgba(22,131,216,0.25)] lg:hover:-translate-y-px"
-      >
-        {/* プラスアイコン */}
-        <svg
-          className="h-[17px] w-[17px] lg:h-[16px] lg:w-[16px]"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2.6}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
+      {/* 新規グループ作成ボタン（サバリ・本部のみ。SP: 全幅 .create-link h-44 / PC: .btn-create インライン右端） */}
+      {canCreateGroup && (
+        <Link
+          href={GROUP_CREATE_HREF}
+          className="bg-brand hover:bg-ocean flex h-[44px] items-center justify-center gap-[8px] rounded-[12px] text-[13.5px] font-bold whitespace-nowrap text-white shadow-[0_3px_10px_rgba(22,131,216,0.18)] transition lg:ml-auto lg:inline-flex lg:h-auto lg:shrink-0 lg:gap-[8px] lg:rounded-[10px] lg:px-[20px] lg:py-[10px] lg:text-[14px] lg:shadow-[0_4px_14px_rgba(22,131,216,0.25)] lg:hover:-translate-y-px"
         >
-          <path d="M5 12h14" />
-          <path d="M12 5v14" />
-        </svg>
-        新規グループ作成
-      </Link>
+          {/* プラスアイコン（元: .btn-create svg 16px / stroke-width 2.6） */}
+          <svg
+            className="h-[17px] w-[17px] lg:h-[16px] lg:w-[16px]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14" />
+            <path d="M12 5v14" />
+          </svg>
+          新規グループ作成
+        </Link>
+      )}
     </div>
   );
 }

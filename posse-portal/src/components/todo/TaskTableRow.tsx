@@ -124,8 +124,8 @@ function TaskTableRow({ todo, onOpen }: TaskTableRowProps) {
       {/* ===== SP（lg 未満）: カード行（元SP HTML .nrow.task-row） ===== */}
       {/* overdue/due-today 時は左右に -18px はみ出して帯を画面端まで広げる（元SP: margin:0 -18px）。 */}
       <div
-        className={`flex cursor-pointer items-start gap-[10px] border-t border-border py-[14px] first:border-t-0 lg:hidden ${
-          spRowAccent ? "px-[18px] -mx-[18px]" : ""
+        className={`border-border flex cursor-pointer items-start gap-[10px] border-t py-[14px] first:border-t-0 lg:hidden ${
+          spRowAccent ? "-mx-[18px] px-[18px]" : ""
         } ${spRowAccent}`}
         onClick={() => onOpen?.(todo.id)}
       >

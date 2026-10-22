@@ -148,7 +148,7 @@ function TodoListDetailModal({
           提出について
         </span>
         {/* 必須/任意 + 提出期限（元: .task-info-row1 / 元SP .due-line） */}
-        <div className="flex flex-wrap items-center gap-[8px] text-[12px] text-muted lg:text-[13.5px]">
+        <div className="text-muted flex flex-wrap items-center gap-[8px] text-[12px] lg:text-[13.5px]">
           <RequiredChip required={todo.isRequired} />
           <span>提出期限</span>
           <span className={`font-bold ${dueColorClass}`}>{dueLabel}</span>

@@ -50,14 +50,14 @@ function GroupListTabs({
               className={`inline-flex h-[34px] items-center gap-[6px] rounded-[17px] border px-[12px] text-[13px] font-bold whitespace-nowrap ${
                 isActive
                   ? "bg-sky border-brand text-brand"
-                  : "border-border bg-white text-muted"
+                  : "border-border text-muted bg-white"
               }`}
             >
               {tab.label}
               {/* 件数ピル（元SP .count-pill: min-w18 / h18 / 角丸9） */}
               <span
                 className={`inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[9px] px-[5px] text-[11px] ${
-                  isActive ? "bg-white text-brand" : "bg-mist text-muted"
+                  isActive ? "text-brand bg-white" : "bg-mist text-muted"
                 }`}
               >
                 {tab.count}

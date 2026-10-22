@@ -279,11 +279,11 @@ function GroupFilterForm({
       </div>
 
       {/* アクション（元SP .filter-actions: クリア flex-1 / 検索 flex-2。PC は右寄せ + 上border） */}
-      <div className="flex gap-[8px] border-border pt-[6px] min-[760px]:justify-end min-[760px]:gap-[10px] min-[760px]:border-t min-[760px]:pt-[16px]">
+      <div className="border-border flex gap-[8px] pt-[6px] min-[760px]:justify-end min-[760px]:gap-[10px] min-[760px]:border-t min-[760px]:pt-[16px]">
         <button
           type="button"
           onClick={handleClear}
-          className="border-sky-blue text-brand h-[38px] flex-1 rounded-[10px] border bg-white text-[13px] font-bold min-[760px]:h-auto min-[760px]:flex-none min-[760px]:rounded-[8px] min-[760px]:border-border min-[760px]:px-[20px] min-[760px]:py-[9px] min-[760px]:text-[14px] min-[760px]:text-text min-[760px]:hover:bg-mist"
+          className="border-sky-blue text-brand min-[760px]:border-border min-[760px]:text-text min-[760px]:hover:bg-mist h-[38px] flex-1 rounded-[10px] border bg-white text-[13px] font-bold min-[760px]:h-auto min-[760px]:flex-none min-[760px]:rounded-[8px] min-[760px]:px-[20px] min-[760px]:py-[9px] min-[760px]:text-[14px]"
         >
           条件をクリア
         </button>
