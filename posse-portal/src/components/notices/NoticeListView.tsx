@@ -111,10 +111,30 @@ function NoticeListView({ groups, notices }: NoticeListViewProps) {
   };
 
   return (
-    // 元: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px / min-w:0 / overflow-x:hidden )
-    <div className="flex min-w-0 flex-col gap-[22px] overflow-x-hidden px-[32px] pt-[22px] pb-[40px]">
-      {/* ページ上部ヒーロー（タイトル＋説明＋マスク背景） */}
-      <NoticeListHero />
+    // 元PC: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px )
+    // SP  : 元SP .page ( flex-col / gap:10px / padding:10px 12px / max-w:560px / 中央 )
+    //       ※ 下部タブバー分の余白は (main)/layout.tsx が付与するためここでは持たない。
+    <div className="mx-auto flex max-w-[560px] min-w-0 flex-col gap-[10px] overflow-x-hidden px-[12px] pt-[10px] pb-0 lg:mx-0 lg:max-w-none lg:gap-[22px] lg:px-[32px] lg:pt-[22px] lg:pb-[40px]">
+      {/* ===== SP（lg 未満）: ヒーロー（元SP HTML .phero） ===== */}
+      <section
+        className="relative overflow-hidden rounded-[16px] px-[16px] py-[14px] text-white lg:hidden"
+        style={{
+          background:
+            "linear-gradient(120deg,#58B8E8 0%,#8DDBEA 40%,#B9C8F2 75%,#F4B7A5 100%)",
+        }}
+      >
+        <h1 className="relative z-[1] text-[18px] font-extrabold [text-shadow:0_1px_10px_rgba(23,59,99,0.22)]">
+          お知らせ一覧
+        </h1>
+        <p className="relative z-[1] mt-[2px] text-[12px] leading-[1.6] opacity-95">
+          これまでに届いたお知らせを、検索・確認できます。
+        </p>
+      </section>
+
+      {/* ===== PC（lg 以上）: ヒーロー（マスク背景つき NoticeListHero） ===== */}
+      <div className="hidden lg:block">
+        <NoticeListHero />
+      </div>
 
       {/* 検索条件カード（issue2）。確定時にページを 1 へ戻す。 */}
       <NoticeSearchConditions groups={groups} onApply={handleApplyFilter} />

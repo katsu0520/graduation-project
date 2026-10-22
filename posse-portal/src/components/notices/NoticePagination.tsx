@@ -33,9 +33,9 @@ function NoticePagination({
   const start = totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const end = Math.min(currentPage * pageSize, totalItems);
 
-  // 元: .page-btn 共通スタイル。
+  // 元: .page-btn 共通スタイル（背景色は状態ごとに個別指定して競合を避ける）。
   const pageBtnBase =
-    "border-border text-text inline-flex h-[34px] min-w-[34px] items-center justify-center rounded-[8px] border bg-white px-[8px] text-[14px] font-bold";
+    "border-border text-text inline-flex h-[34px] min-w-[34px] items-center justify-center rounded-[8px] border px-[8px] text-[14px] font-bold";
 
   return (
     // 元: .pagination-row（flex / justify-between / gap:12 / flex-wrap）
@@ -56,7 +56,7 @@ function NoticePagination({
             aria-label="前のページ"
             disabled={currentPage === 1}
             onClick={() => onPageChange(currentPage - 1)}
-            className={`${pageBtnBase} enabled:hover:bg-mist disabled:cursor-default disabled:opacity-40`}
+            className={`${pageBtnBase} enabled:hover:bg-mist bg-white disabled:cursor-default disabled:opacity-40`}
           >
             ‹
           </button>
@@ -79,8 +79,8 @@ function NoticePagination({
                 onClick={() => onPageChange(item)}
                 className={
                   item === currentPage
-                    ? `${pageBtnBase} border-brand bg-brand text-white`
-                    : `${pageBtnBase} hover:bg-mist`
+                    ? `${pageBtnBase} border-brand bg-brand font-extrabold text-white shadow-[0_2px_8px_rgba(22,131,216,0.35)]`
+                    : `${pageBtnBase} hover:bg-mist bg-white`
                 }
               >
                 {item}
@@ -94,7 +94,7 @@ function NoticePagination({
             aria-label="次のページ"
             disabled={currentPage === totalPages}
             onClick={() => onPageChange(currentPage + 1)}
-            className={`${pageBtnBase} enabled:hover:bg-mist disabled:cursor-default disabled:opacity-40`}
+            className={`${pageBtnBase} enabled:hover:bg-mist bg-white disabled:cursor-default disabled:opacity-40`}
           >
             ›
           </button>

@@ -26,7 +26,7 @@ type GroupFolderCardProps = {
 function FolderGlyph({ isTop }: { isTop: boolean }) {
   return (
     <svg
-      className={`h-[58px] w-[58px] ${
+      className={`h-[38px] w-[38px] lg:h-[58px] lg:w-[58px] ${
         isTop
           ? "text-white drop-shadow-[0_4px_10px_rgba(23,59,99,0.18)]"
           : "text-brand opacity-75"
@@ -76,35 +76,35 @@ function GroupFolderCard({ node, onOpen }: GroupFolderCardProps) {
       onClick={() => onOpen(node.id)}
       className="group border-border relative flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-[14px] border bg-white text-left transition hover:-translate-y-px hover:shadow-[0_6px_22px_rgba(191,231,250,0.9)]"
     >
-      {/* サムネイル（元: .gthumb。中央にフォルダアイコン、右上に件数チップ） */}
+      {/* サムネイル（元: .gthumb / 元SP .gcover。SP は aspect 236:112、PC は高さ112固定） */}
       <div
-        className="relative flex h-[112px] items-center justify-center p-[10px]"
+        className="relative flex aspect-[236/112] items-center justify-center p-[6px] lg:aspect-auto lg:h-[112px] lg:p-[10px]"
         style={{ background: thumbBackground }}
       >
         <FolderGlyph isTop={isTop} />
         {/* 右上の件数チップ（元: .gthumb-right 絶対配置 + .folder-count-chip） */}
-        <span className="absolute top-[10px] right-[10px]">
-          <span className="text-brand-deep rounded-full bg-white/90 px-[9px] py-[2px] text-[11px] font-bold">
+        <span className="absolute top-[6px] right-[6px] lg:top-[10px] lg:right-[10px]">
+          <span className="text-brand-deep rounded-full bg-white/90 px-[6px] py-[1px] text-[10px] font-bold lg:px-[9px] lg:py-[2px] lg:text-[11px]">
             {count} グループ
           </span>
         </span>
       </div>
 
-      {/* 本文（元: .gbody。タイトル + 説明） */}
-      <div className="flex min-w-0 flex-1 flex-col gap-[6px] px-[14px] pt-[12px] pb-[4px]">
+      {/* 本文（元: .gbody。タイトル + 説明。SP は小さめ） */}
+      <div className="flex min-w-0 flex-1 flex-col gap-[3px] px-[10px] pt-[9px] pb-[10px] lg:gap-[6px] lg:px-[14px] lg:pt-[12px] lg:pb-[4px]">
         <div
-          className="text-text overflow-hidden text-[15.5px] leading-[1.35] font-extrabold overflow-ellipsis whitespace-nowrap"
+          className="text-text overflow-hidden text-[13px] leading-[1.35] font-bold overflow-ellipsis whitespace-nowrap lg:text-[15.5px] lg:font-extrabold"
           title={node.name}
         >
           {node.name}
         </div>
-        <div className="text-muted line-clamp-2 min-h-[calc(1.55em*2)] overflow-hidden text-[12.5px] leading-[1.55]">
+        <div className="text-muted line-clamp-2 min-h-[calc(1.5em*2)] overflow-hidden text-[11px] leading-[1.5] lg:min-h-[calc(1.55em*2)] lg:text-[12.5px] lg:leading-[1.55]">
           {node.desc ?? ""}
         </div>
       </div>
 
-      {/* フッター（元: .gfoot。右下の丸い矢印） */}
-      <div className="flex justify-end px-[14px] pb-[12px]">
+      {/* フッター（元: .gfoot。右下の丸い矢印。SP では省略） */}
+      <div className="hidden justify-end px-[14px] pb-[12px] lg:flex">
         <span className="bg-sky text-brand group-hover:bg-brand flex h-[26px] w-[26px] items-center justify-center rounded-full transition-colors group-hover:text-white">
           <ArrowIcon />
         </span>
