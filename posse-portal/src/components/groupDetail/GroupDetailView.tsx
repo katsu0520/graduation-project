@@ -47,8 +47,8 @@ function CardSection({
   overHero?: boolean;
 }) {
   const base =
-    "border-border relative z-[1] flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)]";
-  const bg = overHero ? "bg-white/90 backdrop-blur-[8px]" : "bg-card";
+    "border-border relative z-[1] flex min-w-0 flex-col gap-[16px] overflow-hidden rounded-[16px] border px-[18px] py-[8px] shadow-[0_6px_22px_rgba(191,231,250,0.9)] lg:p-[22px]";
+  const bg = overHero ? "bg-white lg:bg-white/90 lg:backdrop-blur-[8px]" : "bg-card";
   return <section className={`${base} ${bg}`}>{children}</section>;
 }
 
@@ -171,8 +171,40 @@ function GroupDetailView({ group, tasks, notices }: GroupDetailViewProps) {
   // 不明な id（データ未用意）のとき: ヒーローは汎用タイトル、本文に not-found を出す。
   if (!group) {
     return (
-      <div className="flex min-w-0 flex-col gap-[22px] overflow-x-hidden px-[32px] pt-[22px] pb-[40px]">
-        <PageHero title="グループ詳細" description="" />
+      <div className="mx-auto flex min-w-0 max-w-[560px] flex-col gap-[10px] overflow-x-hidden px-[12px] pt-[10px] pb-0 lg:mx-0 lg:max-w-none lg:gap-[22px] lg:px-[32px] lg:pt-[22px] lg:pb-[40px]">
+        {/* SP: 戻るリンク + グラデヒーロー / PC: PageHero */}
+        <Link
+          href="/group"
+          className="text-brand inline-flex items-center gap-[2px] self-start pt-[6px] pr-[4px] text-[12px] font-bold lg:hidden"
+        >
+          <svg
+            className="h-[16px] w-[16px]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.4}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+          グループ一覧
+        </Link>
+        <section
+          className="relative overflow-hidden rounded-[16px] px-[16px] py-[14px] text-white lg:hidden"
+          style={{
+            background:
+              "linear-gradient(120deg,#58B8E8 0%,#8DDBEA 40%,#B9C8F2 75%,#F4B7A5 100%)",
+          }}
+        >
+          <h1 className="relative z-[1] text-[20px] font-extrabold [text-shadow:0_1px_10px_rgba(23,59,99,0.22)]">
+            グループ詳細
+          </h1>
+        </section>
+        <div className="hidden lg:block">
+          <PageHero title="グループ詳細" description="" />
+        </div>
         <CardSection overHero>
           <div className="text-muted py-[36px] text-center leading-[1.9]">
             <strong className="text-text mb-[4px] block text-[16px]">
@@ -190,14 +222,70 @@ function GroupDetailView({ group, tasks, notices }: GroupDetailViewProps) {
   }
 
   return (
-    // 元: .scroll-area（flex-col / gap:22px / padding:22px 32px 40px / min-w:0 / overflow-x:hidden）
-    <div className="flex min-w-0 flex-col gap-[22px] overflow-x-hidden px-[32px] pt-[22px] pb-[40px]">
-      {/* ヒーロー: グループ名 + サブタイトル。背景はグループ画像（無ければグラデ） */}
-      <PageHero
-        title={group.name}
-        description={group.typeLabel}
-        imageSrc={group.imagePath ?? undefined}
-      />
+    // 元PC: .scroll-area（flex-col / gap:22px / padding:22px 32px 40px）
+    // SP  : 元SP .page（flex-col / gap:10px / padding:10px 12px / max-w:560px / 中央）
+    <div className="mx-auto flex min-w-0 max-w-[560px] flex-col gap-[10px] overflow-x-hidden px-[12px] pt-[10px] pb-0 lg:mx-0 lg:max-w-none lg:gap-[22px] lg:px-[32px] lg:pt-[22px] lg:pb-[40px]">
+      {/* ===== SP（lg 未満）: 戻るリンク + グラデヒーロー（元SP .backlink / .ghero） ===== */}
+      <Link
+        href="/group"
+        className="text-brand inline-flex items-center gap-[2px] self-start pt-[6px] pr-[4px] text-[12px] font-bold lg:hidden"
+      >
+        <svg
+          className="h-[16px] w-[16px]"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.4}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+        グループ一覧
+      </Link>
+      <section
+        className="relative flex min-h-[96px] flex-col justify-end overflow-hidden rounded-[16px] px-[16px] py-[14px] text-white lg:hidden"
+        style={{
+          background: "linear-gradient(120deg,#58B8E8 0%,#8DC9F0 100%)",
+        }}
+      >
+        {group.imagePath && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={group.imagePath}
+            alt=""
+            className="absolute inset-0 z-0 h-full w-full object-cover"
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).remove();
+            }}
+          />
+        )}
+        {/* 下方向の暗がり（元SP .ghero::before） */}
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 z-0"
+          style={{
+            background:
+              "linear-gradient(to top,rgba(12,32,60,.55),rgba(12,32,60,.05) 70%)",
+          }}
+        />
+        <h1 className="relative z-[1] text-[20px] font-extrabold [text-shadow:0_1px_10px_rgba(23,59,99,0.22)]">
+          {group.name}
+        </h1>
+        <p className="relative z-[1] text-[12px] opacity-95">
+          {group.typeLabel}
+        </p>
+      </section>
+
+      {/* ===== PC（lg 以上）: ヒーロー（マスク背景つき PageHero） ===== */}
+      <div className="hidden lg:block">
+        <PageHero
+          title={group.name}
+          description={group.typeLabel}
+          imageSrc={group.imagePath ?? undefined}
+        />
+      </div>
 
       {/* グループについて（ヒーローに重なる半透明カード） */}
       <CardSection overHero>
