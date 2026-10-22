@@ -59,7 +59,7 @@ function GroupScrollSection({ groups }: GroupScrollSectionProps) {
                   内側の span を line-clamp-2 で折り返し最大2行省略（はみ出し防止）。 */}
               <span className="flex min-h-[2.6em] w-full items-start justify-center">
                 <span className="text-text line-clamp-2 text-[12px] leading-[1.3] font-bold break-words">
-                  {group.name}
+                  {group.hashtag}
                 </span>
               </span>
             </Link>
