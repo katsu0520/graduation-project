@@ -22,6 +22,7 @@ export type GroupDetail = {
   id: number;
   name: string;
   hashtag: string;
+  archived: boolean;
   category: GroupCategory;
   description: string;
   typeLabel: string;
