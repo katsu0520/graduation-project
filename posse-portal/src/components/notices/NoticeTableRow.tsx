@@ -83,8 +83,19 @@ function NoticeTableRow({
 
         {/* 本文（元SP .nbody） */}
         <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
-          {/* 1段目: ハッシュタグ + 題名（元SP .nl1） */}
-          <div className="flex min-w-0 items-center gap-[6px]">
+          {/* 1段目: 題名（元SP .nl1） */}
+          <span
+            className={`min-w-0 overflow-hidden text-[14px] text-ellipsis whitespace-nowrap ${
+              isUnread ? "text-text font-bold" : "text-body-text font-medium"
+            }`}
+            title={notice.title}
+          >
+            {isUnread && <span className="sr-only">未読：</span>}
+            {notice.title}
+          </span>
+
+          {/* 2段目: ハッシュタグ + 受信日時（右寄せ）（元SP .nl2） */}
+          <div className="text-muted flex min-w-0 items-center gap-[6px] text-[10.5px] font-medium whitespace-nowrap">
             <span
               className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[5px] px-[6px] py-[1px] text-[11px] font-bold text-ellipsis whitespace-nowrap`}
               style={{
@@ -94,27 +105,6 @@ function NoticeTableRow({
               title={notice.groupHashtag}
             >
               #{notice.groupHashtag}
-            </span>
-            <span
-              className={`min-w-0 flex-1 overflow-hidden text-[14px] text-ellipsis whitespace-nowrap ${
-                isUnread ? "text-text font-bold" : "text-body-text font-medium"
-              }`}
-              title={notice.title}
-            >
-              {isUnread && <span className="sr-only">未読：</span>}
-              {notice.title}
-            </span>
-          </div>
-
-          {/* 2段目: ロール + 発信者 + 受信日時（元SP .nl2） */}
-          <div className="text-muted flex min-w-0 items-center gap-[6px] overflow-hidden text-[10.5px] font-medium whitespace-nowrap">
-            {notice.senderRoleName && (
-              <span className={`shrink-0 ${fadedWhenRead}`}>
-                <RoleBadge role={notice.senderRoleName} />
-              </span>
-            )}
-            <span className="min-w-0 overflow-hidden text-ellipsis">
-              {notice.authorName}
             </span>
             <span className="ml-auto shrink-0">
               {formatNoticeSent(notice.publishedAt)}

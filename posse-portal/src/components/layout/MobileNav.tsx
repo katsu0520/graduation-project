@@ -346,18 +346,20 @@ function MobileNav({
             />
             グループ
           </Link>
-          <Link
-            href="/outbox"
-            onClick={() => setMenuOpen(false)}
-            className={`flex min-h-[48px] items-center gap-[12px] rounded-[12px] px-[12px] text-[15px] font-bold ${
-              isActive("/outbox")
-                ? "bg-sky text-brand"
-                : "text-text hover:bg-mist active:bg-mist"
-            }`}
-          >
-            <NavIcon name="pen" className="text-muted size-[22px] shrink-0" />
-            お知らせ作成
-          </Link>
+          {canCreateNotice && (
+            <Link
+              href="/outbox"
+              onClick={() => setMenuOpen(false)}
+              className={`flex min-h-[48px] items-center gap-[12px] rounded-[12px] px-[12px] text-[15px] font-bold ${
+                isActive("/outbox")
+                  ? "bg-sky text-brand"
+                  : "text-text hover:bg-mist active:bg-mist"
+              }`}
+            >
+              <NavIcon name="pen" className="text-muted size-[22px] shrink-0" />
+              お知らせ作成
+            </Link>
+          )}
           {isHonbu && (
             <Link
               href="#"
