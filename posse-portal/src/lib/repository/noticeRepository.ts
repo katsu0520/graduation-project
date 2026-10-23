@@ -94,7 +94,7 @@ export async function getRecommendedNotices(): Promise<
 
   const { data, error } = await supabase
     .from("notices")
-    .select("id, title, body, groups!inner(id, hashtag,category)")
+    .select("id, title, body, groups!inner(id, hashtag, category, image_path)")
     .in("group_id", groupIds)
     .gt("recommended_until", new Date().toISOString())
     .order("created_at", { ascending: false });
@@ -108,6 +108,7 @@ export async function getRecommendedNotices(): Promise<
     body: notice.body ?? "",
     groupHashtag: notice.groups.hashtag,
     groupCategory: notice.groups.category,
+    groupImagePath: notice.groups.image_path,
   }));
 }
 

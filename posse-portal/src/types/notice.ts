@@ -102,4 +102,5 @@ export type RecommendedNoticeItem = {
   body: string;
   groupHashtag: string;
   groupCategory: GroupCategory;
+  groupImagePath: string | null;
 };

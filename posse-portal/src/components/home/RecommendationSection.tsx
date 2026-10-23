@@ -1,8 +1,8 @@
 "use client";
 // ホーム画面左カラム「今週のおすすめ」セクション。
 // 所属グループの、掲載期間中のお知らせ（notices.recommended_until）を表示する。
-// 4 件を超えたら横スクロール（矢印で 1 枚ずつ移動）。カードを押すとグループ詳細へ移動する。
-// 画像はグループ画像カラムが無いため、category の色でフォールバックする。
+// 4 件を超えたら横スクロール（矢印で 1 枚ずつ移動）。カードを押すとグループ詳細の該当お知らせを開く。
+// 画像はグループの image_path を表示し、無い/失敗時は category の色でフォールバックする。
 
 import { useRef } from "react";
 import Link from "next/link";
@@ -148,12 +148,13 @@ function RecommendationSection({ notices }: RecommendationSectionProps) {
           {notices.map((notice) => (
             <Link
               key={notice.id}
-              href={`/group/${notice.groupId}`}
+              href={`/group/${notice.groupId}?notice=${notice.id}`}
               className="group border-border hover:border-brand hover:shadow-sky flex w-[calc((100%-48px)/4)] shrink-0 snap-start flex-col overflow-hidden rounded-[12px] border bg-white text-left transition"
             >
               {/* 上部画像領域: image があれば写真、無ければ color（既定水色）フォールバック。
                   左上タグは画像/フォールバックどちらの上にも重ねる。 */}
               <CardImage
+                image={notice.groupImagePath ?? undefined}
                 color={GROUP_CATEGORY_COLOR[notice.groupCategory].background}
                 alt={notice.title}
               >

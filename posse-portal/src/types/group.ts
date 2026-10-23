@@ -56,6 +56,7 @@ export type GroupCardItem = {
   memberCount: number;
   canPost: boolean;
   folderId: number | null;
+  imagePath: string | null;
 };
 
 export type FolderItem = {
