@@ -124,7 +124,7 @@ from auth.users;
 
     # ---- 04_profiles.sql ----
     prof_rows = ["    ('%s', %s, %s, %d)" % (
-        ADMIN_UUID, sql_str("山田美紗樹（本部・サバリ）"), "6", 1)]
+        ADMIN_UUID, sql_str("本部太郎"), "6", 1)]
     for u in users:
         prof_rows.append("    ('%s', %s, %s, %d)" % (
             u["uuid"], sql_str(u["name"]), u["period"], u["posse"]))
