@@ -7,15 +7,7 @@ import LogoMark from "@/components/common/LogoMark";
 function AuthLogo() {
   return (
     <div className="flex items-center gap-[10px]">
-      <LogoMark size={44} ringWidth={3} />
-      <div className="flex flex-col leading-none">
-        <span className="text-brand-deep text-[26px] font-extrabold tracking-[0.5px]">
-          POSSE
-        </span>
-        <span className="text-brand text-[14px] font-semibold tracking-[5px]">
-          PORT
-        </span>
-      </div>
+      <LogoMark size={64} />
     </div>
   );
 }

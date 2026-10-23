@@ -76,8 +76,10 @@ function TaskTableRow({ todo, onOpen }: TaskTableRowProps) {
           ? "text-muted font-normal"
           : "text-muted font-bold";
 
-  // 提出済みは hashtag を少し薄く（元: .is-submitted .hashtag opacity .7）。
-  const tagFaded = statusKey === "submitted" ? "opacity-70" : "";
+  // ハッシュタグ背景を白と混ぜて薄く表示。提出済みはさらに薄く。
+  const tagBackground = `color-mix(in srgb, ${
+    GROUP_CATEGORY_COLOR[todo.groupCategory].background
+  } ${statusKey === "submitted" ? "30%" : "55%"}, white)`;
 
   // ===== SP 用の見た目（元SP HTML .task-row / .stb / .due-cell / is-overdue 等） =====
   // 行アクセント（元SP: .is-overdue bg#FFF7F7 + 左3px赤 / .is-due-today bg#FFFDF4 + 左3px黄）。
@@ -153,9 +155,9 @@ function TaskTableRow({ todo, onOpen }: TaskTableRowProps) {
           {/* 2段目: ハッシュタグ + 提出期限（右寄せ）（元SP .nl2） */}
           <div className="flex items-center gap-[6px]">
             <span
-              className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[5px] px-[6px] py-[1px] text-[11px] font-bold text-ellipsis whitespace-nowrap ${tagFaded}`}
+              className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[5px] px-[6px] py-[1px] text-[11px] font-bold text-ellipsis whitespace-nowrap`}
               style={{
-                background: GROUP_CATEGORY_COLOR[todo.groupCategory].background,
+                background: tagBackground,
                 color: GROUP_CATEGORY_COLOR[todo.groupCategory].foreground,
               }}
               title={todo.groupHashtag}
@@ -181,9 +183,9 @@ function TaskTableRow({ todo, onOpen }: TaskTableRowProps) {
         {/* 列: グループ（元: .col-tag 96px / hashtag 90px） */}
         <div className="w-[96px] shrink-0">
           <span
-            className={`inline-flex w-[90px] items-center justify-center overflow-hidden rounded-[6px] px-[6px] py-[2px] text-[12px] font-semibold text-ellipsis whitespace-nowrap ${tagFaded}`}
+            className={`inline-flex w-[90px] items-center justify-center overflow-hidden rounded-[6px] px-[6px] py-[2px] text-[12px] font-semibold text-ellipsis whitespace-nowrap`}
             style={{
-              background: GROUP_CATEGORY_COLOR[todo.groupCategory].background,
+              background: tagBackground,
               color: GROUP_CATEGORY_COLOR[todo.groupCategory].foreground,
             }}
             title={todo.groupHashtag}

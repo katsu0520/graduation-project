@@ -12,11 +12,8 @@
 //     └─ 右上の装飾テキスト（New Experience, Next!）
 //
 // 背景のグラデーション（linear + radial×2）は Tailwind だけでは表現しづらいため inline style で指定。
-// ロゴマークはサイドバーと共通の LogoMark を再利用し、重複実装しない。
-
 import Image from "next/image";
 import { useState } from "react";
-import LogoMark from "@/components/common/LogoMark";
 import { heroBackground } from "@/components/home/recommendations";
 
 function HeroSection() {
@@ -61,12 +58,6 @@ function HeroSection() {
       >
         New Experience, Next!
       </span>
-
-      {/* ブランド表記（● POSSE PORT 横並び）。ロゴマークは共通部品を再利用。 */}
-      <div className="flex items-center gap-[8px] text-white">
-        <LogoMark size={22} />
-        <span className="text-[15px] font-bold tracking-[1px]">POSSE PORT</span>
-      </div>
 
       {/* メインコピー。SP は全幅・17px、PC は max-w-[52%]・26px。 */}
       <h1 className="mt-[12px] max-w-[72%] text-[17px] leading-[1.4] font-extrabold text-white lg:mt-[16px] lg:max-w-[52%] lg:text-[26px]">
