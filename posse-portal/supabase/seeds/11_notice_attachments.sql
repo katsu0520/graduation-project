@@ -1,16 +1,13 @@
 --
--- notice_id は 10_notices.sql の id に対応
---  1 POSSEフェス開催のお知らせ
---  5 今週のMU①について
--- 17 夏ハッカソン2026 開催概要のお知らせ
--- 18 結束 夏のVacationのお知らせ
+-- notice_id は 10_notices.sql。お知らせの添付ファイル（メタデータのみ）。
+-- 実ファイルは Storage バケット 'notice-attachments' の下記 path に別途アップロードが必要。
+--   notice 65 = 🎉 POSSEフェス2026｜当日の詳細案内 🎉 に possefest.png を添付（当日連絡の画像）。
+--   元ファイル: public/possefest.png
+--   バケット内パス: notices/posse-fes/possefest.png（この行の path と一致させること）
+--   ※このseedはDB行を作るだけ。ファイル本体は Supabase Studio もしくは
+--     Storage API（service_role）で同じ path にアップロードしてください。
 --
-insert into public.notice_attachments (id, notice_id, path, file_name, mime_type) values
-    (1, 1,  'notices/posse-fes/flyer_front.png',     'POSSEフェス2026_表.png',      'image/png'),
-    (2, 1,  'notices/posse-fes/flyer_back.png',      'POSSEフェス2026_裏.png',      'image/png'),
-    (3, 17, 'notices/hackathon-2026/banner.jpg',     '夏ハッカソン2026_バナー.jpg', 'image/jpeg'),
-    (4, 5,  'notices/mu1/material_week.png',         'MU①_今週の資料.png',          'image/png'),
-    (5, 18, 'notices/kessoku-vacation/schedule.png', '夏のVacation_日程.png',       'image/png'),
-    (6, 18, 'notices/kessoku-vacation/plan.jpg',     '夏のVacation_企画書.jpg',     'image/jpeg');
+insert into public.notice_attachments (notice_id, path, file_name, mime_type) values
+    (65, 'notices/posse-fes/possefest.png', 'possefest.png', 'image/png');
 
 select setval(pg_get_serial_sequence('public.notice_attachments', 'id'), (select max(id) from public.notice_attachments));
