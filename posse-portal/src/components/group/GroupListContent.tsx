@@ -4,7 +4,7 @@
 //
 // 2 つの表示モード:
 //   通常（isSearching=false）… 現在階層のノードを描画（元HTML renderNodes）
-//       section ノード（POSSE 生の 定例 / 臨時）… 見出し + グリッド
+//       section ノード（POSSE 生の 定例 / サバリ / 臨時）… 見出し + グリッド
 //       それ以外（folder / group）… 見出しなしの 1 グリッド
 //       ノードが空           … 空状態メッセージ（元HTML empty-state）
 //   検索（isSearching=true） … 検索結果を描画（元HTML renderSearch）
@@ -27,9 +27,9 @@ type GroupListContentProps = {
   searchHits: GroupLeaf[];
 };
 
-// グリッド共通クラス（元: .g-grid）。
+// グリッド共通クラス（SP: 2列 gap10 / PC: auto-fill minmax 236px）。
 const GRID_CLASS =
-  "grid grid-cols-[repeat(auto-fill,minmax(236px,1fr))] gap-[16px]";
+  "grid grid-cols-2 gap-[10px] lg:grid-cols-[repeat(auto-fill,minmax(236px,1fr))] lg:gap-[16px]";
 
 // 空状態メッセージ（元HTML .empty-state）。
 function EmptyState({ title, body }: { title: string; body: string }) {
@@ -64,10 +64,12 @@ function GroupListContent({
   if (isSearching) {
     return (
       <div>
-        {/* 見出し（件数つき。元: .g-section-head） */}
-        <div className="mb-[14px] flex flex-wrap items-baseline gap-[10px]">
-          <h2 className="text-text text-[17px] font-extrabold">検索結果</h2>
-          <span className="text-muted text-[12.5px]">
+        {/* 見出し（件数つき。元: .g-section-head / 元SP .gsec-head） */}
+        <div className="mb-[8px] flex flex-wrap items-baseline gap-[8px] pt-[4px] lg:mb-[14px] lg:gap-[10px] lg:pt-0">
+          <h2 className="text-text text-[15px] font-bold lg:text-[17px] lg:font-extrabold">
+            検索結果
+          </h2>
+          <span className="text-muted text-[11px] lg:text-[12.5px]">
             <span className="text-brand font-bold">{searchHits.length}</span>{" "}
             件のグループが見つかりました
           </span>
@@ -105,18 +107,20 @@ function GroupListContent({
 
   return (
     <div>
-      {/* セクション（見出し付きグループ束 = POSSE 生の 定例 / 臨時） */}
+      {/* セクション（見出し付きグループ束 = POSSE 生の 定例 / サバリ / 臨時） */}
       {sections.map((section) => {
         if (section.kind !== "section") return null;
         return (
-          // 元: .g-section（section 間は上マージン 26px）
-          <div key={section.id} className="[&+&]:mt-[26px]">
-            {/* 元: .g-section-head（見出し + 補足） */}
-            <div className="mb-[14px] flex flex-wrap items-baseline gap-[10px]">
-              <h2 className="text-text text-[17px] font-extrabold">
+          // 元: .g-section（section 間は上マージン / SP 18px / PC 26px）
+          <div key={section.id} className="[&+&]:mt-[18px] lg:[&+&]:mt-[26px]">
+            {/* 元: .g-section-head / 元SP .gsec-head（見出し + 補足） */}
+            <div className="mb-[8px] flex flex-wrap items-baseline gap-[8px] pt-[4px] lg:mb-[14px] lg:gap-[10px] lg:pt-0">
+              <h2 className="text-text text-[15px] font-bold lg:text-[17px] lg:font-extrabold">
                 {section.name}
               </h2>
-              <span className="text-muted text-[12.5px]">{section.desc}</span>
+              <span className="text-muted text-[11px] lg:text-[12.5px]">
+                {section.desc}
+              </span>
             </div>
             <div className={GRID_CLASS}>
               {section.children.map((child) => renderCard(child, onOpenFolder))}
@@ -127,7 +131,9 @@ function GroupListContent({
 
       {/* セクション以外（folder / group）を見出しなしの 1 グリッドで（元: rest） */}
       {rest.length > 0 && (
-        <div className={sections.length > 0 ? "mt-[26px]" : undefined}>
+        <div
+          className={sections.length > 0 ? "mt-[18px] lg:mt-[26px]" : undefined}
+        >
           <div className={GRID_CLASS}>
             {rest.map((node) => renderCard(node, onOpenFolder))}
           </div>

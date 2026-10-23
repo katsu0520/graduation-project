@@ -1,6 +1,4 @@
-import type { Database } from "@/types/database";
-
-export type GroupCategory = Database["public"]["Enums"]["group_category"];
+import type { GroupCategory } from "@/types/group";
 
 export type SenderRole = {
   id: number;

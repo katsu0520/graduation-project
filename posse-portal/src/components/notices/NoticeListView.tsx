@@ -15,6 +15,7 @@
 //   openNotice    : 開いているお知らせ（紐づくタスク込み）。null で閉じる
 //
 // 詳細モーダルはホームと共通の NoticeDetailModal を再利用する。
+// 未読のお知らせを開いたときだけ「既読」ボタンを出し、押したら既読にする。
 
 import { useState, useTransition, useCallback } from "react";
 import Toast from "@/components/common/Toast";
@@ -28,6 +29,7 @@ import {
 } from "@/types/noticeFilter";
 import { getNoticeDetailAction } from "@/app/getNoticeDetailAction";
 import { toggleNoticeFavoriteAction } from "@/app/toggleNoticeFavoriteAction";
+import { confirmNoticeReadAction } from "@/app/confirmNoticeReadAction";
 import type { GroupListItem } from "@/types/group";
 import type { NoticeDetail, NoticeTableItem } from "@/types/notice";
 
@@ -46,12 +48,12 @@ function NoticeListView({ groups, notices }: NoticeListViewProps) {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   // 現在ページ（1 始まり）。
   const [page, setPage] = useState(1);
-  // 開いているお知らせのid。nullのときは、モーダルを閉じる。
-  const [openNoticeId, setOpenNoticeId] = useState<number | null>(null);
+  // 既読の保存中かどうか。
+  const [isNoticeConfirming, startNoticeConfirmTransition] = useTransition();
   // 取得したお知らせの詳細。取得中・失敗時はnull。
   const [noticeDetail, setNoticeDetail] = useState<NoticeDetail | null>(null);
   // 詳細の取得中かどうか。
-  const [isNoticeLoading, startNoticeTransition] = useTransition();
+  const [, startNoticeTransition] = useTransition();
 
   // 検索条件の確定：条件を更新し、ページを先頭へ戻す（元HTML applyFilters の page=1）。
   const handleApplyFilter = (criteria: NoticeFilterCriteria) => {
@@ -78,24 +80,61 @@ function NoticeListView({ groups, notices }: NoticeListViewProps) {
 
   // 行クリック：詳細をServer Actionで取得してモーダルを開く。
   const handleOpenNotice = (noticeId: number) => {
-    setOpenNoticeId(noticeId);
-    setNoticeDetail(null);
     startNoticeTransition(async () => {
       const detail = await getNoticeDetailAction(noticeId);
+      if (!detail) {
+        setToastMessage("お知らせを表示できませんでした");
+      }
       setNoticeDetail(detail);
     });
   };
 
   const handleNoticeClose = () => {
-    setOpenNoticeId(null);
     setNoticeDetail(null);
   };
 
+  // 開いているお知らせが未読か（未読のときだけ「既読」ボタンを出す）。
+  const isOpenNoticeUnread =
+    notices.find((notice) => notice.id === noticeDetail?.id)?.isRead === false;
+
+  // 「既読」: 既読にしてモーダルを閉じ、toast を出す。
+  const handleNoticeConfirmRead = (noticeId: number) => {
+    startNoticeConfirmTransition(async () => {
+      const result = await confirmNoticeReadAction(noticeId);
+      if (result?.error) {
+        setToastMessage(result.error);
+        return;
+      }
+      handleNoticeClose();
+      setToastMessage("既読にしました");
+    });
+  };
+
   return (
-    // 元: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px / min-w:0 / overflow-x:hidden )
-    <div className="flex min-w-0 flex-col gap-[22px] overflow-x-hidden px-[32px] pt-[22px] pb-[40px]">
-      {/* ページ上部ヒーロー（タイトル＋説明＋マスク背景） */}
-      <NoticeListHero />
+    // 元PC: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px )
+    // SP  : 元SP .page ( flex-col / gap:10px / padding:10px 12px / max-w:560px / 中央 )
+    //       ※ 下部タブバー分の余白は (main)/layout.tsx が付与するためここでは持たない。
+    <div className="mx-auto flex max-w-[560px] min-w-0 flex-col gap-[10px] overflow-x-hidden px-[12px] pt-[10px] pb-0 lg:mx-0 lg:max-w-none lg:gap-[22px] lg:px-[32px] lg:pt-[22px] lg:pb-[40px]">
+      {/* ===== SP（lg 未満）: ヒーロー（元SP HTML .phero） ===== */}
+      <section
+        className="relative overflow-hidden rounded-[16px] px-[16px] py-[14px] text-white lg:hidden"
+        style={{
+          background:
+            "linear-gradient(120deg,#58B8E8 0%,#8DDBEA 40%,#B9C8F2 75%,#F4B7A5 100%)",
+        }}
+      >
+        <h1 className="relative z-[1] text-[18px] font-extrabold [text-shadow:0_1px_10px_rgba(23,59,99,0.22)]">
+          お知らせ一覧
+        </h1>
+        <p className="relative z-[1] mt-[2px] text-[12px] leading-[1.6] opacity-95">
+          これまでに届いたお知らせを、検索・確認できます。
+        </p>
+      </section>
+
+      {/* ===== PC（lg 以上）: ヒーロー（マスク背景つき NoticeListHero） ===== */}
+      <div className="hidden lg:block">
+        <NoticeListHero />
+      </div>
 
       {/* 検索条件カード（issue2）。確定時にページを 1 へ戻す。 */}
       <NoticeSearchConditions groups={groups} onApply={handleApplyFilter} />
@@ -113,9 +152,10 @@ function NoticeListView({ groups, notices }: NoticeListViewProps) {
       {/* お知らせ詳細モーダル（ホームと共通の NoticeDetailModal を再利用） */}
       <NoticeDetailModal
         notice={noticeDetail}
-        isOpen={openNoticeId !== null}
-        isLoading={isNoticeLoading}
+        isOpen={noticeDetail !== null}
         onClose={handleNoticeClose}
+        onConfirmRead={isOpenNoticeUnread ? handleNoticeConfirmRead : undefined}
+        isConfirming={isNoticeConfirming}
       />
 
       <Toast message={toastMessage} onDismiss={handleToastDismiss} />

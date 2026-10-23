@@ -19,9 +19,9 @@ type GroupListPanelProps = {
 
 function GroupListPanel({ children }: GroupListPanelProps) {
   return (
-    // 元: .card-section.over-hero.group-card-section
-    //   over-hero: relative / z-1 / 半透明白 + blur / shadow-sky。group-card-section は gap:18px。
-    <section className="border-border relative z-[1] flex min-w-0 flex-col gap-[18px] overflow-hidden rounded-[16px] border bg-white/90 p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)] backdrop-blur-[8px]">
+    // 元PC: .card-section.over-hero.group-card-section（半透明白 + blur / p22 / gap18）
+    // SP  : 元SP .card（白 / 角丸16 / shadow-sky / padding:4px 18px）
+    <section className="border-border relative z-[1] flex min-w-0 flex-col gap-[12px] overflow-hidden rounded-[16px] border bg-white px-[18px] py-[12px] shadow-[0_6px_22px_rgba(191,231,250,0.9)] lg:gap-[18px] lg:bg-white/90 lg:p-[22px] lg:backdrop-blur-[8px]">
       {children}
     </section>
   );

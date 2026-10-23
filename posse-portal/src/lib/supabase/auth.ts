@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -33,12 +34,12 @@ export async function createAuthClient() {
 }
 
 // 今ログインしているユーザーのIDを確実に一つ返す。
-export async function getCurrentUserId(): Promise<string> {
+export const getCurrentUserId = cache(async (): Promise<string> => {
   const supabase = await createAuthClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  // JWT をローカルで検証してユーザーIDを取り出す（sub = ユーザーID）。
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims.sub;
+  if (!userId) redirect("/login");
 
-  return user.id;
-}
+  return userId;
+});

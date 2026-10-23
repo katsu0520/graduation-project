@@ -1,9 +1,11 @@
 import type { Attachment } from "@/types/attachment";
+import type { GroupCategory } from "@/types/group";
 
 export type NoticeListItem = {
   id: number;
   groupId: number;
-  groupName: string;
+  groupHashtag: string;
+  groupCategory: GroupCategory;
   title: string;
   publishedAt: string;
 };
@@ -18,7 +20,9 @@ export type NoticeTableItem = NoticeListItem & {
 
 export type NoticeDetail = {
   id: number;
-  groupName: string | null;
+  groupId: number | null;
+  groupHashtag: string | null;
+  groupCategory: GroupCategory | null;
   title: string;
   body: string;
   authorName: string;
@@ -69,6 +73,7 @@ export type NoticeContentInput = {
 export type CreateNoticeInput = NoticeContentInput & {
   groupId: number;
   roleId: number | null;
+  recommendedUntil: string | null;
 };
 
 export type CreateDirectMessageInput = NoticeContentInput & {
@@ -88,4 +93,13 @@ export type DmListItem = {
   id: number;
   title: string;
   publishedAt: string;
+};
+
+export type RecommendedNoticeItem = {
+  id: number;
+  groupId: number;
+  title: string;
+  body: string;
+  groupHashtag: string;
+  groupCategory: GroupCategory;
 };

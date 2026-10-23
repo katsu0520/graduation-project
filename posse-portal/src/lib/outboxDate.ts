@@ -3,7 +3,7 @@
 // デモ用に「現在日時」を固定しているのは元HTML と同じ（NOW）。
 
 // デモ用の現在日時（元HTML const NOW = new Date(2026, 8, 7, 12, 0)）。
-export const NOW = new Date(2026, 8, 7, 12, 0);
+export const NOW = new Date();
 
 // 2桁ゼロ埋め（元HTML pad）。
 export const pad = (n: number): string => String(n).padStart(2, "0");

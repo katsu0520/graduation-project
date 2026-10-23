@@ -247,8 +247,8 @@ function GroupFilterForm({
           グループの期間
         </div>
         <div className="min-w-0 flex-1">
-          {/* 元: .date-range（flex / gap:10px / 入力 width:170px） */}
-          <div className="text-muted flex flex-wrap items-center gap-[10px]">
+          {/* 元: .date-range（SP は入力が flex-1 で全幅 / PC は width:170px） */}
+          <div className="text-muted flex w-full items-center gap-[6px] max-[760px]:w-full min-[760px]:flex-wrap min-[760px]:gap-[10px]">
             <input
               id={fromId}
               type="date"
@@ -257,7 +257,7 @@ function GroupFilterForm({
               onChange={(e) =>
                 setDraft((prev) => ({ ...prev, from: e.target.value }))
               }
-              className="border-border text-text focus:border-brand h-[38px] w-[170px] rounded-[10px] border bg-white px-[14px] text-[14px] focus:shadow-[0_0_0_3px_rgba(22,131,216,0.12)] focus:outline-none"
+              className="border-border text-text focus:border-brand h-[38px] min-w-0 flex-1 rounded-[10px] border bg-white px-[10px] text-[14px] focus:shadow-[0_0_0_3px_rgba(22,131,216,0.12)] focus:outline-none min-[760px]:w-[170px] min-[760px]:flex-none min-[760px]:px-[14px]"
             />
             <span>〜</span>
             <input
@@ -268,7 +268,7 @@ function GroupFilterForm({
               onChange={(e) =>
                 setDraft((prev) => ({ ...prev, to: e.target.value }))
               }
-              className="border-border text-text focus:border-brand h-[38px] w-[170px] rounded-[10px] border bg-white px-[14px] text-[14px] focus:shadow-[0_0_0_3px_rgba(22,131,216,0.12)] focus:outline-none"
+              className="border-border text-text focus:border-brand h-[38px] min-w-0 flex-1 rounded-[10px] border bg-white px-[10px] text-[14px] focus:shadow-[0_0_0_3px_rgba(22,131,216,0.12)] focus:outline-none min-[760px]:w-[170px] min-[760px]:flex-none min-[760px]:px-[14px]"
             />
           </div>
           {/* 元: .filter-hint */}
@@ -278,18 +278,18 @@ function GroupFilterForm({
         </div>
       </div>
 
-      {/* アクション（元: .filter-actions / 右寄せ / 上border / gap:10px） */}
-      <div className="border-border flex justify-end gap-[10px] border-t pt-[16px]">
+      {/* アクション（元SP .filter-actions: クリア flex-1 / 検索 flex-2。PC は右寄せ + 上border） */}
+      <div className="border-border flex gap-[8px] pt-[6px] min-[760px]:justify-end min-[760px]:gap-[10px] min-[760px]:border-t min-[760px]:pt-[16px]">
         <button
           type="button"
           onClick={handleClear}
-          className="border-border text-text hover:bg-mist rounded-[8px] border bg-white px-[20px] py-[9px] text-[14px] font-bold"
+          className="border-sky-blue text-brand min-[760px]:border-border min-[760px]:text-text min-[760px]:hover:bg-mist h-[38px] flex-1 rounded-[10px] border bg-white text-[13px] font-bold min-[760px]:h-auto min-[760px]:flex-none min-[760px]:rounded-[8px] min-[760px]:px-[20px] min-[760px]:py-[9px] min-[760px]:text-[14px]"
         >
           条件をクリア
         </button>
         <button
           type="submit"
-          className="bg-brand hover:bg-ocean rounded-[8px] px-[26px] py-[9px] text-[14px] font-bold text-white"
+          className="bg-brand hover:bg-ocean h-[38px] flex-[2] rounded-[10px] text-[13px] font-bold text-white min-[760px]:h-auto min-[760px]:flex-none min-[760px]:rounded-[8px] min-[760px]:px-[26px] min-[760px]:py-[9px] min-[760px]:text-[14px]"
         >
           検索する
         </button>

@@ -1,5 +1,6 @@
-import type { GroupCategory } from "@/types/outbox";
+import type { GroupCategory } from "@/types/group";
 
+export const GROUP_CREATER_ROLE_NAMES = ["サバリ", "本部"];
 export const HONBU_ROLE_NAME = "本部";
 export const SAVARI_ROLE_NAME = "サバリ";
 
@@ -13,7 +14,12 @@ export const NOTICE_ATTACHMENT_MIME_TYPES = [
   "image/jpeg",
 ];
 
-export const GROUP_CREATER_ROLE_NAMES = ["サバリ", "本部"];
+export const SIGNUP_DEFAULT_GROUP_CATEGORIES: GroupCategory[] = [
+  "mu",
+  "yokomoku_group",
+  "harbors",
+  "posse_group",
+];
 
 export const GROUP_CATEGORY_COLOR: Record<
   GroupCategory,
@@ -29,4 +35,14 @@ export const GROUP_CATEGORY_COLOR: Record<
     foreground: "#A8336A",
   },
   temporary_savari_group: { background: "#F8CFE0", foreground: "#A8336A" },
+};
+
+export const ARCHIVED_GROUP_COLOR = {
+  background: "#E4ECF3",
+  foreground: "#5B6B7C",
+};
+
+export const DM_HASHTAG_COLOR = {
+  background: "#FFE6A8",
+  foreground: "#8A6500",
 };

@@ -11,6 +11,7 @@
 // 期限アラート（超過/本日）は lib/taskStatus で算出する。
 // 「提出済みにする」押下は onSubmit で親へ委譲し、提出処理・toast・閉じるは親が行う。
 
+import Link from "next/link";
 import Modal from "@/components/common/Modal";
 import Hashtag from "@/components/common/Hashtag";
 import RoleBadge from "@/components/common/RoleBadge";
@@ -74,7 +75,13 @@ function TodoDetailModal({
     >
       {/* メタ行: 所属グループ名のハッシュタグ + 所属先ラベル（元HTML .modal-meta-row） */}
       <div className="flex flex-wrap items-center gap-[8px]">
-        <Hashtag label={todo.groupName} />
+        <Hashtag label={todo.groupHashtag} category={todo.groupCategory} />
+        <Link
+          href={`/group/${todo.groupId}?notice=${todo.noticeId}`}
+          className="text-brand ml-auto text-[13px] font-semibold whitespace-nowrap hover:underline"
+        >
+          お知らせを見る →
+        </Link>
       </div>
 
       {/* 送信者行: ロールバッジ（ロール有時のみ） + 送信者名（元HTML .modal-sender-row） */}

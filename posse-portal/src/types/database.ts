@@ -91,6 +91,7 @@ export type Database = {
           id: number;
           name: string;
           parent_id: number | null;
+          term: Database["public"]["Enums"]["term"] | null;
         };
         Insert: {
           archived?: boolean;
@@ -98,6 +99,7 @@ export type Database = {
           id?: number;
           name: string;
           parent_id?: number | null;
+          term?: Database["public"]["Enums"]["term"] | null;
         };
         Update: {
           archived?: boolean;
@@ -105,6 +107,7 @@ export type Database = {
           id?: number;
           name?: string;
           parent_id?: number | null;
+          term?: Database["public"]["Enums"]["term"] | null;
         };
         Relationships: [
           {
@@ -399,8 +402,8 @@ export type Database = {
           created_at: string;
           group_id: number | null;
           id: number;
+          recommended_until: string | null;
           role_id: number | null;
-          show_in_group: boolean;
           title: string;
           updated_at: string;
         };
@@ -410,8 +413,8 @@ export type Database = {
           created_at?: string;
           group_id?: number | null;
           id?: number;
+          recommended_until?: string | null;
           role_id?: number | null;
-          show_in_group?: boolean;
           title: string;
           updated_at?: string;
         };
@@ -421,8 +424,8 @@ export type Database = {
           created_at?: string;
           group_id?: number | null;
           id?: number;
+          recommended_until?: string | null;
           role_id?: number | null;
-          show_in_group?: boolean;
           title?: string;
           updated_at?: string;
         };

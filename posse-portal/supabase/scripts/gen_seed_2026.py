@@ -111,10 +111,11 @@ CREATED_BY = uid(1)
 # =====================================================================
 # フォルダ階層（key は一意。name は表示名。親は key 参照）
 # class_room_id は 03_class_rooms（1=①,2=②,3=③）
+# term は新規登録時の定例グループ自動参加の判定に使う。子フォルダは親の term を引き継ぐ扱いのため、ターム直下のフォルダにだけ設定する。
 # =====================================================================
-folders = []  # (key, name, parent_key, class_room_id, archived)
-def F(key, name, parent, class_room_id=None, archived=False):
-    folders.append((key, name, parent, class_room_id, archived))
+folders = []  # (key, name, parent_key, class_room_id, archived, term)
+def F(key, name, parent, class_room_id=None, archived=False, term=None):
+    folders.append((key, name, parent, class_room_id, archived, term))
 
 F("root", "2026", None)
 # POSSE全体
@@ -122,14 +123,14 @@ F("posse_zentai", "POSSE全体", "root")
 F("gasshuku", "合宿", "posse_zentai")
 F("intern", "インターン募集", "posse_zentai")
 # 結束
-F("kessoku", "結束", "root")
+F("kessoku", "結束", "root", term="kessoku")
 F("kessoku_mu", "MU", "kessoku")
 F("kessoku_event", "イベント", "kessoku")
 F("kessoku_ph56", "ph5.6", "kessoku")
 F("kessoku_ph7", "ph7", "kessoku")
 F("kessoku_sabari", "結束サバリ", "kessoku")
 # 熱中
-F("necchu", "熱中", "root")
+F("necchu", "熱中", "root", term="necchu")
 F("necchu_common", "POSSE共通", "necchu")
 F("necchu_common_event", "イベント", "necchu_common")
 F("necchu_hackathon", "ハッカソン", "necchu_common")
@@ -150,7 +151,7 @@ for cls in (1, 2, 3):
 # 熱中サバリ
 F("necchu_sabari", "熱中サバリ", "necchu")
 # 就活
-F("shukatsu", "就活", "root")
+F("shukatsu", "就活", "root", term="kessoku")
 
 # folder key -> id 採番
 folder_id = {}
@@ -291,12 +292,14 @@ def write_folders():
     lines = []
     lines.append("-- 自動生成: supabase/scripts/gen_seed_2026.py")
     lines.append("-- 2026年度 フォルダ階層（親→子の順に登録）。")
-    lines.append("insert into public.folders (id, name, archived, parent_id, class_room_id) values")
+    lines.append("-- term は新規登録時の定例グループ自動参加の判定に使う。子フォルダは親の term を引き継ぐ扱いのため、ターム直下のフォルダにだけ設定する。")
+    lines.append("insert into public.folders (id, name, archived, parent_id, class_room_id, term) values")
     rows = []
-    for key, name, parent, cls, arch in folders:
+    for key, name, parent, cls, arch, term in folders:
         pid = "null" if parent is None else str(folder_id[parent])
         cid = "null" if cls is None else str(cls)
-        rows.append((f"    ({folder_id[key]}, '{name}', {str(arch).lower()}, {pid}, {cid})", key))
+        tm = "null" if term is None else f"'{term}'"
+        rows.append((f"    ({folder_id[key]}, '{name}', {str(arch).lower()}, {pid}, {cid}, {tm})", key))
     for i, (sql, key) in enumerate(rows):
         sep = ";" if i == len(rows) - 1 else ","
         lines.append(f"{sql}{sep}  -- {key}")

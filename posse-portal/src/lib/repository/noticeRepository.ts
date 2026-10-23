@@ -19,6 +19,7 @@ import type {
   NoticeListItem,
   NoticeTableItem,
   CreateDirectMessageInput,
+  RecommendedNoticeItem,
 } from "@/types/notice";
 import { getCurrentUserId } from "@/lib/supabase/auth";
 
@@ -33,7 +34,7 @@ export async function getNotices(): Promise<NoticeTableItem[]> {
   const { data, error } = await supabase
     .from("notices")
     .select(
-      "id, title, body,created_at, groups!inner(id, name), author:profiles!author_id(name),role:roles!role_id(name), notice_reads(user_id), notice_favorites(user_id)",
+      "id, title, body,created_at, groups!inner(id, hashtag,category), author:profiles!author_id(name),role:roles!role_id(name), notice_reads(user_id), notice_favorites(user_id)",
     )
     .in("group_id", groupIds)
     .eq("groups.archived", false)
@@ -46,7 +47,8 @@ export async function getNotices(): Promise<NoticeTableItem[]> {
   return data.map((notice) => ({
     id: notice.id,
     groupId: notice.groups.id,
-    groupName: notice.groups.name,
+    groupHashtag: notice.groups.hashtag,
+    groupCategory: notice.groups.category,
     title: notice.title,
     body: notice.body ?? "",
     authorName: notice.author.name,
@@ -64,9 +66,10 @@ export async function getUnreadNotices(): Promise<NoticeListItem[]> {
 
   const { data, error } = await supabase
     .from("notices")
-    .select("id, title, created_at,groups!inner(id,name),notice_reads()")
+    .select(
+      "id, title, created_at,groups!inner(id,hashtag, category),notice_reads()",
+    )
     .in("group_id", groupIds)
-    .eq("show_in_group", true)
     .eq("notice_reads.user_id", userId)
     .is("notice_reads", null)
     .order("created_at", { ascending: false });
@@ -76,9 +79,35 @@ export async function getUnreadNotices(): Promise<NoticeListItem[]> {
   return data.map((notice) => ({
     id: notice.id,
     groupId: notice.groups.id,
-    groupName: notice.groups.name,
+    groupHashtag: notice.groups.hashtag,
+    groupCategory: notice.groups.category,
     title: notice.title,
     publishedAt: notice.created_at,
+  }));
+}
+
+export async function getRecommendedNotices(): Promise<
+  RecommendedNoticeItem[]
+> {
+  const groupIds = await getUserGroupIds();
+  if (groupIds.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from("notices")
+    .select("id, title, body, groups!inner(id, hashtag,category)")
+    .in("group_id", groupIds)
+    .gt("recommended_until", new Date().toISOString())
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  return data.map((notice) => ({
+    id: notice.id,
+    groupId: notice.groups.id,
+    title: notice.title,
+    body: notice.body ?? "",
+    groupHashtag: notice.groups.hashtag,
+    groupCategory: notice.groups.category,
   }));
 }
 
@@ -106,17 +135,17 @@ export async function getUnreadDms(): Promise<DmListItem[]> {
 export async function getNoticeDetail(
   noticeId: number,
 ): Promise<NoticeDetail | null> {
-  const userId = await getCurrentUserId();
-  const groupIds = await getUserGroupIds();
-  if (groupIds.length === 0) return null;
-
-  const { data, error } = await supabase
-    .from("notices")
-    .select(
-      "id, group_id, author_id, title, body, created_at, groups(name), direct_messages(recipient_id),author:profiles!author_id(name),role:roles!role_id(name),notice_attachments(path, file_name), tasks(id, title, due_at, form_url, is_required)",
-    )
-    .eq("id", noticeId)
-    .maybeSingle();
+  const [userId, groupIds, { data, error }] = await Promise.all([
+    getCurrentUserId(),
+    getUserGroupIds(),
+    supabase
+      .from("notices")
+      .select(
+        "id, group_id, author_id, title, body, created_at, groups(hashtag, category), direct_messages(recipient_id),author:profiles!author_id(name),role:roles!role_id(name),notice_attachments(path, file_name), tasks(id, title, due_at, form_url, is_required)",
+      )
+      .eq("id", noticeId)
+      .maybeSingle(),
+  ]);
 
   if (error) throw error;
   if (!data) return null;
@@ -149,7 +178,9 @@ export async function getNoticeDetail(
 
   return {
     id: data.id,
-    groupName: data.groups?.name ?? null,
+    groupId: data.group_id,
+    groupHashtag: data.groups?.hashtag ?? null,
+    groupCategory: data.groups?.category ?? null,
     title: data.title,
     body: data.body ?? "",
     authorName: data.author.name,
@@ -177,7 +208,6 @@ export async function getGroupNotices(groupId: number): Promise<GroupNotice[]> {
       "id, title, body, created_at, author:profiles!author_id(name),role:roles!role_id(name),notice_reads(user_id), notice_attachments(path, file_name), tasks(id), notice_comments(id, body, created_at, author_id, author:profiles!author_id(name, user_roles(roles(name))), notice_comment_likes(user_id)), notice_comment_reads(seen_at)",
     )
     .eq("group_id", groupId)
-    .eq("show_in_group", true)
     .eq("notice_reads.user_id", userId)
     .eq("notice_comment_reads.user_id", userId)
     .order("created_at", { ascending: false })
@@ -297,6 +327,25 @@ export async function markNoticeCommentAsSeen(noticeId: number): Promise<void> {
   if (error) throw error;
 }
 
+// 自分のグループのお知らせ、または自分宛ての DM なら true（getNoticeDetail と同じ判定）。
+export async function canUserReadNotice(noticeId: number): Promise<boolean> {
+  const userId = await getCurrentUserId();
+  const groupIds = await getUserGroupIds();
+
+  const { data, error } = await supabase
+    .from("notices")
+    .select("group_id, direct_messages(recipient_id)")
+    .eq("id", noticeId)
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) return false;
+
+  return data.group_id !== null
+    ? groupIds.includes(data.group_id)
+    : data.direct_messages?.recipient_id === userId;
+}
+
 export async function markNoticeAsRead(noticeId: number): Promise<void> {
   const userId = await getCurrentUserId();
   const { error } = await supabase
@@ -325,6 +374,7 @@ export async function createNotice(
       role_id: noticeInput.roleId,
       title: noticeInput.title,
       body: noticeInput.body,
+      recommended_until: noticeInput.recommendedUntil,
     })
     .select("id")
     .single();

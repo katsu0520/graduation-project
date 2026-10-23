@@ -211,17 +211,16 @@ function GroupNoticeList({
   return (
     <>
       {/* 見出し + 件数 + 未読ピル */}
-      <div className="flex flex-wrap items-center gap-[10px]">
-        <div className="text-text flex items-center gap-[8px] text-[17px] font-extrabold">
+      <div className="flex flex-wrap items-center gap-[8px] lg:gap-[10px]">
+        <div className="text-text flex items-center gap-[7px] text-[15px] font-bold lg:gap-[8px] lg:text-[17px] lg:font-extrabold">
           <BellIcon />
           お知らせ
         </div>
-        <span className="text-muted text-[13px] font-semibold">
+        <span className="text-muted text-[12px] font-semibold lg:text-[13px]">
           {notices.length} 件
         </span>
         {unreadCount > 0 && (
-          <span className="text-red inline-flex items-center gap-[6px] rounded-[999px] bg-[#FFF0F1] px-[10px] py-[2px] text-[12px] font-bold">
-            <span className="bg-red h-[6px] w-[6px] rounded-full" />
+          <span className="inline-flex items-center gap-[6px] rounded-[999px] bg-[#FFF0F2] px-[8px] py-[1px] text-[11px] font-bold text-[#c73646] lg:bg-[#FFF0F1] lg:px-[10px] lg:py-[2px] lg:text-[12px]">
             未読 {unreadCount} 件
           </span>
         )}
@@ -252,7 +251,7 @@ function GroupNoticeList({
                 type="button"
                 aria-expanded={open}
                 onClick={() => onToggle(n.id)}
-                className={`relative flex w-full items-center gap-[14px] py-[17px] pr-[20px] pl-[46px] text-left ${
+                className={`relative flex w-full items-center gap-[8px] py-[14px] pr-[14px] pl-[36px] text-left lg:gap-[14px] lg:py-[17px] lg:pr-[20px] lg:pl-[46px] ${
                   open
                     ? "bg-sky border-border border-b"
                     : unread
@@ -262,10 +261,10 @@ function GroupNoticeList({
               >
                 {/* 未読ドット */}
                 {unread && (
-                  <span className="bg-red absolute top-1/2 left-[24px] h-[8px] w-[8px] -translate-y-1/2 rounded-full shadow-[0_0_0_3px_rgba(240,91,104,0.15)]" />
+                  <span className="bg-red absolute top-1/2 left-[16px] h-[8px] w-[8px] -translate-y-1/2 rounded-full shadow-[0_0_0_3px_rgba(240,91,104,0.15)] lg:left-[24px]" />
                 )}
                 <span
-                  className="text-text min-w-0 flex-1 truncate text-[15px] font-bold"
+                  className="text-text min-w-0 flex-1 truncate text-[14px] font-bold lg:text-[15px]"
                   title={n.title}
                 >
                   {unread && <span className="sr-only">未読：</span>}
@@ -273,24 +272,24 @@ function GroupNoticeList({
                 </span>
                 {/* 新着コメントバッジ（未確認コメント件数。開く/コメント欄を開くと減る） */}
                 {unseen > 0 && (
-                  <span className="text-red inline-flex shrink-0 items-center rounded-[999px] bg-[#FFF0F1] px-[9px] py-[2px] text-[11.5px] font-bold">
+                  <span className="text-red hidden shrink-0 items-center rounded-[999px] bg-[#FFF0F1] px-[9px] py-[2px] text-[11.5px] font-bold sm:inline-flex">
                     新着コメント {unseen}
                   </span>
                 )}
                 {/* やることチップ */}
                 {linkedTasks.length > 0 && (
-                  <span className="bg-sky text-brand inline-flex shrink-0 items-center gap-[4px] rounded-[999px] px-[9px] py-[2px] text-[11.5px] font-bold">
+                  <span className="bg-sky text-brand inline-flex shrink-0 items-center gap-[4px] rounded-[999px] px-[7px] py-[1px] text-[10.5px] font-bold lg:px-[9px] lg:py-[2px] lg:text-[11.5px]">
                     <CheckChipIcon />
                     やること
                   </span>
                 )}
                 {/* 受信日時 */}
-                <span className="text-muted shrink-0 text-[13px] whitespace-nowrap">
+                <span className="text-muted shrink-0 text-[11px] whitespace-nowrap lg:text-[13px]">
                   {formatRelativeDateTime(n.publishedAt)}
                 </span>
                 {/* 開閉トグル */}
                 <span
-                  className={`border-border text-brand flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[8px] border bg-white transition ${
+                  className={`border-border text-brand flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-[8px] border bg-white transition lg:h-[26px] lg:w-[26px] ${
                     open ? "bg-sky border-brand" : ""
                   }`}
                 >
@@ -304,17 +303,17 @@ function GroupNoticeList({
 
               {/* 詳細（展開時） */}
               {open && (
-                <div className="flex flex-col gap-[14px] px-[24px] pt-[20px] pb-[24px]">
+                <div className="flex flex-col gap-[12px] px-[16px] pt-[14px] pb-[16px] lg:gap-[14px] lg:px-[24px] lg:pt-[20px] lg:pb-[24px]">
                   {/* 送信者行 */}
-                  <div className="text-muted flex flex-wrap items-center gap-[8px] text-[14px]">
+                  <div className="text-muted flex flex-wrap items-center gap-[8px] text-[12px] lg:text-[14px]">
                     {n.senderRoleName && <RoleBadge role={n.senderRoleName} />}
                     <span className="text-text font-bold">{n.authorName}</span>
-                    <span className="text-[13px]">
+                    <span className="text-[11px] lg:text-[13px]">
                       {formatAbsoluteDateTime(n.publishedAt)} に送信
                     </span>
                   </div>
                   {/* 本文 */}
-                  <div className="text-body-text text-[15px] leading-[1.9] break-words whitespace-pre-line">
+                  <div className="text-body-text text-[13px] leading-[1.75] break-words whitespace-pre-line lg:text-[15px] lg:leading-[1.9]">
                     {n.body}
                   </div>
                   {/* 添付 */}

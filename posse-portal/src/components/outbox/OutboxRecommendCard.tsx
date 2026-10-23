@@ -13,6 +13,7 @@ import { fmtMD, NOW, recUntil, ymd, type RecWeeks } from "@/lib/outboxDate";
 type OutboxRecommendCardProps = {
   // DM モードか（true なら無効化 + 注記）。
   isDm: boolean;
+  hasRole: boolean;
   enabled: boolean;
   weeks: RecWeeks;
   // 'date' のときの掲載最終日（YYYY-MM-DD）。
@@ -87,6 +88,7 @@ const WEEK_OPTIONS: { v: RecWeeks; label: string }[] = [
 
 function OutboxRecommendCard({
   isDm,
+  hasRole,
   enabled,
   weeks,
   date,
@@ -96,6 +98,8 @@ function OutboxRecommendCard({
   dateError = false,
 }: OutboxRecommendCardProps) {
   const dateId = useId();
+
+  const disabled = isDm || !hasRole;
 
   // 掲載最終日（元HTML recUntil）。
   const until = recUntil(weeks, date);
@@ -136,7 +140,7 @@ function OutboxRecommendCard({
       </div>
 
       {/* DM のときは無効化（元: .rec-disabled opacity + pointer-events none） */}
-      <div className={isDm ? "pointer-events-none opacity-55" : ""}>
+      <div className={disabled ? "pointer-events-none opacity-55" : ""}>
         <Switch
           checked={enabled && !isDm}
           disabled={isDm}
@@ -145,7 +149,7 @@ function OutboxRecommendCard({
         />
 
         {/* ON のときだけ掲載期間（元: #rec-box hidden 制御） */}
-        {enabled && !isDm && (
+        {enabled && !disabled && (
           <div className="border-border mt-[14px] flex flex-col gap-[12px] rounded-[12px] border bg-[#FBFDFF] px-[16px] py-[14px]">
             <div className="text-text flex items-center gap-[8px] text-[14.5px] font-bold">
               掲載する期間

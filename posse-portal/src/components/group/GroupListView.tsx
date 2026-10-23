@@ -1,27 +1,5 @@
 "use client";
 
-// グループ一覧画面の全体レイアウト（元HTML の .scroll-area 配下 + <script> の state/描画）。
-// 構成（元HTML）: page-hero → card-section.over-hero（上部操作 → タブ → 検索 → パンくず → 一覧）。
-//
-// 実装の進め方（Issue 対応）:
-//   G1: 外側レイアウト（本コンポーネント + GroupListPanel）←済
-//   G2: ヒーロー + 上部操作エリア（GroupListHero / GroupListToolbar）←済
-//   G3: タブと表示用データ（GroupListTabs）←済
-//   G4: 通常グループ一覧（GroupListContent / GroupCard）←済
-//   G5: フォルダ表示と階層移動（GroupFolderCard / GroupBreadcrumb）←済
-//   G6: 検索パネルと基本入力欄（GroupFilterPanel / GroupFilterForm）←済
-//   G7: 本部生用の検索条件と絞り込み（groupList.filter.ts）←済
-//   G8: 検索結果と空状態（検索結果の件数・所属パス / 通常一覧・検索0件の空状態）←いまここ
-//
-// 状態（G6 時点）:
-//   mode        : 表示モード（posse / hq）。本部権限がある人だけ切り替えられる。
-//   tab         : 現在のタブ（groups / archive）。
-//   path        : いま開いているフォルダの id 配列（元HTML state.path）。
-//   filterOpen  : 検索パネルの開閉。
-//   appliedDraft: 確定した検索条件（G6 は保持のみ。絞り込み表示は G7）。
-//
-// 検索は POSSE 生の通常一覧では出さない（searchable）。モード・タブ変更で検索状態はリセット。
-
 import { useState } from "react";
 import GroupListHero from "@/components/group/GroupListHero";
 import GroupListToolbar from "@/components/group/GroupListToolbar";
@@ -42,7 +20,8 @@ import type {
   GroupNode,
   GroupTab,
   GroupMode,
-  GroupStyleKey,
+  SectionNode,
+  GroupCategory,
   TreeNode,
 } from "@/types/group";
 import {
@@ -53,6 +32,7 @@ import {
 
 type GroupListViewProps = {
   hasHonbuRole: boolean;
+  canCreateGroup: boolean;
   myGroups: GroupCardItem[];
   myArchivedGroups: GroupCardItem[];
   allGroups: GroupCardItem[];
@@ -63,7 +43,7 @@ type GroupListViewProps = {
 // ヒーロー説明文（元HTML HERO_DESC）。キーは `${mode}-${tab}`。
 const HERO_DESC: Record<string, string> = {
   "posse-groups":
-    "自分に閲覧権限があるグループです。定例グループと臨時イベントに分けて表示します。",
+    "自分に閲覧権限があるグループです。定例グループとサバリグループと臨時イベントに分けて表示します。",
   "posse-archive":
     "期間を終えてアーカイブされたグループです。フォルダにまとめられ、閲覧のみできます。",
   "hq-groups":
@@ -72,43 +52,83 @@ const HERO_DESC: Record<string, string> = {
     "本部生として、過去のグループをフォルダ階層からすべて閲覧できます。",
 };
 
-// カードの配色。groups テーブルに色が無いため、グループ id から決める。
-const STYLE_KEYS: GroupStyleKey[] = [
-  "mu",
-  "yokomoku",
-  "hbs",
-  "sabari",
-  "posse",
-  "tmpHq",
-  "tmpSabari",
-];
-
 function toGroupNode(group: GroupCardItem): GroupNode {
   return {
     kind: "group",
     id: String(group.id),
-    style: STYLE_KEYS[group.id % STYLE_KEYS.length],
-    tag: group.name,
+    category: group.category,
+    tag: group.hashtag,
     name: group.name,
     desc: group.description,
     members: group.memberCount,
+    from: group.startsOn.replaceAll("-", "/"),
+    to: group.endsOn.replaceAll("-", "/"),
     href: `/group/${group.id}`,
     type: "regular",
     viewOnly: !group.canPost,
   };
 }
 
+// 本部モードでない通常タブのカードは、表示名もハッシュタグにする。
+function toMyGroupNode(group: GroupCardItem): GroupNode {
+  return { ...toGroupNode(group), name: group.hashtag };
+}
+
+// 本部生モードのカードは、詳細のタイトルを name にするため mode=hq を付けて開く。
+function toHqGroupNode(group: GroupCardItem): GroupNode {
+  return { ...toGroupNode(group), href: `/group/${group.id}?mode=hq` };
+}
+
+const GROUP_SECTIONS: {
+  id: string;
+  name: string;
+  desc: string;
+  categories: GroupCategory[];
+}[] = [
+  {
+    id: "section-regular",
+    name: "定例グループ",
+    desc: "定期的に活動するグループです",
+    categories: ["mu", "yokomoku_group", "posse_group", "harbors"],
+  },
+  {
+    id: "section-savari",
+    name: "サバリグループ",
+    desc: "サバリが運営するグループです",
+    categories: ["savari_group"],
+  },
+  {
+    id: "section-temporary",
+    name: "臨時グループ",
+    desc: "イベントなどで期間限定で作られたグループです",
+    categories: ["temporary_headquarters_group", "temporary_savari_group"],
+  },
+];
+
+// グループを category ごとのセクションに分ける（0 件のセクションは出さない）。
+function toGroupSections(groups: GroupCardItem[]): SectionNode[] {
+  return GROUP_SECTIONS.map((section): SectionNode => ({
+    kind: "section",
+    id: section.id,
+    name: section.name,
+    desc: section.desc,
+    children: groups
+      .filter((group) => section.categories.includes(group.category))
+      .map(toMyGroupNode),
+  })).filter((section) => section.children.length > 0);
+}
+
 function toArchiveGroupNode(group: GroupCardItem): GroupNode {
   return {
     ...toGroupNode(group),
-    style: "archive",
-    tag: "アーカイブ",
+    archived: true,
     viewOnly: true,
   };
 }
 
 function GroupListView({
   hasHonbuRole,
+  canCreateGroup,
   myGroups,
   myArchivedGroups,
   allGroups,
@@ -142,11 +162,11 @@ function GroupListView({
   const tree =
     mode === "posse"
       ? {
-          groups: myGroups.map(toGroupNode),
+          groups: toGroupSections(myGroups),
           archive: toFolderTree(myArchivedGroups, toArchiveGroupNode),
         }
       : {
-          groups: toFolderTree(allGroups, toGroupNode),
+          groups: toFolderTree(allGroups, toHqGroupNode),
           archive: toFolderTree(allArchivedGroups, toArchiveGroupNode),
         };
   // タブの件数（元HTML renderTabs の countGroups）。
@@ -224,16 +244,37 @@ function GroupListView({
       : [];
 
   return (
-    // 元: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px / min-w:0 / overflow-x:hidden )
-    <div className="flex min-w-0 flex-col gap-[22px] overflow-x-hidden px-[32px] pt-[22px] pb-[40px]">
-      {/* ヒーロー（タイトル固定 + モード/タブ連動の説明文） */}
-      <GroupListHero description={heroDescription} />
+    // 元PC: .scroll-area ( flex-col / gap:22px / padding:22px 32px 40px )
+    // SP  : 元SP .page ( flex-col / gap:10px / padding:10px 12px / max-w:560px / 中央 )
+    //       ※ 下部タブバー分の余白は (main)/layout.tsx が付与するためここでは持たない。
+    <div className="mx-auto flex max-w-[560px] min-w-0 flex-col gap-[10px] overflow-x-hidden px-[12px] pt-[10px] pb-0 lg:mx-0 lg:max-w-none lg:gap-[22px] lg:px-[32px] lg:pt-[22px] lg:pb-[40px]">
+      {/* ===== SP（lg 未満）: ヒーロー（元SP HTML .phero） ===== */}
+      <section
+        className="relative overflow-hidden rounded-[16px] px-[16px] py-[14px] text-white lg:hidden"
+        style={{
+          background:
+            "linear-gradient(120deg,#58B8E8 0%,#8DDBEA 40%,#B9C8F2 75%,#F4B7A5 100%)",
+        }}
+      >
+        <h1 className="relative z-[1] text-[18px] font-extrabold [text-shadow:0_1px_10px_rgba(23,59,99,0.22)]">
+          グループ一覧
+        </h1>
+        <p className="relative z-[1] mt-[2px] text-[12px] leading-[1.6] opacity-95">
+          {heroDescription}
+        </p>
+      </section>
+
+      {/* ===== PC（lg 以上）: ヒーロー（マスク背景つき GroupListHero） ===== */}
+      <div className="hidden lg:block">
+        <GroupListHero description={heroDescription} />
+      </div>
 
       {/* 白い一覧枠。上部操作エリア → タブ → 検索 → パンくず → 本文。 */}
       <GroupListPanel>
         <GroupListToolbar
           mode={mode}
           hasHonbuRole={hasHonbuRole}
+          canCreateGroup={canCreateGroup}
           onModeChange={handleModeChange}
         />
         <GroupListTabs

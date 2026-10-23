@@ -383,6 +383,10 @@ function OutboxNoticeForm({
     }
     formData.append("title", title.trim());
     formData.append("body", body.trim());
+    if (mode === "group" && recOn) {
+      formData.append("recommendWeeks", String(recWeeks));
+      if (recWeeks === "date") formData.append("recommendDate", recDate);
+    }
     files.forEach((file) => formData.append("attachments", file));
     if (taskOn) {
       const tasks: CreateTaskInput[] = [
@@ -633,10 +637,12 @@ function OutboxNoticeForm({
         />
       </div>
 
-      {/* 今週のおすすめ（元: #rec-section）。DM では無効化。 */}
+      {/* 今週のおすすめ。グループ宛てで、本部・サバリとして発信するときだけ表示する。
+       */}
       <div ref={recRef}>
         <OutboxRecommendCard
           isDm={mode === "dm"}
+          hasRole={roleId !== null}
           enabled={recOn}
           weeks={recWeeks}
           date={recDate}

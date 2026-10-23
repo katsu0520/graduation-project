@@ -1,5 +1,5 @@
-// お知らせ一覧の絞り込み・日時表示・タグ色のユーティリティ（issue3 テーブル表示で使用）。
-// 元HTML の matches() / formatSent() / tag-* クラスに対応する。
+// お知らせ一覧の絞り込み・日時表示のユーティリティ（issue3 テーブル表示で使用）。
+// 元HTML の matches() / formatSent() に対応する。
 //
 // データは project の Notice（lib/dummy/noticeData.ts）を使う。
 // Notice には favorite が無いため、お気に入り絞り込み（favoriteOnly）は
@@ -49,7 +49,7 @@ export function matchesNoticeFilter(
   if (keyword.length > 0) {
     const terms = keyword.split(/\s+/).filter(Boolean);
     const haystack =
-      `${notice.title} ${notice.body} ${notice.authorName} ${notice.groupName}`.toLowerCase();
+      `${notice.title} ${notice.body} ${notice.authorName} ${notice.groupHashtag}`.toLowerCase();
     if (!terms.every((term) => haystack.includes(term))) {
       return false;
     }
@@ -72,20 +72,6 @@ export function formatNoticeSent(
   if (diffDays === 0) return `今日${hm}`;
   if (diffDays === 1) return `昨日${hm}`;
   return `${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${hm}`;
-}
-
-// タグ（グループ名）の配色クラス（元HTML tag-blue/green/purple/amber/gray）。
-// groups テーブルに色が無いため、グループ ID から決定的に 5 色のいずれかへ割り当てる。
-const TAG_PALETTES = [
-  "bg-[#EAF6FF] text-[#0f5fa8]", // tag-blue
-  "bg-[#EAF8F1] text-[#1f7a56]", // tag-green
-  "bg-[#F1EDFF] text-[#5f45b8]", // tag-purple
-  "bg-[#FFF7E5] text-[#8a6500]", // tag-amber
-  "bg-[#F1F4F7] text-[#5b6b7c]", // tag-gray
-] as const;
-
-export function noticeTagClass(groupId: number): string {
-  return TAG_PALETTES[groupId % TAG_PALETTES.length];
 }
 
 // ページネーションの表示要素を生成する（元HTML pageItems）。

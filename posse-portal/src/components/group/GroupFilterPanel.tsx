@@ -45,7 +45,7 @@ function GroupFilterPanel({
       {/* 開閉トグル（元: .filter-toggle） */}
       <button
         type="button"
-        className="text-text flex w-full items-center gap-[10px] text-left"
+        className="text-text flex min-h-[44px] w-full items-center gap-[8px] text-left lg:min-h-0 lg:gap-[10px]"
         aria-expanded={isOpen}
         aria-controls={collapseId}
         onClick={onToggle}

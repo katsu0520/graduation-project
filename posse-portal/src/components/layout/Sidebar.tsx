@@ -7,14 +7,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { GROUP_CATEGORY_COLOR } from "@/lib/constants";
 import LogoMark from "@/components/common/LogoMark";
 import type { GroupListItem } from "@/types/group";
+import { logoutAction } from "@/app/logoutAction";
 
 /* ========================================================================
  * アイコン（元デザインの lucide SVG をそのまま再現。stroke=currentColor）
  * ====================================================================== */
 
-type SidebarIconKey = "home" | "check" | "bell" | "folder" | "pen" | "users";
+type SidebarIconKey =
+  "home" | "check" | "bell" | "folder" | "pen" | "users" | "logout";
 
 const iconBaseProps = {
   width: 24,
@@ -72,6 +75,13 @@ function SidebarIcon({
         <circle cx="6" cy="4" r="2" />
       </>
     ),
+    logout: (
+      <>
+        <path d="m16 17 5-5-5-5" />
+        <path d="M21 12H9" />
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      </>
+    ),
   };
 
   return (
@@ -100,28 +110,25 @@ type SidebarNavItem = {
   icon: SidebarIconKey;
   subItems?: SidebarSubItem[];
   defaultOpen?: boolean;
-  active?: boolean;
 };
 
-// 現在ユーザー（6期生 鈴木 悠真）が所属し、非表示(1,2)でもアーカイブでもないグループ。
-// 丸アイコンはデザイン装飾用の水色 (--sky-blue) #BFE7FA を使う。
-const GROUP_DOT_COLOR = "#BFE7FA";
-
-function createSidebarNav(groups: GroupListItem[]): SidebarNavItem[] {
+function createSidebarNav(
+  groups: GroupListItem[],
+  isHonbu: boolean,
+): SidebarNavItem[] {
   const myGroupItems: SidebarSubItem[] = groups.map((group) => ({
-    label: group.name,
+    label: group.hashtag,
     href: `/group/${group.id}`,
-    colorDot: GROUP_DOT_COLOR,
+    colorDot: GROUP_CATEGORY_COLOR[group.category].background,
   }));
 
-  return [
+  const nav: SidebarNavItem[] = [
     {
       key: "home",
       label: "ホーム",
       href: "/",
       icon: "home",
       defaultOpen: true,
-      active: true,
       subItems: [
         { label: "やること一覧", href: "/todo", icon: "check", dot: true },
         { label: "お知らせ一覧", href: "/notices", icon: "bell" },
@@ -140,13 +147,17 @@ function createSidebarNav(groups: GroupListItem[]): SidebarNavItem[] {
       href: "/outbox",
       icon: "pen",
     },
-    {
+  ];
+  if (isHonbu) {
+    nav.push({
       key: "users",
       label: "ユーザー管理",
       href: "#",
       icon: "users",
-    },
-  ];
+    });
+  }
+
+  return nav;
 }
 
 /* ========================================================================
@@ -211,11 +222,29 @@ function ToggleArrow({
 function SidebarMenuItem({ item }: { item: SidebarNavItem }) {
   const pathname = usePathname();
   const hasSub = item.subItems !== undefined;
-  const [open, setOpen] = useState(item.defaultOpen ?? false);
 
-  // href が実パスなら usePathname 一致で判定、未設定(#)の間は config の active を使う。
-  const isActive =
-    (item.href !== "#" && pathname === item.href) || item.active === true;
+  // パスのアクティブ判定。
+  //   ルート "/" は完全一致のみ（前方一致だと全ページが該当してしまうため）。
+  //   それ以外は前方一致（例: "/group" は "/group" と "/group/123" の両方で true）。
+  //   "#"（リンク未設定）は常に非アクティブ。
+  const matchPath = (href: string) => {
+    if (href === "#") return false;
+    if (href === "/") return pathname === "/";
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
+  // 自身（親）のパス一致。親の水色ハイライトはこれだけで判定する。
+  //   サブ項目（やること一覧/お知らせ一覧など）に居るときは、親ではなく
+  //   該当サブ項目側を水色にするため、親はハイライトしない。
+  const selfActive = matchPath(item.href);
+  // サブ項目のいずれかが現在ページか（親メニューの自動展開に使う）。
+  const activeSubHref = item.subItems?.find((sub) => matchPath(sub.href))?.href;
+  const isActive = selfActive;
+
+  // サブ項目が現在ページのときは親メニューを開いた状態にする（defaultOpen も尊重）。
+  const [open, setOpen] = useState(
+    (item.defaultOpen ?? false) || activeSubHref !== undefined,
+  );
 
   const itemBase =
     "flex items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-[15px] font-semibold transition-colors duration-150";
@@ -260,35 +289,57 @@ function SidebarMenuItem({ item }: { item: SidebarNavItem }) {
           id={submenuId}
           className="border-sky mt-[2px] mr-0 mb-[6px] ml-[20px] flex flex-col gap-[2px] border-l-2 pl-[12px]"
         >
-          {item.subItems!.map((sub) => (
-            <Link
-              key={sub.href}
-              href={sub.href}
-              className="text-muted hover:bg-mist hover:text-brand flex items-center gap-[8px] rounded-[8px] px-[8px] py-[6px] text-[14px] font-medium"
-            >
-              {sub.icon && (
-                <SidebarIcon
-                  name={sub.icon}
-                  className="size-[18px] shrink-0 opacity-75"
-                />
-              )}
-              {/* グループの丸カラーアイコン */}
-              {sub.colorDot && (
-                <span
-                  className="size-[18px] shrink-0 rounded-full"
-                  style={{ background: sub.colorDot }}
-                />
-              )}
-              <span className="flex-1">{sub.label}</span>
-              {/* .nav-dot: 6px 円 red */}
-              {sub.dot && (
-                <span className="bg-red ml-[4px] size-[6px] shrink-0 rounded-full" />
-              )}
-            </Link>
-          ))}
+          {item.subItems!.map((sub) => {
+            const subActive = matchPath(sub.href);
+            return (
+              <Link
+                key={sub.href}
+                href={sub.href}
+                aria-current={subActive ? "page" : undefined}
+                className={`flex items-center gap-[8px] rounded-[8px] px-[8px] py-[6px] text-[14px] font-medium ${
+                  subActive
+                    ? "bg-sky text-brand"
+                    : "text-muted hover:bg-mist hover:text-brand"
+                }`}
+              >
+                {sub.icon && (
+                  <SidebarIcon
+                    name={sub.icon}
+                    className="size-[18px] shrink-0 opacity-75"
+                  />
+                )}
+                {/* グループの丸カラーアイコン */}
+                {sub.colorDot && (
+                  <span
+                    className="size-[18px] shrink-0 rounded-full"
+                    style={{ background: sub.colorDot }}
+                  />
+                )}
+                <span className="flex-1">{sub.label}</span>
+                {/* .nav-dot: 6px 円 red */}
+                {sub.dot && (
+                  <span className="bg-red ml-[4px] size-[6px] shrink-0 rounded-full" />
+                )}
+              </Link>
+            );
+          })}
         </div>
       )}
     </div>
+  );
+}
+// ログアウトボタンの実装
+function SidebarLogoutButton() {
+  return (
+    <form action={logoutAction}>
+      <button
+        type="submit"
+        className="text-text hover:bg-mist flex w-full items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-[15px] font-semibold transition-colors duration-150"
+      >
+        <SidebarIcon name="logout" className="size-[22px] opacity-75" />
+        <span className="flex-1 text-left whitespace-nowrap">ログアウト</span>
+      </button>
+    </form>
   );
 }
 
@@ -325,10 +376,11 @@ function SidebarFooter() {
 
 type SidebarProps = {
   groups: GroupListItem[];
+  isHonbu: boolean;
 };
 
-function Sidebar({ groups }: SidebarProps) {
-  const sidebarNav = createSidebarNav(groups);
+function Sidebar({ groups, isHonbu }: SidebarProps) {
+  const sidebarNav = createSidebarNav(groups, isHonbu);
   return (
     // .sidebar: w:250px, bg:#fff, border-right:1px, flex-col, justify-between,
     //           padding:22px 14px, shrink-0, h:100vh, sticky top:0
@@ -341,6 +393,7 @@ function Sidebar({ groups }: SidebarProps) {
           {sidebarNav.map((item) => (
             <SidebarMenuItem key={item.key} item={item} />
           ))}
+          <SidebarLogoutButton />
         </nav>
       </div>
       <SidebarFooter />
