@@ -73,10 +73,9 @@ function GroupCard({ node, trail }: GroupCardProps) {
   const color = node.archived
     ? ARCHIVED_GROUP_COLOR
     : GROUP_CATEGORY_COLOR[node.category];
-  const imageSrc = `/group/${node.img ?? node.category}.jpg`;
-  // 画像読み込み失敗時は background 色面にフォールバックする。
+  // 画像（groups.image_path）が無い / 読み込み失敗時は background 色面にフォールバックする。
   const [imageFailed, setImageFailed] = useState(false);
-  const showImage = !imageFailed;
+  const showImage = Boolean(node.img) && !imageFailed;
 
   const pathText = trail && trail.length ? trail.join(" › ") : null;
 
@@ -95,7 +94,7 @@ function GroupCard({ node, trail }: GroupCardProps) {
           // 任意のローカル画像をそのまま使うため通常の img を使用（CardImage と同方針）。
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={imageSrc}
+            src={node.img}
             alt=""
             onError={() => setImageFailed(true)}
             className="absolute inset-0 size-full object-cover"

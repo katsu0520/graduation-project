@@ -66,6 +66,7 @@ function toGroupNode(group: GroupCardItem): GroupNode {
     href: `/group/${group.id}`,
     type: "regular",
     viewOnly: !group.canPost,
+    img: group.imagePath ?? undefined,
   };
 }
 
