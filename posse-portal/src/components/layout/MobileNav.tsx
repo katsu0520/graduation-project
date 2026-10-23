@@ -13,7 +13,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { GROUP_CATEGORY_COLOR } from "@/lib/constants";
-import LogoMark from "@/components/common/LogoMark";
 import type { HeaderProfile } from "@/types/profile";
 import type { GroupListItem } from "@/types/group";
 import { logoutAction } from "@/app/logoutAction";
@@ -156,15 +155,13 @@ function MobileNav({
           aria-label="POSSE PORT ホーム"
           className="flex items-center gap-[8px]"
         >
-          <LogoMark size={26} />
-          <div className="flex flex-col leading-none">
-            <span className="text-brand-deep text-[15px] font-extrabold tracking-[0.5px]">
-              POSSE
-            </span>
-            <span className="text-brand text-[9px] font-semibold tracking-[3px]">
-              PORT
-            </span>
-          </div>
+          {/* SPヘッダー（上部バー）のロゴは logo.png を使用。 */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo.png"
+            alt="POSSE PORT ロゴ"
+            className="block h-[38px] w-auto shrink-0 object-contain"
+          />
         </Link>
 
         <div className="flex items-center">
@@ -206,7 +203,13 @@ function MobileNav({
         {/* ドロワー上部（ロゴ＋閉じる） */}
         <div className="flex h-[56px] shrink-0 items-center justify-between pr-[4px] pl-[16px]">
           <div className="flex items-center gap-[8px]">
-            <LogoMark size={28} />
+            {/* SPサイドバー（ドロワー）のロゴは logo-2.png + POSSE PORT テキスト。 */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo-2.png"
+              alt="POSSE PORT ロゴ"
+              className="block h-[28px] w-auto shrink-0 object-contain"
+            />
             <span className="text-brand-deep text-[16px] font-extrabold tracking-[0.5px]">
               POSSE PORT
             </span>
