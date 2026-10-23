@@ -131,7 +131,7 @@ function createSidebarNav(
       icon: "home",
       defaultOpen: true,
       subItems: [
-        { label: "やること一覧", href: "/todo", icon: "check", dot: true },
+        { label: "やること一覧", href: "/todo", icon: "check" },
         { label: "お知らせ一覧", href: "/notices", icon: "bell" },
       ],
     },
