@@ -3,7 +3,7 @@ import Sidebar from "@/components/layout/Sidebar";
 import MobileNav from "@/components/layout/MobileNav";
 import { getGroups } from "@/lib/repository/groupRepository";
 import { getHeaderProfile } from "@/lib/repository/profileRepository";
-import { HONBU_ROLE_NAME } from "@/lib/constants";
+import { HONBU_ROLE_NAME, GROUP_CREATER_ROLE_NAMES } from "@/lib/constants";
 
 // アプリ本体（ホーム・やること・お知らせ・グループ等）の共通レイアウト。
 // PC（lg 以上）: サイドバー＋ヘッダーの「外枠（クローム）」を付与する。
@@ -16,12 +16,19 @@ export default async function MainLayout({ children }: LayoutProps<"/">) {
   ]);
 
   const isHonbu = profile.roleNames.includes(HONBU_ROLE_NAME);
+  const canCreateNotice = profile.roleNames.some((roleName) =>
+    GROUP_CREATER_ROLE_NAMES.includes(roleName),
+  );
 
   return (
     <div className="flex min-h-screen">
       {/* PC 用サイドバー（SP では非表示） */}
       <div className="hidden lg:block">
-        <Sidebar groups={groups} isHonbu={isHonbu} />
+        <Sidebar
+          groups={groups}
+          isHonbu={isHonbu}
+          canCreateNotice={canCreateNotice}
+        />
       </div>
 
       <div className="min-w-0 flex-1">
@@ -32,7 +39,12 @@ export default async function MainLayout({ children }: LayoutProps<"/">) {
 
         {/* SP 用ナビ（ヘッダー＋ドロワー＋下部タブバー）。PC では非表示。 */}
         <div className="lg:hidden">
-          <MobileNav profile={profile} groups={groups} isHonbu={isHonbu} />
+          <MobileNav
+            profile={profile}
+            groups={groups}
+            isHonbu={isHonbu}
+            canCreateNotice={canCreateNotice}
+          />
         </div>
 
         {/* SP は下部タブバー分の余白を確保（PC では余白なし） */}
