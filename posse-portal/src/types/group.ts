@@ -89,7 +89,6 @@ export type GroupNode = {
   href: string;
   type: GroupType;
   unread?: boolean;
-  viewOnly?: boolean;
   img?: string;
 };
 
