@@ -72,7 +72,7 @@ export async function getMyGroupCards(
   const { data, error } = await supabase
     .from("groups")
     .select(
-      "id, name, hashtag,category,description,starts_on,ends_on ,folder_id, user_groups(user_id, can_post)",
+      "id, name, hashtag,category,description,starts_on,ends_on ,folder_id, image_path, user_groups(user_id, can_post)",
     )
     .in("id", groupIds)
     .eq("archived", archived)
@@ -95,6 +95,7 @@ export async function getMyGroupCards(
         ?.can_post ??
         false),
     folderId: group.folder_id,
+    imagePath: group.image_path,
   }));
 }
 
@@ -107,7 +108,7 @@ export async function getAllGroupCards(
   const { data, error } = await supabase
     .from("groups")
     .select(
-      "id, name, hashtag,category,description, starts_on,ends_on,folder_id,user_groups(user_id, can_post)",
+      "id, name, hashtag,category,description, starts_on,ends_on,folder_id, image_path, user_groups(user_id, can_post)",
     )
     .eq("archived", archived)
     .order("id", { ascending: true });
@@ -129,6 +130,7 @@ export async function getAllGroupCards(
         ?.can_post ??
         false),
     folderId: group.folder_id,
+    imagePath: group.image_path,
   }));
 }
 
