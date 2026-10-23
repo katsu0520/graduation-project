@@ -92,7 +92,7 @@ function GroupDetailAbout({ group, onOpenMembers }: GroupDetailAboutProps) {
           <InfoIcon />
           グループについて
         </div>
-        <p className="text-body-text mt-[10px] text-[14.5px] leading-[1.9]">
+        <p className="text-body-text mt-[10px] whitespace-pre-line text-[14.5px] leading-[1.9]">
           {group.description}
         </p>
       </div>
