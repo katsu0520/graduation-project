@@ -8,6 +8,11 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "POSSEポータル",
   description: "POSSE生向けの情報ポータル",
+  icons: {
+    icon: "/logo-2.png",
+    shortcut: "/logo-2.png",
+    apple: "/logo-2.png",
+  },
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
