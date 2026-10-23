@@ -1,23 +1,23 @@
 --
--- task_id は 14_tasks.sql、user_id は 04_profiles.sql の id に対応。
--- 提出できるのは、タスクが属するお知らせのグループに所属しているユーザーのみ。
--- 2026年度グループに合わせ、提出者をそのグループのメンバーに限定している。
+-- 提出。全ユーザーが、自分の所属グループのタスクを完了した状態。全ユーザー同一パターン。
+-- submitted_at は紐づくお知らせの created_at（公開日時）で統一。
+-- ただし下記タスクは「全員未着手」にするため除外: 2, 12, 15, 18, 19, 20, 21
+--   2        = 横もく week5-8 参加コマ申請
+--   12,15,18 = 後期MU第2回 講演会感想
+--   19,20,21 = 冬のDX 参加可否
+-- タスクは notice のグループに紐づく。可視なユーザーにのみ提出を作る。
 --
--- task / notice / 新group / 提出者（メンバー）
---  1 (n1 → g1 全員)              7, 5
---  2 (n4 → g19 横もく)           5
---  4 (n11 → g15 プロダクトビジネス) 71（結束5期）
---  5 (n12 → g17 卒業制作)        61（結束4期）
---  6 (n13 → g81 サバリ①)         2
---  7 (n16 → g42 夏ハ)            1
---  8 (n18 → g4 全員)             1
---
-insert into public.task_submissions (task_id, user_id, submitted_at) values
-    (1, '00000000-0000-0000-0000-000000000002', '2026-09-12 09:30:00+09'),
-    (1, '00000000-0000-0000-0000-000000000005', '2026-09-11 09:30:00+09'),
-    (2, '00000000-0000-0000-0000-000000000005', '2026-09-15 10:00:00+09'),
-    (4, '00000000-0000-0000-0000-000000000071', '2026-08-30 22:00:00+09'),
-    (5, '00000000-0000-0000-0000-000000000061', '2026-09-14 20:00:00+09'),
-    (6, '00000000-0000-0000-0000-000000000002', '2026-09-14 12:00:00+09'),
-    (7, '00000000-0000-0000-0000-000000000003', '2026-09-04 22:00:00+09'),
-    (8, '00000000-0000-0000-0000-000000000010', '2026-08-05 08:00:00+09');
+insert into public.task_submissions (task_id, user_id, submitted_at)
+select t.id, p.id, n.created_at
+from public.tasks t
+join public.notices n on n.id = t.notice_id
+join public.profiles p on true
+where t.id not in (2, 12, 15, 18, 19, 20, 21)
+  and (
+    exists (select 1 from public.user_roles ur
+            join public.roles r on r.id = ur.role_id
+            where ur.user_id = p.id and r.name = '本部')
+    or (n.group_id is not null and exists (
+        select 1 from public.user_groups ug
+        where ug.user_id = p.id and ug.group_id = n.group_id))
+  );
