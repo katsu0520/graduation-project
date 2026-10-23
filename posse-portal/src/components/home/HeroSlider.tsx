@@ -6,7 +6,6 @@
 // スライド構成（見本準拠）:
 //   1) ヒーロー（グラデ背景＋コピー）
 //   2) 広告バナー（タップでお知らせ一覧へ）
-//   3〜) 今週のおすすめ（recoCards 各 1 枚。タップでお知らせ一覧へ）
 //
 // 横スワイプは scroll-snap（CSS）で実現し、現在位置はスクロール量から算出してドットに反映する。
 // 前後ボタンは 1 枚ずつスクロールし、端ではループする（見本の go() と同様）。
@@ -14,8 +13,14 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { recoCards, heroBackground } from "@/components/home/recommendations";
+import CardImage from "@/components/home/CardImage";
+import { heroBackground } from "@/components/home/recommendations";
+import { GROUP_CATEGORY_COLOR } from "@/lib/constants";
+import type { RecommendedNoticeItem } from "@/types/notice";
 
+type HeroSliderProps = {
+  notices: RecommendedNoticeItem[];
+};
 // おすすめ/バナーのリンク先（お知らせ一覧ページは未作成のためプレースホルダ）。
 const NOTICE_LIST_HREF = "/notices";
 
@@ -57,7 +62,7 @@ function ChevronRight() {
   );
 }
 
-function HeroSlider() {
+function HeroSlider({ notices }: HeroSliderProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   // 現在表示中のスライド番号（ドット表示用）。
   const [active, setActive] = useState(0);
@@ -68,7 +73,7 @@ function HeroSlider() {
   const showBanner = !bannerFailed;
 
   // スライド総数 = ヒーロー1 + （バナー: 表示時のみ1）+ おすすめ件数。
-  const slideCount = 1 + (showBanner ? 1 : 0) + recoCards.length;
+  const slideCount = 1 + (showBanner ? 1 : 0) + notices.length;
 
   // スクロール量から現在のスライド番号を算出してドットに反映する。
   const handleScroll = () => {
@@ -138,22 +143,32 @@ function HeroSlider() {
           </Link>
         )}
 
-        {/* 3〜) 今週のおすすめ（各 1 枚） */}
-        {recoCards.map((card) => (
+        {/* 3〜) 今週のおすすめ（各 1 枚。タップでグループ詳細の該当お知らせを開く）。
+            背景はグループ画像。無い/失敗時は category の色にフォールバックする。 */}
+        {notices.map((notice) => (
           <Link
-            key={card.tag}
-            href={NOTICE_LIST_HREF}
-            className="relative flex min-h-[150px] w-full shrink-0 snap-center flex-col justify-center gap-[6px] px-[18px] py-[18px] text-white"
-            style={{ background: heroBackground }}
+            key={notice.id}
+            href={`/group/${notice.groupId}?notice=${notice.id}`}
+            className="relative flex min-h-[150px] w-full shrink-0 snap-center flex-col justify-center gap-[6px] overflow-hidden px-[18px] py-[18px] text-white"
           >
-            <span className="text-[12px] font-bold opacity-95">
+            {/* 背景（画像 or カテゴリ色）。スライド全面に敷く。 */}
+            <CardImage
+              image={notice.groupImagePath ?? undefined}
+              color={GROUP_CATEGORY_COLOR[notice.groupCategory].background}
+              alt=""
+              className="absolute inset-0"
+            />
+            {/* 白文字を読みやすくするための暗いグラデーション */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-black/10" />
+
+            <span className="relative text-[12px] font-bold opacity-95">
               今週のおすすめ
             </span>
-            <span className="inline-flex w-fit items-center rounded-[6px] bg-white/90 px-[8px] py-[2px] text-[11px] font-bold text-[#0878BE]">
-              #{card.tag}
+            <span className="relative inline-flex w-fit items-center rounded-[6px] bg-white/90 px-[8px] py-[2px] text-[11px] font-bold text-[#0878BE]">
+              #{notice.groupHashtag}
             </span>
-            <h2 className="line-clamp-2 text-[15px] leading-[1.4] font-extrabold">
-              {card.title}
+            <h2 className="relative line-clamp-2 text-[15px] leading-[1.4] font-extrabold">
+              {notice.title}
             </h2>
           </Link>
         ))}
