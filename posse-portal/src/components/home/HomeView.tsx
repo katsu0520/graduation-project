@@ -128,7 +128,7 @@ function HomeView({
           SP（lg 未満）: ヒーロー＋バナー広告＋おすすめを横スワイプで見られるスライダー。
           PC（lg 以上）: 従来のヒーロー（おすすめ・バナーは下部に別セクションで表示）。 */}
       <div className="lg:hidden">
-        <HeroSlider />
+        <HeroSlider notices={recommendedNotices} />
       </div>
       <div className="hidden lg:block">
         <HeroSection />
