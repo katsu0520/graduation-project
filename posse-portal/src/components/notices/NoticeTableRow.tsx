@@ -55,8 +55,12 @@ function NoticeTableRow({
   const senderClass = isUnread
     ? "text-body-text font-semibold"
     : "text-muted font-medium";
-  // 既読は hashtag / role-badge を少し薄く（元: opacity .7）。
+  // 既読は role-badge を少し薄く（元: opacity .7）。
   const fadedWhenRead = isUnread ? "" : "opacity-70";
+  // ハッシュタグ背景を白と混ぜて薄く表示。既読はさらに薄く。
+  const tagBackground = `color-mix(in srgb, ${
+    GROUP_CATEGORY_COLOR[notice.groupCategory].background
+  } ${isUnread ? "55%" : "30%"}, white)`;
 
   return (
     <>
@@ -93,10 +97,9 @@ function NoticeTableRow({
           {/* 2段目: ハッシュタグ + 受信日時（右寄せ）（元SP .nl2） */}
           <div className="text-muted flex min-w-0 items-center gap-[6px] text-[10.5px] font-medium whitespace-nowrap">
             <span
-              className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[5px] px-[6px] py-[1px] text-[11px] font-bold text-ellipsis whitespace-nowrap ${fadedWhenRead}`}
+              className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[5px] px-[6px] py-[1px] text-[11px] font-bold text-ellipsis whitespace-nowrap`}
               style={{
-                background:
-                  GROUP_CATEGORY_COLOR[notice.groupCategory].background,
+                background: tagBackground,
                 color: GROUP_CATEGORY_COLOR[notice.groupCategory].foreground,
               }}
               title={notice.groupHashtag}
@@ -167,9 +170,9 @@ function NoticeTableRow({
         {/* 列: グループ（元: .col-group 96px / hashtag） */}
         <span className="w-[96px] shrink-0">
           <span
-            className={`inline-flex w-[96px] items-center justify-center overflow-hidden rounded-[6px] px-[6px] py-[2px] text-[12px] font-semibold text-ellipsis whitespace-nowrap ${fadedWhenRead}`}
+            className={`inline-flex w-[96px] items-center justify-center overflow-hidden rounded-[6px] px-[6px] py-[2px] text-[12px] font-semibold text-ellipsis whitespace-nowrap`}
             style={{
-              background: GROUP_CATEGORY_COLOR[notice.groupCategory].background,
+              background: tagBackground,
               color: GROUP_CATEGORY_COLOR[notice.groupCategory].foreground,
             }}
             title={notice.groupHashtag}

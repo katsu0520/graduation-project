@@ -14,7 +14,6 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import LogoMark from "@/components/common/LogoMark";
 import { recoCards, heroBackground } from "@/components/home/recommendations";
 
 // おすすめ/バナーのリンク先（お知らせ一覧ページは未作成のためプレースホルダ）。
@@ -110,12 +109,6 @@ function HeroSlider() {
           >
             New Experience, Next!
           </span>
-          <div className="flex items-center gap-[8px]">
-            <LogoMark size={22} />
-            <span className="text-[14px] font-bold tracking-[1px]">
-              POSSE PORT
-            </span>
-          </div>
           <h2 className="max-w-[80%] text-[17px] leading-[1.4] font-extrabold">
             POSSEの価値に出会い、
             <br />

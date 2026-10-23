@@ -109,13 +109,8 @@ function GroupCard({ node, trail }: GroupCardProps) {
           #{node.tag}
         </span>
 
-        {/* 右上: 閲覧のみ / 未読ドット（元: .gthumb-right / 元SP .tr） */}
+        {/* 右上: 未読ドット（元: .gthumb-right / 元SP .tr） */}
         <span className="relative z-[1] ml-auto flex items-center gap-[4px] lg:gap-[6px]">
-          {node.viewOnly && (
-            <span className="text-muted rounded-full bg-white/90 px-[5px] py-[1px] text-[9.5px] font-bold whitespace-nowrap lg:px-[8px] lg:py-[2px] lg:text-[11px]">
-              閲覧のみ
-            </span>
-          )}
           {node.unread && (
             <span
               className="bg-red h-[11px] w-[11px] rounded-full shadow-[0_0_0_2px_#fff] lg:h-[10px] lg:w-[10px]"
