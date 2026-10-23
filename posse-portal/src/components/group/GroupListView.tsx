@@ -65,7 +65,6 @@ function toGroupNode(group: GroupCardItem): GroupNode {
     to: group.endsOn.replaceAll("-", "/"),
     href: `/group/${group.id}`,
     type: "regular",
-    viewOnly: !group.canPost,
     img: group.imagePath ?? undefined,
   };
 }
@@ -123,7 +122,6 @@ function toArchiveGroupNode(group: GroupCardItem): GroupNode {
   return {
     ...toGroupNode(group),
     archived: true,
-    viewOnly: true,
   };
 }
 
