@@ -115,6 +115,7 @@ type SidebarNavItem = {
 function createSidebarNav(
   groups: GroupListItem[],
   isHonbu: boolean,
+  canCreateNotice: boolean,
 ): SidebarNavItem[] {
   const myGroupItems: SidebarSubItem[] = groups.map((group) => ({
     label: group.hashtag,
@@ -141,13 +142,15 @@ function createSidebarNav(
       icon: "folder",
       subItems: myGroupItems,
     },
-    {
+  ];
+  if (canCreateNotice) {
+    nav.push({
       key: "outbox",
       label: "お知らせ作成",
       href: "/outbox",
       icon: "pen",
-    },
-  ];
+    });
+  }
   if (isHonbu) {
     nav.push({
       key: "users",
@@ -377,10 +380,11 @@ function SidebarFooter() {
 type SidebarProps = {
   groups: GroupListItem[];
   isHonbu: boolean;
+  canCreateNotice: boolean;
 };
 
-function Sidebar({ groups, isHonbu }: SidebarProps) {
-  const sidebarNav = createSidebarNav(groups, isHonbu);
+function Sidebar({ groups, isHonbu, canCreateNotice }: SidebarProps) {
+  const sidebarNav = createSidebarNav(groups, isHonbu, canCreateNotice);
   return (
     // .sidebar: w:250px, bg:#fff, border-right:1px, flex-col, justify-between,
     //           padding:22px 14px, shrink-0, h:100vh, sticky top:0

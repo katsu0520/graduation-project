@@ -118,9 +118,15 @@ type MobileNavProps = {
   profile: HeaderProfile;
   groups: GroupListItem[];
   isHonbu: boolean;
+  canCreateNotice: boolean;
 };
 
-function MobileNav({ profile, groups, isHonbu }: MobileNavProps) {
+function MobileNav({
+  profile,
+  groups,
+  isHonbu,
+  canCreateNotice,
+}: MobileNavProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   // 「ホーム」サブメニューの開閉（元SP見本は既定で開く）。
@@ -429,12 +435,14 @@ function MobileNav({ profile, groups, isHonbu }: MobileNavProps) {
           icon="folder"
           active={isActive("/group")}
         />
-        <TabLink
-          href="/outbox"
-          label="お知らせ作成"
-          icon="pen"
-          active={isActive("/outbox")}
-        />
+        {canCreateNotice && (
+          <TabLink
+            href="/outbox"
+            label="お知らせ作成"
+            icon="pen"
+            active={isActive("/outbox")}
+          />
+        )}
       </nav>
     </>
   );
