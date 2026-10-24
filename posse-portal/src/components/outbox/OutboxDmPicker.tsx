@@ -35,10 +35,12 @@ type DmFilterState = {
 
 const EMPTY_FILTER: DmFilterState = { q: "", className: [], role: [] };
 
-// ロール → タグ色クラス（元HTML roleCls / .tag.honbu / .tag.sabari）。
+// ロール → タグ色クラス（ヘッダーのロールバッジ（グレー/白）に統一）。
 function roleTagClass(role: string): string {
-  if (role === "本部") return "bg-[#fef3c7] text-[#92400e]";
-  if (role === "サバリ") return "bg-[#e0f2fe] text-[#075985]";
+  if (role === "本部")
+    return "border border-[#D6E0EA] bg-[#EEF3F8] text-[#4F6A85]";
+  if (role === "サバリ")
+    return "border border-[#DCE5EE] bg-white text-[#6C8097]";
   return "bg-mist text-muted";
 }
 

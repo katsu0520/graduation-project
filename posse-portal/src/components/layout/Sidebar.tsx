@@ -168,13 +168,13 @@ function createSidebarNav(
 
 function SidebarLogo() {
   return (
-    <div className="px-[6px] pt-0 pb-[22px]">
-      {/* サービスロゴ（public/logo.png）。サイドバー横幅いっぱいに表示（文字入りロゴ）。 */}
+    <div className="px-[28px] pb-[5px]">
+      {/* サービスロゴ（public/logo.png）。周囲に余白を取り、やや小さめに表示。 */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/logo.png"
         alt="POSSE PORT ロゴ"
-        className="block h-auto w-full object-contain"
+        className="mx-auto block h-auto w-full object-contain"
       />
     </div>
   );
@@ -383,7 +383,7 @@ function Sidebar({ groups, isHonbu, canCreateNotice }: SidebarProps) {
   return (
     // .sidebar: w:250px, bg:#fff, border-right:1px, flex-col, justify-between,
     //           padding:22px 14px, shrink-0, h:100vh, sticky top:0
-    <aside className="border-border sticky top-0 flex h-screen w-[250px] shrink-0 flex-col justify-between border-r bg-white px-[14px] py-[22px]">
+    <aside className="border-border sticky top-0 flex h-screen w-[250px] shrink-0 flex-col justify-between border-r bg-white px-[14px] pb-[11px]">
       {/* .sidebar-scroll */}
       <div className="min-h-0 flex-1 overflow-y-auto">
         <SidebarLogo />

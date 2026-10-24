@@ -1,7 +1,8 @@
 "use client";
+"use client";
 
 // グループ詳細「グループについて」セクション（元HTML .about-card / .about-body 一式）。
-// 左に説明文、右にメタ情報（メンバー人数・活動期間）と「メンバー一覧を見る」ボタンを並べる。
+// 見出しクリックで開閉。閉じているときはタイトルとメンバー人数だけ表示する。
 //
 // 元HTML 対応:
 //   .section-title { flex / gap:8px / 17px / 800 / info アイコン(brand) }
@@ -12,6 +13,7 @@
 //   .meta-line     { flex / gap:8px / 13.5px / 700 / body-text。先頭 16px アイコン(brand)。.k は muted }
 //   .btn-outline   { 白地 / border / brand文字 / 700 / 14px / radius:10px。hover で sky 背景 }
 
+import { useState } from "react";
 import type { GroupDetail } from "@/types/group";
 
 // 情報アイコン（元HTML ICON.info）。
@@ -82,46 +84,89 @@ type GroupDetailAboutProps = {
   onOpenMembers?: () => void;
 };
 
-function GroupDetailAbout({ group, onOpenMembers }: GroupDetailAboutProps) {
+// 開閉シェブロン（開いているとき下向き）。
+function ChevronIcon({ open }: { open: boolean }) {
   return (
-    // 元: .about-body（説明＋メタの2カラム。狭い画面では縦積み）
-    <div className="flex flex-col gap-[14px] lg:flex-row lg:flex-wrap lg:items-start lg:gap-[32px]">
-      {/* 左: 見出し + 説明文 */}
-      <div className="min-w-0 flex-1 lg:min-w-[280px]">
-        <div className="text-text flex items-center gap-[7px] text-[15px] font-bold lg:gap-[8px] lg:text-[17px] lg:font-extrabold">
-          <InfoIcon />
-          グループについて
-        </div>
-        <p className="text-body-text mt-[8px] text-[13px] leading-[1.8] lg:mt-[10px] lg:text-[14.5px] lg:leading-[1.9]">
-          {group.description}
-        </p>
-      </div>
+    <svg
+      className={`text-muted h-[18px] w-[18px] shrink-0 transition-transform ${
+        open ? "rotate-180" : ""
+      }`}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
 
-      {/* 右: メタ情報 + メンバー一覧ボタン（元 .about-side。狭い画面では全幅） */}
-      <div className="flex w-full flex-col gap-[10px] md:w-[280px] md:shrink-0">
-        {/* メンバー人数 */}
-        <div className="text-body-text flex items-center gap-[8px] text-[13.5px] font-semibold">
-          <UsersIcon />
-          <span className="text-muted">メンバー</span>
-          {group.groupMembers.length}人
+function GroupDetailAbout({ group, onOpenMembers }: GroupDetailAboutProps) {
+  // 既定は閉じた状態。閉じているときはタイトル＋メンバー人数だけ見える。
+  const [open, setOpen] = useState(false);
+  const memberCount = group.groupMembers.length;
+
+  return (
+    <div className="flex flex-col">
+      {/* 見出し（トグル）。閉じているときは右にメンバー人数を表示 */}
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="text-text flex w-full items-center gap-[7px] text-[15px] font-bold lg:gap-[8px] lg:text-[17px] lg:font-extrabold"
+      >
+        <InfoIcon />
+        <span>グループについて</span>
+        {!open && (
+          <span className="text-muted ml-auto text-[12px] font-semibold lg:text-[13px]">
+            {memberCount}人
+          </span>
+        )}
+        <span className={open ? "ml-auto" : "ml-[8px]"}>
+          <ChevronIcon open={open} />
+        </span>
+      </button>
+
+      {/* 本文（開いているときのみ）。説明＋メタ＋メンバー一覧ボタン */}
+      {open && (
+        <div className="mt-[10px] flex flex-col gap-[14px] lg:flex-row lg:flex-wrap lg:items-start lg:gap-[32px]">
+          {/* 左: 説明文 */}
+          <div className="min-w-0 flex-1 lg:min-w-[280px]">
+            <p className="text-body-text text-[13px] leading-[1.8] whitespace-pre-line lg:text-[14.5px] lg:leading-[1.9]">
+              {group.description}
+            </p>
+          </div>
+
+          {/* 右: メタ情報 + メンバー一覧ボタン */}
+          <div className="flex w-full flex-col gap-[10px] md:w-[280px] md:shrink-0">
+            {/* メンバー人数 */}
+            <div className="text-body-text flex items-center gap-[8px] text-[13.5px] font-semibold">
+              <UsersIcon />
+              <span className="text-muted">メンバー</span>
+              {memberCount}人
+            </div>
+            {/* 活動期間 */}
+            <div className="text-body-text flex items-center gap-[8px] text-[13.5px] font-semibold">
+              <CalIcon />
+              <span className="text-muted">期間</span>
+              {group.startsOn.replaceAll("-", "/")} 〜{" "}
+              {group.endsOn.replaceAll("-", "/")}
+            </div>
+            {/* メンバー一覧を見る（D2 でモーダルを開く。元 .btn-outline） */}
+            <button
+              type="button"
+              onClick={onOpenMembers}
+              className="border-border text-brand hover:bg-sky mt-[6px] inline-flex items-center justify-center gap-[8px] rounded-[10px] border bg-white px-[16px] py-[10px] text-[14px] font-bold transition-colors"
+            >
+              <UsersIcon />
+              メンバー一覧を見る
+            </button>
+          </div>
         </div>
-        {/* 活動期間 */}
-        <div className="text-body-text flex items-center gap-[8px] text-[13.5px] font-semibold">
-          <CalIcon />
-          <span className="text-muted">期間</span>
-          {group.startsOn.replaceAll("-", "/")} 〜{" "}
-          {group.endsOn.replaceAll("-", "/")}
-        </div>
-        {/* メンバー一覧を見る（D2 でモーダルを開く。元 .btn-outline） */}
-        <button
-          type="button"
-          onClick={onOpenMembers}
-          className="border-border text-brand hover:bg-sky mt-[6px] inline-flex items-center justify-center gap-[8px] rounded-[10px] border bg-white px-[16px] py-[10px] text-[14px] font-bold transition-colors"
-        >
-          <UsersIcon />
-          メンバー一覧を見る
-        </button>
-      </div>
+      )}
     </div>
   );
 }
