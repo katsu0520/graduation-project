@@ -293,19 +293,10 @@ function GroupDetailView({
             }}
           />
         )}
-        {/* 下方向の暗がり（元SP .ghero::before） */}
-        <span
-          aria-hidden="true"
-          className="absolute inset-0 z-0"
-          style={{
-            background:
-              "linear-gradient(to top,rgba(12,32,60,.55),rgba(12,32,60,.05) 70%)",
-          }}
-        />
-        <h1 className="relative z-[1] text-[20px] font-extrabold [text-shadow:0_1px_10px_rgba(23,59,99,0.22)]">
+        <h1 className="relative z-[1] text-[20px] font-extrabold [text-shadow:0_2px_6px_rgba(0,0,0,0.6)]">
           {isHqMode || group.archived ? group.name : group.hashtag}
         </h1>
-        <p className="relative z-[1] text-[12px] opacity-95">
+        <p className="relative z-[1] text-[12px] opacity-95 [text-shadow:0_1px_4px_rgba(0,0,0,0.55)]">
           {group.typeLabel}
         </p>
       </section>
