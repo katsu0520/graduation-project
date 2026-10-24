@@ -17,10 +17,19 @@ type TodoItemProps = {
 
 function TodoItem({ task, onClick }: TodoItemProps) {
   // 期限アラート（超過/本日）と期限整形は共通ユーティリティで算出する。
-  const { isAlert, flagText } = getTaskDueStatus(task.dueAt);
+  const { overdue, dueToday, flagText } = getTaskDueStatus(task.dueAt);
 
-  const nameColor = isAlert ? "text-red" : "text-text";
-  const dueColor = isAlert ? "text-red" : "text-muted";
+  // 超過=赤 / 本日=黄（やること一覧画面のテキストカラー #8a6500 に合わせる）/ それ以外=通常。
+  const nameColor = overdue
+    ? "text-red"
+    : dueToday
+      ? "text-[#8a6500]"
+      : "text-text";
+  const dueColor = overdue
+    ? "text-red"
+    : dueToday
+      ? "text-[#8a6500]"
+      : "text-muted";
 
   return (
     <button
@@ -31,7 +40,11 @@ function TodoItem({ task, onClick }: TodoItemProps) {
       {/* 左の丸（元: .todo-dot 10px 円） */}
       <span
         className={`size-[10px] shrink-0 rounded-full border-2 ${
-          isAlert ? "border-red" : "border-brand"
+          overdue
+            ? "border-red"
+            : dueToday
+              ? "border-[#8a6500]"
+              : "border-brand"
         }`}
       />
 
@@ -42,15 +55,20 @@ function TodoItem({ task, onClick }: TodoItemProps) {
         {task.title}
       </span>
 
-      {/* 期限（折り返さない）。アラート時は「超過」「本日」ラベルを赤背景＋白文字で前置。 */}
+      {/* 期限（折り返さない）。超過は赤背景ラベル、本日は背景なしの黄文字ラベル。 */}
       <span
         className={`flex shrink-0 items-center gap-[6px] text-[12px] whitespace-nowrap ${dueColor}`}
       >
-        {flagText && (
-          <span className="bg-red rounded-[4px] px-[6px] py-[1px] text-[11px] font-semibold text-white">
-            {flagText}
-          </span>
-        )}
+        {flagText &&
+          (overdue ? (
+            <span className="bg-red rounded-[4px] px-[6px] py-[1px] text-[11px] font-semibold text-white">
+              {flagText}
+            </span>
+          ) : (
+            <span className="rounded-[4px] border border-[#8a6500] bg-[#FFF7E5] px-[6px] py-[1px] text-[11px] font-semibold text-[#8a6500]">
+              {flagText}
+            </span>
+          ))}
         {formatTaskDue(task.dueAt)}
       </span>
     </button>

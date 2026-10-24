@@ -197,7 +197,8 @@ from (values
     ('00000000-0000-0000-0000-000100000183'::uuid, 'yuzuakisilmayu@gmail.com'),
     ('00000000-0000-0000-0000-000100000184'::uuid, 'yuzuki.funamoto@posse-ap.com'),
     ('00000000-0000-0000-0000-000100000185'::uuid, 'z01035265@gmail.com'),
-    ('00000000-0000-0000-0000-000100000186'::uuid, 'zoumawujing@gmail.com')
+    ('00000000-0000-0000-0000-000100000186'::uuid, 'zoumawujing@gmail.com'),
+    ('00000000-0000-0000-0000-000100000187'::uuid, 'gest@gmail.com')
 ) as u(id, email);
 
 insert into auth.identities (
