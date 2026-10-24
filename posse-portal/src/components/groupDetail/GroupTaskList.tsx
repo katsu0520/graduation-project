@@ -79,34 +79,35 @@ function GroupTaskList({ todos, onOpenTask }: GroupTaskListProps) {
   // 未提出（期限昇順）→ 提出済み（期限昇順）。
   const byDue = (a: Todo, b: Todo) =>
     new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime();
-  const pending = todos.filter((todo) => !todo.submitted).sort(byDue);
-  const done = todos.filter((todo) => todo.submitted).sort(byDue);
-  const rows = pending.concat(done);
+  // 完了（提出済み）のやることは表示しない。未提出のみ期限昇順で表示。
+  const rows = todos.filter((todo) => !todo.submitted).sort(byDue);
 
-  // 件数見出し。
-  const countLabel = pending.length
-    ? `未提出 ${pending.length} 件`
-    : rows.length
-      ? "すべて提出済みです"
-      : "";
+  // 件数見出し（未提出がある時のみ）。
+  const countLabel = rows.length ? `未提出 ${rows.length} 件` : "";
 
   return (
     <>
-      {/* 見出し + 件数 */}
+      {/* 見出し + 件数（やることが無いときは小さく「やることはありません」を隣に表示） */}
       <div className="flex flex-wrap items-center gap-[8px] lg:gap-[10px]">
         <div className="text-text flex items-center gap-[7px] text-[15px] font-bold lg:gap-[8px] lg:text-[17px] lg:font-extrabold">
           <CheckIcon />
           やること
         </div>
-        {countLabel && (
-          <span className="text-muted text-[12px] font-semibold lg:text-[13px]">
-            {countLabel}
+        {rows.length ? (
+          countLabel && (
+            <span className="text-muted text-[12px] font-semibold lg:text-[13px]">
+              {countLabel}
+            </span>
+          )
+        ) : (
+          <span className="text-muted text-[12px] font-medium lg:text-[13px]">
+            やることはありません
           </span>
         )}
       </div>
 
-      {/* 一覧（元HTML .task-list。枠線で囲み、行を区切る） */}
-      {rows.length ? (
+      {/* 一覧（元HTML .task-list。枠線で囲み、行を区切る）。無いときは見出し横の注記のみ */}
+      {rows.length > 0 && (
         <div className="border-border overflow-hidden rounded-[12px] border">
           {rows.map((t) => {
             const status = getTaskListStatus(t.dueAt, t.submitted);
@@ -163,10 +164,6 @@ function GroupTaskList({ todos, onOpenTask }: GroupTaskListProps) {
               </div>
             );
           })}
-        </div>
-      ) : (
-        <div className="text-muted px-[16px] py-[24px] text-center text-[13px] lg:px-[20px] lg:py-[30px] lg:text-[14px]">
-          このグループのやることはありません
         </div>
       )}
     </>

@@ -168,13 +168,13 @@ function createSidebarNav(
 
 function SidebarLogo() {
   return (
-    <div className="px-[6px] pt-0 pb-[22px]">
-      {/* サービスロゴ（public/logo.png）。サイドバー横幅いっぱいに表示（文字入りロゴ）。 */}
+    <div className="px-[28px] pt-[10px] pb-[34px]">
+      {/* サービスロゴ（public/logo.png）。周囲に余白を取り、やや小さめに表示。 */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/logo.png"
         alt="POSSE PORT ロゴ"
-        className="block h-auto w-full object-contain"
+        className="mx-auto block h-auto w-full object-contain"
       />
     </div>
   );
