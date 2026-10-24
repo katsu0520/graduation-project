@@ -29,7 +29,7 @@ function Modal({ isOpen, title, onClose, children, footer }: ModalProps) {
   return (
     // 全画面 overlay（元: position:fixed / inset:0 / rgba(15,25,45,0.55) / 中央寄せ / z-index:200 / padding:40px）
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center p-10"
+      className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-10"
       style={{ background: "rgba(15,25,45,0.55)" }}
     >
       {/* モーダル本体（白背景 / 角丸18px / 最大幅980px / 最大高さ85vh / 縦flex / overflow hidden /
@@ -68,7 +68,7 @@ function Modal({ isOpen, title, onClose, children, footer }: ModalProps) {
 
         {/* footer（渡されたときのみ表示。元: padding 18px 32px / 上border #E3EDF4 / 右寄せ） */}
         {footer && (
-          <div className="border-border flex justify-end border-t px-8 py-[18px]">
+          <div className="border-border flex flex-nowrap items-center justify-center gap-[8px] border-t px-4 py-[14px] sm:justify-end sm:px-8 sm:py-[18px]">
             {footer}
           </div>
         )}

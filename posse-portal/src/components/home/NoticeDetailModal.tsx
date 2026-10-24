@@ -198,7 +198,7 @@ function NoticeDetailModal({
                   type="button"
                   onClick={() => onConfirmRead(notice.id)}
                   disabled={isConfirming}
-                  className="bg-brand ml-[12px] rounded-[6px] px-[24px] py-[10px] text-[15px] font-bold text-white"
+                  className="bg-brand rounded-[6px] px-[24px] py-[10px] text-[15px] font-bold text-white"
                 >
                   {isConfirming ? "保存中..." : "既読"}
                 </button>

@@ -57,16 +57,16 @@ function TodoDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="border-border rounded-[6px] border bg-white px-[26px] py-[10px] text-[15px] font-semibold"
+            className="border-border shrink-0 rounded-[6px] border bg-white px-[16px] py-[10px] text-[14px] font-semibold whitespace-nowrap sm:px-[26px] sm:text-[15px]"
           >
             閉じる
           </button>
-          {/* 元HTML .btn-submit-task（左に 12px マージン） */}
+          {/* 元HTML .btn-submit-task */}
           <button
             type="button"
             onClick={() => onSubmit(todo.id)}
             disabled={isSubmitting}
-            className="bg-brand ml-[12px] rounded-[6px] px-[24px] py-[10px] text-[15px] font-bold text-white"
+            className="bg-brand shrink-0 rounded-[6px] px-[16px] py-[10px] text-[14px] font-bold whitespace-nowrap text-white sm:px-[24px] sm:text-[15px]"
           >
             {isSubmitting ? "提出中..." : "提出済みにする"}
           </button>
