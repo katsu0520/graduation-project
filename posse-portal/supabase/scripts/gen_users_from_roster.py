@@ -76,6 +76,15 @@ def load_roster():
             "period": period,   # numeric(3,1) だが 4/5/6/7 の整数文字列でOK
             "email": email,
         })
+    # ゲストユーザー（POSSE① 6.0期 一般）。他のPOSSE①一般ユーザーと所属・既読/着手を揃える。
+    if "gest@gmail.com" not in seen_email:
+        seen_email.add("gest@gmail.com")
+        rows.append({
+            "name": "ゲスト",
+            "posse": 1,
+            "period": "6",
+            "email": "gest@gmail.com",
+        })
     return rows
 
 
