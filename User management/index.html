@@ -329,6 +329,8 @@
   html{background:var(--bg)}
   tbody td:last-child,thead th:last-child{padding-left:8px;padding-right:8px;text-overflow:clip}
   thead th:first-child,tbody td:first-child{padding-left:28px}
+  .u-kana{color:var(--muted);font-size:13.5px}
+  table{min-width:960px}
 
   .card-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sky);padding:22px;display:flex;flex-direction:column;gap:16px;min-width:0}
   .card-section.over-hero{overflow:visible}
@@ -452,8 +454,8 @@
         <div class="results-header"><span class="title">ユーザー</span><span class="count" id="result-count"></span></div>
         <div class="results-table">
           <table>
-            <colgroup><col style="width:17%"><col style="width:11%"><col style="width:11%"><col style="width:13%"><col style="width:17%"><col style="width:26%"><col style="width:64px"></colgroup>
-            <thead><tr><th>名前</th><th>所属POSSE</th><th>期生</th><th>現在のフェーズ</th><th>ロール</th><th>メールアドレス</th><th></th></tr></thead>
+            <colgroup><col style="width:12%"><col style="width:14%"><col style="width:13%"><col style="width:9%"><col style="width:14%"><col style="width:13%"><col style="width:25%"><col style="width:64px"></colgroup>
+            <thead><tr><th>名前</th><th>読み仮名</th><th>所属POSSE</th><th>期生</th><th>現在のフェーズ</th><th>ロール</th><th>メールアドレス</th><th></th></tr></thead>
             <tbody id="user-table-body"></tbody>
           </table>
         </div>
@@ -670,13 +672,14 @@
     $('user-table-body').innerHTML = view.length ? view.map(u => `
       <tr>
         <td class="u-name">${esc(u.name)}</td>
-        <td>${u.posse !== '－' ? `<span class="posse-chip">${u.posse}</span>` : '<span class="dash">－</span>'}</td>
+        <td class="u-kana">${esc(u.kana)}</td>
+        <td>${u.posse !== '－' ? u.posse : '<span class="dash">－</span>'}</td>
         <td>${u.term === '－' ? '<span class="dash">－</span>' : esc(u.term)}</td>
-        <td>${u.phase !== '－' ? `<span class="phase-chip">${esc(u.phase)}</span>` : '<span class="dash">－</span>'}</td>
+        <td>${u.phase !== '－' ? esc(u.phase) : '<span class="dash">－</span>'}</td>
         <td><div class="role-cell" onclick="openRole('${u.id}')" title="ロールを変更">${roleHTML(u)}</div></td>
         <td class="u-mail">${esc(u.email)}</td>
         <td><button class="row-btn" type="button" aria-label="操作" onclick="openPop(event,'${u.id}')">${IC.dots}</button></td>
-      </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:28px">該当するユーザーはいません</td></tr>';
+      </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:28px">該当するユーザーはいません</td></tr>';
     $('pager').innerHTML = total ? `<span class="info">${from + 1}–${from + view.length} 人目（全 ${total} 人）</span>
       <div class="pages"><button class="pg" type="button" aria-label="前のページ" ${state.page === 1 ? 'disabled' : ''} onclick="goPage(${state.page - 1})">${CHEV_L}</button>
       ${pageList(state.page, pages).map(n => n === '…' ? '<span class="pg-gap">…</span>' : `<button class="pg ${n === state.page ? 'on' : ''}" type="button" ${n === state.page ? 'aria-current="page"' : ''} onclick="goPage(${n})">${n}</button>`).join('')}
