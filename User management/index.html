@@ -3,701 +3,766 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>POSSE Hub - ユーザー管理</title>
+<title>POSSE PORT - ユーザー管理</title>
 <style>
+  :root{
+    --brand: #1683D8;
+    --ocean: #0878BE;
+    --brand-dark: #0878BE;
+    --brand-deep: #173B63;
+    --sky: #E3F3FD;
+    --bg: #F5FAFE;
+    --mist: #EAF5FB;
+    --card: #ffffff;
+    --border: #E3EDF4;
+    --text: #17324D;
+    --body-text: #334155;
+    --muted: #718096;
+    --disabled: #AAB7C4;
+    --red: #F05B68;
+    --amber: #E7A92B;
+    --purple: #8064D8;
+    --green: #36A878;
+    --sky-blue: #BFE7FA;   /* WORLD: Sky (影・装飾用の水色) */
+    --shadow-sky: 0 6px 22px rgba(191,231,250,.9);
+    --radius: 16px;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-    background: #f7f9fa;
-    color: #2b2b2b;
+    background: var(--bg);
+    color: var(--text);
     display: flex;
     min-height: 100vh;
   }
   a { text-decoration: none; color: inherit; }
+  button { font-family: inherit; }
 
-  /* ===== Sidebar ===== */
+  /* ===================== Icon / image slots =====================
+     画像を差し込める枠。<img> が読み込めればそのまま表示、
+     ファイルが無い場合は <img> を取り除き、淡い水色のプレースホルダーが残る。 */
+  .icon-slot {
+    --s: 22px;
+    width: var(--s); height: var(--s); flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 6px; overflow: hidden;
+    background: var(--tint, var(--mist));
+  }
+  .icon-slot > img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .icon-slot.has-img { background: transparent; }
+  .icon-slot.s-16 { --s: 16px; border-radius: 4px; }
+  .icon-slot.s-18 { --s: 18px; border-radius: 5px; }
+  .icon-slot.s-20 { --s: 20px; }
+  .icon-slot.s-22 { --s: 22px; }
+  .icon-slot.s-25 { --s: 25px; border-radius: 0; }
+  .icon-slot.s-38 { --s: 38px; border-radius: 10px; }
+  .icon-slot.round { border-radius: 50%; }
+
+  .img-slot { position: relative; overflow: hidden; }
+  .img-slot > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .img-slot.has-img .slot-hint { display: none; }
+
+  /* ===================== Sidebar ===================== */
   .sidebar {
-    width: 260px;
+    width: 250px;
     background: #fff;
-    border-right: 1px solid #e5e8ea;
+    border-right: 1px solid var(--border);
     display: flex;
     flex-direction: column;
-    padding: 24px 16px;
+    justify-content: space-between;
+    padding: 22px 14px;
     flex-shrink: 0;
     height: 100vh;
     position: sticky;
     top: 0;
   }
-  .sidebar-top { display: flex; flex-direction: column; gap: 32px; }
-  .logo-section { display: flex; align-items: center; gap: 8px; padding-left: 8px; }
+  .sidebar-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+  .logo-section { display: flex; align-items: center; gap: 8px; padding: 0 6px 22px; }
   .logo-icon {
-    width: 28px; height: 28px;
-    background: #0071bc;
-    border-radius: 6px;
-    display: flex; align-items: center; justify-content: center;
-    color: #fff; font-weight: 800; font-size: 20px;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: conic-gradient(from 210deg, #8DDBEA, #1683D8 55%, #173B63 100%);
+    flex-shrink: 0; box-shadow: inset 0 0 0 2px rgba(255,255,255,.5);
   }
-  .logo-text { font-weight: 700; font-size: 24px; color: #2b2b2b; }
- 
-  .nav-menu { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .logo-text { display:flex; flex-direction:column; line-height:1; }
+  .logo-text .p1 { font-weight: 800; font-size: 17px; color: var(--brand-deep); letter-spacing: .5px; }
+  .logo-text .p2 { font-weight: 600; font-size: 10px; color: var(--brand); letter-spacing: 3px; }
+
+  .nav-menu { display: flex; flex-direction: column; gap: 3px; }
+  .menu-group { display: flex; flex-direction: column; }
   .menu-item {
-    display: flex; align-items: center; gap: 12px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    width: 100%;
-    color: #2b2b2b;
-    font-weight: 500;
-    font-size: 17px;
-    cursor: pointer;
-    transition: background 0.15s ease;
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 10px; font-weight: 600; font-size: 15px;
+    color: var(--text); cursor: pointer; transition: background .15s ease;
   }
-  .menu-item:hover { background: #f0f3f5; }
-  .menu-item.active { background: #e5f2fa; color: #0071bc; font-weight: 600; }
-  .menu-item.active:hover { background: #d9edf9; }
-  .menu-item .icon { width: 22px; height: 22px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-  .menu-icon { width: 22px; height: 22px; object-fit: contain; display: block; flex-shrink: 0;opacity: 0.7; }
-  .menu-item .label { flex: 1; }
-  .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff5c5c; flex-shrink: 0; }
- 
+  .menu-item:hover { background: var(--mist); }
+  .menu-item.active { background: var(--sky); color: var(--brand); }
+  .menu-link { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; color: inherit; }
+  .menu-icon { opacity: .75; }
+  .menu-item .label { flex: 1; white-space: nowrap; }
+  .nav-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
+
+  /* 開閉の三角（文字サイズ＝1em に合わせる） */
   .toggle-arrow {
-    font-size: 17px; line-height: 1; color: #8a8a8a; flex-shrink: 0; width: 18px; text-align: center;
-    user-select: none;
+    font-size: inherit; width: 1em; height: 1em; padding: 4px; box-sizing: content-box;
+    flex-shrink: 0; background: none; border: none; border-radius: 6px;
+    color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
   }
-  .menu-item.active .toggle-arrow { color: #0071bc; }
- 
-  .menu-group { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+  .toggle-arrow:hover { background: rgba(22,131,216,.10); }
+  .menu-item.active .toggle-arrow { color: var(--brand); }
+  .toggle-arrow svg { width: 100%; height: 100%; fill: currentColor; transition: transform .15s ease; }
+  .toggle-arrow[aria-expanded="true"] svg { transform: rotate(90deg); }
 
-  /* ===== Main ===== */
+  .submenu { display:flex; flex-direction:column; gap:2px; margin: 2px 0 6px 20px; padding-left: 12px; border-left: 2px solid var(--sky); }
+  .submenu.collapsed { display: none; }
+  .submenu a {
+    display:flex; align-items:center; gap:8px; padding: 6px 8px; border-radius:8px;
+    font-size: 14px; font-weight: 500; color: var(--muted);
+  }
+  .submenu a:hover { background:var(--mist); color: var(--brand); }
+  .submenu a.sub-admin { margin-bottom:6px; padding-bottom:10px; border-bottom:1px solid var(--border); border-radius:10px 10px 0 0; font-weight:700; color: var(--brand); }
+  .submenu a.sub-admin svg { flex-shrink:0; }
+  .submenu a .nav-dot { margin-left: 4px; }
+
+  .sidebar-footer { padding: 10px 8px 4px; }
+  .sidebar-tagline { font-family: 'Brush Script MT','Segoe Script', cursive; color: var(--brand); font-size: 20px; line-height:1.2; opacity:.85; }
+  .sidebar-copyright { margin-top: 14px; font-size: 11px; color: var(--muted); }
+  .sidebar-copyright .brand { font-weight:800; color: var(--brand-deep); letter-spacing:1px; display:block; margin-bottom:2px; }
+
+  /* ===================== Main ===================== */
   .main-container { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
   .header {
-    height: 64px; background: #0071bc; display: flex; align-items: center;
-    justify-content: space-between; padding: 0 32px; flex-shrink: 0;
+    height: 66px; background: #fff; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 28px; flex-shrink: 0; gap: 20px;
   }
-  .header-left { font-weight: 700; font-size: 19px; color: #fff; }
-  .header-right { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 14px; font-weight: 600; }
-  .avatar { width: 32px; height: 32px; border-radius: 16px; overflow: hidden; background: #d9d9d9; }
-  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .search-box {
+    flex: 1; max-width: 420px; display:flex; align-items:center; gap:8px;
+    background: var(--mist); border-radius: 20px; padding: 9px 16px; color: var(--muted); font-size: 14px;
+  }
+  .header-right { display: flex; align-items: center; gap: 18px; flex-shrink:0; }
+  .user-info { display:flex; align-items:center; gap:7px; color: var(--text); white-space:nowrap; }
+  .user-role-badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:6px; font-weight:800; font-size:11px; color:#fff; flex-shrink:0; }
+  .user-role-badge.badge-sabari { background: var(--purple); }
+  .user-role-badge.badge-honbu { background: var(--ocean); }
+  .user-info-sep { color: var(--border); font-size:13px; }
+  .user-term, .user-phase, .user-class { font-size:13.5px; font-weight:600; color: var(--muted); }
+  .user-name { font-weight:700; font-size:15px; color: var(--text); }
+  .search-box .icon-slot, .bell-btn .icon-slot { --tint: var(--sky); }
 
-  .content { padding: 32px 40px; width: 100%; max-width: 1200px; display: flex; flex-direction: column; gap: 22px; }
+  .scroll-area { display: flex; flex-direction: column; gap: 22px; padding: 22px 32px 40px; min-width:0; overflow-x:hidden; }
 
-  .page-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  .page-title h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
-  .page-title p { font-size: 14px; color: #8a8a8a; }
-  .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  /* ===== ページ上部：ヒーロー画像の上にタイトルと説明文を重ねる =====
+     画像は枠線のあるカードにせず、マスクでぼかして背景になじませる。
+     ・左端は透明（タイトルが終わるあたりから徐々に画像が見え始める）
+     ・上下も透明にフェードし、下側は一覧カードの背面までまたがる */
+  .page-hero { position: relative; padding: 30px 4px 46px; z-index: 0; }
+  .page-hero-bg {
+    position: absolute; z-index: -1;
+    top: -22px; bottom: -78px; left: -32px; right: -32px;
+    background: linear-gradient(120deg, #58B8E8 0%, #8DDBEA 40%, #B9C8F2 75%, #F4B7A5 100%);
+    opacity: .9;
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0%, transparent 20%, rgba(0,0,0,.45) 40%, #000 65%),
+      linear-gradient(to bottom, transparent 0%, #000 28%, #000 55%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent 0%, transparent 20%, rgba(0,0,0,.45) 40%, #000 65%),
+      linear-gradient(to bottom, transparent 0%, #000 28%, #000 55%, transparent 100%);
+    mask-composite: intersect;
+    pointer-events: none;
+  }
+  .page-hero-bg.has-img { background: none; }
+  .page-hero-text { position: relative; display: flex; flex-direction: column; gap: 6px; }
+  .page-hero-text h1 { font-size: 26px; font-weight: 800; color: var(--brand-deep); line-height: 1.4; }
+  .page-hero-text p { font-size: 14.5px; color: var(--body-text); }
 
-  .btn-primary {
-    background: #0071bc; color: #fff; border: none; border-radius: 8px; padding: 10px 18px;
-    font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap;
+  /* ===== Card (ホームと共通トーン) ===== */
+  .card-section {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow-sky); padding: 22px; display:flex; flex-direction:column; gap: 16px;
+    min-width: 0; overflow: hidden;
   }
-  .btn-primary:hover { background: #005c99; }
-  .btn-secondary {
-    background: #fff; color: #2b2b2b; border: 1px solid #e5e8ea; border-radius: 8px; padding: 10px 18px;
-    font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap;
-  }
-  .btn-secondary:hover { background: #f0f3f5; }
-  .btn-danger-outline {
-    background: #fff; color: #ff5c5c; border: 1px solid #ff5c5c; border-radius: 8px; padding: 10px 18px;
-    font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap;
-  }
-  .btn-danger-outline:hover { background: #fff0f0; }
+  .card-section.over-hero { position: relative; z-index: 1; background: rgba(255,255,255,.9); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  /* ===== ユーザー管理：ページ固有 ===== */
+  .header-search{flex:1;max-width:420px;display:flex;align-items:center;gap:8px;background:var(--mist);border-radius:20px;padding:9px 16px;color:var(--muted);font-size:14px}
+  .head-actions{display:flex;gap:10px;margin-left:auto;position:relative;z-index:2;align-self:flex-start;margin-top:6px}
+  .page-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+  .btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px;border-radius:10px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;border:1px solid transparent}
+  .btn svg{width:17px;height:17px;flex:none}
+  .btn.primary{background:var(--brand);color:#fff}.btn.primary:hover{background:var(--ocean)}
+  .btn.ghost{background:#fff;color:var(--text);border-color:var(--border)}.btn.ghost:hover{background:var(--mist)}
+  .btn.danger{background:#fff;color:var(--red);border-color:#F6C7CC}.btn.danger:hover{background:#FFF4F5}
+  .btn.sm{height:32px;padding:0 12px;font-size:12.5px;border-radius:8px}
 
-  /* Filter bar (compact + collapsible advanced) */
-  .filter-bar { background: #fff; border: 1px solid #e5e8ea; border-radius: 10px; padding: 12px 16px; }
-  .filter-bar-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .filter-search {
-    flex: 1; min-width: 200px; height: 38px; padding: 0 12px; border: 1px solid #e5e8ea; border-radius: 6px;
-    font-size: 14px; font-family: inherit; background: #f7f9fa; color: #2b2b2b;
-  }
-  .filter-toggle-btn {
-    background: #fff; border: 1px solid #e5e8ea; border-radius: 6px; padding: 8px 14px;
-    font-weight: 600; font-size: 13.5px; color: #2b2b2b; cursor: pointer; white-space: nowrap;
-  }
-  .filter-toggle-btn:hover { background: #f0f3f5; }
-  .result-count { font-size: 13px; color: #8a8a8a; white-space: nowrap; }
+  .filter-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .filter-search{flex:1;min-width:220px;max-width:420px;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--muted)}
+  .filter-search:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px rgba(22,131,216,.12)}
+  .filter-search svg{width:17px;height:17px;flex:none}
+  .filter-search input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:14px;color:var(--text);background:none}
+  .adv-toggle{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:1px solid var(--border);border-radius:10px;background:#fff;font-family:inherit;font-weight:600;font-size:13.5px;color:var(--text);cursor:pointer}
+  .adv-toggle:hover{background:var(--mist)}
+  .adv-toggle svg{width:16px;height:16px;transition:transform .15s}
+  .adv-toggle[aria-expanded="true"] svg.chev{transform:rotate(180deg)}
+  .adv{display:none;gap:28px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--border)}
+  .adv.on{display:flex}
+  .fgroup{display:flex;flex-direction:column;gap:9px}
+  .fgroup .fl{font-weight:700;font-size:12.5px;color:var(--muted)}
+  .fchips{display:flex;gap:8px;flex-wrap:wrap;max-width:360px}
+  .fchip{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--text);cursor:pointer}
+  .fchip input{width:15px;height:15px;accent-color:var(--brand);cursor:pointer}
+  .adv-actions{display:flex;align-items:flex-end}
 
-  .filter-advanced {
-    display: none; gap: 24px; flex-wrap: wrap; padding-top: 14px; margin-top: 12px; border-top: 1px solid #e5e8ea;
-  }
-  .filter-group { display: flex; flex-direction: column; gap: 8px; }
-  .filter-group .flabel { font-weight: 700; font-size: 12.5px; color: #8a8a8a; }
-  .filter-chip-row { display: flex; gap: 8px; flex-wrap: wrap; max-width: 320px; }
-  .filter-chip { display: flex; align-items: center; gap: 5px; font-size: 13.5px; color: #2b2b2b; cursor: pointer; }
-  .filter-chip input { width: 15px; height: 15px; accent-color: #0071bc; cursor: pointer; }
-  .filter-advanced-actions { display: flex; align-items: flex-end; }
-  .btn-mini-clear {
-    background: #fff; border: 1px solid #e5e8ea; border-radius: 6px; padding: 8px 14px;
-    font-weight: 600; font-size: 13px; color: #2b2b2b; cursor: pointer;
-  }
-  .btn-mini-clear:hover { background: #f0f3f5; }
+  .results-header{display:flex;align-items:baseline;gap:8px}
+  .results-header .title{font-weight:700;font-size:17px}
+  .results-header .count{font-size:14px;color:var(--muted)}
+  .results-table{border:1px solid var(--border);border-radius:12px;overflow:auto;width:100%}
+  table{width:100%;border-collapse:collapse}
+  thead th{text-align:left;font-size:13px;font-weight:700;color:var(--muted);padding:12px 16px;background:var(--mist);border-bottom:1px solid var(--border);white-space:nowrap}
+  tbody td{padding:13px 16px;border-bottom:1px solid var(--border);font-size:14.5px;white-space:nowrap}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#fafcff}
+  tbody tr.withdrawn td{opacity:.5}
+  tbody tr.withdrawn td:last-child{opacity:1}
+  .u-name{font-weight:700;color:var(--text)}
+  .u-mail{color:var(--muted);font-size:13.5px}
+  .role-cell{display:flex;gap:6px;flex-wrap:wrap;align-items:center;cursor:pointer;min-height:24px}
+  .rb{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:6px;font-size:12px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+  .rb.role-honbu{background:#EEF3F8;color:#4F6A85;border-color:#D6E0EA}
+  .rb.role-sabari{background:#fff;color:#6C8097;border-color:#DCE5EE}
+  .rb.role-member{padding:0;color:#8A9BB0;font-weight:500;font-size:13px}
+  .posse-chip{display:inline-flex;padding:2px 10px;border-radius:6px;font-size:12.5px;font-weight:700;background:var(--sky);color:var(--brand)}
+  .phase-chip{display:inline-flex;padding:2px 10px;border-radius:6px;font-size:12.5px;font-weight:600;background:var(--mist);color:var(--body-text)}
+  .gone{display:inline-flex;padding:2px 10px;border-radius:6px;font-size:12px;font-weight:700;background:#F1F4F7;color:var(--muted)}
+  .dash{color:var(--disabled)}
+  .row-btn{width:32px;height:32px;border-radius:8px;border:0;background:none;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+  .row-btn:hover{background:var(--mist);color:var(--text)}
+  .row-btn svg{width:18px;height:18px}
+  .pop{position:fixed;z-index:150;min-width:176px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgba(23,59,99,.16);padding:6px;display:none}
+  .pop.on{display:block}
+  .pop button{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border:0;background:none;border-radius:8px;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--text);cursor:pointer;text-align:left}
+  .pop button:hover{background:var(--mist)}
+  .pop button.danger{color:var(--red)}
+  .pop button svg{width:16px;height:16px;color:var(--muted);flex:none}.pop button.danger svg{color:var(--red)}
 
-  /* Table */
-  .table-card { background: #fff; border: 1px solid #e5e8ea; border-radius: 12px; overflow: hidden; }
-  table { width: 100%; border-collapse: collapse; }
-  thead th {
-    text-align: left; font-size: 12.5px; font-weight: 700; color: #8a8a8a; text-transform: uppercase;
-    letter-spacing: 0.02em; padding: 12px 16px; background: #fafbfd; border-bottom: 1px solid #e5e8ea; white-space: nowrap;
-  }
-  tbody td { padding: 13px 16px; border-bottom: 1px solid #e5e8ea; font-size: 14.5px; color: #2b2b2b; white-space: nowrap; }
-  tbody tr:last-child td { border-bottom: none; }
-  tbody tr:hover { background: #fafbfd; }
-  tbody tr.withdrawn { opacity: 0.45; }
+  .sec-title{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+  .sec-title svg{width:20px;height:20px;color:var(--brand)}
+  .pc-row{display:flex;align-items:center;gap:16px;padding:13px 18px;border-bottom:1px solid var(--border);font-size:14px}
+  .pc-row:last-child{border-bottom:0}
+  .pc-code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-weight:700;letter-spacing:.05em;color:var(--brand-deep);width:140px;flex:none}
+  .pc-meta{flex:1;color:var(--muted);font-size:13px}
+  .pc-st{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;flex:none}
+  .pc-st.unused{background:#E8F7F0;color:#237A57}.pc-st.used{background:#F1F4F7;color:var(--muted)}
 
-  .user-name-cell { display: flex; align-items: center; gap: 10px; }
-  .user-avatar {
-    width: 32px; height: 32px; border-radius: 16px; background: #e5f2fa; color: #0071bc;
-    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0;
-  }
-  .user-email { color: #6b7280; font-size: 13.5px; }
+  .modal-overlay{position:fixed;inset:0;background:rgba(15,25,45,.55);display:none;align-items:center;justify-content:center;z-index:200;padding:24px}
+  .modal-overlay.on{display:flex}
+  .modal-box{background:#fff;border-radius:18px;width:480px;max-width:100%;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 70px rgba(191,231,250,.65);overflow:hidden}
+  .m-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 0}
+  .m-title{font-weight:800;font-size:19px;color:var(--brand-deep)}
+  .m-close{background:none;border:0;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;padding:4px}
+  .m-body{padding:16px 24px 8px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+  .m-body p{font-size:14.5px;line-height:1.8;color:var(--body-text)}
+  .m-user{font-size:13.5px;color:var(--muted)}.m-user b{color:var(--text);font-weight:700}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;cursor:pointer}
+  .opt:hover{background:var(--bg)}
+  .opt input{width:17px;height:17px;margin-top:2px;accent-color:var(--brand);cursor:pointer}
+  .opt .t{font-weight:700;font-size:14.5px}.opt .d{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+  .hint{font-size:12.5px;color:var(--muted)}
+  .m-foot{padding:14px 24px 22px;display:flex;justify-content:flex-end;gap:10px}
+  .m-foot .btn{height:42px;padding:0 20px}
+  .code-box{background:var(--bg);border:1px dashed var(--brand);border-radius:12px;padding:18px;text-align:center;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:26px;font-weight:700;letter-spacing:.1em;color:var(--brand-deep)}
+  .warn{background:#FFF8E8;border:1px solid #F3D99B;border-radius:10px;padding:12px 14px;font-size:13.5px;color:#8A6500;line-height:1.7}
+  .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#1f2a37;color:#fff;padding:12px 24px;border-radius:10px;font-size:14.5px;font-weight:600;box-shadow:0 6px 20px rgba(23,59,99,.25);display:none;z-index:400}
+  .user-role-badge{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:6px;font-size:12px;font-weight:600;border:1px solid transparent}
+  .user-role-badge.badge-honbu{background:#EEF3F8;color:#4F6A85;border-color:#D6E0EA}
+  .user-role-badge.badge-sabari{background:#fff;color:#6C8097;border-color:#DCE5EE}
+  .sort-box{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-size:13px;font-weight:600;color:var(--muted)}
+  .sort-box select{height:40px;padding:0 32px 0 12px;border:1px solid var(--border);border-radius:10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23718096' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/16px;-webkit-appearance:none;appearance:none;font:inherit;font-size:13.5px;font-weight:600;color:var(--text);cursor:pointer}
+  .sort-box select:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px rgba(22,131,216,.12)}
+  .pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .pager .info{font-size:13.5px;color:var(--muted);font-weight:600}
+  .pager .pages{display:flex;align-items:center;gap:4px}
+  .pg{min-width:34px;height:34px;padding:0 8px;border:1px solid transparent;border-radius:8px;background:none;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--text);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+  .pg:hover:not(:disabled){background:var(--mist)}
+  .pg.on{background:var(--sky);color:var(--brand);border-color:#CFE6F8}
+  .pg:disabled{color:var(--disabled);cursor:default}
+  .pg svg{width:16px;height:16px}
+  .pg-gap{color:var(--muted);padding:0 4px}
+  .sec-sub{font-size:13px;font-weight:600;color:var(--muted)}
+  .h-row{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--border);font-size:14px}
+  .h-row:last-child{border-bottom:0}
+  .h-type{flex:none;width:84px;display:inline-flex;justify-content:center;height:24px;align-items:center;border-radius:6px;font-size:12px;font-weight:700}
+  .h-type.join{background:#E8F7F0;color:#237A57}
+  .h-type.withdraw{background:#FFF0F2;color:#C73646}
+  .h-type.role{background:var(--sky);color:var(--brand)}
+  .h-text{flex:1;min-width:0;line-height:1.6}
+  .h-text b{font-weight:700}
+  .h-by{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
+  .h-time{flex:none;font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap}
+  .h-empty{padding:26px;text-align:center;color:var(--muted);font-size:13.5px}
 
-  .role-pills-cell { display: flex; gap: 6px; flex-wrap: wrap; cursor: pointer; }
-  .role-pill {
-    display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px;
-    font-weight: 700; font-size: 12.5px; white-space: nowrap;
-  }
-  .role-pill.role-hq { background: #fef3c7; color: #92400e; }
-  .role-pill.role-sabari { background: #e0f2fe; color: #075985; }
-  .role-pill.role-member { background: #f3f4f6; color: #4b5563; }
+  html{scrollbar-gutter:stable}
+  .tab-panel[hidden]{display:none}
+  .tab-panel{display:flex;flex-direction:column;gap:16px}
+  .tab-btn .tab-sub{font-size:12px;font-weight:600;color:var(--muted);margin-left:2px}
+  table{table-layout:fixed;min-width:820px}
+  thead th,tbody td{overflow:hidden;text-overflow:ellipsis}
+  tbody td{height:58px;padding-top:0;padding-bottom:0}
+  .role-cell{flex-wrap:nowrap}
+  #history-list .h-row{min-height:64px}
 
-  .phase-chip {
-    display: inline-flex; padding: 3px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 600;
-    background: #eef1f3; color: #4b5563;
+  /* ===== Tabs ===== */
+  .tab-bar { display: flex; gap: 4px; border-bottom: 1px solid var(--border); width: 100%; }
+  .tab-btn {
+    background: none; border: none; font-family: inherit; font-weight: 600; font-size: 15px;
+    color: var(--muted); padding: 11px 18px; cursor: pointer; border-bottom: 2px solid transparent;
+    display: flex; align-items: center; gap: 8px;
   }
-  .posse-chip {
-    display: inline-flex; padding: 3px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 700;
-    background: #e5f2fa; color: #0071bc;
+  .tab-btn .count-pill {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
+    background: var(--mist); color: var(--muted); font-size: 12.5px; font-weight: 700;
   }
-  .withdrawn-label {
-    display: inline-flex; padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;
-    background: #f3f4f6; color: #8a8a8a;
-  }
+  .tab-btn.active { color: var(--brand); border-bottom-color: var(--brand); }
+  .tab-btn.active .count-pill { background: var(--sky); color: var(--brand); }
 
-  .row-menu-wrap { position: relative; }
-  .row-menu-btn {
-    width: 28px; height: 28px; border-radius: 6px; border: none; background: transparent;
-    color: #6b7280; font-size: 18px; cursor: pointer; line-height: 1;
-  }
-  .row-menu-btn:hover { background: #f0f3f5; }
-  .row-menu-dropdown {
-    position: absolute; right: 0; top: 32px; background: #fff; border: 1px solid #e5e8ea; border-radius: 8px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.12); width: 160px; z-index: 50; display: none; overflow: hidden;
-  }
-  .row-menu-dropdown.open { display: block; }
-  .row-menu-item {
-    display: flex; align-items: center; gap: 8px; padding: 10px 14px; font-size: 13.5px; font-weight: 600;
-    color: #2b2b2b; cursor: pointer;
-  }
-  .row-menu-item:hover { background: #f7f9fa; }
-  .row-menu-item.danger { color: #ff5c5c; }
+  html{background:var(--bg)}
+  tbody td:last-child,thead th:last-child{padding-left:8px;padding-right:8px;text-overflow:clip}
+  thead th:first-child,tbody td:first-child{padding-left:28px}
+  .u-kana{color:var(--muted);font-size:13.5px}
+  table{min-width:960px}
 
-  /* Passcode list */
-  .passcode-list { display: flex; flex-direction: column; }
-  .passcode-row {
-    display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-bottom: 1px solid #e5e8ea; font-size: 14px;
-  }
-  .passcode-list .passcode-row:last-child { border-bottom: none; }
-  .passcode-code { font-family: 'Courier New', monospace; font-weight: 700; letter-spacing: 0.05em; color: #0071bc; width: 130px; flex-shrink: 0; }
-  .passcode-meta { color: #8a8a8a; font-size: 13px; flex: 1; }
-  .passcode-status { font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; flex-shrink: 0; }
-  .passcode-status.unused { background: #eaf7ee; color: #2e7d32; }
-  .passcode-status.used { background: #f3f4f6; color: #8a8a8a; }
-  .btn-mini-outline {
-    background: #fff; border: 1px solid #e5e8ea; border-radius: 6px; padding: 5px 12px;
-    font-weight: 600; font-size: 12.5px; color: #2b2b2b; cursor: pointer; flex-shrink: 0;
-  }
-  .btn-mini-outline:hover { background: #f0f3f5; }
+  .card-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sky);padding:22px;display:flex;flex-direction:column;gap:16px;min-width:0}
+  .card-section.over-hero{overflow:visible}
 
-  /* Modal */
-  .modal-overlay {
-    position: fixed; inset: 0; background: rgba(20,20,25,0.5);
-    display: none; align-items: center; justify-content: center; z-index: 300; padding: 24px;
-  }
-  .modal-box {
-    background: #fff; border-radius: 14px; width: 440px; max-width: 100%;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.3); overflow: hidden;
-  }
-  .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid #e5e8ea; }
-  .modal-title { font-weight: 700; font-size: 18px; color: #2b2b2b; }
-  .modal-close { background: none; border: none; font-size: 20px; color: #8a8a8a; cursor: pointer; }
-  .modal-body { padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; }
-  .modal-body p { font-size: 14.5px; color: #4b5563; line-height: 1.6; }
-  .modal-user-line { font-size: 14px; color: #6b7280; }
-  .modal-role-options { display: flex; flex-direction: column; gap: 4px; }
-  .modal-role-choice {
-    display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid #e5e8ea; border-radius: 8px; cursor: pointer;
-  }
-  .modal-role-choice input { width: 17px; height: 17px; margin-top: 2px; accent-color: #0071bc; cursor: pointer; }
-  .modal-role-choice .rc-title { font-weight: 700; font-size: 14.5px; color: #2b2b2b; }
-  .modal-role-choice .rc-desc { font-size: 12.5px; color: #8a8a8a; margin-top: 2px; }
-  .modal-role-hint { font-size: 12.5px; color: #8a8a8a; }
-  .modal-footer { padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 10px; }
-  .modal-footer .btn-primary, .modal-footer .btn-secondary, .modal-footer .btn-danger-outline { width: 100%; padding: 12px; }
-
-  .passcode-display {
-    background: #f7f9fa; border: 1px dashed #0071bc; border-radius: 10px; padding: 18px;
-    text-align: center; font-family: 'Courier New', monospace; font-size: 26px; font-weight: 700;
-    letter-spacing: 0.1em; color: #0071bc;
-  }
-  .warning-box {
-    background: #fff7e6; border: 1px solid #f5c518; border-radius: 8px; padding: 12px 14px;
-    font-size: 13.5px; color: #a8760a; line-height: 1.6;
-  }
-
-  .toast {
-    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
-    background: #2b2b2b; color: #fff; padding: 12px 24px; border-radius: 8px;
-    font-size: 15px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.2);
-    display: none; z-index: 400;
-  }
 </style>
 </head>
 <body>
 
-  <!-- ===== Sidebar（学生ポータルと共通ナビゲーション） ===== -->
+  <!-- ===== Sidebar ===== -->
   <aside class="sidebar">
-    <div class="sidebar-top">
+    <div class="sidebar-scroll">
       <div class="logo-section">
-        <div class="logo-icon">P</div>
-        <div class="logo-text">POSSE Hub</div>
+        <div class="logo-icon"></div>
+        <div class="logo-text"><span class="p1">POSSE</span><span class="p2">PORT</span></div>
       </div>
+
       <nav class="nav-menu">
-        <a class="menu-item" href="../index.html">
-          <span class="icon"><img class="menu-icon" src="../icon/home.icon.png" alt=""></span>
-          <span class="label">ホーム</span>
-        </a>
-        <a class="menu-item" href="../Task/index.html">
-          <span class="icon"><img class="menu-icon" src="../icon/task.icon.png" alt=""></span>
-          <span class="label">タスク一覧</span>
-          <span class="dot"></span>
-        </a>
-        <a class="menu-item" href="../Notifications/index.html">
-          <span class="icon"><img class="menu-icon" src="../icon/notification.icon.png" alt=""></span>
-          <span class="label">お知らせ一覧</span>
-        </a>
-        <a class="menu-item" href="../Group/honbu.html">
-          <span class="icon"><img class="menu-icon" src="../icon/group.icon.png" alt=""></span>
-          <span class="label">グループ</span>
-        </a>
+
+        <!-- ホーム（子: やること一覧 / お知らせ一覧） -->
+        <div class="menu-group" id="menu-home">
+          <div class="menu-item">
+            <a class="menu-link" href="../index.html">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-house preview-icon"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+
+              <span class="label">ホーム</span>
+            </a>
+            <button class="toggle-arrow" type="button" aria-label="ホームの子メニューを開閉" aria-expanded="false" aria-controls="submenu-home" onclick="toggleSubmenu('home')"><svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="3,2 14,8 3,14"/></svg></button>
+          </div>
+          <div class="submenu collapsed" id="submenu-home">
+            <a href="../Task/index.html">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check-big preview-icon"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
+              <span>やること一覧</span><span class="nav-dot"></span>
+            </a>
+            <a href="../Notifications/index.html">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bell preview-icon"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
+              <span>お知らせ一覧</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- グループ（子: グループ一覧。ホームと同じ三角開閉） -->
+        <div class="menu-group" id="menu-group">
+          <div class="menu-item">
+            <a class="menu-link" href="../Group/honbu.html">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folder preview-icon"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+              <span class="label">グループ</span>
+            </a>
+            <button class="toggle-arrow" type="button" aria-label="グループの子メニューを開閉" aria-expanded="false" aria-controls="submenu-group" onclick="toggleSubmenu('group')"><svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="3,2 14,8 3,14"/></svg></button>
+          </div>
+          <div class="submenu collapsed" id="submenu-group"></div>
+        </div>
+
         <a class="menu-item" href="../Outbox/index.html">
-          <span class="icon"><img class="menu-icon" src="../icon/outbox.icon.png" alt=""></span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-pen preview-icon"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>
           <span class="label">お知らせ作成</span>
         </a>
-        <a class="menu-item active" href="../User management/index.html">
-            <span class="icon"><img class="menu-icon" src="../icon/user management.png" alt=""></span>
-            <span class="label">ユーザー管理</span>
-          </a>
+        <a class="menu-item active" href="./index.html">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-group preview-icon"><path d="M17 21v-1a2 2 0 00-2-2H9a2 2 0 00-2 2v1"/><path d="M19 10h1a2 2 0 012 2v1"/><path d="M5 10H4a2 2 0 00-2 2v1"/><circle cx="12" cy="11" r="3"/><circle cx="18" cy="4" r="2"/><circle cx="6" cy="4" r="2"/></svg>
+          <span class="label">ユーザー管理</span>
+        </a>
       </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-tagline">Find your<br>next experience.</div>
+      <div class="sidebar-copyright"><span class="brand">POSSE PORT</span>© 2025 POSSE. All rights reserved.</div>
     </div>
   </aside>
 
   <!-- ===== Main ===== -->
   <div class="main-container">
     <header class="header">
-      <div class="header-left"></div>
+      <div class="search-box">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search preview-icon"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        <span>グループ・お知らせ・キーワードで検索</span></div>
       <div class="header-right">
-        <span>佐藤 大介</span>
-        <div class="avatar"><img src="https://placehold.co/72x72" alt="avatar"></div>
+        <div class="user-info" id="user-info"></div>
       </div>
     </header>
 
-    <div class="content">
+    <div class="scroll-area">
 
-      <div class="page-title-row">
-        <div class="page-title">
+      <div class="page-hero">
+        <div class="page-hero-bg img-slot"><img src="../image/hero.jpg" alt=""></div>
+        <div class="page-hero-text">
           <h1>ユーザー管理</h1>
           <p>全POSSE生のアカウント情報を確認・管理できます。</p>
         </div>
-        <div class="header-actions">
-          <button class="btn-secondary" onclick="openPhaseModal()">🔁 フェーズを切り替える</button>
-          <button class="btn-primary" onclick="openPasscodeModal()">＋ 新規登録用パスコードを発行</button>
-        </div>
       </div>
 
-      <!-- Filter -->
-      <div class="filter-bar">
-        <div class="filter-bar-row">
-          <input type="text" class="filter-search" id="search-input" placeholder="🔍 名前・メールアドレスで検索" oninput="renderUsers()">
-          <button class="filter-toggle-btn" onclick="toggleAdvancedFilter()"><span id="advanced-arrow">▸</span> 詳細条件</button>
-          <span class="result-count" id="result-count"></span>
+      <section class="card-section over-hero">
+        <div class="tab-bar" role="tablist">
+          <button class="tab-btn active" type="button" role="tab" id="tab-users" aria-selected="true" data-tab="users" onclick="setTab('users')">ユーザー一覧 <span class="count-pill" id="count-users">0</span></button>
+          <button class="tab-btn" type="button" role="tab" id="tab-history" aria-selected="false" data-tab="history" onclick="setTab('history')">履歴 <span class="count-pill" id="count-history">0</span><span class="tab-sub">過去1週間</span></button>
         </div>
 
-        <div class="filter-advanced" id="filter-advanced">
-          <div class="filter-group">
-            <span class="flabel">所属POSSE</span>
-            <div class="filter-chip-row" id="filter-posse">
-              <label class="filter-chip"><input type="checkbox" value="①" onchange="renderUsers()">①</label>
-              <label class="filter-chip"><input type="checkbox" value="②" onchange="renderUsers()">②</label>
-              <label class="filter-chip"><input type="checkbox" value="③" onchange="renderUsers()">③</label>
-            </div>
-          </div>
-
-          <div class="filter-group">
-            <span class="flabel">現在のフェーズ</span>
-            <div class="filter-chip-row" id="filter-phase">
-              <label class="filter-chip"><input type="checkbox" value="phase1" onchange="renderUsers()">phase1</label>
-              <label class="filter-chip"><input type="checkbox" value="phase2" onchange="renderUsers()">phase2</label>
-              <label class="filter-chip"><input type="checkbox" value="phase3" onchange="renderUsers()">phase3</label>
-              <label class="filter-chip"><input type="checkbox" value="phase4" onchange="renderUsers()">phase4</label>
-              <label class="filter-chip"><input type="checkbox" value="結束5,6" onchange="renderUsers()">結束5,6</label>
-              <label class="filter-chip"><input type="checkbox" value="結束7,8" onchange="renderUsers()">結束7,8</label>
-            </div>
-          </div>
-
-          <div class="filter-group">
-            <span class="flabel">ロール（複数選択可）</span>
-            <div class="filter-chip-row" id="filter-role">
-              <label class="filter-chip"><input type="checkbox" value="hq" onchange="renderUsers()">本部</label>
-              <label class="filter-chip"><input type="checkbox" value="sabari" onchange="renderUsers()">サバリ</label>
-              <label class="filter-chip"><input type="checkbox" value="member" onchange="renderUsers()">メンバー</label>
-            </div>
-          </div>
-
-          <div class="filter-advanced-actions">
-            <button class="btn-mini-clear" onclick="clearFilters()">条件をクリア</button>
-          </div>
+        <div class="tab-panel" id="panel-users">
+        <div class="filter-row">
+          <label class="filter-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><input type="search" id="search-input" placeholder="名前・メールアドレスで検索" autocomplete="off" oninput="onFilter()"></label>
+          <button class="adv-toggle" type="button" id="adv-toggle" aria-expanded="false" onclick="toggleAdv()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></svg>詳細条件<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+          <label class="sort-box"><span>並び順</span><select id="sort-sel" onchange="onFilter()"><option value="kana">50音順</option><option value="phase">フェーズ順</option><option value="posse">所属POSSE順</option></select></label>
         </div>
-      </div>
-
-      <!-- User table -->
-      <div class="table-card">
-        <table>
-          <thead>
-            <tr>
-              <th>名前</th>
-              <th>所属POSSE</th>
-              <th>期生</th>
-              <th>現在のフェーズ</th>
-              <th>ロール</th>
-              <th>メールアドレス</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="user-table-body"></tbody>
-        </table>
-      </div>
-
-      <!-- Issued passcodes -->
-      <div class="table-card">
-        <div style="padding:16px 16px 0;">
-          <span style="font-weight:700; font-size:15px; padding-left:10px; border-left:4px solid #0071bc;">発行済みパスコード</span>
+        <div class="adv" id="adv">
+          <div class="fgroup"><span class="fl">所属POSSE</span>
+            <div class="fchips" id="f-posse">
+              <label class="fchip"><input type="checkbox" value="①" onchange="onFilter()">①</label>
+              <label class="fchip"><input type="checkbox" value="②" onchange="onFilter()">②</label>
+              <label class="fchip"><input type="checkbox" value="③" onchange="onFilter()">③</label>
+            </div></div>
+          <div class="fgroup"><span class="fl">現在のフェーズ</span>
+            <div class="fchips" id="f-phase"></div></div>
+          <div class="fgroup"><span class="fl">ロール（複数選択可）</span>
+            <div class="fchips" id="f-role">
+              <label class="fchip"><input type="checkbox" value="hq" onchange="onFilter()">本部</label>
+              <label class="fchip"><input type="checkbox" value="sabari" onchange="onFilter()">サバリ</label>
+              <label class="fchip"><input type="checkbox" value="member" onchange="onFilter()">メンバー</label>
+            </div></div>
+          <div class="adv-actions"><button class="btn ghost sm" type="button" onclick="clearFilters()">条件をクリア</button></div>
         </div>
-        <div class="passcode-list" id="passcode-list" style="margin-top:12px;"></div>
-      </div>
+
+        <div class="results-header"><span class="title">ユーザー</span><span class="count" id="result-count"></span></div>
+        <div class="results-table">
+          <table>
+            <colgroup><col style="width:12%"><col style="width:14%"><col style="width:13%"><col style="width:9%"><col style="width:14%"><col style="width:13%"><col style="width:25%"><col style="width:64px"></colgroup>
+            <thead><tr><th>名前</th><th>読み仮名</th><th>所属POSSE</th><th>期生</th><th>現在のフェーズ</th><th>ロール</th><th>メールアドレス</th><th></th></tr></thead>
+            <tbody id="user-table-body"></tbody>
+          </table>
+        </div>
+        <div class="pager" id="pager"></div>
+        </div>
+
+        <div class="tab-panel" id="panel-history" hidden>
+          <div class="results-table"><div id="history-list"></div></div>
+        </div>
+      </section>
 
     </div>
   </div>
 
-  <!-- ===== Role Change Modal（複数選択可） ===== -->
+  <div class="pop" id="row-pop"></div>
+
+  <!-- ロール変更 -->
   <div class="modal-overlay" id="role-modal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span class="modal-title">ロール変更</span>
-        <button class="modal-close" onclick="closeRoleModal()">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="modal-user-line" id="role-modal-user"></div>
-        <div class="modal-role-options">
-          <label class="modal-role-choice">
-            <input type="checkbox" id="role-check-hq" value="hq">
-            <span>
-              <span class="rc-title">本部</span>
-              <span class="rc-desc" style="display:block;">全POSSE・全グループの管理権限を持ちます</span>
-            </span>
-          </label>
-          <label class="modal-role-choice">
-            <input type="checkbox" id="role-check-sabari" value="sabari">
-            <span>
-              <span class="rc-title">サバリ</span>
-              <span class="rc-desc" style="display:block;">自分のPOSSE内での発信・グループ作成権限を持ちます</span>
-            </span>
-          </label>
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="m-head"><span class="m-title">ロール変更</span><button class="m-close" type="button" onclick="closeModal('role-modal')" aria-label="閉じる">✕</button></div>
+      <div class="m-body">
+        <div class="m-user" id="role-user"></div>
+        <div class="opts">
+          <label class="opt"><input type="checkbox" id="role-hq"><span><span class="t">本部</span><span class="d">全POSSE・全グループの管理権限を持ちます</span></span></label>
+          <label class="opt"><input type="checkbox" id="role-sabari"><span><span class="t">サバリ</span><span class="d">自分のPOSSE内での発信・グループ作成権限を持ちます</span></span></label>
         </div>
-        <p class="modal-role-hint">どちらもチェックしない場合は「メンバー」として扱われます。本部とサバリは同時に付与できます。</p>
+        <p class="hint">どちらもチェックしない場合は「メンバー」として扱われます。本部とサバリは同時に付与できます。</p>
       </div>
-      <div class="modal-footer">
-        <button class="btn-primary" onclick="confirmRoleChange()">変更する</button>
-        <button class="btn-secondary" onclick="closeRoleModal()">キャンセル</button>
-      </div>
+      <div class="m-foot"><button class="btn ghost" type="button" onclick="closeModal('role-modal')">キャンセル</button><button class="btn primary" type="button" onclick="confirmRole()">変更する</button></div>
     </div>
   </div>
 
-  <!-- ===== Withdraw Confirm Modal ===== -->
+
+
+  <!-- 退会 -->
   <div class="modal-overlay" id="withdraw-modal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span class="modal-title">退会処理の確認</span>
-        <button class="modal-close" onclick="closeWithdrawModal()">✕</button>
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="m-head"><span class="m-title">退会処理の確認</span><button class="m-close" type="button" onclick="closeModal('withdraw-modal')" aria-label="閉じる">✕</button></div>
+      <div class="m-body">
+        <p id="withdraw-text"></p>
+        <div class="warn">この操作は取り消せません。退会処理を行うと、このユーザーはすべてのグループから削除され、ログインできなくなります。</div>
       </div>
-      <div class="modal-body">
-        <p id="withdraw-modal-text"></p>
-        <div class="warning-box">この操作は取り消せません。退会処理を行うと、このユーザーはすべてのグループから削除され、ログインできなくなります。</div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn-danger-outline" onclick="confirmWithdraw()">退会させる</button>
-        <button class="btn-secondary" onclick="closeWithdrawModal()">キャンセル</button>
-      </div>
+      <div class="m-foot"><button class="btn ghost" type="button" onclick="closeModal('withdraw-modal')">キャンセル</button><button class="btn danger" type="button" onclick="confirmWithdraw()">退会させる</button></div>
     </div>
   </div>
 
-  <!-- ===== Passcode Issue Modal ===== -->
-  <div class="modal-overlay" id="passcode-modal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span class="modal-title">新規登録用パスコードを発行</span>
-        <button class="modal-close" onclick="closePasscodeModal()">✕</button>
-      </div>
-      <div class="modal-body">
-        <p>発行されたパスコードを新規メンバーに共有してください。このパスコードを持たない場合、新規登録画面から登録することはできません。</p>
-        <div class="passcode-display" id="new-passcode-display">--------</div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn-primary" onclick="copyPasscode()">コピーする</button>
-        <button class="btn-secondary" onclick="closePasscodeModal()">閉じる</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== Phase Switch Confirm Modal ===== -->
-  <div class="modal-overlay" id="phase-modal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span class="modal-title">フェーズを切り替える</span>
-        <button class="modal-close" onclick="closePhaseModal()">✕</button>
-      </div>
-      <div class="modal-body">
-        <p>全ユーザーのフェーズが一段階進みます（phase1→phase2→phase3→phase4→結束5,6→結束7,8）。このタイミングで、現在アクティブなグループの多くはアーカイブへ移動します。</p>
-        <div class="warning-box">この操作は取り消せません。実行前に対象範囲をよくご確認ください。</div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn-danger-outline" onclick="confirmPhaseSwitch()">フェーズを切り替える</button>
-        <button class="btn-secondary" onclick="closePhaseModal()">キャンセル</button>
-      </div>
-    </div>
-  </div>
 
   <div class="toast" id="toast"></div>
 
 <script>
+  const groupHref = (id, base) => ({ mu:'Group/MU/index.html', 'event-dx':'Group/DX/index.html' }[id] ? base + { mu:'Group/MU/index.html', 'event-dx':'Group/DX/index.html' }[id] : base + 'Group/detail.html?id=' + id);
+  const groupsData = [
+    { id:'mu',       name:'MU',          icon:'../icon/group/mu.png',       image:'../image/group/mu.jpg',       color:'#BFE7FA' },
+    { id:'yokomoku', name:'横もく',       icon:'../icon/group/yokomoku.png', image:'../image/group/yokomoku.jpg', color:'#DFF3FF' },
+    { id:'tatemoku', name:'縦もく',       icon:'../icon/group/tatemoku.png', image:'../image/group/tatemoku.jpg', color:'#EAF8F1' },
+    { id:'natsuha',  name:'夏ハッカソン', icon:'../icon/group/natsuha.png',  image:'../image/group/natsuha.jpg',  color:'#B9C8F2' },
+    { id:'hbs',      name:'HBS',         icon:'../icon/group/hbs.png',      image:'../image/group/hbs.jpg',      color:'#FFF7E5' },
+    { id:'dojo',     name:'POSSE道場',    icon:'../icon/group/dojo.png',     image:'../image/group/dojo.jpg',     color:'#F1EDFF' },
+    { id:'job',      name:'JOB交流会',    icon:'../icon/group/job.png',      image:'../image/group/job.jpg',      color:'#8DDBEA' },
+    { id:'event',    name:'イベント',     icon:'../icon/group/event.png',    image:'../image/group/event.jpg',    color:'#F4B7A5' },
+    { id:'archive',  name:'アーカイブ',   icon:'../icon/group/archive.png',  image:'../image/group/archive.jpg',  color:'#EAF5FB' }
+  ];
+  function iconSlot(src, size, extra, tint) {
+    return `<span class="icon-slot ${size || 's-16'} ${extra || ''}"${tint ? ` style="--tint:${tint}"` : ''}><img src="${src}" alt=""></span>`;
+  }
+  function hydrateImages() {
+    document.querySelectorAll('.icon-slot > img, .img-slot > img').forEach(img => {
+      if (img.dataset.hydrated) return;
+      img.dataset.hydrated = '1';
+      const ok = () => img.parentElement && img.parentElement.classList.add('has-img');
+      const fail = () => img.remove();
+      if (img.complete) { img.naturalWidth ? ok() : fail(); }
+      else { img.addEventListener('load', ok); img.addEventListener('error', fail); }
+    });
+  }
+  new MutationObserver(hydrateImages).observe(document.body, { childList: true, subtree: true });
+  function toggleSubmenu(key) {
+    const sub = document.getElementById('submenu-' + key);
+    const btn = document.querySelector('#menu-' + key + ' .toggle-arrow');
+    const collapsed = sub.classList.toggle('collapsed');
+    btn.setAttribute('aria-expanded', String(!collapsed));
+  }
+  const currentUser = {
+    name: '佐藤 大介',
+    roles: ['sabari', 'honbu'],
+    term: '熱中ターム',
+    phase: 'Phase5',
+    posseClass: 'POSSE③'
+  };
+  const ROLE_LABEL = { sabari: 'サバリ', honbu: '本部' };
+
+  function renderUserInfo() {
+    const badges = (currentUser.roles || [])
+      .map(r => `<span class="user-role-badge badge-${r}">${ROLE_LABEL[r] || r}</span>`).join('');
+    const sep = '<span class="user-info-sep">・</span>';
+    document.getElementById('user-info').innerHTML = `
+      ${badges}${badges ? sep : ''}
+      <span class="user-term">${currentUser.term}</span>${sep}
+      <span class="user-phase">${currentUser.phase}</span>${sep}
+      <span class="user-class">${currentUser.posseClass}</span>${sep}
+      <span class="user-name">${currentUser.name}</span>
+    `;
+  }
+  function adminLink(base) {
+    if (!(currentUser.roles || []).includes('honbu')) return '';
+    const on = location.pathname.includes('/GroupCreate/') ? ' active' : '';
+    return `<a class="sub-admin${on}" href="${base}GroupCreate/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>作成・フォルダ管理</span></a>`;
+  }
+  function renderSidebarGroups() {
+    document.getElementById('submenu-group').innerHTML = adminLink('../') + groupsData.map(g => `
+      <a href="${groupHref(g.id, '../')}">
+        ${iconSlot(g.icon, 's-18', 'round', g.color)}
+        <span>${g.name}</span>
+      </a>
+    `).join('');
+  }
+
   /* ===== ユーザーデータ =====
-     posse: 所属POSSE（①②③...固定の代・アイデンティティ）
-     phase: 現在のフェーズ（phase1〜4は熱中ターム内の進行、結束5,6/7,8は結束ターム）
-     roles: 配列。本部・サバリは併用可能。空配列＝メンバー */
-  const usersData = [
-    { id: 'u1', name: '佐藤大介', posse: '③', term: '4.0期生', phase: 'phase3', roles: ['sabari'], email: 'sato.d@example.com', withdrawn: false },
-    { id: 'u2', name: '高橋陽子', posse: '③', term: '4.0期生', phase: 'phase3', roles: ['sabari'], email: 'takahashi.y@example.com', withdrawn: false },
-    { id: 'u3', name: '山田太郎', posse: '－', term: '－', phase: '－', roles: ['hq'], email: 'yamada.t@example.com', withdrawn: false },
-    { id: 'u4', name: '山田花子', posse: '③', term: '4.0期生', phase: 'phase3', roles: ['hq', 'sabari'], email: 'yamada.h@example.com', withdrawn: false },
-    { id: 'u5', name: '田中美咲', posse: '③', term: '4.0期生', phase: 'phase3', roles: [], email: 'tanaka.m@example.com', withdrawn: false },
-    { id: 'u6', name: '鈴木一郎', posse: '③', term: '4.0期生', phase: 'phase2', roles: [], email: 'suzuki.i@example.com', withdrawn: false },
-    { id: 'u7', name: '中村優', posse: '②', term: '3.5期生', phase: '結束5,6', roles: [], email: 'nakamura.y@example.com', withdrawn: false },
-    { id: 'u8', name: '小林綾', posse: '②', term: '3.5期生', phase: '結束5,6', roles: ['sabari'], email: 'kobayashi.a@example.com', withdrawn: false },
-    { id: 'u9', name: '石川舞', posse: '①', term: '3.0期生', phase: '結束7,8', roles: [], email: 'ishikawa.m@example.com', withdrawn: false },
-    { id: 'u10', name: '岡田陸', posse: '③', term: '4.0期生', phase: 'phase1', roles: [], email: 'okada.r@example.com', withdrawn: true }
+     posse: 所属POSSE（①②③…）／ term: 期生 ／ phase: 現在のフェーズ
+     roles: 'hq'（本部）と 'sabari'（サバリ）は併用可。空配列＝メンバー */
+  const named = [
+    { id:'u1',  name:'佐藤大介', kana:'さとうだいすけ', posse:'③', term:'4.0期生', phase:'phase3',  roles:['sabari'],      email:'sato.d@example.com' },
+    { id:'u2',  name:'高橋陽子', kana:'たかはしようこ', posse:'③', term:'4.0期生', phase:'phase3',  roles:['sabari'],      email:'takahashi.y@example.com' },
+    { id:'u3',  name:'山田太郎', kana:'やまだたろう',   posse:'－', term:'－',      phase:'－',      roles:['hq'],          email:'yamada.t@example.com' },
+    { id:'u4',  name:'山田花子', kana:'やまだはなこ',   posse:'③', term:'4.0期生', phase:'phase3',  roles:['hq','sabari'], email:'yamada.h@example.com' },
+    { id:'u5',  name:'田中美咲', kana:'たなかみさき',   posse:'③', term:'4.0期生', phase:'phase3',  roles:[],              email:'tanaka.m@example.com' },
+    { id:'u6',  name:'鈴木一郎', kana:'すずきいちろう', posse:'③', term:'4.0期生', phase:'phase2',  roles:[],              email:'suzuki.i@example.com' },
+    { id:'u7',  name:'中村優',   kana:'なかむらゆう',   posse:'②', term:'3.5期生', phase:'結束5,6', roles:[],              email:'nakamura.y@example.com' },
+    { id:'u8',  name:'小林綾',   kana:'こばやしあや',   posse:'②', term:'3.5期生', phase:'結束5,6', roles:['sabari'],      email:'kobayashi.a@example.com' },
+    { id:'u9',  name:'石川舞',   kana:'いしかわまい',   posse:'①', term:'3.0期生', phase:'結束7,8', roles:[],              email:'ishikawa.m@example.com' }
   ];
-
-  const roleLabel = { hq: '本部', sabari: 'サバリ', member: 'メンバー' };
-  const roleClass = { hq: 'role-hq', sabari: 'role-sabari', member: 'role-member' };
-
-  const PHASE_ORDER = ['phase1', 'phase2', 'phase3', 'phase4', '結束5,6', '結束7,8'];
-
-  function roleBadgesHTML(u) {
-    if (u.roles.length === 0) {
-      return `<span class="role-pill role-member">メンバー</span>`;
-    }
-    return u.roles.map(r => `<span class="role-pill ${roleClass[r]}">${roleLabel[r]}</span>`).join('');
+  /* 画面確認用のダミー（ページ送り・並び替えの確認用。本番ではAPIの一覧に置き換える） */
+  const FAM = [['伊藤','いとう'],['渡辺','わたなべ'],['加藤','かとう'],['吉田','よしだ'],['松本','まつもと'],['井上','いのうえ'],['木村','きむら'],['林','はやし'],['斎藤','さいとう'],['清水','しみず'],['山口','やまぐち'],['森','もり'],['阿部','あべ'],['池田','いけだ'],['橋本','はしもと'],['山下','やました'],['石井','いしい'],['長谷川','はせがわ'],['前田','まえだ'],['藤田','ふじた']];
+  const GIV = [['蓮','れん'],['陽菜','ひな'],['湊','みなと'],['結衣','ゆい'],['大和','やまと'],['凛','りん'],['颯太','そうた'],['さくら','さくら'],['悠真','ゆうま'],['葵','あおい'],['拓海','たくみ'],['真央','まお']];
+  const GEN = [['③','4.0期生',['phase1','phase2','phase3','phase4']],['②','3.5期生',['結束5,6','phase4']],['①','3.0期生',['結束7,8','結束5,6']]];
+  const usersData = named.slice();
+  for (let i = 0; i < 46; i++) {
+    const f = FAM[(i * 7) % FAM.length], g = GIV[(i * 5) % GIV.length], ge = GEN[i % 3];
+    usersData.push({ id:'d' + (i + 1), name:f[0] + g[0], kana:f[1] + g[1], posse:ge[0], term:ge[1], phase:ge[2][i % ge[2].length], roles: i % 11 === 0 ? ['sabari'] : [], email:`user${i + 1}@example.com` });
   }
+  const PHASE_ORDER = ['phase1','phase2','phase3','phase4','結束5,6','結束7,8'];
+  const POSSE_ORDER = ['①','②','③'];
+  const ROLE_LABEL_U = { hq:'本部', sabari:'サバリ', member:'メンバー' };
+  const ROLE_CLS = { hq:'role-honbu', sabari:'role-sabari', member:'role-member' };
+  const state = { page: 1, size: 20 };
 
-  function renderUsers() {
-    const keyword = document.getElementById('search-input').value.trim().toLowerCase();
-    const posseChecked = Array.from(document.querySelectorAll('#filter-posse input:checked')).map(c => c.value);
-    const phaseChecked = Array.from(document.querySelectorAll('#filter-phase input:checked')).map(c => c.value);
-    const roleChecked = Array.from(document.querySelectorAll('#filter-role input:checked')).map(c => c.value);
+  /* 履歴：過去1週間ぶんだけ見せる。退会した人は一覧から消え、事実だけがここに残る。
+     type: join（本人が新規登録）／ withdraw（本部が退会処理）／ role（本部がロール変更）
+     by: 操作した本部の名前（join は本人の登録なので無し） */
+  const H = 3600e3, D = 24 * H, NOW = Date.now();
+  const historyData = [
+    { type:'join',     name:'中島奏',   at: NOW - 2 * H },
+    { type:'withdraw', name:'岡田陸',   at: NOW - 1 * D - 3 * H, by:'山田花子' },
+    { type:'role',     name:'小林綾',   at: NOW - 2 * D - 5 * H, by:'山田太郎', detail:'メンバー → サバリ' },
+    { type:'join',     name:'原田美優', at: NOW - 4 * D },
+    { type:'withdraw', name:'三浦健',   at: NOW - 6 * D - 2 * H, by:'山田太郎' },
+    { type:'join',     name:'古川亮',   at: NOW - 9 * D }
+  ];
+  const ME = currentUser.name.replace(/\s/g, '');
+  function addHistory(e) { historyData.unshift(Object.assign({ at: Date.now() }, e)); renderHistory(); }
 
-    const filtered = usersData.filter(u => {
-      if (keyword && !(u.name.toLowerCase().includes(keyword) || u.email.toLowerCase().includes(keyword))) return false;
-      if (posseChecked.length > 0 && !posseChecked.includes(u.posse)) return false;
-      if (phaseChecked.length > 0 && !phaseChecked.includes(u.phase)) return false;
-      if (roleChecked.length > 0) {
-        const isMemberOnly = u.roles.length === 0;
-        const matches = roleChecked.some(r => (r === 'member' ? isMemberOnly : u.roles.includes(r)));
-        if (!matches) return false;
-      }
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const IC = {
+    dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>',
+    role:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>',
+    phase:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="m18 14-6-6-6 6"/><path d="M4 4h16"/></svg>',
+    trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>'
+  };
+  const userOf = id => usersData.find(u => u.id === id);
+
+  $('f-phase').innerHTML = PHASE_ORDER.map(p => `<label class="fchip"><input type="checkbox" value="${p}" onchange="onFilter()">${p}</label>`).join('');
+
+  function roleHTML(u) {
+    if (!u.roles.length) return '<span class="rb role-member">メンバー</span>';
+    return u.roles.map(r => `<span class="rb ${ROLE_CLS[r]}">${ROLE_LABEL_U[r]}</span>`).join('');
+  }
+  const checked = sel => [...document.querySelectorAll(sel + ' input:checked')].map(c => c.value);
+  const rank = (arr, v) => { const i = arr.indexOf(v); return i < 0 ? 99 : i; };
+  const byKana = (a, b) => a.kana.localeCompare(b.kana, 'ja');
+  const SORTERS = {
+    kana:  byKana,
+    phase: (a, b) => rank(PHASE_ORDER, a.phase) - rank(PHASE_ORDER, b.phase) || byKana(a, b),
+    posse: (a, b) => rank(POSSE_ORDER, a.posse) - rank(POSSE_ORDER, b.posse) || rank(PHASE_ORDER, a.phase) - rank(PHASE_ORDER, b.phase) || byKana(a, b)
+  };
+
+  function filtered() {
+    const kw = $('search-input').value.trim().toLowerCase();
+    const fp = checked('#f-posse'), fph = checked('#f-phase'), fr = checked('#f-role');
+    return usersData.filter(u => {
+      if (kw && !(u.name.toLowerCase().includes(kw) || u.kana.includes(kw) || u.email.toLowerCase().includes(kw))) return false;
+      if (fp.length && !fp.includes(u.posse)) return false;
+      if (fph.length && !fph.includes(u.phase)) return false;
+      if (fr.length && !fr.some(r => r === 'member' ? !u.roles.length : u.roles.includes(r))) return false;
       return true;
-    });
-
-    document.getElementById('result-count').textContent = `${filtered.length} 件`;
-
-    document.getElementById('user-table-body').innerHTML = filtered.map(u => `
-      <tr class="${u.withdrawn ? 'withdrawn' : ''}">
-        <td>
-          <div class="user-name-cell">
-            <div class="user-avatar">${u.name.charAt(0)}</div>
-            <span>${u.name}</span>
-          </div>
-        </td>
-        <td>${u.posse !== '－' ? `<span class="posse-chip">${u.posse}</span>` : '－'}</td>
-        <td>${u.term}</td>
-        <td>${u.phase !== '－' ? `<span class="phase-chip">${u.phase}</span>` : '－'}</td>
-        <td>
-          ${u.withdrawn
-            ? '<span class="withdrawn-label">退会済み</span>'
-            : `<div class="role-pills-cell" onclick="openRoleModal('${u.id}')">${roleBadgesHTML(u)}</div>`}
-        </td>
-        <td class="user-email">${u.email}</td>
-        <td>
-          ${u.withdrawn ? '' : `
-          <div class="row-menu-wrap">
-            <button class="row-menu-btn" onclick="toggleRowMenu('${u.id}')">⋮</button>
-            <div class="row-menu-dropdown" id="row-menu-${u.id}">
-              <div class="row-menu-item" onclick="openRoleModal('${u.id}')">✏️ ロール変更</div>
-              <div class="row-menu-item danger" onclick="openWithdrawModal('${u.id}')">🗑️ 退会処理</div>
-            </div>
-          </div>`}
-        </td>
-      </tr>
-    `).join('');
+    }).sort(SORTERS[$('sort-sel').value]);
   }
-
-  function toggleAdvancedFilter() {
-    const panel = document.getElementById('filter-advanced');
-    const arrow = document.getElementById('advanced-arrow');
-    const isOpen = panel.style.display === 'flex';
-    panel.style.display = isOpen ? 'none' : 'flex';
-    arrow.textContent = isOpen ? '▸' : '▾';
+  const CHEV_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
+  const CHEV_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
+  function pageList(cur, total) {
+    if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+    const set = new Set([1, total, cur - 1, cur, cur + 1]);
+    if (cur <= 3) [2, 3, 4].forEach(n => set.add(n));
+    if (cur >= total - 2) [total - 3, total - 2, total - 1].forEach(n => set.add(n));
+    const arr = [...set].filter(n => n >= 1 && n <= total).sort((a, b) => a - b), out = [];
+    arr.forEach((n, i) => { if (i && n - arr[i - 1] > 1) out.push('…'); out.push(n); });
+    return out;
   }
+  function renderUsers() {
+    const rows = filtered(), total = rows.length, pages = Math.max(1, Math.ceil(total / state.size));
+    state.page = Math.min(Math.max(1, state.page), pages);
+    const from = (state.page - 1) * state.size, view = rows.slice(from, from + state.size);
+    $('result-count').textContent = '全 ' + total + ' 人'; $('count-users').textContent = usersData.length;
+    $('user-table-body').innerHTML = view.length ? view.map(u => `
+      <tr>
+        <td class="u-name">${esc(u.name)}</td>
+        <td class="u-kana">${esc(u.kana)}</td>
+        <td>${u.posse !== '－' ? u.posse : '<span class="dash">－</span>'}</td>
+        <td>${u.term === '－' ? '<span class="dash">－</span>' : esc(u.term)}</td>
+        <td>${u.phase !== '－' ? esc(u.phase) : '<span class="dash">－</span>'}</td>
+        <td><div class="role-cell" onclick="openRole('${u.id}')" title="ロールを変更">${roleHTML(u)}</div></td>
+        <td class="u-mail">${esc(u.email)}</td>
+        <td><button class="row-btn" type="button" aria-label="操作" onclick="openPop(event,'${u.id}')">${IC.dots}</button></td>
+      </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:28px">該当するユーザーはいません</td></tr>';
+    $('pager').innerHTML = total ? `<span class="info">${from + 1}–${from + view.length} 人目（全 ${total} 人）</span>
+      <div class="pages"><button class="pg" type="button" aria-label="前のページ" ${state.page === 1 ? 'disabled' : ''} onclick="goPage(${state.page - 1})">${CHEV_L}</button>
+      ${pageList(state.page, pages).map(n => n === '…' ? '<span class="pg-gap">…</span>' : `<button class="pg ${n === state.page ? 'on' : ''}" type="button" ${n === state.page ? 'aria-current="page"' : ''} onclick="goPage(${n})">${n}</button>`).join('')}
+      <button class="pg" type="button" aria-label="次のページ" ${state.page === pages ? 'disabled' : ''} onclick="goPage(${state.page + 1})">${CHEV_R}</button></div>` : '';
+  }
+  function goPage(n) { state.page = n; renderUsers(); const t = document.querySelector('.results-header'); t && t.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  function onFilter() { state.page = 1; renderUsers(); }
+  function toggleAdv() { const on = $('adv').classList.toggle('on'); $('adv-toggle').setAttribute('aria-expanded', on); }
+  function clearFilters() { document.querySelectorAll('.fchips input').forEach(c => c.checked = false); $('search-input').value = ''; onFilter(); }
 
-  function clearFilters() {
-    document.querySelectorAll('.filter-chip-row input[type=checkbox]').forEach(c => c.checked = false);
-    document.getElementById('search-input').value = '';
+  /* 行のメニュー（表の枠で切れないよう fixed で表示） */
+  function closePop() { $('row-pop').classList.remove('on'); }
+  function openPop(e, id) {
+    e.stopPropagation();
+    const pop = $('row-pop');
+    if (pop.classList.contains('on') && pop.dataset.id === id) { closePop(); return; }
+    pop.dataset.id = id;
+    pop.innerHTML = `<button type="button" onclick="openRole('${id}')">${IC.role}ロール変更</button><button type="button" class="danger" onclick="openWithdraw('${id}')">${IC.trash}退会処理</button>`;
+    const r = e.currentTarget.getBoundingClientRect();
+    pop.classList.add('on');
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+    pop.style.top = (r.bottom + h + 8 > innerHeight ? r.top - h - 4 : r.bottom + 4) + 'px';
+  }
+  document.addEventListener('click', e => { if (!e.target.closest('#row-pop')) closePop(); });
+  window.addEventListener('scroll', closePop, true); window.addEventListener('resize', closePop);
+
+  function openModal(id) { closePop(); $(id).classList.add('on'); }
+  function closeModal(id) { $(id).classList.remove('on'); }
+  document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closePop(); document.querySelectorAll('.modal-overlay.on').forEach(m => closeModal(m.id)); } });
+
+  /* ロール変更 */
+  let tgt = null;
+  const rolesText = r => r.length ? r.map(x => ROLE_LABEL_U[x]).join('・') : 'メンバー';
+  function openRole(id) { const u = userOf(id); if (!u) return; tgt = id;
+    $('role-user').innerHTML = `<b>${esc(u.name)}</b>（${esc(u.email)}）`;
+    $('role-hq').checked = u.roles.includes('hq'); $('role-sabari').checked = u.roles.includes('sabari'); openModal('role-modal'); }
+  function confirmRole() {
+    const u = userOf(tgt); if (!u) return;
+    const before = u.roles.slice(); u.roles = [];
+    if ($('role-hq').checked) u.roles.push('hq'); if ($('role-sabari').checked) u.roles.push('sabari');
+    closeModal('role-modal');
+    if (rolesText(before) !== rolesText(u.roles)) { addHistory({ type:'role', name:u.name, by:ME, detail:rolesText(before) + ' → ' + rolesText(u.roles) }); showToast('ロールを変更しました'); }
     renderUsers();
   }
 
-  function toggleRowMenu(id) {
-    document.querySelectorAll('.row-menu-dropdown').forEach(el => {
-      if (el.id !== 'row-menu-' + id) el.classList.remove('open');
-    });
-    document.getElementById('row-menu-' + id).classList.toggle('open');
-  }
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.row-menu-wrap')) {
-      document.querySelectorAll('.row-menu-dropdown').forEach(el => el.classList.remove('open'));
-    }
-  });
-
-  /* ===== ロール変更（複数選択可） ===== */
-  let currentRoleTargetId = null;
-  function openRoleModal(id) {
-    document.querySelectorAll('.row-menu-dropdown').forEach(el => el.classList.remove('open'));
-    const u = usersData.find(x => x.id === id);
-    if (!u) return;
-    currentRoleTargetId = id;
-    document.getElementById('role-modal-user').textContent = `${u.name}（${u.email}）`;
-    document.getElementById('role-check-hq').checked = u.roles.includes('hq');
-    document.getElementById('role-check-sabari').checked = u.roles.includes('sabari');
-    document.getElementById('role-modal').style.display = 'flex';
-  }
-  function closeRoleModal() { document.getElementById('role-modal').style.display = 'none'; }
-  function confirmRoleChange() {
-    const u = usersData.find(x => x.id === currentRoleTargetId);
-    if (u) {
-      const roles = [];
-      if (document.getElementById('role-check-hq').checked) roles.push('hq');
-      if (document.getElementById('role-check-sabari').checked) roles.push('sabari');
-      u.roles = roles;
-    }
-    closeRoleModal();
-    renderUsers();
-    showToast('ロールを変更しました');
-  }
-
-  /* ===== 退会処理 ===== */
-  let currentWithdrawTargetId = null;
-  function openWithdrawModal(id) {
-    document.querySelectorAll('.row-menu-dropdown').forEach(el => el.classList.remove('open'));
-    const u = usersData.find(x => x.id === id);
-    if (!u) return;
-    currentWithdrawTargetId = id;
-    document.getElementById('withdraw-modal-text').textContent = `${u.name}（${u.email}）を退会させます。よろしいですか？`;
-    document.getElementById('withdraw-modal').style.display = 'flex';
-  }
-  function closeWithdrawModal() { document.getElementById('withdraw-modal').style.display = 'none'; }
+  /* 退会：一覧から消し、履歴にだけ残す */
+  function openWithdraw(id) { const u = userOf(id); if (!u) return; tgt = id;
+    $('withdraw-text').textContent = `${u.name}（${u.email}）を退会させます。よろしいですか？`; openModal('withdraw-modal'); }
   function confirmWithdraw() {
-    const u = usersData.find(x => x.id === currentWithdrawTargetId);
-    if (u) u.withdrawn = true;
-    closeWithdrawModal();
-    renderUsers();
-    showToast('退会処理を行いました');
+    const i = usersData.findIndex(x => x.id === tgt); if (i < 0) return;
+    const u = usersData.splice(i, 1)[0];
+    addHistory({ type:'withdraw', name:u.name, by:ME });
+    closeModal('withdraw-modal'); renderUsers(); showToast('退会処理を行いました');
   }
 
-  /* ===== 新規登録用パスコード発行 ===== */
-  const passcodeData = [
-    { code: 'PSK-8X2Q7T', issuedAt: '2026/09/10', used: true },
-    { code: 'PSK-4M1L9Z', issuedAt: '2026/09/14', used: false }
-  ];
-
-  function renderPasscodes() {
-    document.getElementById('passcode-list').innerHTML = passcodeData.map(p => `
-      <div class="passcode-row">
-        <span class="passcode-code">${p.code}</span>
-        <span class="passcode-meta">発行日: ${p.issuedAt}</span>
-        <span class="passcode-status ${p.used ? 'used' : 'unused'}">${p.used ? '使用済み' : '未使用'}</span>
-        ${!p.used ? `<button class="btn-mini-outline" onclick="invalidatePasscode('${p.code}')">無効化</button>` : ''}
-      </div>
-    `).join('');
+  /* 履歴（過去1週間） */
+  const TYPE_LABEL = { join:'新規登録', withdraw:'退会処理', role:'ロール変更' };
+  function fmtAt(t) {
+    const d = new Date(t), z = n => String(n).padStart(2, '0'), hm = z(d.getHours()) + ':' + z(d.getMinutes());
+    const day = x => new Date(x).setHours(0, 0, 0, 0), diff = Math.round((day(Date.now()) - day(t)) / D);
+    return diff === 0 ? '今日 ' + hm : diff === 1 ? '昨日 ' + hm : z(d.getMonth() + 1) + '/' + z(d.getDate()) + ' ' + hm;
   }
-
-  function invalidatePasscode(code) {
-    const p = passcodeData.find(x => x.code === code);
-    if (p) p.used = true;
-    renderPasscodes();
-    showToast('パスコードを無効化しました');
+  function renderHistory() {
+    const rows = historyData.filter(h => Date.now() - h.at <= 7 * D).sort((a, b) => b.at - a.at);
+    $('count-history').textContent = rows.length;
+    $('history-list').innerHTML = rows.length ? rows.map(h => {
+      const who = `<b>${esc(h.name)}</b> さん`;
+      const text = h.type === 'join' ? `${who}が新しく登録しました`
+        : h.type === 'withdraw' ? `${who}の退会処理が行われました`
+        : `${who}のロールが変更されました（${esc(h.detail)}）`;
+      return `<div class="h-row"><span class="h-type ${h.type}">${TYPE_LABEL[h.type]}</span><div class="h-text">${text}${h.by ? `<span class="h-by">処理した本部：${esc(h.by)}</span>` : ''}</div><span class="h-time">${fmtAt(h.at)}</span></div>`;
+    }).join('') : '<div class="h-empty">過去1週間の履歴はありません</div>';
   }
-
-  function generatePasscode() {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let s = 'PSK-';
-    for (let i = 0; i < 6; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
-    return s;
+  function setTab(v) {
+    ['users', 'history'].forEach(k => { const on = k === v; $('tab-' + k).classList.toggle('active', on); $('tab-' + k).setAttribute('aria-selected', on); $('panel-' + k).hidden = !on; });
   }
+  function showToast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window.__tt); window.__tt = setTimeout(() => t.style.display = 'none', 2600); }
 
-  let latestPasscode = '';
-  function openPasscodeModal() {
-    latestPasscode = generatePasscode();
-    document.getElementById('new-passcode-display').textContent = latestPasscode;
-    document.getElementById('passcode-modal').style.display = 'flex';
-    passcodeData.unshift({ code: latestPasscode, issuedAt: '2026/09/16', used: false });
-    renderPasscodes();
-  }
-  function closePasscodeModal() { document.getElementById('passcode-modal').style.display = 'none'; }
-  function copyPasscode() {
-    showToast('パスコードをコピーしました: ' + latestPasscode);
-  }
+  renderUserInfo(); renderSidebarGroups(); hydrateImages();
+  renderUsers(); renderHistory();
 
-  /* ===== フェーズ切り替え ===== */
-  function openPhaseModal() { document.getElementById('phase-modal').style.display = 'flex'; }
-  function closePhaseModal() { document.getElementById('phase-modal').style.display = 'none'; }
-  function confirmPhaseSwitch() {
-    usersData.forEach(u => {
-      const idx = PHASE_ORDER.indexOf(u.phase);
-      if (idx >= 0 && idx < PHASE_ORDER.length - 1) {
-        u.phase = PHASE_ORDER[idx + 1];
-      }
-    });
-    closePhaseModal();
-    renderUsers();
-    showToast('フェーズを切り替えました。関連グループの多くがアーカイブに移動しました。');
-  }
-
-  function showToast(msg) {
-    const toast = document.getElementById('toast');
-    toast.textContent = msg;
-    toast.style.display = 'block';
-    clearTimeout(window.__toastTimer);
-    window.__toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 2800);
-  }
-
-  renderUsers();
-  renderPasscodes();
 </script>
-
 </body>
 </html>
