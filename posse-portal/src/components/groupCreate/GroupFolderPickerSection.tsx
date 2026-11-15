@@ -21,6 +21,10 @@
 
 import { useState, type ReactNode } from "react";
 import GroupCreateSection from "@/components/groupCreate/GroupCreateSection";
+import {
+  FieldError,
+  errorBorderClass,
+} from "@/components/groupCreate/formParts";
 import { SectionIcon } from "@/components/groupCreate/icons";
 import {
   foldersWithChildren,
@@ -127,6 +131,8 @@ type GroupFolderPickerSectionProps = {
   onChange: (folderId: number) => void;
   // 「フォルダ管理タブ」リンク。
   onOpenFolderManager: () => void;
+  // 入力チェックのエラー（未選択のとき）。
+  error?: string;
 };
 
 function GroupFolderPickerSection({
@@ -134,6 +140,7 @@ function GroupFolderPickerSection({
   folderId,
   onChange,
   onOpenFolderManager,
+  error,
 }: GroupFolderPickerSectionProps) {
   // 開いているフォルダの id（元HTML open）。
   const [open, setOpen] = useState<Set<number>>(() => new Set());
@@ -290,8 +297,13 @@ function GroupFolderPickerSection({
       title="グループの格納先フォルダ"
       description="このグループを格納するフォルダです。フォルダを1つ選んでください。"
     >
-      <div className="flex min-w-0 flex-col gap-[7px]">
-        <div className="overflow-hidden rounded-[12px] border border-solid border-[#E3EDF4] bg-[#FFFFFF]">
+      <div data-field="folder" className="flex min-w-0 flex-col gap-[7px]">
+        {/* 元: .tree-box（エラー時は .field.error .tree-box の赤枠） */}
+        <div
+          className={`overflow-hidden rounded-[12px] border border-solid bg-[#FFFFFF] ${
+            error ? errorBorderClass : "border-[#E3EDF4]"
+          }`}
+        >
           {/* 元: .tree-top */}
           <div className="flex flex-wrap items-center gap-[12px] border-b border-solid border-[#E3EDF4] bg-[#FBFDFF] px-[14px] py-[12px]">
             {/* 元: .tree-top .input { flex:1 / min-w:180px / h:38px / 14px }（.input の枠・角丸・focus は共通） */}
@@ -377,6 +389,7 @@ function GroupFolderPickerSection({
             </span>
           )}
         </div>
+        <FieldError message={error} />
       </div>
     </GroupCreateSection>
   );

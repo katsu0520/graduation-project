@@ -4,7 +4,7 @@
 //   お知らせの ON/OFF → タイトル・本文・添付ファイル
 //   やることの ON/OFF → タイトル・内容・提出期限・提出フォームのリンク・必須にするか
 // 入力値は親（GroupCreateForm）が持つ。OFF にしても入力値は消さない（元HTMLも非表示にするだけ）。
-// 入力チェックとエラー表示は Issue6 で追加する。
+// エラー（errors）は親の入力チェックの結果。
 //
 // 元HTML（後勝ちの上書き適用後の最終値）:
 //   .switch  { inline-flex / items-center / gap:10px / 700 / 14.5px / #17324D / w:fit-content }
@@ -17,14 +17,23 @@
 
 import { useId, type ChangeEvent, type ReactNode } from "react";
 import GroupCreateSection from "@/components/groupCreate/GroupCreateSection";
+import {
+  FieldError,
+  OptionalBadge,
+  RequiredBadge,
+  inputClass,
+  labelClass,
+} from "@/components/groupCreate/formParts";
 import { SectionIcon } from "@/components/groupCreate/icons";
-import type { GroupNoticeDraft, GroupNoticeTask } from "@/types/groupCreate";
+import type {
+  GroupCreateErrors,
+  GroupNoticeDraft,
+  GroupNoticeTask,
+} from "@/types/groupCreate";
 
-const labelClass =
-  "flex flex-wrap items-center gap-x-[8px] gap-y-[2px] text-[14.5px] leading-[normal] font-bold text-[#17324D]";
-const inputClass =
-  "w-full rounded-[12px] border border-solid border-[#E3EDF4] bg-[#FFFFFF] px-[14px] text-[15px] text-[#17324D] placeholder:text-[#AAB7C4] focus:border-[#1683D8] focus:shadow-[0_0_0_3px_rgba(22,131,216,0.12)] focus:outline-none";
-const textareaClass = `${inputClass} block resize-y py-[11px] leading-[1.7]`;
+// 元: .textarea { padding:11px 14px / line-height:1.7 / resize:vertical }
+const textareaClass = (hasError: boolean) =>
+  `${inputClass(hasError)} block resize-y py-[11px] leading-[1.7]`;
 
 const svgProps = {
   viewBox: "0 0 24 24",
@@ -34,22 +43,6 @@ const svgProps = {
   strokeLinejoin: "round" as const,
   "aria-hidden": true,
 };
-
-function RequiredBadge() {
-  return (
-    <span className="inline-flex h-[20px] items-center rounded-[6px] bg-[#FFF0F1] px-[8px] text-[11.5px] font-bold text-[#F05B68]">
-      必須
-    </span>
-  );
-}
-
-function OptionalBadge() {
-  return (
-    <span className="inline-flex h-[20px] items-center rounded-[6px] bg-[#EAF5FB] px-[8px] text-[11.5px] font-bold text-[#718096]">
-      任意
-    </span>
-  );
-}
 
 // 元HTML I.clip
 function ClipIcon({ className }: { className: string }) {
@@ -93,9 +86,14 @@ function Switch({
 type GroupNoticeSectionProps = {
   value: GroupNoticeDraft;
   onChange: (patch: Partial<GroupNoticeDraft>) => void;
+  errors: GroupCreateErrors;
 };
 
-function GroupNoticeSection({ value, onChange }: GroupNoticeSectionProps) {
+function GroupNoticeSection({
+  value,
+  onChange,
+  errors,
+}: GroupNoticeSectionProps) {
   const id = useId();
   const updateTask = (patch: Partial<GroupNoticeTask>) =>
     onChange({ task: { ...value.task, ...patch } });
@@ -128,7 +126,7 @@ function GroupNoticeSection({ value, onChange }: GroupNoticeSectionProps) {
       {value.enabled && (
         <div className="flex flex-col gap-[18px] border-t border-solid border-[#E3EDF4] pt-[18px]">
           {/* お知らせのタイトル */}
-          <div className="flex min-w-0 flex-col gap-[7px]">
+          <div data-field="ntitle" className="flex min-w-0 flex-col gap-[7px]">
             <label htmlFor={`${id}-n-title`} className={labelClass}>
               お知らせのタイトル
               <RequiredBadge />
@@ -138,13 +136,15 @@ function GroupNoticeSection({ value, onChange }: GroupNoticeSectionProps) {
               type="text"
               placeholder="お知らせのタイトルを入力してください"
               value={value.title}
+              aria-invalid={Boolean(errors.ntitle)}
               onChange={(e) => onChange({ title: e.target.value })}
-              className={`${inputClass} h-[44px]`}
+              className={`${inputClass(Boolean(errors.ntitle))} h-[44px]`}
             />
+            <FieldError message={errors.ntitle} />
           </div>
 
           {/* 本文 */}
-          <div className="flex min-w-0 flex-col gap-[7px]">
+          <div data-field="nbody" className="flex min-w-0 flex-col gap-[7px]">
             <label htmlFor={`${id}-n-body`} className={labelClass}>
               本文
               <RequiredBadge />
@@ -153,9 +153,11 @@ function GroupNoticeSection({ value, onChange }: GroupNoticeSectionProps) {
               id={`${id}-n-body`}
               placeholder="お知らせの内容を入力してください"
               value={value.body}
+              aria-invalid={Boolean(errors.nbody)}
               onChange={(e) => onChange({ body: e.target.value })}
-              className={`${textareaClass} min-h-[88px]`}
+              className={`${textareaClass(Boolean(errors.nbody))} min-h-[88px]`}
             />
+            <FieldError message={errors.nbody} />
           </div>
 
           {/* 添付ファイル */}
@@ -218,7 +220,10 @@ function GroupNoticeSection({ value, onChange }: GroupNoticeSectionProps) {
               </div>
 
               {/* やることのタイトル */}
-              <div className="flex min-w-0 flex-col gap-[7px]">
+              <div
+                data-field="ttitle"
+                className="flex min-w-0 flex-col gap-[7px]"
+              >
                 <label htmlFor={`${id}-t-title`} className={labelClass}>
                   やることのタイトル
                   <RequiredBadge />
@@ -228,13 +233,18 @@ function GroupNoticeSection({ value, onChange }: GroupNoticeSectionProps) {
                   type="text"
                   placeholder="例：事前アンケートへの回答"
                   value={value.task.title}
+                  aria-invalid={Boolean(errors.ttitle)}
                   onChange={(e) => updateTask({ title: e.target.value })}
-                  className={`${inputClass} h-[44px]`}
+                  className={`${inputClass(Boolean(errors.ttitle))} h-[44px]`}
                 />
+                <FieldError message={errors.ttitle} />
               </div>
 
               {/* やることの内容（元HTML は style="min-height:84px"） */}
-              <div className="flex min-w-0 flex-col gap-[7px]">
+              <div
+                data-field="tbody"
+                className="flex min-w-0 flex-col gap-[7px]"
+              >
                 <label htmlFor={`${id}-t-body`} className={labelClass}>
                   やることの内容
                   <RequiredBadge />
@@ -243,14 +253,19 @@ function GroupNoticeSection({ value, onChange }: GroupNoticeSectionProps) {
                   id={`${id}-t-body`}
                   placeholder="何をしてほしいかを書いてください"
                   value={value.task.body}
+                  aria-invalid={Boolean(errors.tbody)}
                   onChange={(e) => updateTask({ body: e.target.value })}
-                  className={`${textareaClass} min-h-[84px]`}
+                  className={`${textareaClass(Boolean(errors.tbody))} min-h-[84px]`}
                 />
+                <FieldError message={errors.tbody} />
               </div>
 
               {/* 元: .two-col { grid / 1fr 1fr / gap:16px }（820px 以下は1列） */}
               <div className="grid grid-cols-2 gap-[16px] max-[820px]:grid-cols-1">
-                <div className="flex min-w-0 flex-col gap-[7px]">
+                <div
+                  data-field="tdue"
+                  className="flex min-w-0 flex-col gap-[7px]"
+                >
                   <label htmlFor={`${id}-t-due`} className={labelClass}>
                     提出期限
                     <RequiredBadge />
@@ -259,9 +274,11 @@ function GroupNoticeSection({ value, onChange }: GroupNoticeSectionProps) {
                     id={`${id}-t-due`}
                     type="datetime-local"
                     value={value.task.dueAt}
+                    aria-invalid={Boolean(errors.tdue)}
                     onChange={(e) => updateTask({ dueAt: e.target.value })}
-                    className={`${inputClass} h-[44px]`}
+                    className={`${inputClass(Boolean(errors.tdue))} h-[44px]`}
                   />
+                  <FieldError message={errors.tdue} />
                 </div>
                 <div className="flex min-w-0 flex-col gap-[7px]">
                   <label htmlFor={`${id}-t-form`} className={labelClass}>
@@ -274,7 +291,7 @@ function GroupNoticeSection({ value, onChange }: GroupNoticeSectionProps) {
                     placeholder="https://forms.gle/..."
                     value={value.task.formUrl}
                     onChange={(e) => updateTask({ formUrl: e.target.value })}
-                    className={`${inputClass} h-[44px]`}
+                    className={`${inputClass(false)} h-[44px]`}
                   />
                 </div>
               </div>
