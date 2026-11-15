@@ -16,7 +16,14 @@ import { logoutAction } from "@/app/logoutAction";
  * ====================================================================== */
 
 type SidebarIconKey =
-  "home" | "check" | "bell" | "folder" | "pen" | "users" | "logout";
+  | "home"
+  | "check"
+  | "bell"
+  | "folder"
+  | "folderPlus"
+  | "pen"
+  | "users"
+  | "logout";
 
 const iconBaseProps = {
   width: 24,
@@ -32,9 +39,11 @@ const iconBaseProps = {
 function SidebarIcon({
   name,
   className,
+  strokeWidth,
 }: {
   name: SidebarIconKey;
   className?: string;
+  strokeWidth?: number;
 }) {
   const paths: Record<SidebarIconKey, React.ReactNode> = {
     home: (
@@ -57,6 +66,13 @@ function SidebarIcon({
     ),
     folder: (
       <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+    ),
+    folderPlus: (
+      <>
+        <path d="M12 10v6" />
+        <path d="M9 13h6" />
+        <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+      </>
     ),
     pen: (
       <>
@@ -84,7 +100,12 @@ function SidebarIcon({
   };
 
   return (
-    <svg {...iconBaseProps} className={className} aria-hidden="true">
+    <svg
+      {...iconBaseProps}
+      strokeWidth={strokeWidth ?? iconBaseProps.strokeWidth}
+      className={className}
+      aria-hidden="true"
+    >
       {paths[name]}
     </svg>
   );
@@ -100,6 +121,8 @@ type SidebarSubItem = {
   icon?: SidebarIconKey;
   colorDot?: string;
   dot?: boolean;
+  // 管理用リンク（元: .submenu a.sub-admin）。下線で区切り、ブランド色で表示する。
+  admin?: boolean;
 };
 
 type SidebarNavItem = {
@@ -121,6 +144,18 @@ function createSidebarNav(
     href: `/group/${group.id}`,
     colorDot: GROUP_CATEGORY_COLOR[group.category].background,
   }));
+  // 本部生だけ、グループ一覧の先頭に「作成・フォルダ管理」を表示する（元HTML adminLink）。
+  const groupSubItems: SidebarSubItem[] = isHonbu
+    ? [
+        {
+          label: "作成・フォルダ管理",
+          href: "/group/create",
+          icon: "folderPlus",
+          admin: true,
+        },
+        ...myGroupItems,
+      ]
+    : myGroupItems;
 
   const nav: SidebarNavItem[] = [
     {
@@ -139,7 +174,7 @@ function createSidebarNav(
       label: "グループ",
       href: "/group",
       icon: "folder",
-      subItems: myGroupItems,
+      subItems: groupSubItems,
     },
   ];
   if (canCreateNotice) {
@@ -294,16 +329,34 @@ function SidebarMenuItem({ item }: { item: SidebarNavItem }) {
                 key={sub.href}
                 href={sub.href}
                 aria-current={subActive ? "page" : undefined}
-                className={`flex items-center gap-[8px] rounded-[8px] px-[8px] py-[6px] text-[14px] font-medium ${
+                // 元: .submenu a { flex / items-center / gap:8px / padding:6px 8px / radius:8px / 14px / 500 / #718096 }
+                //     .submenu a.sub-admin { margin-bottom:6px / padding-bottom:10px / border-bottom:1px solid #E3EDF4 /
+                //                            radius:10px 10px 0 0 / 700 / #1683D8 }
+                //     :hover { bg:#EAF5FB / #1683D8 }  .active { bg:#E3F3FD / #1683D8 / 700 }
+                className={`flex items-center gap-[8px] px-[8px] text-[14px] ${
+                  sub.admin
+                    ? "mb-[6px] rounded-t-[10px] rounded-b-none border-b border-solid border-[#E3EDF4] pt-[6px] pb-[10px] font-bold"
+                    : "rounded-[8px] py-[6px] font-medium"
+                } ${
                   subActive
-                    ? "bg-sky text-brand"
-                    : "text-muted hover:bg-mist hover:text-brand"
+                    ? sub.admin
+                      ? "bg-[#E3F3FD] text-[#1683D8]"
+                      : "bg-sky text-brand"
+                    : sub.admin
+                      ? "text-[#1683D8] hover:bg-[#EAF5FB]"
+                      : "text-muted hover:bg-mist hover:text-brand"
                 }`}
               >
                 {sub.icon && (
                   <SidebarIcon
                     name={sub.icon}
-                    className="size-[18px] shrink-0 opacity-75"
+                    // 元: .sub-admin の svg は width/height 18・stroke-width 2.2・透過なし。
+                    strokeWidth={sub.admin ? 2.2 : undefined}
+                    className={
+                      sub.admin
+                        ? "size-[18px] shrink-0"
+                        : "size-[18px] shrink-0 opacity-75"
+                    }
                   />
                 )}
                 {/* グループの丸カラーアイコン */}
