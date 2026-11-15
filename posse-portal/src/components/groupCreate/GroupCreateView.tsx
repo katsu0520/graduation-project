@@ -8,13 +8,14 @@
 // フォルダ管理タブを開いて戻ってきても保たれる。
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import PageHero from "@/components/common/PageHero";
 import GroupCreateTabs, {
   type GroupCreateTab,
 } from "@/components/groupCreate/GroupCreateTabs";
 import GroupCreateForm from "@/components/groupCreate/GroupCreateForm";
 import FolderManager from "@/components/groupCreate/FolderManager";
+import GroupCreateToast from "@/components/groupCreate/GroupCreateToast";
 
 const HERO: Record<GroupCreateTab, { title: string; description: string }> = {
   create: {
@@ -30,10 +31,15 @@ const HERO: Record<GroupCreateTab, { title: string; description: string }> = {
 
 type GroupCreateViewProps = {
   initialTab: GroupCreateTab;
+  // 今日の日付（YYYY-MM-DD・日本時間）。サーバーで決めて渡し、表示のずれを防ぐ。
+  today: string;
 };
 
-function GroupCreateView({ initialTab }: GroupCreateViewProps) {
+function GroupCreateView({ initialTab, today }: GroupCreateViewProps) {
   const [tab, setTab] = useState<GroupCreateTab>(initialTab);
+  // 画面下に出す通知（null で非表示）。
+  const [toast, setToast] = useState<string | null>(null);
+  const dismissToast = useCallback(() => setToast(null), []);
 
   // タブに合わせてブラウザのタイトルと URL（?tab=folders）を更新する（元HTML setPageTab）。
   // 再レンダーやスクロール位置を変えないよう、router ではなく history.replaceState を使う。
@@ -81,7 +87,7 @@ function GroupCreateView({ initialTab }: GroupCreateViewProps) {
         hidden={tab !== "create"}
         className={tab === "create" ? "flex flex-col gap-[22px]" : "hidden"}
       >
-        <GroupCreateForm />
+        <GroupCreateForm today={today} onToast={setToast} />
       </div>
 
       {/* 元: #fm-root（フォルダ管理タブ） */}
@@ -94,6 +100,8 @@ function GroupCreateView({ initialTab }: GroupCreateViewProps) {
       >
         <FolderManager />
       </div>
+
+      <GroupCreateToast message={toast} onDismiss={dismissToast} />
     </div>
   );
 }

@@ -19,6 +19,10 @@ export default async function GroupCreatePage({
 
   const initialTab: GroupCreateTab =
     query.tab === "folders" ? "folders" : "create";
+  // 今日の日付（日本時間・YYYY-MM-DD）。sv-SE ロケールは YYYY-MM-DD 形式で出力される。
+  const today = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Tokyo",
+  }).format(new Date());
 
-  return <GroupCreateView initialTab={initialTab} />;
+  return <GroupCreateView initialTab={initialTab} today={today} />;
 }
