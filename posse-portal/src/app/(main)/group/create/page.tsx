@@ -5,6 +5,7 @@
 import { redirect } from "next/navigation";
 import GroupCreateView from "@/components/groupCreate/GroupCreateView";
 import type { GroupCreateTab } from "@/components/groupCreate/GroupCreateTabs";
+import { getFolders } from "@/lib/repository/groupRepository";
 import { hasUserHonbuRole } from "@/lib/repository/profileRepository";
 
 export default async function GroupCreatePage({
@@ -17,6 +18,8 @@ export default async function GroupCreatePage({
 
   if (!hasHonbuRole) redirect("/group");
 
+  const folders = await getFolders();
+
   const initialTab: GroupCreateTab =
     query.tab === "folders" ? "folders" : "create";
   // 今日の日付（日本時間・YYYY-MM-DD）。sv-SE ロケールは YYYY-MM-DD 形式で出力される。
@@ -24,5 +27,7 @@ export default async function GroupCreatePage({
     timeZone: "Asia/Tokyo",
   }).format(new Date());
 
-  return <GroupCreateView initialTab={initialTab} today={today} />;
+  return (
+    <GroupCreateView initialTab={initialTab} today={today} folders={folders} />
+  );
 }

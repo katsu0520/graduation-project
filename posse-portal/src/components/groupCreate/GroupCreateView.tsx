@@ -16,6 +16,7 @@ import GroupCreateTabs, {
 import GroupCreateForm from "@/components/groupCreate/GroupCreateForm";
 import FolderManager from "@/components/groupCreate/FolderManager";
 import GroupCreateToast from "@/components/groupCreate/GroupCreateToast";
+import type { FolderItem } from "@/types/group";
 
 const HERO: Record<GroupCreateTab, { title: string; description: string }> = {
   create: {
@@ -33,9 +34,11 @@ type GroupCreateViewProps = {
   initialTab: GroupCreateTab;
   // 今日の日付（YYYY-MM-DD・日本時間）。サーバーで決めて渡し、表示のずれを防ぐ。
   today: string;
+  // 格納先フォルダの一覧。フォルダ管理（Issue8）と共通のデータ。
+  folders: FolderItem[];
 };
 
-function GroupCreateView({ initialTab, today }: GroupCreateViewProps) {
+function GroupCreateView({ initialTab, today, folders }: GroupCreateViewProps) {
   const [tab, setTab] = useState<GroupCreateTab>(initialTab);
   // 画面下に出す通知（null で非表示）。
   const [toast, setToast] = useState<string | null>(null);
@@ -87,7 +90,12 @@ function GroupCreateView({ initialTab, today }: GroupCreateViewProps) {
         hidden={tab !== "create"}
         className={tab === "create" ? "flex flex-col gap-[22px]" : "hidden"}
       >
-        <GroupCreateForm today={today} onToast={setToast} />
+        <GroupCreateForm
+          today={today}
+          folders={folders}
+          onToast={setToast}
+          onOpenFolderManager={() => setTab("folders")}
+        />
       </div>
 
       {/* 元: #fm-root（フォルダ管理タブ） */}
