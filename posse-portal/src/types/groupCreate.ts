@@ -18,3 +18,26 @@ export type GroupBasicInfo = {
   // アーカイブへ移動する日（YYYY-MM-DD）。
   endsOn: string;
 };
+
+// お知らせに付ける「やること」（元HTML の t-title / t-body / t-due / t-form / t-required）。
+// 作成処理では CreateTaskInput（dueAt は ISO 文字列・空欄は null）に変換して使う。
+export type GroupNoticeTask = {
+  title: string;
+  body: string;
+  // 提出期限（input[type=datetime-local] の値。YYYY-MM-DDTHH:mm）。
+  dueAt: string;
+  formUrl: string;
+  isRequired: boolean;
+};
+
+// グループ作成と同時に送るお知らせ（元HTML の notice-on / n-title / n-body / n-files / task-on）。
+export type GroupNoticeDraft = {
+  // お知らせを一緒に送るか。
+  enabled: boolean;
+  title: string;
+  body: string;
+  files: File[];
+  // やることを付けるか。
+  taskEnabled: boolean;
+  task: GroupNoticeTask;
+};
