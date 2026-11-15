@@ -12,6 +12,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import GroupCreateSection from "@/components/groupCreate/GroupCreateSection";
+import { FieldError } from "@/components/groupCreate/formParts";
 import { SectionIcon } from "@/components/groupCreate/icons";
 import { HONBU_ROLE_NAME, SAVARI_ROLE_NAME } from "@/lib/constants";
 import type { GroupMemberInput } from "@/types/group";
@@ -100,6 +101,8 @@ type GroupMemberInviteSectionProps = {
   members: GroupMemberInput[];
   onChange: (members: GroupMemberInput[]) => void;
   onToast: (message: string) => void;
+  // 入力チェックのエラー（1人も招待していないとき）。
+  error?: string;
 };
 
 function GroupMemberInviteSection({
@@ -107,6 +110,7 @@ function GroupMemberInviteSection({
   members,
   onChange,
   onToast,
+  error,
 }: GroupMemberInviteSectionProps) {
   const searchId = useId();
   const [filter, setFilter] = useState<Filter>(EMPTY_FILTER);
@@ -214,7 +218,7 @@ function GroupMemberInviteSection({
       title="メンバーを招待"
       description="チェックを入れた人だけが、このグループを見られます。「編集権限」を付けた人は、お知らせの発信やグループの設定変更もできます。"
     >
-      <div className="flex min-w-0 flex-col gap-[7px]">
+      <div data-field="members" className="flex min-w-0 flex-col gap-[7px]">
         {/* 元: .search-row { flex / items-center / gap:10px / wrap } */}
         <div className="flex flex-wrap items-center gap-[10px]">
           {/* 元: .m-search { flex:1 / min-w:220px / gap:8px / border:1px solid #E3EDF4 / radius:12px / bg:#fff / h:44px / padding:0 14px }
@@ -442,6 +446,8 @@ function GroupMemberInviteSection({
             </div>
           )}
         </div>
+        {/* 元HTML の .field.error はこのカードでは枠を変えず、メッセージだけを出す */}
+        <FieldError message={error} />
       </div>
 
       {/* 元: .sel-panel { flex-col / gap:10px } */}

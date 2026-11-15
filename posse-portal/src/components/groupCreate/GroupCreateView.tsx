@@ -51,6 +51,8 @@ function GroupCreateView({
   // 画面下に出す通知（null で非表示）。
   const [toast, setToast] = useState<string | null>(null);
   const dismissToast = useCallback(() => setToast(null), []);
+  // 「続けて作成する」でフォームを作り直すためのキー（元HTML は location.reload）。
+  const [formKey, setFormKey] = useState(0);
 
   // タブに合わせてブラウザのタイトルと URL（?tab=folders）を更新する（元HTML setPageTab）。
   // 再レンダーやスクロール位置を変えないよう、router ではなく history.replaceState を使う。
@@ -99,6 +101,8 @@ function GroupCreateView({
         className={tab === "create" ? "flex flex-col gap-[22px]" : "hidden"}
       >
         <GroupCreateForm
+          key={formKey}
+          onRestart={() => setFormKey((k) => k + 1)}
           today={today}
           folders={folders}
           candidates={candidates}

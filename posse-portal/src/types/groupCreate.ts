@@ -41,3 +41,20 @@ export type GroupNoticeDraft = {
   taskEnabled: boolean;
   task: GroupNoticeTask;
 };
+
+// 入力チェックの対象項目（元HTML の f-name / f-tag / … の id と同じ並び）。
+export type GroupCreateFieldKey =
+  | "name"
+  | "tag"
+  | "desc"
+  | "to"
+  | "folder"
+  | "members"
+  | "ntitle"
+  | "nbody"
+  | "ttitle"
+  | "tbody"
+  | "tdue";
+
+// 項目ごとのエラーメッセージ。エラーの無い項目は持たない。
+export type GroupCreateErrors = Partial<Record<GroupCreateFieldKey, string>>;

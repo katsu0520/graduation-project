@@ -3,25 +3,27 @@
 // グループ作成タブの「基本情報」カード（元HTML buildPage の1枚目 .card-section.over-hero）。
 //   名前（40文字）／ハッシュタグ名（15文字）／説明（400文字）／色／一覧用の画像／公開期間
 // 入力値は親（GroupCreateForm）が持ち、ここは表示と変更通知だけを行う。
-// 入力チェックとエラー表示は Issue6 で追加する。
+// エラー（errors）は親の入力チェックの結果。エラーのある項目は赤枠とメッセージを出す。
 //
-// 元HTML（後勝ちの上書き適用後の最終値）:
+// 元HTML（後勝ちの上書き適用後の最終値。入力欄・必須/任意・エラーの共通部分は formParts.tsx）:
 //   .field            { flex-col / gap:7px / min-w:0 }
-//   .field > label, .field-label { flex / items-center / gap:8px / flex-wrap / row-gap:2px / 700 / 14.5px / #17324D }
-//   .req              { inline-flex / items-center / h:20px / padding:0 8px / radius:6px / bg:#FFF0F1 / #F05B68 / 11.5px / 700 }
-//   .opt              { inline-flex / items-center / h:20px / padding:0 8px / radius:6px / bg:#EAF5FB / #718096 / 11.5px / 700 }
 //   .hint-inline      { 12.5px / 500 / #718096 }
 //   .count-inline     { margin-left:auto / 12px / 600 / #718096 }
-//   .input            { w:100% / border:1px solid #E3EDF4 / radius:12px / bg:#fff / 15px / #17324D / padding:0 14px / h:44px }
+//   .input            { h:44px }
 //   .textarea         { h:auto / min-h:88px / padding:11px 14px / line-height:1.7 / resize:vertical }
-//   ::placeholder     { #AAB7C4 }
-//   :focus            { outline:none / border:#1683D8 / shadow:0 0 0 3px rgba(22,131,216,.12) }
 
 import { useId, type ChangeEvent } from "react";
 import GroupCreateSection from "@/components/groupCreate/GroupCreateSection";
+import {
+  FieldError,
+  OptionalBadge,
+  RequiredBadge,
+  inputClass,
+  labelClass,
+} from "@/components/groupCreate/formParts";
 import { SectionIcon } from "@/components/groupCreate/icons";
 import type { GroupCategory } from "@/types/group";
-import type { GroupBasicInfo } from "@/types/groupCreate";
+import type { GroupBasicInfo, GroupCreateErrors } from "@/types/groupCreate";
 
 // 文字数の上限（元HTML の maxlength）。
 const NAME_MAX = 40;
@@ -29,7 +31,8 @@ const HASHTAG_MAX = 15;
 const DESCRIPTION_MAX = 400;
 
 // グループの色（元HTML COLORS）。並び順・表示名・色も元HTMLと同じ。
-const COLOR_OPTIONS: {
+// 作成完了モーダルでも表示名を使う。
+export const GROUP_COLOR_OPTIONS: {
   category: GroupCategory;
   label: string;
   fg: string;
@@ -68,28 +71,8 @@ const COLOR_OPTIONS: {
   },
 ];
 
-const labelClass =
-  "flex flex-wrap items-center gap-x-[8px] gap-y-[2px] text-[14.5px] leading-[normal] font-bold text-[#17324D]";
-const inputClass =
-  "w-full rounded-[12px] border border-solid border-[#E3EDF4] bg-[#FFFFFF] text-[15px] text-[#17324D] placeholder:text-[#AAB7C4] focus:border-[#1683D8] focus:shadow-[0_0_0_3px_rgba(22,131,216,0.12)] focus:outline-none";
 const btnSmallClass =
   "h-[34px] cursor-pointer rounded-[9px] border border-solid border-[#E3EDF4] bg-[#FFFFFF] px-[13px] text-[13px] font-bold hover:border-[#BFE7FA] hover:bg-[#E3F3FD]";
-
-function RequiredBadge() {
-  return (
-    <span className="inline-flex h-[20px] items-center rounded-[6px] bg-[#FFF0F1] px-[8px] text-[11.5px] font-bold text-[#F05B68]">
-      必須
-    </span>
-  );
-}
-
-function OptionalBadge() {
-  return (
-    <span className="inline-flex h-[20px] items-center rounded-[6px] bg-[#EAF5FB] px-[8px] text-[11.5px] font-bold text-[#718096]">
-      任意
-    </span>
-  );
-}
 
 function HintInline({ children }: { children: string }) {
   return (
@@ -128,6 +111,7 @@ type GroupBasicInfoSectionProps = {
   onChange: (patch: Partial<GroupBasicInfo>) => void;
   // アーカイブ日の下限（今日。YYYY-MM-DD）。
   minEndsOn: string;
+  errors: GroupCreateErrors;
   onToast: (message: string) => void;
 };
 
@@ -135,6 +119,7 @@ function GroupBasicInfoSection({
   value,
   onChange,
   minEndsOn,
+  errors,
   onToast,
 }: GroupBasicInfoSectionProps) {
   const id = useId();
@@ -169,7 +154,7 @@ function GroupBasicInfoSection({
       title="基本情報"
     >
       {/* グループの名前 */}
-      <div className="flex min-w-0 flex-col gap-[7px]">
+      <div data-field="name" className="flex min-w-0 flex-col gap-[7px]">
         <label htmlFor={nameId} className={labelClass}>
           グループの名前
           <RequiredBadge />
@@ -181,13 +166,15 @@ function GroupBasicInfoSection({
           maxLength={NAME_MAX}
           placeholder="例：熱中③ MU、卒業制作プロジェクトA"
           value={value.name}
+          aria-invalid={Boolean(errors.name)}
           onChange={(e) => onChange({ name: e.target.value })}
-          className={`${inputClass} h-[44px] px-[14px]`}
+          className={`${inputClass(Boolean(errors.name))} h-[44px]`}
         />
+        <FieldError message={errors.name} />
       </div>
 
       {/* ハッシュタグに表示する名前 */}
-      <div className="flex min-w-0 flex-col gap-[7px]">
+      <div data-field="tag" className="flex min-w-0 flex-col gap-[7px]">
         <label htmlFor={hashtagId} className={labelClass}>
           ハッシュタグに表示する名前
           <RequiredBadge />
@@ -202,13 +189,15 @@ function GroupBasicInfoSection({
           maxLength={HASHTAG_MAX}
           placeholder="例：MU、夏のDX"
           value={value.hashtag}
+          aria-invalid={Boolean(errors.tag)}
           onChange={(e) => onChange({ hashtag: e.target.value })}
-          className={`${inputClass} h-[44px] max-w-[360px] px-[14px]`}
+          className={`${inputClass(Boolean(errors.tag))} h-[44px] max-w-[360px]`}
         />
+        <FieldError message={errors.tag} />
       </div>
 
       {/* グループの説明 */}
-      <div className="flex min-w-0 flex-col gap-[7px]">
+      <div data-field="desc" className="flex min-w-0 flex-col gap-[7px]">
         <label htmlFor={descriptionId} className={labelClass}>
           グループの説明
           <RequiredBadge />
@@ -219,9 +208,11 @@ function GroupBasicInfoSection({
           maxLength={DESCRIPTION_MAX}
           placeholder="このグループが何のためのものか、簡単に説明してください"
           value={value.description}
+          aria-invalid={Boolean(errors.desc)}
           onChange={(e) => onChange({ description: e.target.value })}
-          className={`${inputClass} block min-h-[88px] resize-y px-[14px] py-[11px] leading-[1.7]`}
+          className={`${inputClass(Boolean(errors.desc))} block min-h-[88px] resize-y py-[11px] leading-[1.7]`}
         />
+        <FieldError message={errors.desc} />
       </div>
 
       {/* グループの色（元: .color-opts / .color-opt） */}
@@ -237,7 +228,7 @@ function GroupBasicInfoSection({
         </div>
         {/* 元: .color-opts { flex / wrap / gap:10px } */}
         <div className="flex flex-wrap gap-[10px]">
-          {COLOR_OPTIONS.map((opt) => (
+          {GROUP_COLOR_OPTIONS.map((opt) => (
             <label
               key={opt.category}
               className="group relative inline-flex cursor-pointer"
@@ -330,7 +321,7 @@ function GroupBasicInfoSection({
       </div>
 
       {/* 公開期間 */}
-      <div className="flex min-w-0 flex-col gap-[7px]">
+      <div data-field="to" className="flex min-w-0 flex-col gap-[7px]">
         <div className={labelClass}>
           公開期間
           <RequiredBadge />
@@ -352,14 +343,16 @@ function GroupBasicInfoSection({
             aria-label="アーカイブへ移動する日"
             min={minEndsOn}
             value={value.endsOn}
+            aria-invalid={Boolean(errors.to)}
             onChange={(e) => onChange({ endsOn: e.target.value })}
-            className={`${inputClass} h-[44px] max-w-[220px] px-[14px]`}
+            className={`${inputClass(Boolean(errors.to))} h-[44px] max-w-[220px]`}
           />
           {/* 元: .period-note { #334155 / 600 } */}
           <span className="font-semibold text-[#334155]">
             にアーカイブへ移動
           </span>
         </div>
+        <FieldError message={errors.to} />
       </div>
     </GroupCreateSection>
   );
