@@ -5,10 +5,13 @@
 //   基本情報（Issue2）／格納先フォルダ（Issue3）／メンバー招待（Issue4）／お知らせ同時送信（Issue5）
 // タブを切り替えてもこのコンポーネントはアンマウントされないため、入力値は保たれる。
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import GroupCreateSection from "@/components/groupCreate/GroupCreateSection";
 import GroupBasicInfoSection from "@/components/groupCreate/GroupBasicInfoSection";
+import GroupFolderPickerSection from "@/components/groupCreate/GroupFolderPickerSection";
 import { SectionIcon } from "@/components/groupCreate/icons";
+import { toFolderTree } from "@/lib/folderTree";
+import type { FolderItem } from "@/types/group";
 import type { GroupBasicInfo } from "@/types/groupCreate";
 
 // 年度末（3/31）。4月以降は翌年の3/31（元HTML fyEnd）。today は YYYY-MM-DD。
@@ -20,10 +23,19 @@ function fiscalYearEnd(today: string): string {
 type GroupCreateFormProps = {
   // 今日の日付（YYYY-MM-DD・日本時間）。公開期間の初期値と下限に使う。
   today: string;
+  // 格納先に選べるフォルダ（フラットな一覧）。
+  folders: FolderItem[];
   onToast: (message: string) => void;
+  // 「フォルダ管理タブ」へ切り替える。
+  onOpenFolderManager: () => void;
 };
 
-function GroupCreateForm({ today, onToast }: GroupCreateFormProps) {
+function GroupCreateForm({
+  today,
+  folders,
+  onToast,
+  onOpenFolderManager,
+}: GroupCreateFormProps) {
   const [basic, setBasic] = useState<GroupBasicInfo>(() => ({
     name: "",
     hashtag: "",
@@ -36,6 +48,10 @@ function GroupCreateForm({ today, onToast }: GroupCreateFormProps) {
   const updateBasic = (patch: Partial<GroupBasicInfo>) =>
     setBasic((prev) => ({ ...prev, ...patch }));
 
+  // 格納先フォルダ（未選択は null）。
+  const [folderId, setFolderId] = useState<number | null>(null);
+  const folderTree = useMemo(() => toFolderTree(folders), [folders]);
+
   return (
     <>
       <GroupBasicInfoSection
@@ -45,10 +61,11 @@ function GroupCreateForm({ today, onToast }: GroupCreateFormProps) {
         onToast={onToast}
       />
 
-      <GroupCreateSection
-        icon={<SectionIcon name="folder" />}
-        title="グループの格納先フォルダ"
-        description="このグループを格納するフォルダです。フォルダを1つ選んでください。"
+      <GroupFolderPickerSection
+        tree={folderTree}
+        folderId={folderId}
+        onChange={setFolderId}
+        onOpenFolderManager={onOpenFolderManager}
       />
 
       <GroupCreateSection
