@@ -6,14 +6,13 @@
 // タブを切り替えてもこのコンポーネントはアンマウントされないため、入力値は保たれる。
 
 import { useMemo, useState } from "react";
-import GroupCreateSection from "@/components/groupCreate/GroupCreateSection";
 import GroupBasicInfoSection from "@/components/groupCreate/GroupBasicInfoSection";
 import GroupFolderPickerSection from "@/components/groupCreate/GroupFolderPickerSection";
 import GroupMemberInviteSection from "@/components/groupCreate/GroupMemberInviteSection";
-import { SectionIcon } from "@/components/groupCreate/icons";
+import GroupNoticeSection from "@/components/groupCreate/GroupNoticeSection";
 import { toFolderTree } from "@/lib/folderTree";
 import type { FolderItem, GroupMemberInput } from "@/types/group";
-import type { GroupBasicInfo } from "@/types/groupCreate";
+import type { GroupBasicInfo, GroupNoticeDraft } from "@/types/groupCreate";
 import type { MemberCandidate } from "@/types/profile";
 
 // 年度末（3/31）。4月以降は翌年の3/31（元HTML fyEnd）。today は YYYY-MM-DD。
@@ -60,6 +59,18 @@ function GroupCreateForm({
   // 招待したメンバー（招待した順。canPost が編集権限）。
   const [members, setMembers] = useState<GroupMemberInput[]>([]);
 
+  // 同時に送るお知らせ（OFF にしても入力値は残す）。
+  const [notice, setNotice] = useState<GroupNoticeDraft>({
+    enabled: false,
+    title: "",
+    body: "",
+    files: [],
+    taskEnabled: false,
+    task: { title: "", body: "", dueAt: "", formUrl: "", isRequired: true },
+  });
+  const updateNotice = (patch: Partial<GroupNoticeDraft>) =>
+    setNotice((prev) => ({ ...prev, ...patch }));
+
   return (
     <>
       <GroupBasicInfoSection
@@ -83,18 +94,7 @@ function GroupCreateForm({
         onToast={onToast}
       />
 
-      <GroupCreateSection
-        icon={<SectionIcon name="bell" />}
-        title="お知らせを一緒に送る"
-        titleExtra={
-          // 元: .opt { inline-flex / items-center / h:20px / padding:0 8px / radius:6px /
-          //            bg:var(--mist)=#EAF5FB / color:var(--muted)=#718096 / 11.5px / 700 }
-          <span className="inline-flex h-[20px] items-center rounded-[6px] bg-[#EAF5FB] px-[8px] text-[11.5px] font-bold text-[#718096]">
-            任意
-          </span>
-        }
-        description="グループを作るのと同時に、最初のお知らせを送ることができます。送らずに作成して、あとから発信することもできます。"
-      />
+      <GroupNoticeSection value={notice} onChange={updateNotice} />
     </>
   );
 }
