@@ -6,7 +6,10 @@ import { redirect } from "next/navigation";
 import GroupCreateView from "@/components/groupCreate/GroupCreateView";
 import type { GroupCreateTab } from "@/components/groupCreate/GroupCreateTabs";
 import { getFolders } from "@/lib/repository/groupRepository";
-import { hasUserHonbuRole } from "@/lib/repository/profileRepository";
+import {
+  getMemberCandidates,
+  hasUserHonbuRole,
+} from "@/lib/repository/profileRepository";
 
 export default async function GroupCreatePage({
   searchParams,
@@ -18,7 +21,10 @@ export default async function GroupCreatePage({
 
   if (!hasHonbuRole) redirect("/group");
 
-  const folders = await getFolders();
+  const [folders, candidates] = await Promise.all([
+    getFolders(),
+    getMemberCandidates(),
+  ]);
 
   const initialTab: GroupCreateTab =
     query.tab === "folders" ? "folders" : "create";
@@ -28,6 +34,11 @@ export default async function GroupCreatePage({
   }).format(new Date());
 
   return (
-    <GroupCreateView initialTab={initialTab} today={today} folders={folders} />
+    <GroupCreateView
+      initialTab={initialTab}
+      today={today}
+      folders={folders}
+      candidates={candidates}
+    />
   );
 }
