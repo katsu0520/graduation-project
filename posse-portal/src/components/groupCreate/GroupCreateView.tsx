@@ -17,6 +17,7 @@ import GroupCreateForm from "@/components/groupCreate/GroupCreateForm";
 import FolderManager from "@/components/groupCreate/FolderManager";
 import GroupCreateToast from "@/components/groupCreate/GroupCreateToast";
 import type { FolderItem } from "@/types/group";
+import type { MemberCandidate } from "@/types/profile";
 
 const HERO: Record<GroupCreateTab, { title: string; description: string }> = {
   create: {
@@ -36,9 +37,16 @@ type GroupCreateViewProps = {
   today: string;
   // 格納先フォルダの一覧。フォルダ管理（Issue8）と共通のデータ。
   folders: FolderItem[];
+  // 招待できるメンバーの名簿。
+  candidates: MemberCandidate[];
 };
 
-function GroupCreateView({ initialTab, today, folders }: GroupCreateViewProps) {
+function GroupCreateView({
+  initialTab,
+  today,
+  folders,
+  candidates,
+}: GroupCreateViewProps) {
   const [tab, setTab] = useState<GroupCreateTab>(initialTab);
   // 画面下に出す通知（null で非表示）。
   const [toast, setToast] = useState<string | null>(null);
@@ -93,6 +101,7 @@ function GroupCreateView({ initialTab, today, folders }: GroupCreateViewProps) {
         <GroupCreateForm
           today={today}
           folders={folders}
+          candidates={candidates}
           onToast={setToast}
           onOpenFolderManager={() => setTab("folders")}
         />

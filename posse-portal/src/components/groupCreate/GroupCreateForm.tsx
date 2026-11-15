@@ -9,10 +9,12 @@ import { useMemo, useState } from "react";
 import GroupCreateSection from "@/components/groupCreate/GroupCreateSection";
 import GroupBasicInfoSection from "@/components/groupCreate/GroupBasicInfoSection";
 import GroupFolderPickerSection from "@/components/groupCreate/GroupFolderPickerSection";
+import GroupMemberInviteSection from "@/components/groupCreate/GroupMemberInviteSection";
 import { SectionIcon } from "@/components/groupCreate/icons";
 import { toFolderTree } from "@/lib/folderTree";
-import type { FolderItem } from "@/types/group";
+import type { FolderItem, GroupMemberInput } from "@/types/group";
 import type { GroupBasicInfo } from "@/types/groupCreate";
+import type { MemberCandidate } from "@/types/profile";
 
 // 年度末（3/31）。4月以降は翌年の3/31（元HTML fyEnd）。today は YYYY-MM-DD。
 function fiscalYearEnd(today: string): string {
@@ -25,6 +27,8 @@ type GroupCreateFormProps = {
   today: string;
   // 格納先に選べるフォルダ（フラットな一覧）。
   folders: FolderItem[];
+  // 招待できるメンバーの名簿。
+  candidates: MemberCandidate[];
   onToast: (message: string) => void;
   // 「フォルダ管理タブ」へ切り替える。
   onOpenFolderManager: () => void;
@@ -33,6 +37,7 @@ type GroupCreateFormProps = {
 function GroupCreateForm({
   today,
   folders,
+  candidates,
   onToast,
   onOpenFolderManager,
 }: GroupCreateFormProps) {
@@ -52,6 +57,9 @@ function GroupCreateForm({
   const [folderId, setFolderId] = useState<number | null>(null);
   const folderTree = useMemo(() => toFolderTree(folders), [folders]);
 
+  // 招待したメンバー（招待した順。canPost が編集権限）。
+  const [members, setMembers] = useState<GroupMemberInput[]>([]);
+
   return (
     <>
       <GroupBasicInfoSection
@@ -68,10 +76,11 @@ function GroupCreateForm({
         onOpenFolderManager={onOpenFolderManager}
       />
 
-      <GroupCreateSection
-        icon={<SectionIcon name="users" />}
-        title="メンバーを招待"
-        description="チェックを入れた人だけが、このグループを見られます。「編集権限」を付けた人は、お知らせの発信やグループの設定変更もできます。"
+      <GroupMemberInviteSection
+        candidates={candidates}
+        members={members}
+        onChange={setMembers}
+        onToast={onToast}
       />
 
       <GroupCreateSection
