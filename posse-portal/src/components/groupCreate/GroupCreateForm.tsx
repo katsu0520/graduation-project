@@ -10,13 +10,21 @@
 //   エラーが無ければ作成完了モーダルに内容を表示する。
 //   ※ サーバーへの保存は未接続（既存の createGroup が色・期間・格納先・画像をまだ受け取らないため）。
 // キャンセル（元HTML cancelCreate）: 入力が空なら一覧へ戻る。入力があれば破棄してよいか確認する。
+//
+// 下書き（元HTML saveDraft / initDraft / restoreDraft / discardDraft）:
+//   ・「下書き保存」ボタンで手動保存。ページを離れるとき（タブを閉じる・別ページへ移る・
+//     ブラウザを裏に回す）にも自動で保存する。保存先はこのブラウザの localStorage。
+//   ・開いたときに下書きがあれば上に案内を出し、「続きから入力する」「破棄する」を選べる。
+//   ・案内に答えるまでは、空のまま離れても古い下書きを消さない（元HTML draftResolved）。
+//   ・作成完了・破棄して戻るときは下書きを消し、自動保存もしない（元HTML skipSave）。
 
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import GroupBasicInfoSection, {
   GROUP_COLOR_OPTIONS,
 } from "@/components/groupCreate/GroupBasicInfoSection";
 import GroupCreateDialog from "@/components/groupCreate/GroupCreateDialog";
+import GroupDraftBanner from "@/components/groupCreate/GroupDraftBanner";
 import GroupFolderPickerSection from "@/components/groupCreate/GroupFolderPickerSection";
 import GroupMemberInviteSection from "@/components/groupCreate/GroupMemberInviteSection";
 import GroupNoticeSection from "@/components/groupCreate/GroupNoticeSection";
@@ -25,6 +33,13 @@ import {
   btnSecondaryClass,
 } from "@/components/groupCreate/formParts";
 import { toFolderTree } from "@/lib/folderTree";
+import {
+  clearGroupDraft,
+  draftStamp,
+  loadGroupDraft,
+  saveGroupDraft,
+  type GroupCreateDraft,
+} from "@/lib/groupDraftStorage";
 import { fmtDateTime } from "@/lib/outboxDate";
 import { validateGroupCreateForm } from "@/lib/validation/groupCreateForm";
 import type { FolderItem, GroupMemberInput } from "@/types/group";
@@ -176,6 +191,31 @@ function GroupCreateForm({
   // キャンセル時の「破棄しますか？」確認。
   const [confirmCancel, setConfirmCancel] = useState(false);
 
+  // ---------- 下書きの状態 ----------
+  // 開いたときに見つかった下書き（案内の表示用。null で非表示）。
+  const [savedDraft, setSavedDraft] = useState<GroupCreateDraft | null>(null);
+  // 案内に答えた（復元・破棄・手動保存した）か。
+  const draftResolvedRef = useRef(false);
+  // 作成完了・破棄して戻るときは自動保存しない。
+  const skipSaveRef = useRef(false);
+
+  // 何も入力していないか（元HTML draftBlank。色・公開期間・スイッチの状態は数えない）。
+  const isBlank = !(
+    basic.name.trim() ||
+    basic.hashtag.trim() ||
+    basic.description.trim() ||
+    basic.imageDataUrl ||
+    validFolderId !== null ||
+    members.length ||
+    notice.files.length ||
+    notice.title.trim() ||
+    notice.body.trim() ||
+    notice.task.title.trim() ||
+    notice.task.body.trim() ||
+    notice.task.formUrl.trim() ||
+    notice.task.dueAt
+  );
+
   const handleCreate = () => {
     const result = validateGroupCreateForm(
       { basic, folderId: validFolderId, members, notice },
@@ -220,33 +260,167 @@ function GroupCreateForm({
       ]);
     }
     setDoneRows(rows);
+    skipSaveRef.current = true;
+    clearGroupDraft();
   };
 
-  // 何も入力していないか（元HTML draftBlank。色・公開期間・スイッチの状態は数えない）。
-  const isBlank = !(
-    basic.name.trim() ||
-    basic.hashtag.trim() ||
-    basic.description.trim() ||
-    basic.imageDataUrl ||
-    validFolderId !== null ||
-    members.length ||
-    notice.files.length ||
-    notice.title.trim() ||
-    notice.body.trim() ||
-    notice.task.title.trim() ||
-    notice.task.body.trim() ||
-    notice.task.formUrl.trim() ||
-    notice.task.dueAt
-  );
+  // ---------- 下書き ----------
+  const collectDraft = (): Omit<GroupCreateDraft, "savedAt"> => ({
+    name: basic.name,
+    hashtag: basic.hashtag,
+    description: basic.description,
+    category: basic.category,
+    imageDataUrl: basic.imageDataUrl,
+    endsOn: basic.endsOn,
+    folderId: validFolderId,
+    members,
+    noticeEnabled: notice.enabled,
+    noticeTitle: notice.title,
+    noticeBody: notice.body,
+    fileNames: notice.files.map((f) => f.name),
+    taskEnabled: notice.taskEnabled,
+    taskTitle: notice.task.title,
+    taskBody: notice.task.body,
+    taskDueAt: notice.task.dueAt,
+    taskFormUrl: notice.task.formUrl,
+    taskIsRequired: notice.task.isRequired,
+  });
+
+  // 下書きを保存する（元HTML saveDraft）。manual は「下書き保存」ボタンから呼んだとき。
+  const saveDraft = (manual: boolean) => {
+    if (isBlank) {
+      if (manual) onToast("保存する内容がまだありません");
+      else if (draftResolvedRef.current) clearGroupDraft();
+      return;
+    }
+    const draft: GroupCreateDraft = {
+      ...collectDraft(),
+      savedAt: new Date().toISOString(),
+    };
+    let ok = saveGroupDraft(draft);
+    let imageDropped = false;
+    if (!ok && draft.imageDataUrl) {
+      // 画像が大きすぎて入らないときは、画像を外して保存し直す。
+      ok = saveGroupDraft({ ...draft, imageDataUrl: null });
+      imageDropped = ok;
+    }
+    if (!manual) return;
+    if (!ok) {
+      onToast("下書きを保存できませんでした");
+      return;
+    }
+    setSavedDraft(null);
+    draftResolvedRef.current = true;
+    onToast(
+      imageDropped
+        ? "画像は大きすぎるため、画像以外を下書き保存しました"
+        : `下書きを保存しました（${draftStamp(draft.savedAt)}・このブラウザに保存）`,
+    );
+  };
+
+  // 自動保存では常に最新の入力を保存するため、毎回の描画後に差し替える。
+  const autoSaveRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    autoSaveRef.current = () => {
+      if (!skipSaveRef.current) saveDraft(false);
+    };
+  });
+
+  // 開いたときに下書きを探す。ページを離れるときは自動で保存する。
+  useEffect(() => {
+    // localStorage はブラウザでしか読めないため、表示後に読み込む。
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSavedDraft(loadGroupDraft());
+    const onPageHide = () => autoSaveRef.current();
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") autoSaveRef.current();
+    };
+    window.addEventListener("pagehide", onPageHide);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pagehide", onPageHide);
+      document.removeEventListener("visibilitychange", onVisibility);
+      // アプリ内のリンクで別ページへ移ったときは pagehide が起きないため、ここで保存する。
+      autoSaveRef.current();
+    };
+  }, []);
+
+  // 下書きを読み込む（元HTML restoreDraft）。
+  const restoreDraft = () => {
+    const d = loadGroupDraft();
+    if (!d) return;
+    setBasic({
+      name: d.name,
+      hashtag: d.hashtag,
+      description: d.description,
+      category: GROUP_COLOR_OPTIONS.some((c) => c.category === d.category)
+        ? d.category
+        : basic.category,
+      imageDataUrl: d.imageDataUrl ?? null,
+      endsOn: d.endsOn || basic.endsOn,
+    });
+    // フォルダ管理で消えたフォルダ・名簿にいない人は外す。
+    setFolderId(
+      d.folderId !== null && folderTree.byId.has(d.folderId)
+        ? d.folderId
+        : null,
+    );
+    const candidateIds = new Set(candidates.map((c) => c.id));
+    setMembers((d.members ?? []).filter((m) => candidateIds.has(m.userId)));
+    setNotice({
+      enabled: Boolean(d.noticeEnabled),
+      title: d.noticeTitle ?? "",
+      body: d.noticeBody ?? "",
+      files: [],
+      taskEnabled: Boolean(d.taskEnabled),
+      task: {
+        title: d.taskTitle ?? "",
+        body: d.taskBody ?? "",
+        dueAt: d.taskDueAt ?? "",
+        formUrl: d.taskFormUrl ?? "",
+        isRequired: d.taskIsRequired !== false,
+      },
+    });
+    setErrors({});
+    draftResolvedRef.current = true;
+    setSavedDraft(null);
+    onToast(
+      d.fileNames?.length
+        ? "下書きを読み込みました（添付ファイルは保存できないため、選び直してください）"
+        : "下書きを読み込みました",
+    );
+  };
+
+  // 下書きを破棄する（元HTML discardDraft）。
+  const discardDraft = () => {
+    clearGroupDraft();
+    draftResolvedRef.current = true;
+    setSavedDraft(null);
+    onToast("下書きを破棄しました");
+  };
 
   const goToGroupList = () => router.push("/group");
+  // 入力を破棄して一覧へ戻る（下書きも消し、自動保存もしない）。
+  const discardAndLeave = () => {
+    skipSaveRef.current = true;
+    clearGroupDraft();
+    goToGroupList();
+  };
   const handleCancel = () => {
-    if (isBlank) goToGroupList();
+    if (isBlank) discardAndLeave();
     else setConfirmCancel(true);
   };
 
   return (
     <div ref={rootRef} className="contents">
+      {savedDraft && (
+        <GroupDraftBanner
+          savedAt={savedDraft.savedAt}
+          name={savedDraft.name}
+          onRestore={restoreDraft}
+          onDiscard={discardDraft}
+        />
+      )}
       <GroupBasicInfoSection
         value={basic}
         onChange={updateBasic}
@@ -283,6 +457,13 @@ function GroupCreateForm({
         <span className="mr-auto self-center text-[13.5px] font-semibold text-[#718096]">
           {members.length ? `招待 ${members.length} 人` : ""}
         </span>
+        <button
+          type="button"
+          onClick={() => saveDraft(true)}
+          className={btnSecondaryClass}
+        >
+          下書き保存
+        </button>
         <button
           type="button"
           onClick={handleCancel}
@@ -369,7 +550,7 @@ function GroupCreateForm({
             </button>
             <button
               type="button"
-              onClick={goToGroupList}
+              onClick={discardAndLeave}
               className={btnPrimaryClass(true)}
             >
               破棄して戻る
@@ -379,7 +560,9 @@ function GroupCreateForm({
       >
         {/* 元: #ask-msg { 14.5px / line-height:1.8 / #334155 / white-space:pre-line } */}
         <p className="text-[14.5px] leading-[1.8] whitespace-pre-line text-[#334155]">
-          一覧に戻ると、入力した内容は破棄されます。
+          {
+            "一覧に戻ると、入力した内容は破棄されます。\n残したいときは、「やめる」を押してから「下書き保存」を押してください。"
+          }
         </p>
       </GroupCreateDialog>
     </div>
