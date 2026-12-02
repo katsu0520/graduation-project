@@ -189,7 +189,7 @@ function createSidebarNav(
     nav.push({
       key: "users",
       label: "ユーザー管理",
-      href: "#",
+      href: "/users",
       icon: "users",
     });
   }

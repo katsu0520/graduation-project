@@ -362,7 +362,7 @@ function MobileNav({
           )}
           {isHonbu && (
             <Link
-              href="#"
+              href="/users"
               onClick={() => setMenuOpen(false)}
               className="text-text hover:bg-mist active:bg-mist flex min-h-[48px] items-center gap-[12px] rounded-[12px] px-[12px] text-[15px] font-bold"
             >
