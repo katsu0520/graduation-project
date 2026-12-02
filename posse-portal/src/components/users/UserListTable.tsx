@@ -1,7 +1,7 @@
 ﻿// ユーザー一覧テーブル（元HTML の .results-header / .results-table / table）。
 // 名前・読み仮名・所属POSSE・期生・フェーズ・ロール・メール・操作ボタンを表示する。
 // 件数表示・0件表示・長い文字の省略（table-layout:fixed + ellipsis）に対応。
-// 操作メニュー（U7）は UserRowMenu。ロール欄クリック（U8）は後続 Issue で接続する。
+// 操作メニュー（U7）は UserRowMenu。ロール欄クリックもロール変更として onRowAction へ渡す。
 
 import type { ReactNode } from "react";
 import UserRowMenu, {
@@ -45,10 +45,21 @@ function orDash(value: string | null): ReactNode {
   return value === null ? <Dash /> : value;
 }
 
-function RoleCell({ roles }: { roles: UserRole[] }) {
+function RoleCell({
+  roles,
+  onClick,
+}: {
+  roles: UserRole[];
+  onClick: () => void;
+}) {
   return (
     // 元: .role-cell（flex / gap:6px / nowrap / min-height:24px）
-    <div className="flex min-h-[24px] items-center gap-[6px]">
+    <button
+      type="button"
+      onClick={onClick}
+      title="ロールを変更"
+      className="flex min-h-[24px] cursor-pointer items-center gap-[6px] border-0 bg-transparent p-0 text-left"
+    >
       {roles.length === 0 ? (
         // 元: .rb.role-member
         <span className="inline-flex items-center text-[13px] font-medium whitespace-nowrap text-[#8A9BB0]">
@@ -64,7 +75,7 @@ function RoleCell({ roles }: { roles: UserRole[] }) {
           </span>
         ))
       )}
-    </div>
+    </button>
   );
 }
 
@@ -137,7 +148,10 @@ function UserListTable({ users, totalCount, onRowAction }: UserListTableProps) {
                     {orDash(user.phase)}
                   </td>
                   <td className={tdClass}>
-                    <RoleCell roles={user.roles} />
+                    <RoleCell
+                      roles={user.roles}
+                      onClick={() => onRowAction("role", user.id)}
+                    />
                   </td>
                   <td
                     className={`${tdClass} text-muted text-[13.5px]`}

@@ -6,7 +6,7 @@
 // 実装の進め方（Issue 対応）:
 //   U1: 画面全体のレイアウトとページタイトル（ヒーロー + 一覧カードの枠）
 //   U2: 一覧テーブル / U3: キーワード検索 / U4: 詳細条件
-//   U5: 並べ替えとページ送り / U6: タブと履歴 / U7: 操作メニュー ← いまここ
+//   U5: 並べ替えとページ送り / U6: タブと履歴 / U7: 操作メニュー / U8: ロール変更モーダル ← いまここ
 //   U7〜U10: 操作メニュー・モーダル・結果の反映
 //
 // 状態:
@@ -36,6 +36,7 @@ import UserHistoryList from "@/components/users/UserHistoryList";
 import UserListTable from "@/components/users/UserListTable";
 import UserPager from "@/components/users/UserPager";
 import { type UserRowAction } from "@/components/users/UserRowMenu";
+import UserRoleModal from "@/components/users/UserRoleModal";
 import UserSearchBox from "@/components/users/UserSearchBox";
 import UserSortSelect from "@/components/users/UserSortSelect";
 import UserTabs, { type UserTab } from "@/components/users/UserTabs";
@@ -91,12 +92,19 @@ function UserManagementView() {
     setPage(1);
   };
   // 行の操作メニューで選ばれた操作と対象ユーザー（U8: ロール変更モーダル / U9: 退会確認モーダルが参照する）。
-  const [, setRowAction] = useState<{
+  const [rowAction, setRowAction] = useState<{
     action: UserRowAction;
     userId: string;
   } | null>(null);
   const handleRowAction = (action: UserRowAction, userId: string) =>
     setRowAction({ action, userId });
+  // ロール変更モーダルの対象。確定したロールの反映（一覧・履歴・トースト）は U10 で行う。
+  const roleTarget =
+    rowAction?.action === "role"
+      ? (DUMMY_USERS.find((u) => u.id === rowAction.userId) ?? null)
+      : null;
+  const closeRowAction = () => setRowAction(null);
+  const handleRoleConfirm = () => closeRowAction();
   const handlePageChange = (next: number) => {
     setPage(next);
     listRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -190,6 +198,15 @@ function UserManagementView() {
           </div>
         )}
       </section>
+
+      {roleTarget && (
+        <UserRoleModal
+          key={roleTarget.id}
+          user={roleTarget}
+          onClose={closeRowAction}
+          onConfirm={handleRoleConfirm}
+        />
+      )}
     </div>
   );
 }
