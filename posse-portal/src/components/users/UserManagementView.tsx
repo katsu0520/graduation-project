@@ -12,6 +12,8 @@
 
 import { useEffect } from "react";
 import PageHero from "@/components/common/PageHero";
+import UserListTable from "@/components/users/UserListTable";
+import { DUMMY_USERS } from "@/lib/dummy/userManagement.data";
 
 function UserManagementView() {
   // 元HTML の <title>。
@@ -34,7 +36,8 @@ function UserManagementView() {
         aria-label="ユーザー一覧"
         className="border-border relative z-[1] flex min-w-0 flex-col gap-[16px] rounded-[16px] border bg-white/90 p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)] backdrop-blur-[8px]"
       >
-        {/* U2 以降で、タブ・検索・テーブル・ページ送りをここに配置する。 */}
+        {/* U3〜U6 で、タブ・検索・絞り込み・ページ送りを追加する。 */}
+        <UserListTable users={DUMMY_USERS} totalCount={DUMMY_USERS.length} />
       </section>
     </div>
   );
