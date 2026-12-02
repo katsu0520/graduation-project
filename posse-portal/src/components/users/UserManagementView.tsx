@@ -1,41 +1,78 @@
-﻿"use client";
+"use client";
 
 // ユーザー管理ページの全体レイアウト（元HTML の .scroll-area 配下）。
 // 構成: page-hero → 一覧カード（.card-section.over-hero）。
 //
 // 実装の進め方（Issue 対応）:
 //   U1: 画面全体のレイアウトとページタイトル（ヒーロー + 一覧カードの枠）
-//   U2: 一覧テーブル / U3: キーワード検索 / U4: 詳細条件 ← いまここ
-//   U5〜U6: 並べ替え・ページ送り・タブと履歴
+//   U2: 一覧テーブル / U3: キーワード検索 / U4: 詳細条件
+//   U5: 並べ替えとページ送り ← いまここ
+//   U6: タブと履歴
 //   U7〜U10: 操作メニュー・モーダル・結果の反映
+//
+// 状態:
+//   criteria  : 絞り込み条件（キーワード・所属POSSE・フェーズ・ロール）
+//   isAdvOpen : 詳細条件パネルの開閉
+//   sortKey   : 並び順
+//   page      : 現在ページ（1 始まり）。条件・並び順を変えたら 1 へ戻す
 //
 // サイドバー / ヘッダーは (main)/layout.tsx が付与するため、ここでは本体のみ描画する。
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import PageHero from "@/components/common/PageHero";
 import {
   UserAdvancedPanel,
   UserAdvancedToggle,
 } from "@/components/users/UserAdvancedFilter";
 import UserListTable from "@/components/users/UserListTable";
+import UserPager from "@/components/users/UserPager";
 import UserSearchBox from "@/components/users/UserSearchBox";
+import UserSortSelect from "@/components/users/UserSortSelect";
 import { DUMMY_USERS } from "@/lib/dummy/userManagement.data";
 import { filterUsers } from "@/lib/userFilter";
+import { sortUsers, USER_PAGE_SIZE, type UserSortKey } from "@/lib/userSort";
 import {
   EMPTY_USER_FILTER,
   type UserFilterCriteria,
 } from "@/types/userManagement";
 
 function UserManagementView() {
-  // 絞り込み条件（U3: キーワード / U4: 所属POSSE・フェーズ・ロール）と詳細条件パネルの開閉。
   const [criteria, setCriteria] =
     useState<UserFilterCriteria>(EMPTY_USER_FILTER);
   const [isAdvOpen, setIsAdvOpen] = useState(false);
+  const [sortKey, setSortKey] = useState<UserSortKey>("kana");
+  const [page, setPage] = useState(1);
   const advPanelId = useId();
-  const filteredUsers = useMemo(
-    () => filterUsers(DUMMY_USERS, criteria),
-    [criteria],
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // 絞り込み → 並べ替え → 現在ページ分を切り出す。
+  const sortedUsers = useMemo(
+    () => sortUsers(filterUsers(DUMMY_USERS, criteria), sortKey),
+    [criteria, sortKey],
   );
+  const totalPages = Math.max(
+    1,
+    Math.ceil(sortedUsers.length / USER_PAGE_SIZE),
+  );
+  const currentPage = Math.min(page, totalPages);
+  const pageUsers = sortedUsers.slice(
+    (currentPage - 1) * USER_PAGE_SIZE,
+    currentPage * USER_PAGE_SIZE,
+  );
+
+  // 条件・並び順の変更は 1 ページ目へ戻す。
+  const handleCriteriaChange = (next: UserFilterCriteria) => {
+    setCriteria(next);
+    setPage(1);
+  };
+  const handleSortChange = (next: UserSortKey) => {
+    setSortKey(next);
+    setPage(1);
+  };
+  const handlePageChange = (next: number) => {
+    setPage(next);
+    listRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  };
 
   // 元HTML の <title>。
   useEffect(() => {
@@ -57,28 +94,36 @@ function UserManagementView() {
         aria-label="ユーザー一覧"
         className="border-border relative z-[1] flex min-w-0 flex-col gap-[16px] rounded-[16px] border bg-white/90 p-[22px] shadow-[0_6px_22px_rgba(191,231,250,0.9)] backdrop-blur-[8px]"
       >
-        {/* 元: .filter-row ( flex / items-center / gap:10px / wrap )。U4・U5 で詳細条件・並び順を追加する。 */}
+        {/* 元: .filter-row ( flex / items-center / gap:10px / wrap ) */}
         <div className="flex flex-wrap items-center gap-[10px]">
           <UserSearchBox
             value={criteria.keyword}
-            onChange={(keyword) => setCriteria({ ...criteria, keyword })}
+            onChange={(keyword) =>
+              handleCriteriaChange({ ...criteria, keyword })
+            }
           />
           <UserAdvancedToggle
             isOpen={isAdvOpen}
             onToggle={() => setIsAdvOpen((v) => !v)}
             panelId={advPanelId}
           />
+          <UserSortSelect value={sortKey} onChange={handleSortChange} />
         </div>
         <UserAdvancedPanel
           id={advPanelId}
           isOpen={isAdvOpen}
           criteria={criteria}
-          onChange={setCriteria}
-          onClear={() => setCriteria(EMPTY_USER_FILTER)}
+          onChange={handleCriteriaChange}
+          onClear={() => handleCriteriaChange(EMPTY_USER_FILTER)}
         />
-        <UserListTable
-          users={filteredUsers}
-          totalCount={filteredUsers.length}
+        <div ref={listRef} className="flex flex-col gap-[16px]">
+          <UserListTable users={pageUsers} totalCount={sortedUsers.length} />
+        </div>
+        <UserPager
+          currentPage={currentPage}
+          pageSize={USER_PAGE_SIZE}
+          totalCount={sortedUsers.length}
+          onPageChange={handlePageChange}
         />
       </section>
     </div>
