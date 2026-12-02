@@ -36,3 +36,19 @@ export const EMPTY_USER_FILTER: UserFilterCriteria = {
   phases: [],
   roles: [],
 };
+
+// 履歴の種別。join: 本人が新規登録 / withdraw: 本部が退会処理 / role: 本部がロール変更。
+export type UserHistoryType = "join" | "withdraw" | "role";
+
+export type UserHistoryEntry = {
+  id: string;
+  type: UserHistoryType;
+  // 対象者の名前。
+  name: string;
+  // 発生日時（ミリ秒）。
+  at: number;
+  // 操作した本部の名前（join は本人の登録なので無し）。
+  by?: string;
+  // 変更内容（role のみ。例: メンバー → サバリ）。
+  detail?: string;
+};
