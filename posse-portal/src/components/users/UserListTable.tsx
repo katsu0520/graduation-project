@@ -1,9 +1,12 @@
-// ユーザー一覧テーブル（元HTML の .results-header / .results-table / table）。
+﻿// ユーザー一覧テーブル（元HTML の .results-header / .results-table / table）。
 // 名前・読み仮名・所属POSSE・期生・フェーズ・ロール・メール・操作ボタンを表示する。
 // 件数表示・0件表示・長い文字の省略（table-layout:fixed + ellipsis）に対応。
-// 操作メニュー（U7）・ロール変更（U8）は後続 Issue で接続する。
+// 操作メニュー（U7）は UserRowMenu。ロール欄クリック（U8）は後続 Issue で接続する。
 
 import type { ReactNode } from "react";
+import UserRowMenu, {
+  type UserRowAction,
+} from "@/components/users/UserRowMenu";
 import type { ManagedUser, UserRole } from "@/types/userManagement";
 
 type UserListTableProps = {
@@ -11,6 +14,8 @@ type UserListTableProps = {
   users: ManagedUser[];
   // 絞り込み後の総件数（見出しの「全 N 人」）。
   totalCount: number;
+  // 行の操作メニューで選ばれた操作と対象ユーザー ID を親へ渡す（U8・U9 でモーダルに接続）。
+  onRowAction: (action: UserRowAction, userId: string) => void;
 };
 
 const ROLE_LABEL: Record<UserRole, string> = {
@@ -63,7 +68,7 @@ function RoleCell({ roles }: { roles: UserRole[] }) {
   );
 }
 
-function UserListTable({ users, totalCount }: UserListTableProps) {
+function UserListTable({ users, totalCount, onRowAction }: UserListTableProps) {
   return (
     <>
       {/* 元: .results-header ( flex / align:baseline / gap:8px ) */}
@@ -141,23 +146,11 @@ function UserListTable({ users, totalCount }: UserListTableProps) {
                     {user.email}
                   </td>
                   <td className={tdClass}>
-                    {/* 元: .row-btn（32px 角 / radius:8）。メニューの開閉は U7 で接続。 */}
-                    <button
-                      type="button"
-                      aria-label={`${user.name}の操作`}
-                      className="text-muted hover:bg-mist hover:text-text inline-flex size-[32px] cursor-pointer items-center justify-center rounded-[8px] border-0 bg-transparent"
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                        aria-hidden="true"
-                        className="size-[18px]"
-                      >
-                        <circle cx="12" cy="5" r="1.6" />
-                        <circle cx="12" cy="12" r="1.6" />
-                        <circle cx="12" cy="19" r="1.6" />
-                      </svg>
-                    </button>
+                    <UserRowMenu
+                      userId={user.id}
+                      userName={user.name}
+                      onSelect={onRowAction}
+                    />
                   </td>
                 </tr>
               ))
