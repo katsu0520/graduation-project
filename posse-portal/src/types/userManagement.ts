@@ -18,3 +18,21 @@ export type ManagedUser = {
   roles: UserRole[];
   email: string;
 };
+
+// 詳細条件で選べるロール。member はロール未付与（メンバー）。
+export type UserRoleFilter = UserRole | "member";
+
+// 絞り込み条件。空配列は「指定なし」（全件対象）。同じ項目内は OR、項目どうしは AND。
+export type UserFilterCriteria = {
+  keyword: string;
+  posses: string[];
+  phases: string[];
+  roles: UserRoleFilter[];
+};
+
+export const EMPTY_USER_FILTER: UserFilterCriteria = {
+  keyword: "",
+  posses: [],
+  phases: [],
+  roles: [],
+};
