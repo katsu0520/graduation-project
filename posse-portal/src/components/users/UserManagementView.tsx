@@ -6,7 +6,7 @@
 // 実装の進め方（Issue 対応）:
 //   U1: 画面全体のレイアウトとページタイトル（ヒーロー + 一覧カードの枠）
 //   U2: 一覧テーブル / U3: キーワード検索 / U4: 詳細条件
-//   U5: 並べ替えとページ送り / U6: タブと履歴 / U7: 操作メニュー / U8: ロール変更モーダル ← いまここ
+//   U5: 並べ替えとページ送り / U6: タブと履歴 / U7: 操作メニュー / U8: ロール変更モーダル / U9: 退会確認モーダル ← いまここ
 //   U7〜U10: 操作メニュー・モーダル・結果の反映
 //
 // 状態:
@@ -37,6 +37,7 @@ import UserListTable from "@/components/users/UserListTable";
 import UserPager from "@/components/users/UserPager";
 import { type UserRowAction } from "@/components/users/UserRowMenu";
 import UserRoleModal from "@/components/users/UserRoleModal";
+import UserWithdrawModal from "@/components/users/UserWithdrawModal";
 import UserSearchBox from "@/components/users/UserSearchBox";
 import UserSortSelect from "@/components/users/UserSortSelect";
 import UserTabs, { type UserTab } from "@/components/users/UserTabs";
@@ -103,8 +104,14 @@ function UserManagementView() {
     rowAction?.action === "role"
       ? (DUMMY_USERS.find((u) => u.id === rowAction.userId) ?? null)
       : null;
+  // 退会確認モーダルの対象。確定時の削除・履歴追加・トーストは U10 で行う。
+  const withdrawTarget =
+    rowAction?.action === "withdraw"
+      ? (DUMMY_USERS.find((u) => u.id === rowAction.userId) ?? null)
+      : null;
   const closeRowAction = () => setRowAction(null);
   const handleRoleConfirm = () => closeRowAction();
+  const handleWithdrawConfirm = () => closeRowAction();
   const handlePageChange = (next: number) => {
     setPage(next);
     listRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -205,6 +212,14 @@ function UserManagementView() {
           user={roleTarget}
           onClose={closeRowAction}
           onConfirm={handleRoleConfirm}
+        />
+      )}
+      {withdrawTarget && (
+        <UserWithdrawModal
+          key={withdrawTarget.id}
+          user={withdrawTarget}
+          onClose={closeRowAction}
+          onConfirm={handleWithdrawConfirm}
         />
       )}
     </div>
