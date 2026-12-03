@@ -337,6 +337,41 @@
   /* タスクモーダル自身のタスク情報：カードにせず、プレーンな行として表示 */
   .task-plain-row { display: flex; flex-direction: column; gap: 10px; }
   .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); background: #1f2a37; color: #fff; padding: 12px 24px; border-radius: 8px; font-size: 15px; font-weight: 600; box-shadow: 0 6px 20px rgba(191,231,250,.6); display: none; z-index: 300; }
+
+  /* ===== ユーザー情報の編集（ヘッダーの名前まわりを押すと開く） ===== */
+  .user-edit { display:flex; align-items:center; gap:7px; background:none; border:1px solid transparent; border-radius:10px; padding:6px 10px; margin:-6px -10px; color:inherit; cursor:pointer; white-space:nowrap; transition: background .15s, border-color .15s; }
+  .user-edit:hover, .user-edit:focus-visible { background: var(--mist); border-color: var(--border); outline:none; }
+  .user-edit .edit-ic { width:15px; height:15px; color: var(--muted); flex-shrink:0; margin-left:2px; }
+  .user-edit:hover .edit-ic { color: var(--brand); }
+  .profile-box { width: 600px; min-width: 0; max-width: calc(100vw - 48px); }
+  .profile-title { font-size: 22px; font-weight: 800; color: var(--brand-deep); }
+  .pf-sub { font-size: 13px; color: var(--muted); margin-top: -6px; }
+  .pf-field { display:flex; flex-direction:column; gap:7px; }
+  .pf-label { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .pf-row { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pf-in { width:100%; height:44px; padding:0 14px; border:1px solid var(--border); border-radius:10px; background:#fff; font-family:inherit; font-size:15px; color: var(--text); }
+  select.pf-in { -webkit-appearance:none; appearance:none; padding-right:36px; cursor:pointer;
+    background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23718096' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/16px; }
+  .pf-in:focus { outline:0; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(22,131,216,.12); }
+  .pf-in::placeholder { color: var(--disabled); }
+  .pf-in.err { border-color: var(--red); }
+  .pf-err { font-size: 12.5px; color: var(--red); min-height: 0; }
+  .pf-label-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .pf-term { display:inline-flex; align-items:center; height:22px; padding:0 10px; border-radius:6px; font-size:12px; font-weight:700; background: var(--sky); color: var(--brand); }
+  .pf-term.ketsu { background:#EFEAFB; color: var(--purple); }
+  .pf-sep { border:none; border-top:1px solid var(--border); margin: 2px 0; }
+  .pf-pw-row { display:flex; align-items:center; justify-content:space-between; gap:12px; height:44px; padding:0 14px; border:1px solid var(--border); border-radius:10px; background: var(--bg); }
+  .pf-pw-row .dots { letter-spacing: 3px; color: var(--muted); font-size: 15px; }
+  .pf-link { background:none; border:0; color: var(--brand); font-weight:700; font-size:14px; cursor:pointer; padding:4px 0; }
+  .pf-link:hover { text-decoration: underline; }
+  .pf-pw-fields { display:none; flex-direction:column; gap:12px; }
+  .pf-pw-fields.on { display:flex; }
+  .pf-foot { display:flex; justify-content:flex-end; gap:10px; padding-top:4px; }
+  .pf-btn { height:44px; padding:0 22px; border-radius:10px; font-weight:700; font-size:14.5px; cursor:pointer; border:1px solid transparent; }
+  .pf-btn.ghost { background:#fff; color: var(--text); border-color: var(--border); }
+  .pf-btn.ghost:hover { background: var(--mist); }
+  .pf-btn.primary { background: var(--brand); color:#fff; }
+  .pf-btn.primary:hover { background: var(--ocean); }
 </style>
 </head>
 <body>
@@ -584,6 +619,51 @@
     </div>
   </div>
 
+    <!-- ===== ユーザー情報の編集 ===== -->
+  <div class="modal-overlay" id="profile-modal">
+    <div class="modal-box profile-box" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+      <div class="modal-header"><button class="modal-close-btn" type="button" onclick="closeProfile()" aria-label="閉じる">✕</button></div>
+      <form class="modal-scroll" id="profile-form" onsubmit="saveProfile(event)" novalidate>
+        <h2 class="profile-title" id="profile-title">ユーザー情報の編集</h2>
+        <p class="pf-sub">自分のアカウント情報を変更できます。</p>
+
+        <div class="pf-field"><span class="pf-label">名前</span>
+          <div class="pf-row"><input class="pf-in" id="pf-last" placeholder="姓" autocomplete="family-name" aria-label="姓"><input class="pf-in" id="pf-first" placeholder="名" autocomplete="given-name" aria-label="名"></div>
+          <span class="pf-err" id="err-name"></span></div>
+
+        <div class="pf-field"><span class="pf-label">名前の読み仮名（ひらがな）</span>
+          <div class="pf-row"><input class="pf-in" id="pf-lastkana" placeholder="せい" aria-label="姓の読み仮名"><input class="pf-in" id="pf-firstkana" placeholder="めい" aria-label="名の読み仮名"></div>
+          <span class="pf-err" id="err-kana"></span></div>
+
+        <div class="pf-field"><label class="pf-label" for="pf-email">メールアドレス</label>
+          <input class="pf-in" id="pf-email" type="email" placeholder="example@mail.com" autocomplete="email">
+          <span class="pf-err" id="err-email"></span></div>
+
+        <div class="pf-row">
+          <div class="pf-field"><label class="pf-label" for="pf-posse">所属POSSE</label>
+            <select class="pf-in" id="pf-posse"><option value="①">POSSE①</option><option value="②">POSSE②</option><option value="③">POSSE③</option></select></div>
+          <div class="pf-field"><label class="pf-label" for="pf-gen">期生</label>
+            <select class="pf-in" id="pf-gen"><option>3.0期生</option><option>3.5期生</option><option>4.0期生</option></select></div>
+        </div>
+        <div class="pf-field"><div class="pf-label-row"><label class="pf-label" for="pf-phase">現在のフェーズ</label><span class="pf-term" id="pf-term"></span></div>
+          <select class="pf-in" id="pf-phase"><option value="1">Phase1</option><option value="2">Phase2</option><option value="3">Phase3</option><option value="4">Phase4</option><option value="5">Phase5</option><option value="6">Phase6</option><option value="7">Phase7</option><option value="8">Phase8</option></select></div>
+
+        <hr class="pf-sep">
+        <div class="pf-field"><span class="pf-label">パスワード</span>
+          <div class="pf-pw-row" id="pf-pw-row"><span class="dots">••••••••</span><button class="pf-link" type="button" onclick="togglePw(true)">変更する</button></div>
+          <div class="pf-pw-fields" id="pf-pw-fields">
+            <input class="pf-in" id="pf-pw-cur" type="password" placeholder="現在のパスワード" autocomplete="current-password" aria-label="現在のパスワード">
+            <input class="pf-in" id="pf-pw-new" type="password" placeholder="新しいパスワード（8文字以上）" autocomplete="new-password" aria-label="新しいパスワード">
+            <input class="pf-in" id="pf-pw-new2" type="password" placeholder="新しいパスワード（確認）" autocomplete="new-password" aria-label="新しいパスワード（確認）">
+            <button class="pf-link" type="button" style="align-self:flex-start" onclick="togglePw(false)">変更しない</button>
+          </div>
+          <span class="pf-err" id="err-pw"></span></div>
+
+        <div class="pf-foot"><button class="pf-btn ghost" type="button" onclick="closeProfile()">キャンセル</button><button class="pf-btn primary" type="submit">保存する</button></div>
+      </form>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
 <script>
@@ -766,24 +846,45 @@
   /* roles: 'sabari'（サバリ）, 'honbu'（本部）を必要なだけ配列に入れる。両方あれば両方表示。 */
   const currentUser = {
     name: '佐藤 大介',
+    lastName: '佐藤', firstName: '大介',
+    lastKana: 'さとう', firstKana: 'だいすけ',
+    email: 'sato.d@example.com',
+    posse: '③',
+    generation: '4.0期生',
     roles: ['sabari', 'honbu'],
     term: '熱中ターム',
-    phase: 'Phase5',
+    phase: 3,
     posseClass: 'POSSE③'
   };
+  /* 編集した内容は、このブラウザに保存（パスワードは保存しない） */
+  /* フェーズ1〜4＝熱中ターム、フェーズ5〜8＝結束ターム（フェーズから自動で決まる） */
+  const termOf = p => (p <= 4 ? '熱中ターム' : '結束ターム');
+  const phaseNum = v => { const n = parseInt(String(v).replace(/\D/g, ''), 10); return n >= 1 && n <= 8 ? n : 3; };
+  const PROFILE_KEY = 'posse-port:profile';
+  try {
+    const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+    if (saved) {
+      Object.assign(currentUser, saved);
+      currentUser.name = currentUser.lastName + ' ' + currentUser.firstName;
+      currentUser.posseClass = 'POSSE' + currentUser.posse;
+    }
+  } catch (e) {}
+  currentUser.phase = phaseNum(currentUser.phase);
+  currentUser.term = termOf(currentUser.phase);
   const ROLE_LABEL = { sabari: 'サバリ', honbu: '本部' };
 
   function renderUserInfo() {
     const badges = (currentUser.roles || [])
       .map(r => `<span class="user-role-badge badge-${r}">${ROLE_LABEL[r] || r}</span>`).join('');
     const sep = '<span class="user-info-sep">・</span>';
-    document.getElementById('user-info').innerHTML = `
+    document.getElementById('user-info').innerHTML = `<button class="user-edit" type="button" onclick="openProfile()" title="ユーザー情報を編集" aria-label="ユーザー情報を編集">
       ${badges}${badges ? sep : ''}
       <span class="user-term">${currentUser.term}</span>${sep}
-      <span class="user-phase">${currentUser.phase}</span>${sep}
+      <span class="user-phase">Phase${currentUser.phase}</span>${sep}
       <span class="user-class">${currentUser.posseClass}</span>${sep}
       <span class="user-name">${currentUser.name}</span>
-    `;
+      <svg class="edit-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></svg>
+    </button>`;
   }
   function groupOf(id) { return groupsData.find(g => g.id === id); }
   function taskOf(id) { return tasksData.find(t => t.id === id); }
@@ -999,6 +1100,69 @@
     toast.style.display = 'block';
     clearTimeout(window.__toastTimer);
     window.__toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 2400);
+  }
+
+  /* ===================== ユーザー情報の編集 ===================== */
+  const $pf = id => document.getElementById(id);
+  function togglePw(on) {
+    $pf('pf-pw-fields').classList.toggle('on', on);
+    $pf('pf-pw-row').style.display = on ? 'none' : 'flex';
+    if (!on) ['pf-pw-cur','pf-pw-new','pf-pw-new2'].forEach(i => { $pf(i).value = ''; $pf(i).classList.remove('err'); });
+    $pf('err-pw').textContent = '';
+  }
+  function openProfile() {
+    const u = currentUser;
+    $pf('pf-last').value = u.lastName; $pf('pf-first').value = u.firstName;
+    $pf('pf-lastkana').value = u.lastKana; $pf('pf-firstkana').value = u.firstKana;
+    $pf('pf-email').value = u.email; $pf('pf-posse').value = u.posse; $pf('pf-gen').value = u.generation;
+    $pf('pf-phase').value = String(u.phase); showTerm();
+    document.querySelectorAll('#profile-form .pf-in').forEach(el => el.classList.remove('err'));
+    ['err-name','err-kana','err-email'].forEach(i => $pf(i).textContent = '');
+    togglePw(false);
+    $pf('profile-modal').style.display = 'flex';
+    setTimeout(() => $pf('pf-last').focus(), 30);
+  }
+  function showTerm() {
+    const n = Number($pf('pf-phase').value), t = $pf('pf-term');
+    t.textContent = termOf(n); t.classList.toggle('ketsu', n >= 5);
+  }
+  $pf('pf-phase').addEventListener('change', showTerm);
+  function closeProfile() { $pf('profile-modal').style.display = 'none'; }
+  $pf('profile-modal').addEventListener('click', e => { if (e.target.id === 'profile-modal') closeProfile(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $pf('profile-modal').style.display === 'flex') closeProfile(); });
+
+  function saveProfile(e) {
+    e.preventDefault();
+    const v = id => $pf(id).value.trim();
+    const bad = (ids, msgId, msg) => { ids.forEach(i => $pf(i).classList.add('err')); $pf(msgId).textContent = msg; return true; };
+    document.querySelectorAll('#profile-form .pf-in').forEach(el => el.classList.remove('err'));
+    ['err-name','err-kana','err-email','err-pw'].forEach(i => $pf(i).textContent = '');
+    let ng = false;
+    if (!v('pf-last') || !v('pf-first')) ng = bad([!v('pf-last') ? 'pf-last' : 'pf-first', ...(!v('pf-last') && !v('pf-first') ? ['pf-first'] : [])], 'err-name', '姓と名を入力してください');
+    const kana = /^[ぁ-んー]+$/;
+    if (!kana.test(v('pf-lastkana')) || !kana.test(v('pf-firstkana'))) ng = bad(['pf-lastkana','pf-firstkana'], 'err-kana', '読み仮名は、ひらがなで入力してください');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('pf-email'))) ng = bad(['pf-email'], 'err-email', 'メールアドレスの形式で入力してください');
+    if ($pf('pf-pw-fields').classList.contains('on')) {
+      const cur = $pf('pf-pw-cur').value, n1 = $pf('pf-pw-new').value, n2 = $pf('pf-pw-new2').value;
+      if (!cur) ng = bad(['pf-pw-cur'], 'err-pw', '現在のパスワードを入力してください');
+      else if (n1.length < 8) ng = bad(['pf-pw-new'], 'err-pw', '新しいパスワードは8文字以上にしてください');
+      else if (n1 !== n2) ng = bad(['pf-pw-new2'], 'err-pw', '新しいパスワード（確認）が一致しません');
+    }
+    if (ng) { const first = document.querySelector('#profile-form .pf-in.err'); first && first.focus(); return; }
+    Object.assign(currentUser, {
+      lastName: v('pf-last'), firstName: v('pf-first'), lastKana: v('pf-lastkana'), firstKana: v('pf-firstkana'),
+      email: v('pf-email'), posse: $pf('pf-posse').value, generation: $pf('pf-gen').value, phase: Number($pf('pf-phase').value)
+    });
+    currentUser.term = termOf(currentUser.phase);
+    currentUser.name = currentUser.lastName + ' ' + currentUser.firstName;
+    currentUser.posseClass = 'POSSE' + currentUser.posse;
+    try {
+      const { lastName, firstName, lastKana, firstKana, email, posse, generation, phase } = currentUser;
+      localStorage.setItem(PROFILE_KEY, JSON.stringify({ lastName, firstName, lastKana, firstKana, email, posse, generation, phase }));
+    } catch (err) {}
+    const pwChanged = $pf('pf-pw-fields').classList.contains('on');
+    renderUserInfo(); closeProfile();
+    showToast(pwChanged ? 'ユーザー情報とパスワードを更新しました' : 'ユーザー情報を更新しました');
   }
 
   /* ===================== Init ===================== */
